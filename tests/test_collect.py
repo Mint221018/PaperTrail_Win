@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from papertrail.collect import collect, normalize, request_page
+from papertrail.text import clean_abstract
 
 
 class CollectorTests(unittest.TestCase):
@@ -16,6 +17,11 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(result["abstract"], "Machine learning Machine")
         self.assertNotIn("paper_version_id", result)
         self.assertEqual(result["source_record_id"], work["id"])
+
+    def test_placeholder_is_missing_but_real_sentence_is_preserved(self):
+        self.assertIsNone(clean_abstract(" No description provided. "))
+        self.assertEqual(clean_abstract("No abstract available for previous work; our study fills this gap."),
+                         "No abstract available for previous work; our study fills this gap.")
 
     @patch.dict("os.environ", {}, clear=True)
     def test_resume_uses_cached_page_without_network_and_without_duplicates(self):

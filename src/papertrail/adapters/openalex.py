@@ -1,5 +1,7 @@
 """OpenAlex元数据映射；字段缺失保持为空，内容版本不从元数据更新时间推断。"""
 
+from ..text import clean_abstract
+
 
 def normalize(work, batch_id, collected_at):
     """将一条work转换为来源记录，保留范围校验与追踪所需字段。
@@ -20,7 +22,7 @@ def normalize(work, batch_id, collected_at):
         "doi": work.get("doi"),
         "authors": [(a.get("author") or {}).get("display_name", "") for a in work.get("authorships", [])],
         "venue": source.get("display_name"), "venue_source_id": source.get("id"),
-        "abstract": " ".join(word for _, word in words) or None,
+        "abstract": clean_abstract(" ".join(word for _, word in words)),
         "references": work.get("referenced_works") or [],
         "cited_by_count": work.get("cited_by_count") or 0,
         "topic": topic.get("display_name"), "topic_id": topic.get("id"),

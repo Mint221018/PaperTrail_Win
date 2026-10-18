@@ -1,0 +1,60 @@
+test_same_name_conflict_does_not_pick_a_rank (test_ccf.CatalogTests.test_same_name_conflict_does_not_pick_a_rank) ... ok
+test_full_name_only_and_non_latin_name_is_not_missing (test_ccf.CcfIntegrationTests.test_full_name_only_and_non_latin_name_is_not_missing) ... Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/10/18 17:04:19 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+[Stage 0:>                                                          (0 + 4) / 4]                                                                                /opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=10, family=2, type=1, proto=6, laddr=('127.0.0.1', 64031), raddr=('127.0.0.1', 64030)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=10, family=2, type=1, proto=6, laddr=('127.0.0.1', 64033), raddr=('127.0.0.1', 64032)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_abstract_reconstruction_does_not_invent_versions (test_collect.CollectorTests.test_abstract_reconstruction_does_not_invent_versions) ... ok
+test_anonymous_bulk_requires_key (test_collect.CollectorTests.test_anonymous_bulk_requires_key) ... ok
+test_key_is_header_only (test_collect.CollectorTests.test_key_is_header_only) ... ok
+test_placeholder_is_missing_but_real_sentence_is_preserved (test_collect.CollectorTests.test_placeholder_is_missing_but_real_sentence_is_preserved) ... ok
+test_resume_uses_cached_page_without_network_and_without_duplicates (test_collect.CollectorTests.test_resume_uses_cached_page_without_network_and_without_duplicates) ... ok
+test_doi_dedup_keeps_title_collisions_and_rejects_bad_dates (test_pipeline.PipelineTests.test_doi_dedup_keeps_title_collisions_and_rejects_bad_dates) ... 26/10/18 17:04:25 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=9, family=2, type=1, proto=6, laddr=('127.0.0.1', 64040), raddr=('127.0.0.1', 64039)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=9, family=2, type=1, proto=6, laddr=('127.0.0.1', 64042), raddr=('127.0.0.1', 64041)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_scope_rejection_counts_and_pending_review (test_quality.QualityTests.test_scope_rejection_counts_and_pending_review) ... /opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=9, family=2, type=1, proto=6, laddr=('127.0.0.1', 64047), raddr=('127.0.0.1', 64046)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=9, family=2, type=1, proto=6, laddr=('127.0.0.1', 64049), raddr=('127.0.0.1', 64048)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=9, family=2, type=1, proto=6, laddr=('127.0.0.1', 64051), raddr=('127.0.0.1', 64050)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=9, family=2, type=1, proto=6, laddr=('127.0.0.1', 64053), raddr=('127.0.0.1', 64052)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=9, family=2, type=1, proto=6, laddr=('127.0.0.1', 64055), raddr=('127.0.0.1', 64054)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_failed_stratum_keeps_progress_without_complete_records (test_sampling.SamplingTests.test_failed_stratum_keeps_progress_without_complete_records) ... ok
+test_strata_truncate_current_year_and_reject_duplicate_queries (test_sampling.SamplingTests.test_strata_truncate_current_year_and_reject_duplicate_queries) ... ok
+test_collection_membership_is_idempotent_and_persists (test_server.WorkspaceTests.test_collection_membership_is_idempotent_and_persists) ... 127.0.0.1 - - [18/Oct/2026 17:04:27] "POST /api/collections HTTP/1.1" 201 -
+127.0.0.1 - - [18/Oct/2026 17:04:27] "POST /api/collection-items HTTP/1.1" 200 -
+127.0.0.1 - - [18/Oct/2026 17:04:27] "POST /api/collection-items HTTP/1.1" 200 -
+127.0.0.1 - - [18/Oct/2026 17:04:27] "GET /api/collection-items?id=1 HTTP/1.1" 200 -
+ok
+test_search_is_parameterized_and_percent_is_literal (test_server.WorkspaceTests.test_search_is_parameterized_and_percent_is_literal) ... 127.0.0.1 - - [18/Oct/2026 17:04:27] "GET /api/papers?q=%25 HTTP/1.1" 200 -
+127.0.0.1 - - [18/Oct/2026 17:04:27] "GET /api/papers?q=%27%20OR%201%3D1-- HTTP/1.1" 200 -
+127.0.0.1 - - [18/Oct/2026 17:04:27] "GET /api/papers?year=wrong HTTP/1.1" 400 -
+ok
+test_unknown_paper_and_cross_origin_are_rejected (test_server.WorkspaceTests.test_unknown_paper_and_cross_origin_are_rejected) ... 127.0.0.1 - - [18/Oct/2026 17:04:28] "POST /api/collections HTTP/1.1" 201 -
+127.0.0.1 - - [18/Oct/2026 17:04:28] "POST /api/collection-items HTTP/1.1" 400 -
+127.0.0.1 - - [18/Oct/2026 17:04:28] "POST /api/collections HTTP/1.1" 403 -
+ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 10.164s
+
+OK

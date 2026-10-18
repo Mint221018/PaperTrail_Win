@@ -1,0 +1,22 @@
+{
+  "edition": "CCF2026-v7-20260409",
+  "official_page": "https://www.ccf.org.cn/Academic_Evaluation/By_category/",
+  "official_pdf": "https://www.ccf.org.cn/ccf/contentcore/resource/download?ID=112CF3BF7E1140ACEB271ADAED12A67ADFABB8FF099E40C2759502A85C8A281F",
+  "pdf_sha256": "271b630b576bf8a4f802e767f5694caded93680e22b3a19bef7902591c45c1d3",
+  "catalog_entries": 681,
+  "input": "hdfs://localhost:9000/user/tonylizt/papertrail/processed/iteration001/yearly02/papers",
+  "output": "hdfs://localhost:9000/user/tonylizt/papertrail/enriched/iteration001/ccf03",
+  "papers": 252,
+  "statuses": {
+    "not_matched": 234,
+    "matched_full_name": 9,
+    "missing_venue": 5,
+    "unsupported_name": 4
+  },
+  "venue_ranks": {
+    "B": 3,
+    "C": 6
+  },
+  "paper_eligibility": "not_checked",
+  "notice": "按2026版目录回溯标注场所，单篇论文收录资格与质量未核定"
+}

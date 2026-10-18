@@ -6,6 +6,7 @@ from pathlib import Path
 from .io import spark_path, write_json
 from .schemas import source_schema
 from .scope import SamplingPlan
+from .text import usable_abstract
 
 
 def audit(input_path, config_path, output_path, report_path):
@@ -23,7 +24,8 @@ def audit(input_path, config_path, output_path, report_path):
              .config("spark.sql.session.timeZone", "UTC").getOrCreate())
     spark.sparkContext.setLogLevel("WARN")
     try:
-        raw = spark.read.schema(source_schema()).json(spark_path(input_path)).cache()
+        raw = (spark.read.schema(source_schema()).json(spark_path(input_path))
+               .withColumn("abstract", usable_abstract(F.col("abstract"))).cache())
         total = raw.count()
         published = F.to_date("publication_date")
         # 每个拒收原因均独立记录，一条坏记录可能触发多项，不能将原因次数当作坏记录数。

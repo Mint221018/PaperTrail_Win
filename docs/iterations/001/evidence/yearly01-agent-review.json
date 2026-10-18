@@ -1,0 +1,226 @@
+{
+  "review_version": "ai-ml-preliminary-v1",
+  "reviewed_on": "2026-10-18",
+  "reviewer_type": "agent",
+  "source": "data/reports/yearly01-quality-review.csv",
+  "sample_selection": "每年按来源标识选3条，非随机",
+  "counts": {
+    "application_or_adjacent": 9,
+    "insufficient_metadata": 6,
+    "method_candidate": 6
+  },
+  "human_review_status": "pending",
+  "notice": "初步分类不是人工确认，不估计总体相关率，不判断论文真假或质量",
+  "records": [
+    {
+      "source_record_id": "https://openalex.org/W3113428830",
+      "year": 2020,
+      "agent_label": "application_or_adjacent",
+      "reason": "题名与摘要聚焦对话AI的用户偏好和信息记忆，属于用户研究，不能直接作为算法改进证据。",
+      "confidence": "medium",
+      "evidence_basis": "仅题名和来源提供的摘要，未阅读全文",
+      "reviewer_type": "agent",
+      "human_review_status": "pending"
+    },
+    {
+      "source_record_id": "https://openalex.org/W3114372989",
+      "year": 2020,
+      "agent_label": "application_or_adjacent",
+      "reason": "摘要描述AI音箱满意度问卷、t检验与ANOVA，属于服务评价研究。",
+      "confidence": "medium",
+      "evidence_basis": "仅题名和来源提供的摘要，未阅读全文",
+      "reviewer_type": "agent",
+      "human_review_status": "pending"
+    },
+    {
+      "source_record_id": "https://openalex.org/W3114828338",
+      "year": 2020,
+      "agent_label": "insufficient_metadata",
+      "reason": "只有稀有类别网络流量预处理的题名，缺少摘要，暂不确认方法贡献。",
+      "confidence": "low",
+      "evidence_basis": "仅题名和来源提供的摘要，未阅读全文",
+      "reviewer_type": "agent",
+      "human_review_status": "pending"
+    },
+    {
+      "source_record_id": "https://openalex.org/W3202602485",
+      "year": 2021,
+      "agent_label": "insufficient_metadata",
+      "reason": "摘要为No description provided占位内容，不能当作有效研究摘要。",
+      "confidence": "low",
+      "evidence_basis": "仅题名和来源提供的摘要，未阅读全文",
+      "reviewer_type": "agent",
+      "human_review_status": "pending"
+    },
+    {
+      "source_record_id": "https://openalex.org/W4205208636",
+      "year": 2021,
+      "agent_label": "application_or_adjacent",
+      "reason": "摘要说明Lasso逻辑回归用于COVID-19患者治疗和资源分配，属于医学应用。",
+      "confidence": "medium",
+      "evidence_basis": "仅题名和来源提供的摘要，未阅读全文",
+      "reviewer_type": "agent",
+      "human_review_status": "pending"
+    },
+    {
+      "source_record_id": "https://openalex.org/W4205235397",
+      "year": 2021,
+      "agent_label": "method_candidate",
+      "reason": "摘要说明用上下文嵌入和神经网络预测地名坐标，提供了明确的方法线索。",
+      "confidence": "medium",
+      "evidence_basis": "仅题名和来源提供的摘要，未阅读全文",
+      "reviewer_type": "agent",
+      "human_review_status": "pending"
+    },
+    {
+      "source_record_id": "https://openalex.org/W4313379334",
+      "year": 2022,
+      "agent_label": "application_or_adjacent",
+      "reason": "摘要描述CNN在网页标题和描述分类中的应用，需全文确认是否有新方法。",
+      "confidence": "medium",
+      "evidence_basis": "仅题名和来源提供的摘要，未阅读全文",
+      "reviewer_type": "agent",
+      "human_review_status": "pending"
+    },
+    {
+      "source_record_id": "https://openalex.org/W4313389188",
+      "year": 2022,
+      "agent_label": "method_candidate",
+      "reason": "摘要围绕距离定义及新的粒均值漂移聚类算法展开，属于方法候选。",
+      "confidence": "medium",
+      "evidence_basis": "仅题名和来源提供的摘要，未阅读全文",
+      "reviewer_type": "agent",
+      "human_review_status": "pending"
+    },
+    {
+      "source_record_id": "https://openalex.org/W4313390678",
+      "year": 2022,
+      "agent_label": "method_candidate",
+      "reason": "摘要说明修改在线boosting策略应对数据漂移，属于方法候选。",
+      "confidence": "medium",
+      "evidence_basis": "仅题名和来源提供的摘要，未阅读全文",
+      "reviewer_type": "agent",
+      "human_review_status": "pending"
+    },
+    {
+      "source_record_id": "https://openalex.org/W4390460514",
+      "year": 2023,
+      "agent_label": "application_or_adjacent",
+      "reason": "摘要以金矿三维成矿预测为场景结合注意力CNN，属于地学应用。",
+      "confidence": "medium",
+      "evidence_basis": "仅题名和来源提供的摘要，未阅读全文",
+      "reviewer_type": "agent",
+      "human_review_status": "pending"
+    },
+    {
+      "source_record_id": "https://openalex.org/W4390465536",
+      "year": 2023,
+      "agent_label": "insufficient_metadata",
+      "reason": "题名为糖尿病治疗惯性预测，但缺少摘要，不能核查研究方法和结论。",
+      "confidence": "low",
+      "evidence_basis": "仅题名和来源提供的摘要，未阅读全文",
+      "reviewer_type": "agent",
+      "human_review_status": "pending"
+    },
+    {
+      "source_record_id": "https://openalex.org/W4390467402",
+      "year": 2023,
+      "agent_label": "method_candidate",
+      "reason": "题名及摘要说明灰狼优化与和声搜索混合算法用于多阈值图像分割，属于方法候选。",
+      "confidence": "medium",
+      "evidence_basis": "仅题名和来源提供的摘要，未阅读全文",
+      "reviewer_type": "agent",
+      "human_review_status": "pending"
+    },
+    {
+      "source_record_id": "https://openalex.org/W4405902474",
+      "year": 2024,
+      "agent_label": "application_or_adjacent",
+      "reason": "摘要为英阿新闻情感分析的方法比较，属于NLP应用或综述线索。",
+      "confidence": "medium",
+      "evidence_basis": "仅题名和来源提供的摘要，未阅读全文",
+      "reviewer_type": "agent",
+      "human_review_status": "pending"
+    },
+    {
+      "source_record_id": "https://openalex.org/W4405903144",
+      "year": 2024,
+      "agent_label": "insufficient_metadata",
+      "reason": "题名为编码转换器且无摘要，不能因学科标签便认定有AI方法贡献。",
+      "confidence": "low",
+      "evidence_basis": "仅题名和来源提供的摘要，未阅读全文",
+      "reviewer_type": "agent",
+      "human_review_status": "pending"
+    },
+    {
+      "source_record_id": "https://openalex.org/W4405919829",
+      "year": 2024,
+      "agent_label": "insufficient_metadata",
+      "reason": "题名涉及知识逻辑和计算信任但没有摘要，需要进一步核查。",
+      "confidence": "low",
+      "evidence_basis": "仅题名和来源提供的摘要，未阅读全文",
+      "reviewer_type": "agent",
+      "human_review_status": "pending"
+    },
+    {
+      "source_record_id": "https://openalex.org/W7117682379",
+      "year": 2025,
+      "agent_label": "insufficient_metadata",
+      "reason": "题名提示无监督多方面标注，但缺少摘要，暂不确认具体贡献。",
+      "confidence": "low",
+      "evidence_basis": "仅题名和来源提供的摘要，未阅读全文",
+      "reviewer_type": "agent",
+      "human_review_status": "pending"
+    },
+    {
+      "source_record_id": "https://openalex.org/W7117684008",
+      "year": 2025,
+      "agent_label": "application_or_adjacent",
+      "reason": "摘要采用TabTransformer与GRU预测医生流行度，属于健康平台应用。",
+      "confidence": "medium",
+      "evidence_basis": "仅题名和来源提供的摘要，未阅读全文",
+      "reviewer_type": "agent",
+      "human_review_status": "pending"
+    },
+    {
+      "source_record_id": "https://openalex.org/W7117693355",
+      "year": 2025,
+      "agent_label": "application_or_adjacent",
+      "reason": "摘要为强化学习与自适应NPC的游戏开发综述，属于应用方向综述。",
+      "confidence": "medium",
+      "evidence_basis": "仅题名和来源提供的摘要，未阅读全文",
+      "reviewer_type": "agent",
+      "human_review_status": "pending"
+    },
+    {
+      "source_record_id": "https://openalex.org/W4410534250",
+      "year": 2026,
+      "agent_label": "method_candidate",
+      "reason": "摘要围绕LLM数据优化的算法和技术综述，可作为方法体系梳理候选。",
+      "confidence": "medium",
+      "evidence_basis": "仅题名和来源提供的摘要，未阅读全文",
+      "reviewer_type": "agent",
+      "human_review_status": "pending"
+    },
+    {
+      "source_record_id": "https://openalex.org/W7151885866",
+      "year": 2026,
+      "agent_label": "application_or_adjacent",
+      "reason": "摘要为临床信息抽取的LLM验证流程，包含方法线索但应用场景为医疗。",
+      "confidence": "medium",
+      "evidence_basis": "仅题名和来源提供的摘要，未阅读全文",
+      "reviewer_type": "agent",
+      "human_review_status": "pending"
+    },
+    {
+      "source_record_id": "https://openalex.org/W7154299386",
+      "year": 2026,
+      "agent_label": "method_candidate",
+      "reason": "摘要说明CodaRAG的记忆整合、图导航和关联检索流程，属于检索方法候选。",
+      "confidence": "medium",
+      "evidence_basis": "仅题名和来源提供的摘要，未阅读全文",
+      "reviewer_type": "agent",
+      "human_review_status": "pending"
+    }
+  ]
+}

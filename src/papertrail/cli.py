@@ -25,6 +25,11 @@ def main():
     quality.add_argument("--config", default="config/collection/ai_ml_pilot.json")
     quality.add_argument("--output", required=True)
     quality.add_argument("--report", required=True)
+    ccf = commands.add_parser("map-ccf")
+    ccf.add_argument("--input", required=True)
+    ccf.add_argument("--catalog", default="config/reference/ccf2026.json")
+    ccf.add_argument("--output", required=True)
+    ccf.add_argument("--report", required=True)
     upload = commands.add_parser("upload")
     upload.add_argument("--batch", required=True)
     upload.add_argument("--destination", required=True)
@@ -49,6 +54,9 @@ def main():
     elif args.command == "quality":
         from .quality import audit
         print(json.dumps(audit(args.input, args.config, args.output, args.report), ensure_ascii=False, indent=2))
+    elif args.command == "map-ccf":
+        from .ccf import enrich
+        print(json.dumps(enrich(args.input, args.catalog, args.output, args.report), ensure_ascii=False, indent=2))
     elif args.command == "upload":
         batch = Path(args.batch)
         manifest = json.loads((batch / "manifest.json").read_text())
