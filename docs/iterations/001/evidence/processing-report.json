@@ -1,0 +1,43 @@
+{
+  "raw_records": 100,
+  "valid_records": 100,
+  "rejected_records": 0,
+  "unique_papers": 100,
+  "duplicate_records": 0,
+  "missing_abstract": 16,
+  "missing_doi": 1,
+  "trends": [
+    {
+      "year": 2020,
+      "count": 37,
+      "partial_year": false
+    },
+    {
+      "year": 2021,
+      "count": 25,
+      "partial_year": false
+    },
+    {
+      "year": 2022,
+      "count": 17,
+      "partial_year": false
+    },
+    {
+      "year": 2023,
+      "count": 13,
+      "partial_year": false
+    },
+    {
+      "year": 2024,
+      "count": 8,
+      "partial_year": false
+    }
+  ],
+  "cutoff": "2026-10-18",
+  "elapsed_seconds": 9.337,
+  "spark_version": "3.5.8",
+  "master": "local[4]",
+  "input": "hdfs://localhost:9000/user/tonylizt/papertrail/raw/openalex/f67f752a1eeb0cee/records.jsonl",
+  "output": "hdfs://localhost:9000/user/tonylizt/papertrail/processed/iteration001/run02",
+  "scope": "采集样本年度分布，不代表人工智能领域总量"
+}

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "papertrail"
+version = "0.1.0"
+description = "文海问津PaperTrail：论文检索、选题与追踪助手"
+requires-python = ">=3.10,<3.13"
+dependencies = ["pyspark==3.5.8"]
+
+[project.scripts]
+papertrail = "papertrail.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+papertrail = ["static/*.html"]

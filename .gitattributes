@@ -1,0 +1,6 @@
+* text=auto
+# Markdown的两个行尾空格表示显式换行，保留迁入参考材料的语义。
+*.md whitespace=-blank-at-eol
+*.csv text eol=lf
+*.png binary
+*.docx binary

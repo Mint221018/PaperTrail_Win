@@ -1,0 +1,26 @@
+﻿类别,项目,平台,原始仓库,语言与关键依赖,Stars_2026-10-17,默认分支最近提交UTC,许可证,修改再分发判断,Demo或文档,可复用组件,主要局限,集成难度,关联度,推荐层级,技术亮点,借鉴但需重实现,维护状态_依据最近提交
+采集,PyAlex,GitHub,https://github.com/J535D165/pyalex,Python OpenAlex API,426,未核实,未核实,先核对LICENSE,README,OpenAlex查询客户端,仍需限流去重,低,高,一级候选,过滤/分页接口包装,幂等采集与多源归并,未核实
+采集,habanero,GitHub,https://github.com/sckott/habanero,Python Crossref API,252,2026-10-16T16:41:55Z,未核实,先核对LICENSE,README,Crossref查询客户端,不负责跨源融合,低,中,一级候选,Crossref元数据查询,DOI规范化及失败重试,近一年有默认分支提交
+采集,openreview-py,GitHub,https://github.com/openreview/openreview-py,Python requests,270,2026-10-16T19:54:29Z,MIT,允许修改再分发并保留许可,README和官方文档,OpenReview API客户端,场所API版本与公开权限差异,中,中,一级候选,官方v1/v2客户端,公开权限过滤与场所适配,近一年有默认分支提交
+采集,oc_api,GitHub,https://github.com/opencitations/oc_api,Python REST服务,3,2026-09-10T12:10:54Z,未核实,先核对LICENSE,API文档,开放引文接口思路,不必部署整套服务,高,中,二级,开放引文REST服务,统一引用边溯源,近一年有默认分支提交
+解析,GROBID,GitHub,https://github.com/grobidOrg/grobid,Java Gradle PDF转TEI,5183,2026-10-15T05:37:19Z,Apache-2.0,允许修改再分发并保留许可,服务API及公开示例,PDF结构与参考文献抽取,部署与全文版权成本,中高,高,一级候选,PDF结构与参考文献TEI抽取,原文位置和论文ID关联,近一年有默认分支提交
+解析,grobid-client-python,GitHub,https://github.com/grobidOrg/grobid-client-python,Python GROBID服务客户端,416,2026-10-16T15:23:12Z,Apache-2.0,允许修改再分发并保留许可,README,批量解析客户端,依赖GROBID服务,低,高,一级候选,批量调用解析服务,合法全文处理与队列调度,近一年有默认分支提交
+解析,s2orc-doc2json,GitHub,https://github.com/allenai/s2orc-doc2json,Python PDF及LaTeX解析,478,2023-08-22T17:15:15Z,未核实,先核对LICENSE,README和测试数据,结构化JSON转换思路,近期维护较弱,中高,中,二级,学术全文JSON结构化,本项目字段映射,近一年无已核实默认分支提交
+抽取,scispaCy,GitHub,https://github.com/allenai/scispacy,Python spaCy SciBERT,1995,2025-12-04T07:44:57Z,未核实,先核对LICENSE,README和模型文档,科学文本实体抽取,生医语料偏重,中,中,二级,科学/生医实体管线,计算机领域实体标注,近一年有默认分支提交
+表征,SPECTER2,GitHub,https://github.com/allenai/SPECTER2,Python Transformers adapters,145,2025-10-24T19:00:40Z,Apache-2.0,代码允许修改再分发且模型卡另核,README和HuggingFace权重,论文向量嵌入,不能推断方法继承且推理成本需测,中,高,一级候选,引文训练论文向量及任务adapter,领域聚类与召回评测,近一年有默认分支提交
+消歧,S2AND,GitHub,https://github.com/allenai/S2AND,Python 作者消歧,116,2026-10-06T05:02:19Z,未核实,先核对LICENSE,README,作者消歧方法,输入数据和模型适配成本,高,中,二级,作者消歧特征与评测,轻量实体融合规则,近一年有默认分支提交
+关系,SciCite,GitHub,https://github.com/allenai/scicite,Python3.6 AllenNLP,130,2019-12-01T19:47:13Z,未核实,先核对LICENSE,README和数据,引用意图标签与样本,旧依赖且非技术改进分类,高,高,三级,引用语境意图金标,现代模型和方法改进标签,近一年无已核实默认分支提交
+关系,SciREX,GitHub,https://github.com/allenai/SciREX,Python AllenNLP,141,2020-12-13T14:12:19Z,未核实,先核对LICENSE,README和示例数据,任务方法材料指标抽取数据,旧依赖及跨学科泛化风险,高,中,三级,任务-方法-材料-指标关系数据,跨领域抽取模型,近一年无已核实默认分支提交
+主题,BERTopic,GitHub,https://github.com/MaartenGr/BERTopic,Python sentence-transformers UMAP HDBSCAN可选,7893,未核实,MIT,允许修改再分发并保留许可,README和文档,主题聚类与时间表示,增量主题稳定性需额外设计,中,高,一级候选,嵌入聚类和时间主题表示,跨批次稳定映射,未核实
+计量,bibliometrix,GitHub,https://github.com/massimoaria/bibliometrix,R biblioshiny,672,2026-10-16T14:32:33Z,GPL-2-or-later,允许修改再分发但分发义务需核查,COPYING和Biblioshiny,共词网络与主题演化基线,R集成与GPL影响,中高,高,二级,共词网络与时间片主题连接,面向用户的证据交互,近一年有默认分支提交
+可视化,Headstart,GitHub,https://github.com/OpenKnowledgeMaps/Headstart,TypeScript JavaScript PHP R,223,2026-10-14T14:13:14Z,MIT,允许修改再分发并保留许可,BASE及PubMed示例,主题知识地图交互,不是技术关系抽取器且整体栈较重,高,高,二级,专题地图与多源可视探索,论文级技术语义边,近一年有默认分支提交
+可视化,search-flow,GitHub,https://github.com/OpenKnowledgeMaps/search-flow,JavaScript workflow,14,2026-04-23T12:16:50Z,未核实,先核对LICENSE,README,多数据源知识地图流程,需与Headstart配套,中高,中,二级,知识地图检索工作流,本项目API适配,近一年有默认分支提交
+可视化,Cytoscape.js,GitHub,https://github.com/cytoscape/cytoscape.js,JavaScript 图模型和渲染,11237,2026-10-15T19:12:01Z,MIT,允许修改再分发并保留许可,文档及示例,局部图布局过滤交互,全域大图需分层加载,中,高,一级候选,节点边模型和布局事件,服务端分层加载,近一年有默认分支提交
+可视化,Sigma.js,GitHub,https://github.com/jacomyal/sigma.js,TypeScript WebGL Graphology,12192,2026-10-16T09:05:01Z,未核实,先核对LICENSE,README和示例,大网络渲染,论文详情与证据交互需自建,中,中,二级,WebGL大图浏览,证据侧栏和关系类型,近一年有默认分支提交
+可视化,React Flow xyflow,GitHub,https://github.com/xyflow/xyflow,TypeScript React Svelte,38697,2026-10-16T08:37:14Z,未核实,先核对LICENSE,README和示例,人工审核流程/小图交互,非全域大图专用,中,中,二级,可编辑节点交互,论文大图导航,近一年有默认分支提交
+可视化,G6,GitHub,https://github.com/antvis/G6,TypeScript 图可视化,12336,2026-10-16T01:34:24Z,未核实,先核对LICENSE,README和示例,图布局与交互,定制开发工作量需测,中,中,二级,图布局与复杂网络组件,领域特定交互,近一年有默认分支提交
+可视化,D3,GitHub,https://github.com/d3/d3,JavaScript 数据可视化模块,113762,未核实,未核实,先核对LICENSE,README及示例,时间轴桑基等定制视图,需自行设计大量图交互,高,中,二级,细粒度可视编码,全部业务图交互,未核实
+阅读,PaperQA2,GitHub,https://github.com/Future-House/paper-qa,Python Tantivy LiteLLM,9396,2026-08-12T15:31:43Z,Apache-2.0,允许修改再分发并保留许可,README和命令行示例,证据检索与带引文回答,模型费用及合法全文获取,中高,高,二级,检索证据再生成引文回答,跨论文演化边审核,近一年有默认分支提交
+工作台,Zotero,GitHub,https://github.com/zotero/zotero,JavaScript 桌面应用,15631,2026-10-14T15:48:28Z,未核实,先核对LICENSE,官网和仓库README,收藏阅读标注的交互参考,整体桌面应用不适合作项目底座,高,中,三级,成熟文献工作台交互,Web端领域图,近一年有默认分支提交
+中文示例,毕业论文可视化系统,Gitee,https://gitee.com/z2x_dev/bs,Java SpringBoot Vue Neo4j ECharts,未核实,未核实,未核实,未核实则不可直接复用,README和截图,毕业论文统计界面思路,数据对象是毕业设计而非学术引文,高,低,三级,Neo4j/ECharts毕业论文展示,学术引文数据模型,未核实
+中文抽取,DeepKE镜像,Gitee,https://gitee.com/johntao/deepke,Python 关系抽取,未核实,未核实,未核实,须核对上游原仓库与镜像授权,README_CN,中文关系抽取思路,镜像来源与具体许可未核实,高,低,三级,关系抽取框架示例,学术语料训练与评测,未核实

@@ -1,0 +1,50 @@
+# macOS与编辑器
+.DS_Store
+.idea/
+.vscode/
+
+# Python环境与缓存
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# 密钥与本地配置
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 数据与运行产物
+data/*
+!data/samples/
+data/samples/*
+!data/samples/README.md
+logs/
+output/
+outputs/
+artifacts/
+spark-warehouse/
+metastore_db/
+derby.log
+*.log
+*.pid
+
+# 文档临时文件
+~$*
+.~lock.*
+
+# 构建与本地数据库
+*.egg-info/
+build/
+dist/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# 本轮验收日志为受控文档证据
+!docs/iterations/**/evidence/tests.log
