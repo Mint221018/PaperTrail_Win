@@ -10,35 +10,9 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from .io import write_json
+from .adapters.openalex import normalize
 
 ENDPOINT = "https://api.openalex.org/works"
-
-
-def normalize(work, batch_id, collected_at):
-    """只映射来源明确给出的字段，不将元数据更新时间当作论文内容版本。"""
-    topic = work.get("primary_topic") or {}
-    location = work.get("primary_location") or {}
-    source = location.get("source") or {}
-    inverted = work.get("abstract_inverted_index") or {}
-    words = sorted((position, word) for word, positions in inverted.items() for position in positions)
-    return {
-        "source": "openalex",
-        "source_record_id": work["id"],
-        "batch_id": batch_id,
-        "collected_at": collected_at,
-        "title": work.get("title"),
-        "year": work.get("publication_year"),
-        "publication_date": work.get("publication_date"),
-        "document_type": work.get("type"),
-        "doi": work.get("doi"),
-        "authors": [a["author"].get("display_name", "") for a in work.get("authorships", [])],
-        "venue": source.get("display_name"),
-        "abstract": " ".join(word for _, word in words) or None,
-        "references": work.get("referenced_works") or [],
-        "cited_by_count": work.get("cited_by_count") or 0,
-        "topic": topic.get("display_name"),
-        "source_updated_at": work.get("updated_date"),
-    }
 
 
 def request_page(parameters, api_key, attempts=4):
@@ -67,7 +41,14 @@ def request_page(parameters, api_key, attempts=4):
             time.sleep(2 ** (attempt + 1))
 
 
-def collect(output, query="machine learning", limit=100, cutoff=None, start_year=2020):
+def collect(output, query="machine learning", limit=100, cutoff=None, start_year=2020,
+            subfield_id=None, sort=None, rule_version=None):
+    """采集并返回批次目录；支持按年份区间与人工智能子领域筛选。
+
+    output为本地目录，query为来源检索词，limit为来源记录上限。
+    可选sort和rule_version参与批次身份；参数无效抛出ValueError，
+    请求失败抛出RuntimeError并保留已成功页面，密钥只从环境读取。
+    """
     cutoff = cutoff or date.today().isoformat()
     end = date.fromisoformat(cutoff)
     if not 2020 <= start_year <= end.year or end > date.today():
@@ -79,7 +60,16 @@ def collect(output, query="machine learning", limit=100, cutoff=None, start_year
         raise ValueError("超过100条需配置OPENALEX_API_KEY以使用游标分页")
     # 主主题属于计算机科学，且类型为article/preprint；这是试点规则，不声称全领域覆盖。
     filters = f"from_publication_date:{start_year}-01-01,to_publication_date:{cutoff},primary_topic.field.id:17,type:article|preprint"
+    if subfield_id is not None:
+        if type(subfield_id) is not int or subfield_id != 1702:
+            raise ValueError("本试点只支持人工智能subfield1702")
+        filters += f",primary_topic.subfield.id:{subfield_id},is_retracted:false"
     configuration = {"query": query, "filter": filters, "limit": limit, "page_size": min(limit, 100)}
+    if sort is not None:
+        configuration["sort"] = sort
+    if rule_version is not None:
+        configuration["rule_version"] = rule_version
+        configuration["record_schema_version"] = 2
     batch_id = hashlib.sha256(json.dumps(configuration, sort_keys=True).encode()).hexdigest()[:16]
     directory = Path(output) / batch_id
     directory.mkdir(parents=True, exist_ok=True)
@@ -101,6 +91,8 @@ def collect(output, query="machine learning", limit=100, cutoff=None, start_year
                 result, collected_at = cached["response"], cached["collected_at"]
             else:
                 parameters = {"search": query, "filter": filters, "per_page": configuration["page_size"]}
+                if sort is not None:
+                    parameters["sort"] = sort
                 parameters.update({"cursor": cursor} if key else {"page": 1})
                 result = request_page(parameters, key)
                 collected_at = datetime.now(timezone.utc).isoformat()
@@ -121,7 +113,7 @@ def collect(output, query="machine learning", limit=100, cutoff=None, start_year
         temporary.replace(directory / "records.jsonl")
         manifest.update(status="complete", records=len(records[:limit]), total_matches=total,
                         finished_at=datetime.now(timezone.utc).isoformat(),
-                        sampling="相关性排序截取样本，不代表全领域或各年度的完整分布")
+                        sampling=("按日期降序截取分组样本，不代表年度完整分布" if sort else "相关性排序截取样本，不代表全领域或各年度的完整分布"))
         manifest.pop("error", None)
         write_json(manifest_path, manifest)
         return directory

@@ -1,0 +1,53 @@
+{
+  "raw_records": 350,
+  "valid_records": 350,
+  "rejected_records": 0,
+  "unique_papers": 252,
+  "duplicate_records": 98,
+  "missing_abstract": 16,
+  "missing_doi": 10,
+  "trends": [
+    {
+      "year": 2020,
+      "count": 33,
+      "partial_year": false
+    },
+    {
+      "year": 2021,
+      "count": 37,
+      "partial_year": false
+    },
+    {
+      "year": 2022,
+      "count": 33,
+      "partial_year": false
+    },
+    {
+      "year": 2023,
+      "count": 33,
+      "partial_year": false
+    },
+    {
+      "year": 2024,
+      "count": 38,
+      "partial_year": false
+    },
+    {
+      "year": 2025,
+      "count": 39,
+      "partial_year": false
+    },
+    {
+      "year": 2026,
+      "count": 39,
+      "partial_year": true
+    }
+  ],
+  "cutoff": "2026-10-18",
+  "elapsed_seconds": 11.82,
+  "spark_version": "3.5.8",
+  "master": "local[4]",
+  "input": "hdfs://localhost:9000/user/tonylizt/papertrail/quality/iteration001/yearly01/accepted",
+  "output": "hdfs://localhost:9000/user/tonylizt/papertrail/processed/iteration001/yearly01",
+  "scope": "采集样本年度分布，不代表人工智能领域总量"
+}

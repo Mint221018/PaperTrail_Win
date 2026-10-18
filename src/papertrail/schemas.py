@@ -1,0 +1,22 @@
+"""来源记录的共享Spark schema，确保采集、质量校验和处理读取同一字段协议。"""
+
+def source_schema():
+    """返回来源JSONL的固定schema，缺失字段保持null。"""
+    from pyspark.sql import types as T
+    return T.StructType([
+        T.StructField(name, kind, True) for name, kind in [
+            ("source", T.StringType()), ("source_record_id", T.StringType()),
+            ("batch_id", T.StringType()), ("collected_at", T.StringType()),
+            ("title", T.StringType()), ("year", T.LongType()),
+            ("publication_date", T.StringType()), ("document_type", T.StringType()),
+            ("doi", T.StringType()), ("authors", T.ArrayType(T.StringType())),
+            ("venue", T.StringType()), ("abstract", T.StringType()),
+            ("references", T.ArrayType(T.StringType())), ("cited_by_count", T.LongType()),
+            ("topic", T.StringType()), ("source_updated_at", T.StringType()),
+            ("venue_source_id", T.StringType()), ("topic_id", T.StringType()),
+            ("primary_field_id", T.StringType()), ("primary_subfield_id", T.StringType()),
+            ("is_retracted", T.BooleanType()), ("sample_year", T.LongType()),
+            ("sample_query", T.StringType()), ("scope_version", T.StringType()),
+            ("_corrupt_record", T.StringType()),
+        ]
+    ])

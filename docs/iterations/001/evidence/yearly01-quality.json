@@ -1,0 +1,150 @@
+{
+  "scope_version": "ai-ml-pilot-v1",
+  "cutoff": "2026-10-18",
+  "input_records": 350,
+  "accepted_records": 350,
+  "rejected_records": 0,
+  "rejection_reason_counts": {
+    "malformed_json": 0,
+    "missing_identity": 0,
+    "missing_title": 0,
+    "invalid_date": 0,
+    "outside_date_range": 0,
+    "year_date_mismatch": 0,
+    "sample_year_mismatch": 0,
+    "unsupported_type": 0,
+    "wrong_source": 0,
+    "wrong_field": 0,
+    "wrong_subfield": 0,
+    "retracted_or_unknown": 0,
+    "wrong_scope_version": 0,
+    "wrong_query": 0
+  },
+  "quality": {
+    "unique_source_records": 252,
+    "missing_abstract": 18,
+    "missing_or_invalid_doi": 14,
+    "missing_authors": 0,
+    "missing_venue": 7
+  },
+  "missing_rates": {
+    "missing_abstract": 0.0514,
+    "missing_or_invalid_doi": 0.04,
+    "missing_authors": 0.0,
+    "missing_venue": 0.02
+  },
+  "year_coverage": [
+    {
+      "year": 2020,
+      "records": 50,
+      "partial_year": false
+    },
+    {
+      "year": 2021,
+      "records": 50,
+      "partial_year": false
+    },
+    {
+      "year": 2022,
+      "records": 50,
+      "partial_year": false
+    },
+    {
+      "year": 2023,
+      "records": 50,
+      "partial_year": false
+    },
+    {
+      "year": 2024,
+      "records": 50,
+      "partial_year": false
+    },
+    {
+      "year": 2025,
+      "records": 50,
+      "partial_year": false
+    },
+    {
+      "year": 2026,
+      "records": 50,
+      "partial_year": true
+    }
+  ],
+  "strata": [
+    {
+      "year": 2020,
+      "query": "machine learning",
+      "records": 25
+    },
+    {
+      "year": 2020,
+      "query": "artificial intelligence",
+      "records": 25
+    },
+    {
+      "year": 2021,
+      "query": "machine learning",
+      "records": 25
+    },
+    {
+      "year": 2021,
+      "query": "artificial intelligence",
+      "records": 25
+    },
+    {
+      "year": 2022,
+      "query": "machine learning",
+      "records": 25
+    },
+    {
+      "year": 2022,
+      "query": "artificial intelligence",
+      "records": 25
+    },
+    {
+      "year": 2023,
+      "query": "machine learning",
+      "records": 25
+    },
+    {
+      "year": 2023,
+      "query": "artificial intelligence",
+      "records": 25
+    },
+    {
+      "year": 2024,
+      "query": "machine learning",
+      "records": 25
+    },
+    {
+      "year": 2024,
+      "query": "artificial intelligence",
+      "records": 25
+    },
+    {
+      "year": 2025,
+      "query": "machine learning",
+      "records": 25
+    },
+    {
+      "year": 2025,
+      "query": "artificial intelligence",
+      "records": 25
+    },
+    {
+      "year": 2026,
+      "query": "machine learning",
+      "records": 25
+    },
+    {
+      "year": 2026,
+      "query": "artificial intelligence",
+      "records": 25
+    }
+  ],
+  "empty_strata": [],
+  "manual_review": "pending",
+  "sampling": "逐年逐词近期截取；不用于年度热度比较",
+  "output": "hdfs://localhost:9000/user/tonylizt/papertrail/quality/iteration001/yearly01",
+  "manual_review_rows": 21
+}

@@ -1,14 +1,14 @@
 """HDFS→SparkSQL清洗→Parquet与趋势结果；不把全部论文collect回驱动端。"""
-import json
 import time
 from datetime import date
 from pathlib import Path
 
 from .io import write_json, spark_path
+from .schemas import source_schema
 
 
 def run_pipeline(input_path, output_path, report_path, cutoff):
-    from pyspark.sql import SparkSession, Window, functions as F, types as T
+    from pyspark.sql import SparkSession, Window, functions as F
 
     end = date.fromisoformat(cutoff)
     if end > date.today():
@@ -20,19 +20,7 @@ def run_pipeline(input_path, output_path, report_path, cutoff):
              .config("spark.sql.session.timeZone", "UTC").getOrCreate())
     spark.sparkContext.setLogLevel("WARN")
     # 固定schema防止小样本中全空字段被推断成错误类型。
-    schema = T.StructType([
-        T.StructField(name, kind, True) for name, kind in [
-            ("source", T.StringType()), ("source_record_id", T.StringType()),
-            ("batch_id", T.StringType()), ("collected_at", T.StringType()),
-            ("title", T.StringType()), ("year", T.LongType()),
-            ("publication_date", T.StringType()), ("document_type", T.StringType()),
-            ("doi", T.StringType()), ("authors", T.ArrayType(T.StringType())),
-            ("venue", T.StringType()), ("abstract", T.StringType()),
-            ("references", T.ArrayType(T.StringType())), ("cited_by_count", T.LongType()),
-            ("topic", T.StringType()), ("source_updated_at", T.StringType()),
-            ("_corrupt_record", T.StringType()),
-        ]
-    ])
+    schema = source_schema()
     try:
         raw = spark.read.schema(schema).json(input_path).cache()
         count = raw.count()

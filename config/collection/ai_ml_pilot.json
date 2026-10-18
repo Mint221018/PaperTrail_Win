@@ -1,0 +1,13 @@
+{
+  "version": "ai-ml-pilot-v1",
+  "start_year": 2020,
+  "cutoff": "2026-10-18",
+  "queries": [
+    "machine learning",
+    "artificial intelligence"
+  ],
+  "per_query_per_year": 25,
+  "field_id": 17,
+  "subfield_id": 1702,
+  "sort": "publication_date:desc,display_name:asc"
+}

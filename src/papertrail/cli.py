@@ -17,6 +17,14 @@ def main():
     fetch.add_argument("--limit", type=int, default=100)
     fetch.add_argument("--cutoff", default=date.today().isoformat())
     fetch.add_argument("--output", default="data/raw/openalex")
+    yearly = commands.add_parser("collect-yearly")
+    yearly.add_argument("--config", default="config/collection/ai_ml_pilot.json")
+    yearly.add_argument("--output", default="data/raw/yearly")
+    quality = commands.add_parser("quality")
+    quality.add_argument("--input", required=True)
+    quality.add_argument("--config", default="config/collection/ai_ml_pilot.json")
+    quality.add_argument("--output", required=True)
+    quality.add_argument("--report", required=True)
     upload = commands.add_parser("upload")
     upload.add_argument("--batch", required=True)
     upload.add_argument("--destination", required=True)
@@ -35,6 +43,12 @@ def main():
     args = parser.parse_args()
     if args.command == "collect":
         print(collect(args.output, args.query, args.limit, args.cutoff))
+    elif args.command == "collect-yearly":
+        from .sampling import collect_yearly
+        print(collect_yearly(args.config, args.output))
+    elif args.command == "quality":
+        from .quality import audit
+        print(json.dumps(audit(args.input, args.config, args.output, args.report), ensure_ascii=False, indent=2))
     elif args.command == "upload":
         batch = Path(args.batch)
         manifest = json.loads((batch / "manifest.json").read_text())
