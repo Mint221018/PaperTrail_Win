@@ -2,7 +2,7 @@
 
 ## 当前文档
 
-- [需求分析V0.2](requirements/需求分析说明书.md)：迁入的需求基线。
+- [当前需求分析V0.3](requirements/需求分析说明书.md)：根据核心交互原型细化，历史V0.2保留。
 - [最新决策与待同步项](requirements/最新决策与待同步项.md)：记录V0.2之后已确认和仍待验证的内容。
 - [需求UML源文件](requirements/需求分析模型.drawio)
 - [前期调研](research/)：历史调研材料，技术和接口结论使用前需再次核验。
@@ -21,3 +21,6 @@
 
 - [CCF映射与相关性初查](iterations/001/CCF映射与相关性初查.md)
 - [算法方案与评价计划](iterations/001/算法方案与评价计划.md)
+
+- [核心交互原型与走查](iterations/001/核心交互原型与走查.md)
+- [可编辑原型流程图](iterations/001/prototype-flow.drawio)

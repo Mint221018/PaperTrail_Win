@@ -23,11 +23,23 @@ def make_handler(database_path):
         def do_GET(self):
             route = urlsplit(self.path)
             query = parse_qs(route.query)
-            if route.path == "/":
-                payload = (Path(__file__).parent / "static/index.html").read_bytes()
+            # 只公开原型需要的白名单资源，不将静态目录映射为任意文件读取。
+            assets = {
+                "/": ("index.html", "text/html; charset=utf-8"),
+                "/prototype": ("index.html", "text/html; charset=utf-8"),
+                "/legacy": ("legacy.html", "text/html; charset=utf-8"),
+                **{"/static/" + name: (name, "text/javascript; charset=utf-8") for name in
+                   ("app.js", "api.js", "ui.js", "prototype-model.js", "prototype-storage.js")},
+                "/static/theme.css": ("theme.css", "text/css; charset=utf-8"),
+            }
+            if route.path in assets:
+                filename, mime = assets[route.path]
+                payload = (Path(__file__).parent / "static" / filename).read_bytes()
                 self.send_response(200)
-                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Type", mime)
                 self.send_header("Content-Length", str(len(payload)))
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
                 self.end_headers()
                 self.wfile.write(payload)
                 return

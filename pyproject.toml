@@ -16,4 +16,4 @@ papertrail = "papertrail.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-papertrail = ["static/*.html"]
+papertrail = ["static/*.html", "static/*.js", "static/*.css"]

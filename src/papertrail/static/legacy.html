@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文海问津PaperTrail</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#1c3044;font-family:SimSun,"Songti SC",serif}
+header{padding:30px max(5vw,20px);background:#173e48;color:white}header p{color:#d6e9e8;margin-bottom:0}
+main{max-width:1120px;margin:25px auto;padding:0 20px}section{background:white;padding:22px;border-radius:12px;margin-bottom:20px}
+input,select,button{font:inherit;padding:10px;border-radius:6px;border:1px solid #c5d0d6;margin:4px}button{background:#176b70;color:white;cursor:pointer}
+input[type=search]{width:min(100%,380px)}.muted{color:#647586}#message{min-height:24px;color:#176b70}
+article{border-top:1px solid #dce3e7;padding:16px 0}article h3{margin:0 0 8px}article p{line-height:1.6}
+.bar{display:flex;align-items:center;gap:12px;margin:8px 0}.bar span{min-width:65px}.bar i{background:#4e9892;height:17px;border-radius:3px}.bar b{font-weight:normal}
+summary{cursor:pointer;color:#176b70}#collection-papers{margin-top:12px}h2{font-size:20px;margin-top:0}
+</style>
+<header><h1>文海问津PaperTrail</h1><p>论文检索、选题与追踪助手 · 人工智能与机器学习试点</p></header>
+<main>
+<section><h2>样本年度分布</h2><p class="muted">以下为本批采集样本的统计，不能代表整个领域的热度；截止年度数据不完整。</p><div id="summary"></div><div id="trends"></div></section>
+<section><h2>检索论文</h2><form id="search"><input id="q" type="search" placeholder="论文标题或摘要关键词"><input id="year" type="number" min="2020" placeholder="年份" style="width:110px"><input id="venue" placeholder="发表场所"><button>检索</button></form>
+<p id="count" class="muted"></p><p id="message" role="status"></p><div id="papers"></div></section>
+<section><h2>我的论文集</h2><p class="muted">本地单用户原型，论文集保存在本机。</p><form id="create"><input id="name" maxlength="100" placeholder="新论文集名称" required><button>创建</button></form><select id="collections"></select><button id="view">查看论文集</button><div id="collection-papers"></div></section>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+async function api(path,data){const response=await fetch(path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});const value=await response.json();if(!response.ok)throw Error(value.error||'请求失败');return value}
+function message(error){el('message').textContent=error.message||error}
+function renderPapers(target,items,allowAdd){
+ target.replaceChildren();
+ for(const p of items){const article=document.createElement('article'),title=document.createElement('h3'),meta=document.createElement('p');
+ // 来源标题和摘要使用textContent，防止外部数据被当作HTML执行。
+ title.textContent=p.title;meta.className='muted';meta.textContent=[p.year,p.venue||'发表场所待补充',JSON.parse(p.authors).join('、')].join(' · ');
+ article.append(title,meta);
+ const details=document.createElement('details'),summary=document.createElement('summary'),abstract=document.createElement('p');summary.textContent='查看摘要与来源';abstract.textContent=p.abstract||'该来源未提供摘要';details.append(summary,abstract);
+ const link=document.createElement('a');link.href=p.source_record_id;link.textContent='查看来源记录';link.target='_blank';link.rel='noopener noreferrer';details.append(link);article.append(details);
+ if(allowAdd){const button=document.createElement('button');button.textContent='加入选定论文集';button.onclick=async()=>{try{const id=Number(el('collections').value);if(!id)throw Error('请先创建一个论文集');await api('/api/collection-items',{collection_id:id,paper_id:p.paper_id});message('已保存到论文集');await collections(id)}catch(e){message(e)}};article.append(button)}
+ target.append(article)}
+}
+async function search(){const params=new URLSearchParams({q:el('q').value,year:el('year').value,venue:el('venue').value});const result=await api('/api/papers?'+params);el('count').textContent='找到'+result.total+'篇，最多展示100篇';renderPapers(el('papers'),result.items,true)}
+async function collections(selected){const previous=selected||el('collections').value,result=await api('/api/collections');el('collections').replaceChildren();for(const c of result.items){const option=document.createElement('option');option.value=c.id;option.textContent=c.name+'（'+c.paper_count+'篇）';el('collections').append(option)}if(previous)el('collections').value=previous}
+el('search').onsubmit=e=>{e.preventDefault();search().catch(message)};
+el('create').onsubmit=async e=>{e.preventDefault();try{const result=await api('/api/collections',{name:el('name').value});await collections(result.id);el('name').value='';message('论文集已创建')}catch(error){message(error)}};
+el('view').onclick=async()=>{try{const result=await api('/api/collection-items?id='+el('collections').value);renderPapers(el('collection-papers'),result.items,false)}catch(e){message(e)}};
+(async()=>{await collections();await search();const report=await api('/api/trends');el('summary').textContent='已整理'+(report.unique_papers||0)+'篇 · 采集截止'+(report.cutoff||'待采集');const max=Math.max(1,...report.trends.map(t=>t.count));for(const t of report.trends){const row=document.createElement('div');row.className='bar';const year=document.createElement('span'),bar=document.createElement('i'),count=document.createElement('b');year.textContent=t.year+(t.partial_year?'*':'');bar.style.width=(t.count/max*65)+'%';count.textContent=t.count+'篇';row.append(year,bar,count);el('trends').append(row)}})().catch(message);
+</script></html>

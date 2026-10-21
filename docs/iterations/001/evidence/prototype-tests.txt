@@ -1,0 +1,36 @@
+✔ 检查和应用更新幂等，尚未保存的变化不改写初始快照 (1.202709ms)
+✔ 保存固定选定论文版本，恢复产生新记录并保留历史 (3.268625ms)
+✔ 差异区分集合成员变化和单篇内容版本变化 (0.58025ms)
+✔ 缓存或历史损坏不能成为有效演示状态 (0.146875ms)
+✔ 浏览器演示仓储只写独立键，禁用存储时明确失败 (0.649208ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45.417334
+test_collection_membership_is_idempotent_and_persists (test_server.WorkspaceTests.test_collection_membership_is_idempotent_and_persists) ... 127.0.0.1 - - [22/Oct/2026 01:14:14] "POST /api/collections HTTP/1.1" 201 -
+127.0.0.1 - - [22/Oct/2026 01:14:14] "POST /api/collection-items HTTP/1.1" 200 -
+127.0.0.1 - - [22/Oct/2026 01:14:14] "POST /api/collection-items HTTP/1.1" 200 -
+127.0.0.1 - - [22/Oct/2026 01:14:14] "GET /api/collection-items?id=1 HTTP/1.1" 200 -
+ok
+test_prototype_assets_use_correct_mime_and_no_directory_access (test_server.WorkspaceTests.test_prototype_assets_use_correct_mime_and_no_directory_access) ... 127.0.0.1 - - [22/Oct/2026 01:14:14] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [22/Oct/2026 01:14:14] "GET /static/prototype-model.js HTTP/1.1" 200 -
+127.0.0.1 - - [22/Oct/2026 01:14:14] "GET /legacy HTTP/1.1" 200 -
+127.0.0.1 - - [22/Oct/2026 01:14:14] "GET /static/../store.py HTTP/1.1" 404 -
+ok
+test_search_is_parameterized_and_percent_is_literal (test_server.WorkspaceTests.test_search_is_parameterized_and_percent_is_literal) ... 127.0.0.1 - - [22/Oct/2026 01:14:15] "GET /api/papers?q=%25 HTTP/1.1" 200 -
+127.0.0.1 - - [22/Oct/2026 01:14:15] "GET /api/papers?q=%27%20OR%201%3D1-- HTTP/1.1" 200 -
+127.0.0.1 - - [22/Oct/2026 01:14:15] "GET /api/papers?year=wrong HTTP/1.1" 400 -
+ok
+test_unknown_paper_and_cross_origin_are_rejected (test_server.WorkspaceTests.test_unknown_paper_and_cross_origin_are_rejected) ... 127.0.0.1 - - [22/Oct/2026 01:14:15] "POST /api/collections HTTP/1.1" 201 -
+127.0.0.1 - - [22/Oct/2026 01:14:15] "POST /api/collection-items HTTP/1.1" 400 -
+127.0.0.1 - - [22/Oct/2026 01:14:15] "POST /api/collections HTTP/1.1" 403 -
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.046s
+
+OK

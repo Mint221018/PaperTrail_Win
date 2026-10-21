@@ -19,7 +19,7 @@ bash scripts/dev.sh serve
 ## 文档入口
 
 - [文档索引](docs/README.md)
-- [需求分析基线V0.2](docs/requirements/需求分析说明书.md)
+- [当前需求分析V0.3](docs/requirements/需求分析说明书.md)
 - [最新决策及需求调整](docs/requirements/最新决策与待同步项.md)
 - [第一次迭代](docs/iterations/001/README.md)
 - [验证与复盘](docs/iterations/001/验证与复盘.md)
@@ -41,3 +41,5 @@ Python标准库HTTP服务与SQLite提供单用户本地查询原型，后续再�
 新增年度采样增量：已按2020—2026年采集350条来源记录并用Spark完成规则校验，去重后252篇。见[年度数据质量报告](docs/iterations/001/年度数据质量报告.md)。
 
 已增加官方CCF场所映射与Agent相关性初查；算法实现和评价范围见[算法方案](docs/iterations/001/算法方案与评价计划.md)。
+
+核心交互原型已可体验：运行bash scripts/dev.sh serve --port 8766后访问http://127.0.0.1:8766/#explore。详见[原型走查与真实/演示边界](docs/iterations/001/核心交互原型与走查.md)。

@@ -38,6 +38,17 @@ class WorkspaceTests(unittest.TestCase):
         with urlopen(request) as response:
             return json.load(response)
 
+    def test_prototype_assets_use_correct_mime_and_no_directory_access(self):
+        with urlopen(self.url + "/") as response:
+            self.assertIn(b'/static/app.js', response.read())
+        with urlopen(self.url + "/static/prototype-model.js") as response:
+            self.assertIn("javascript", response.headers["Content-Type"])
+        with urlopen(self.url + "/legacy") as response:
+            self.assertIn("text/html", response.headers["Content-Type"])
+        with self.assertRaises(HTTPError) as error:
+            urlopen(self.url + "/static/../store.py")
+        self.assertEqual(error.exception.code, 404)
+
     def test_search_is_parameterized_and_percent_is_literal(self):
         self.assertEqual(self.request("/api/papers?q=%25")["total"], 1)
         self.assertEqual(self.request("/api/papers?q=%27%20OR%201%3D1--")["total"], 0)
