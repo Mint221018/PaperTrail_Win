@@ -1,0 +1,51 @@
+{
+  "status": "passed",
+  "before": 1048,
+  "after": 1048,
+  "result": {
+    "batch": "hdfs://localhost:9000/user/tonylizt/papertrail/admin/admin-0f9a132b361c3cc90a5e",
+    "papers": 748,
+    "added": 0,
+    "updated": 748,
+    "report": {
+      "input_records": 748,
+      "accepted_records": 748,
+      "rejected_records": 0,
+      "papers": 748,
+      "linked": 0,
+      "with_abstract": 585,
+      "with_citations": 748,
+      "current_year_date_pending": 0,
+      "year_counts": [
+        {
+          "year": 2026,
+          "count": 748
+        }
+      ],
+      "rank_counts": [
+        {
+          "ccf_rank": null,
+          "count": 739
+        },
+        {
+          "ccf_rank": "B",
+          "count": 3
+        },
+        {
+          "ccf_rank": "C",
+          "count": 5
+        },
+        {
+          "ccf_rank": "A",
+          "count": 1
+        }
+      ],
+      "cutoff": "2026-10-21",
+      "elapsed_seconds": 6.856,
+      "spark_version": "3.5.8",
+      "master": "local[4]",
+      "output": "hdfs://localhost:9000/user/tonylizt/papertrail/admin/admin-0f9a132b361c3cc90a5e/processed",
+      "scope": "管理员按日更新：来源主分类1702"
+    }
+  }
+}

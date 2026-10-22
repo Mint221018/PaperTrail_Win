@@ -1,3 +1,6 @@
+import {adminPage} from './admin.js';
+import {accountPage, updateAccountNavigation} from './account.js';
+import {request} from './api.js';
 import {showPaperDialog} from './paper-detail.js';
 /**
  * 原型应用编排层：路由和页面组合。
@@ -497,13 +500,19 @@ async function render() {
     if (selected) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
   });
   document.getElementById('breadcrumb').textContent = '科研助手 / ' +
-    ({explore: '选题探索', search: '论文检索', collections: '我的论文集', guide: '原型说明'}[path] || '论文集工作区');
+    ({explore: '选题探索', search: '论文检索', collections: '我的论文集', guide: '原型说明', account:'账户与反馈', admin:'管理概览', 'admin/updates':'数据更新', 'admin/sources':'数据源状态', 'admin/reviews':'数据审核'}[path] || '论文集工作区');
   app.replaceChildren(h('div', {class: 'empty'}, '正在打开研究空间…'));
   try {
-    await refreshCollections();
+    const me=await request('/api/me');
+    const user=me.user;
+    if (token !== renderSequence) return;
+    updateAccountNavigation(user);
+    if(user || !me.authentication_required) await refreshCollections(); else state.collections=[];
     if (token !== renderSequence) return;
     let page;
-    if (path === 'explore') page = explore();
+    if (path === 'account') page = await accountPage(user,()=>{ location.hash=user?'explore':'account'; render(); });
+    else if (path.startsWith('admin')) page = await adminPage(path,user);
+    else if (path === 'explore') page = explore();
     else if (path === 'search') page = await searchPage(params, token);
     else if (path === 'collections') page = collectionsPage();
     else if (path === 'guide') page = guide();

@@ -4,16 +4,18 @@
 
 当前状态：已形成交互原型，第002轮完成338,239篇人工智能CCF场所目录候选的批量处理；这些记录不都具备摘要和全文。第003轮完成六方向300篇完整数据链路验证。300篇均有摘要与引用信息，298篇已取得公开原文并提取文本，2篇来源不可用。HDFS与PySpark处理及查询发布已验证，提供一键更新命令。第004轮增加本地PDF阅读、正式发表入口及完整可读参考文献，自动取得29篇来源标注的公开正式版。自动热点推荐、完整论文版本管理与集合历史仍待实现。
 
+第005轮增加登录、管理员工作台与按日更新：验收时新增748篇元数据、查询库1,048篇；之后规模随管理员任务变化，以页面实际统计为准。完整全文样本仍按第003—004轮单列。
+
 ## 快速启动
 
-查看最新300篇样本、本地PDF和参考文献：
+查看当前论文库、本地PDF和参考文献：
 
 ```bash
 cd /Users/tonylizt/Projects/PaperTrail
-bash scripts/dev.sh serve --database data/app/pilot.db --port 8768
+bash scripts/dev.sh serve --database data/app/pilot.db --port 8769
 ```
 
-浏览器打开http://127.0.0.1:8768。该命令只启动查询，不采集数据。不指定数据库时使用较早的原型库`data/app/papertrail.db`。
+浏览器打开http://127.0.0.1:8769。管理员登录信息首次启动后存于本机`data/app/pilot-admin.txt`；普通用户可自行注册。该命令启动查询和后台任务服务；未暂停任务会恢复，明确启用的每日计划会排队。关闭浏览器不会停止后台任务，暂停的任务保持暂停。不指定数据库时使用较早的原型库`data/app/papertrail.db`。
 
 运行六方向300篇采集与更新：
 
@@ -32,16 +34,18 @@ bash /Users/tonylizt/Projects/PaperTrail/scripts/enrich-library.sh
 ## 文档入口
 
 - [文档索引](docs/README.md)
-- [当前需求分析V0.3](docs/requirements/需求分析说明书.md)与[最新决策](docs/requirements/最新决策与待同步项.md)
+- [当前需求分析V0.5](docs/requirements/需求分析说明书.md)与[最新决策](docs/requirements/最新决策与待同步项.md)
 - [第002轮：DBLP目录与跨源处理](docs/iterations/002/数据流程验证记录.md)
 - [第003轮：300篇完整链路](docs/iterations/003/README.md)
 - [第004轮：本地阅读、正式版与完整参考文献](docs/iterations/004/README.md)
+- [第005轮：管理工作台与按日更新](docs/iterations/005/README.md)
+- [第007轮：账户内设置OpenAlexKey](docs/iterations/007/README.md)：右上角头像进入账户，保存后立即生效，未填写可使用默认访问。
 - [基础环境与分步运行指南](docs/iterations/001/运行指南.md)
 
 ## 技术与目录
 
 HDFS保存原始及处理数据；PySpark完成批量清洗、关联和统计。
-Python标准库HTTP服务与SQLite提供单用户本地查询原型，后续再按实际需要演进前后端和业务数据库。
+Python标准库HTTP服务与SQLite提供账户隔离的本机查询与管理原型，后续再按实际需要演进前后端和业务数据库。
 
 - docs/：需求、调研、参考材料和逐轮迭代文档。
 - src/papertrail/：采集、计算、查询投影、HTTP服务及页面。

@@ -1,0 +1,217 @@
+"""管理员应用服务：HTTP只分派白名单操作，业务规则由仓储和工作器负责。"""
+
+import json
+import os
+import time
+from pathlib import Path
+
+from . import admin_store as repository
+from .auth import require_admin, AccessError, current_user, create_account
+from .source_budget import quota_view, budget_row
+from . import credentials
+
+
+def feedback_rows(db, user, admin=False):
+    """返回当前用户或管理审核列表，不泄漏其他用户私有资料。"""
+    where = "" if admin else " WHERE f.user_id=?"
+    rows = db.execute(
+        "SELECT f.*,p.title,a.username FROM data_feedback f JOIN papers p ON p.paper_id=f.paper_id JOIN accounts a ON a.id=f.user_id"
+        + where
+        + " ORDER BY f.created DESC LIMIT 100",
+        () if admin else (user["id"],),
+    ).fetchall()
+    return {"items": [dict(r) for r in rows]}
+
+
+def overview(db, user=None):
+    """当前来源实际状态；未接通网页任务的来源明确只展示历史结果。"""
+    plans = [
+        {**dict(r), "group_name": repository.GROUPS[r["group_id"]]}
+        for r in db.execute("SELECT * FROM sync_plans")
+    ]
+    jobs = [
+        dict(r) for r in db.execute("SELECT * FROM sync_jobs ORDER BY id DESC LIMIT 50")
+    ]
+    for job in jobs:
+        latest = db.execute(
+            "SELECT response FROM sync_pages WHERE job_id=? AND day=? ORDER BY rowid DESC LIMIT 1",
+            (job["id"], job["day"]),
+        ).fetchone()
+        job["day_total"] = (
+            json.loads(latest[0])["meta"].get("count") if latest else None
+        )
+    days = [
+        dict(r)
+        for r in db.execute("SELECT * FROM sync_days ORDER BY day DESC LIMIT 50")
+    ]
+    database = db.execute("PRAGMA database_list").fetchone()[2]
+    credential = credentials.resolve(database, user["id"] if user else None)
+    budget = quota_view(budget_row(db, credential), credential=credential)
+    library = db.execute(
+        "SELECT value FROM metadata WHERE key='library_report'"
+    ).fetchone()
+    report = json.loads(library[0]) if library else {}
+    tables = {
+        r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")
+    }
+    assets = {}
+    if "paper_assets" in tables:
+        assets = {
+            r[0]: r[1]
+            for r in db.execute(
+                "SELECT status,count(*) FROM paper_assets GROUP BY status"
+            )
+        }
+    snapshots = sorted(
+        Path("data/raw/dblp").glob("*/manifest.json"),
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    )
+    dblp = {}
+    if snapshots:
+        record = json.loads(snapshots[0].read_text())
+        dblp = {
+            "snapshot": record.get("batch_id"),
+            "observed": record.get("finished_at"),
+            "status": record.get("status"),
+            "bytes": record.get("identity", {}).get("bytes"),
+        }
+    sources = [
+        {
+            "name": "OpenAlex",
+            "mode": "按日元数据更新已接通",
+            "interactive": True,
+            "budget": budget,
+        },
+        {
+            "name": "arXiv",
+            "mode": "已有全文下载；网页增量任务待接入",
+            "interactive": False,
+            "report": {
+                "downloaded_arxiv": assets.get("complete", 0),
+                "not_collected": db.execute("SELECT count(*) FROM papers").fetchone()[0]
+                - sum(assets.values()),
+                "unavailable": assets.get("unavailable", 0),
+                "failed_batches": assets.get("failed", 0),
+            },
+        },
+        {
+            "name": "DBLP",
+            "mode": "已有批量快照命令；网页更新待接入",
+            "interactive": False,
+            "snapshot": dblp,
+        },
+        {
+            "name": "DataCite",
+            "mode": "已有书目核对命令；网页独立任务待接入",
+            "interactive": False,
+            "report": report.get("registry", {}),
+        },
+        {
+            "name": "公开正式版",
+            "mode": "已有下载命令；网页独立下载队列待接入",
+            "interactive": False,
+            "report": report.get("publications", {}),
+        },
+    ]
+    return {
+        "plans": plans,
+        "jobs": jobs,
+        "days": days,
+        "sources": sources,
+        "groups": repository.GROUPS,
+        "yesterday": repository.yesterday(),
+        "pending_feedback": db.execute(
+            "SELECT count(*) FROM data_feedback WHERE state IN ('pending','verify')"
+        ).fetchone()[0],
+        "paper_count": db.execute("SELECT count(*) FROM papers").fetchone()[0],
+        "service_note": "后台随本地服务运行；关机期间不执行，服务重启后恢复未完成任务",
+    }
+
+
+def get(db, user, path, query):
+    """处理管理读操作，所有后台路径先校验管理员。"""
+    if path == "/api/feedback":
+        return feedback_rows(db, user)
+    require_admin(user)
+    if path == "/api/admin/overview":
+        return overview(db, user)
+    if path == "/api/admin/feedback":
+        return feedback_rows(db, user, True)
+    if path == "/api/admin/job":
+        job_id = int(query.get("id", ["0"])[0])
+        job = db.execute("SELECT * FROM sync_jobs WHERE id=?", (job_id,)).fetchone()
+        if not job:
+            raise ValueError("任务不存在")
+        return {
+            "job": dict(job),
+            "events": [
+                dict(r)
+                for r in db.execute(
+                    "SELECT * FROM sync_events WHERE job_id=? ORDER BY id DESC LIMIT 100",
+                    (job_id,),
+                )
+            ],
+        }
+    if path == "/api/admin/review-detail":
+        identity = int(query.get("id", ["0"])[0])
+        feedback = db.execute(
+            "SELECT * FROM data_feedback WHERE id=?", (identity,)
+        ).fetchone()
+        if not feedback:
+            raise ValueError("反馈不存在")
+        paper = dict(
+            db.execute(
+                "SELECT * FROM papers WHERE paper_id=?", (feedback["paper_id"],)
+            ).fetchone()
+        )
+        return {
+            "feedback": dict(feedback),
+            "original": paper,
+            "effective": repository.effective_paper(db, paper),
+            "reviews": [
+                dict(r)
+                for r in db.execute(
+                    "SELECT * FROM feedback_reviews WHERE feedback_id=? ORDER BY id DESC",
+                    (identity,),
+                )
+            ],
+            "history": [
+                dict(r)
+                for r in db.execute(
+                    "SELECT * FROM correction_history WHERE paper_id=? ORDER BY id DESC",
+                    (paper["paper_id"],),
+                )
+            ],
+        }
+    raise ValueError("未知管理接口")
+
+
+def post(db, user, path, data):
+    """分派受控管理写操作，事务及身份由HTTP边界建立。"""
+    if path == "/api/feedback":
+        return repository.feedback(db, user, data)
+    require_admin(user)
+    if path == "/api/admin/plan":
+        return repository.create_plan(db, data["group_id"], data["start_day"])
+    if path == "/api/admin/update":
+        return repository.enqueue(
+            db, data["plan_id"], user["id"], data.get("start"), data.get("end")
+        )
+    if path == "/api/admin/control":
+        repository.control(db, data["job_id"], data["action"])
+        return {"saved": True}
+    if path == "/api/admin/schedule":
+        identity = int(data["plan_id"])
+        if type(data.get("enabled")) is not bool:
+            raise ValueError("计划开关无效")
+        changed = db.execute(
+            "UPDATE sync_plans SET schedule_enabled=?,credential_owner=CASE WHEN ? THEN ? ELSE credential_owner END WHERE id=?",
+            (int(data["enabled"]), int(data["enabled"]), user["id"], identity),
+        ).rowcount
+        if not changed:
+            raise ValueError("计划不存在")
+        return {"saved": True}
+    if path == "/api/admin/review":
+        return repository.review(db, user, data)
+    raise ValueError("未知管理操作")

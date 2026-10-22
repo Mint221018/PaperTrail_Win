@@ -1,3 +1,4 @@
+import {feedbackDialog} from './account.js';
 /** 论文阅读与完整引文列表；网络错误和缺失书目直接说明，不生成虚构题名。 */
 import {api} from './api.js';
 import {h, button, externalLink, openDialog} from './ui.js';
@@ -23,6 +24,7 @@ export async function showPaperDialog(paper) {
     openDialog('论文详情', h('p', {role: 'alert'}, '读取失败：' + error.message));
     return;
   }
+  paper=detail.paper || paper;
   const original = detail.fulltext || {status: 'not_collected'};
   const publication = detail.publication || {};
   const status = original.status === 'complete'
@@ -63,7 +65,7 @@ export async function showPaperDialog(paper) {
     : publication.publication_state === 'published' ? '已发现正式发表记录，暂未取得公开终稿文件。'
     : '暂未发现可确认的正式发表版。';
   openDialog('论文详情', h('div', {class: 'paper-detail'},
-    h('h3', {}, paper.title), h('p', {class: 'small muted'}, [paper.year, paper.venue, authors].filter(Boolean).join(' · ')),
+    h('h3', {}, paper.title), paper.has_correction ? h('p',{class:'small muted'},'此记录含管理员核对后的修订，原始来源与修改历史保留。') : null, h('p', {class: 'small muted'}, [paper.year, paper.venue, authors].filter(Boolean).join(' · ')),
     h('h3', {}, '摘要'), h('p', {}, paper.abstract || '摘要暂缺。'),
     h('h3', {}, '论文原文'), h('p', {class: 'reading-note'}, status),
     h('div', {class: 'paper-reading-actions'},
@@ -74,5 +76,6 @@ export async function showPaperDialog(paper) {
     h('p', {class: 'small muted'}, publicationMessage),
     h('h3', {}, '参考文献'), progress, references, more,
     h('p', {class: 'small muted'}, '书目来自来源数据，arXiv条目尽量按DOI登记信息核对；列表顺序不代表原文中的引用编号。'),
-    externalLink('查看元数据来源', paper.source_record_id)));
+    externalLink('查看元数据来源', paper.source_record_id),
+    button('反馈数据问题',()=>feedbackDialog(paper),'quiet')));
 }

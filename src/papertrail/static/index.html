@@ -16,11 +16,14 @@
 <a href="#search" data-nav="search"><span>⌕</span>论文检索</a>
 <a href="#collections" data-nav="collections"><span>▤</span>我的论文集</a>
 <a href="#collection/demo" data-nav="demo"><span>◷</span>体验研究追踪<span class="nav-badge">演示</span></a>
+<a href="#admin" data-nav="admin" id="admin-nav" hidden><span>⚙</span>管理工作台</a>
 </nav>
-<div class="sidebar-bottom"><span class="status-dot"></span>本地研究空间<p>交互原型v0.4<br>真实功能与演示流程分别标注</p><a href="#guide">查看原型说明 →</a></div>
+<div class="sidebar-bottom"><span class="status-dot"></span>本地研究空间<p>本地研究平台v0.5<br>真实功能与演示流程分别标注</p><a href="#guide">查看原型说明 →</a></div>
 </aside>
 <div class="shell">
-<header class="topbar"><span id="breadcrumb">科研助手 / 选题探索</span><div><span class="pill">交互原型</span><span class="avatar" aria-label="本机用户">研</span></div></header>
+<header class="topbar"><span id="breadcrumb">科研助手 / 选题探索</span><div><span class="pill">交互原型</span><a class="account-entry" id="account-entry" href="#account" aria-label="未登录，点击登录或注册" title="登录或注册">
+<span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span><span id="account-label">未登录</span>
+</a></div></header>
 <main id="main" tabindex="-1"><div id="app"></div></main>
 <footer>文海问津PaperTrail · 论文检索、选题与追踪助手<span>先理解一个方向，再持续跟进。</span></footer>
 </div>

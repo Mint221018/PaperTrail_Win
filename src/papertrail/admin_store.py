@@ -1,0 +1,359 @@
+"""管理领域仓储：同步计划、检查点、任务、额度观测和审核修订分别持久化。"""
+
+import json
+import time
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
+
+from .auth import AccessError
+
+GROUPS = {
+    1702: "人工智能",
+    1703: "计算理论",
+    1705: "计算机网络",
+    1708: "硬件体系结构",
+    1709: "人机交互",
+    1712: "软件",
+}
+ACTIVE = (
+    "queued",
+    "fetching",
+    "processing",
+    "waiting_quota",
+    "waiting_source",
+    "paused",
+    "needs_auth",
+    "failed",
+)
+REVIEW_FIELDS = {"title", "authors", "year", "venue", "abstract"}
+
+
+def yesterday(now=None):
+    """管理默认上界采用北京时间昨天；来源publication_date为日精度，不虚构时分秒。"""
+    return (
+        (now or datetime.now(ZoneInfo("Asia/Shanghai"))).date() - timedelta(days=1)
+    ).isoformat()
+
+
+def initialize(db):
+    """建立本轮管理表；由服务初始化调用，不在业务事务中迁移。"""
+    db.executescript("""
+        CREATE TABLE IF NOT EXISTS sync_plans(id INTEGER PRIMARY KEY,source TEXT NOT NULL DEFAULT 'openalex',
+          group_id INTEGER NOT NULL UNIQUE,start_day TEXT NOT NULL,completed_day TEXT,schedule_enabled INTEGER NOT NULL DEFAULT 0,
+          lookback INTEGER NOT NULL DEFAULT 7,last_scheduled TEXT);
+        CREATE TABLE IF NOT EXISTS sync_jobs(id INTEGER PRIMARY KEY,plan_id INTEGER NOT NULL REFERENCES sync_plans(id),
+          start_day TEXT NOT NULL,end_day TEXT NOT NULL,day TEXT NOT NULL,cursor TEXT NOT NULL DEFAULT '*',
+          state TEXT NOT NULL DEFAULT 'queued',resume_state TEXT NOT NULL DEFAULT 'fetching',next_run REAL NOT NULL DEFAULT 0,
+          pages INTEGER NOT NULL DEFAULT 0,fetched INTEGER NOT NULL DEFAULT 0,published INTEGER NOT NULL DEFAULT 0,
+          message TEXT NOT NULL DEFAULT '',created REAL NOT NULL,updated REAL NOT NULL,actor INTEGER REFERENCES accounts(id));
+        CREATE UNIQUE INDEX IF NOT EXISTS one_active_plan_job ON sync_jobs(plan_id) WHERE state!='complete';
+        CREATE TABLE IF NOT EXISTS sync_pages(job_id INTEGER NOT NULL REFERENCES sync_jobs(id),day TEXT NOT NULL,
+          cursor TEXT NOT NULL,response TEXT NOT NULL,PRIMARY KEY(job_id,day,cursor));
+        CREATE TABLE IF NOT EXISTS sync_days(plan_id INTEGER NOT NULL REFERENCES sync_plans(id),day TEXT NOT NULL,
+          job_id INTEGER NOT NULL,state TEXT NOT NULL,batch TEXT,report TEXT NOT NULL,PRIMARY KEY(plan_id,day));
+        CREATE TABLE IF NOT EXISTS sync_events(id INTEGER PRIMARY KEY,job_id INTEGER NOT NULL,event TEXT NOT NULL,created REAL NOT NULL);
+        CREATE TABLE IF NOT EXISTS source_budgets(source TEXT PRIMARY KEY,remaining REAL,reset_at REAL,blocked_until REAL NOT NULL DEFAULT 0,
+          requests INTEGER NOT NULL DEFAULT 0,observed REAL,message TEXT NOT NULL DEFAULT '',next_request REAL NOT NULL DEFAULT 0);
+        CREATE TABLE IF NOT EXISTS data_feedback(id INTEGER PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES accounts(id),
+          paper_id TEXT NOT NULL REFERENCES papers(paper_id),kind TEXT NOT NULL,field TEXT,note TEXT NOT NULL,evidence TEXT NOT NULL,
+          state TEXT NOT NULL DEFAULT 'pending',decision TEXT,reviewer INTEGER REFERENCES accounts(id),created REAL NOT NULL,reviewed REAL);
+        CREATE TABLE IF NOT EXISTS feedback_reviews(id INTEGER PRIMARY KEY,feedback_id INTEGER NOT NULL,
+          previous_state TEXT NOT NULL,action TEXT NOT NULL,reason TEXT NOT NULL,reviewer INTEGER NOT NULL,created REAL NOT NULL);
+        CREATE TABLE IF NOT EXISTS corrections(paper_id TEXT NOT NULL REFERENCES papers(paper_id),field TEXT NOT NULL,
+          value TEXT NOT NULL,feedback_id INTEGER NOT NULL,PRIMARY KEY(paper_id,field));
+        CREATE TABLE IF NOT EXISTS correction_history(id INTEGER PRIMARY KEY,feedback_id INTEGER NOT NULL,
+          paper_id TEXT NOT NULL,field TEXT NOT NULL,before_value TEXT,after_value TEXT,reason TEXT NOT NULL,reviewer INTEGER NOT NULL,created REAL NOT NULL);
+        INSERT OR IGNORE INTO source_budgets(source) VALUES('openalex');
+    """)
+    if "credential_owner" not in {
+        r[1] for r in db.execute("PRAGMA table_info(sync_plans)")
+    }:
+        db.execute(
+            "ALTER TABLE sync_plans ADD COLUMN credential_owner INTEGER REFERENCES accounts(id)"
+        )
+        # 旧计划仅迁入已知的最近发起人；没有记录时保留服务默认，不随意借用某个账户。
+        db.execute(
+            """UPDATE sync_plans SET credential_owner=(SELECT actor FROM sync_jobs
+            WHERE plan_id=sync_plans.id AND actor IS NOT NULL ORDER BY id DESC LIMIT 1)"""
+        )
+    columns = {r[1] for r in db.execute("PRAGMA table_info(source_budgets)")}
+    for name, definition in {
+        "http_status": "INTEGER",
+        "wait_state": "TEXT NOT NULL DEFAULT 'waiting_quota'",
+    }.items():
+        if name not in columns:
+            db.execute(f"ALTER TABLE source_budgets ADD COLUMN {name} {definition}")
+    # 迁入本轮早期已保存的审核决定；只迁已知最终字段，不编造此前处理过程。
+    db.execute(
+        """INSERT INTO feedback_reviews(feedback_id,previous_state,action,reason,reviewer,created)
+        SELECT f.id,'unknown',f.state,f.decision,f.reviewer,f.reviewed FROM data_feedback f
+        WHERE f.state!='pending' AND f.decision IS NOT NULL AND f.reviewer IS NOT NULL
+        AND NOT EXISTS(SELECT 1 FROM feedback_reviews r WHERE r.feedback_id=f.id)"""
+    )
+
+
+def create_plan(db, group_id, start_day):
+    """按方向建立固定起点计划，重复提交返回已有一致配置。"""
+    group_id = int(group_id)
+    if (
+        group_id not in GROUPS
+        or not "2020-01-01" <= start_day <= yesterday()
+        or date.fromisoformat(start_day).isoformat() != start_day
+    ):
+        raise ValueError("请选择有效方向及2020年至昨天之间的起始日期")
+    db.execute(
+        "INSERT OR IGNORE INTO sync_plans(group_id,start_day) VALUES(?,?)",
+        (group_id, start_day),
+    )
+    plan = db.execute(
+        "SELECT * FROM sync_plans WHERE group_id=?", (group_id,)
+    ).fetchone()
+    if plan["start_day"] != start_day:
+        raise ValueError("此方向已有计划，请沿用既定起点；历史补抓使用补抓日期操作")
+    return dict(plan)
+
+
+def enqueue(db, plan_id, actor, start=None, end=None, target=None):
+    """同一计划只允许一个未完成任务；回查不重置连续完成起点。"""
+    plan = db.execute("SELECT * FROM sync_plans WHERE id=?", (int(plan_id),)).fetchone()
+    if not plan:
+        raise ValueError("更新计划不存在")
+    existing = db.execute(
+        "SELECT * FROM sync_jobs WHERE plan_id=? AND state!='complete'", (plan["id"],)
+    ).fetchone()
+    if existing:
+        return dict(existing)
+    target = target or yesterday()
+    end = end or target
+    frontier = (
+        date.fromisoformat(plan["completed_day"]) + timedelta(days=1)
+        if plan["completed_day"]
+        else date.fromisoformat(plan["start_day"])
+    )
+    start = (
+        start
+        or max(
+            date.fromisoformat(plan["start_day"]),
+            frontier - timedelta(days=plan["lookback"]),
+        ).isoformat()
+    )
+    if not plan["start_day"] <= start <= end <= target:
+        raise ValueError("日期必须从计划起点至昨天，且开始不晚于结束")
+    date.fromisoformat(start)
+    date.fromisoformat(end)
+    now = time.time()
+    result = db.execute(
+        "INSERT INTO sync_jobs(plan_id,start_day,end_day,day,created,updated,actor) VALUES(?,?,?,?,?,?,?)",
+        (plan["id"], start, end, start, now, now, actor),
+    )
+    event(db, result.lastrowid, "任务已创建；包括近期回查，不表示上游绝无遗漏")
+    return dict(
+        db.execute("SELECT * FROM sync_jobs WHERE id=?", (result.lastrowid,)).fetchone()
+    )
+
+
+def event(db, job_id, message):
+    """保存任务可读事件，不写入凭据。"""
+    db.execute(
+        "INSERT INTO sync_events(job_id,event,created) VALUES(?,?,?)",
+        (job_id, message, time.time()),
+    )
+
+
+def control(db, job_id, action):
+    """暂停、继续或重读当日，不绕过来源额度限制。"""
+    row = db.execute("SELECT * FROM sync_jobs WHERE id=?", (int(job_id),)).fetchone()
+    if not row or row["state"] == "complete":
+        raise ValueError("没有可操作的未完成任务")
+    if action == "pause":
+        db.execute(
+            "UPDATE sync_jobs SET state='paused',updated=? WHERE id=?",
+            (time.time(), row["id"]),
+        )
+    elif action == "restart_day":
+        if row["state"] not in ("failed", "needs_auth", "paused"):
+            raise ValueError("请先暂停任务，再重新读取当前日期")
+        # 游标失效时从本日重取；只清理未发布检查点，既有论文和日发布记录保留。
+        db.execute(
+            "DELETE FROM sync_pages WHERE job_id=? AND day=?", (row["id"], row["day"])
+        )
+        db.execute(
+            "UPDATE sync_jobs SET state='fetching',resume_state='fetching',cursor='*',next_run=0,message='重新读取当前日期',updated=? WHERE id=?",
+            (time.time(), row["id"]),
+        )
+    elif action == "resume":
+        # 不清除数据源的额度封锁，管理员点继续也不能绕过来源限制。
+        db.execute(
+            "UPDATE sync_jobs SET state=resume_state,next_run=0,updated=? WHERE id=?",
+            (time.time(), row["id"]),
+        )
+    else:
+        raise ValueError("未知任务操作")
+    event(
+        db,
+        row["id"],
+        (
+            "管理员暂停"
+            if action == "pause"
+            else (
+                "重新读取当前日期的分页，既有发布保留"
+                if action == "restart_day"
+                else "管理员请求继续，仍遵守来源额度"
+            )
+        ),
+    )
+
+
+def advance(db, plan_id):
+    """只沿连续、已发布的日期推进，不能用最大论文日期或后面成功的一天跳过缺口。"""
+    plan = db.execute("SELECT * FROM sync_plans WHERE id=?", (plan_id,)).fetchone()
+    day = (
+        date.fromisoformat(plan["completed_day"]) + timedelta(days=1)
+        if plan["completed_day"]
+        else date.fromisoformat(plan["start_day"])
+    )
+    completed = plan["completed_day"]
+    while db.execute(
+        "SELECT 1 FROM sync_days WHERE plan_id=? AND day=? AND state='published'",
+        (plan_id, day.isoformat()),
+    ).fetchone():
+        completed = day.isoformat()
+        day += timedelta(days=1)
+    db.execute("UPDATE sync_plans SET completed_day=? WHERE id=?", (completed, plan_id))
+
+
+def effective_paper(db, paper):
+    """叠加公共审核修订；原始采集值不覆盖，下一次来源更新不会吞掉人工决定。"""
+    if "corrections" not in {
+        r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")
+    }:
+        return paper
+    values = db.execute(
+        "SELECT field,value FROM corrections WHERE paper_id=?", (paper["paper_id"],)
+    ).fetchall()
+    return {
+        **paper,
+        **{r["field"]: json.loads(r["value"]) for r in values},
+        "has_correction": bool(values),
+    }
+
+
+def effective_view(db):
+    """当前连接的临时只读视图，筛选和排序采用审核值，原始表继续保存来源值。"""
+    if "corrections" not in {
+        r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")
+    }:
+        return "papers"
+    columns = [r[1] for r in db.execute("PRAGMA table_info(papers)")]
+    expressions = [
+        (
+            (
+                "COALESCE((SELECT json_extract(c.value,'$') FROM corrections c WHERE c.paper_id=p.paper_id AND c.field='"
+                + c
+                + "'),p."
+                + c
+                + ") AS "
+                + c
+            )
+            if c in REVIEW_FIELDS
+            else "p." + c
+        )
+        for c in columns
+    ]
+    db.execute(
+        "CREATE TEMP VIEW IF NOT EXISTS effective_papers AS SELECT "
+        + ",".join(expressions)
+        + " FROM papers p"
+    )
+    return "effective_papers"
+
+
+def feedback(db, user, data):
+    """保存登录用户的问题、字段和核对依据，返回反馈ID。"""
+    pid, note = data.get("paper_id"), data.get("note", "")
+    if not db.execute("SELECT 1 FROM papers WHERE paper_id=?", (pid,)).fetchone():
+        raise ValueError("论文不存在")
+    if (
+        not isinstance(note, str)
+        or not 5 <= len(note.strip()) <= 1000
+        or data.get("kind")
+        not in ("metadata", "identity", "version", "reference", "link", "ccf")
+    ):
+        raise ValueError("请选择问题类型，并填写5—1000字说明")
+    field = data.get("field") or None
+    if field and field not in REVIEW_FIELDS:
+        raise ValueError("不支持此字段")
+    evidence = data.get("evidence", "")
+    if not isinstance(evidence, str) or len(evidence) > 1000:
+        raise ValueError("依据过长")
+    row = db.execute(
+        "INSERT INTO data_feedback(user_id,paper_id,kind,field,note,evidence,created) VALUES(?,?,?,?,?,?,?)",
+        (user["id"], pid, data["kind"], field, note.strip(), evidence, time.time()),
+    )
+    return {"id": row.lastrowid}
+
+
+def review(db, user, data):
+    """人工审核采用一次性待办状态；并发重复处理不能覆盖之前决定。"""
+    row = db.execute(
+        "SELECT * FROM data_feedback WHERE id=?", (int(data["id"]),)
+    ).fetchone()
+    if not row or row["state"] not in ("pending", "verify"):
+        raise ValueError("该反馈不存在或已处理")
+    action, reason = data.get("action"), data.get("reason", "")
+    if (
+        action not in ("correct", "reject", "verify")
+        or not isinstance(reason, str)
+        or not 3 <= len(reason.strip()) <= 1000
+    ):
+        raise ValueError("请填写处理理由")
+    db.execute(
+        "UPDATE data_feedback SET state=?,decision=?,reviewer=?,reviewed=? WHERE id=? AND state IN ('pending','verify')",
+        (action, reason, user["id"], time.time(), row["id"]),
+    )
+    db.execute(
+        "INSERT INTO feedback_reviews(feedback_id,previous_state,action,reason,reviewer,created) VALUES(?,?,?,?,?,?)",
+        (row["id"], row["state"], action, reason, user["id"], time.time()),
+    )
+    if action == "correct":
+        field = row["field"]
+        value = data.get("value")
+        if field not in REVIEW_FIELDS:
+            raise ValueError("此类问题须先核实身份或关系，本轮不支持直接自动合并")
+        if field == "year":
+            value = int(value)
+            if not 1500 <= value <= date.today().year + 1:
+                raise ValueError("年份无效")
+        elif not isinstance(value, str) or not 1 <= len(value.strip()) <= (
+            30000 if field == "abstract" else 2000
+        ):
+            raise ValueError("修正内容无效")
+        if field == "authors":
+            # papers.authors沿用序列化JSON字符串，不改变原有查询协议。
+            value = json.dumps(
+                [x.strip() for x in value.split("、") if x.strip()], ensure_ascii=False
+            )
+        paper = dict(
+            db.execute(
+                "SELECT * FROM papers WHERE paper_id=?", (row["paper_id"],)
+            ).fetchone()
+        )
+        old = effective_paper(db, paper).get(field)
+        db.execute(
+            "INSERT OR REPLACE INTO corrections VALUES(?,?,?,?)",
+            (row["paper_id"], field, json.dumps(value, ensure_ascii=False), row["id"]),
+        )
+        db.execute(
+            "INSERT INTO correction_history(feedback_id,paper_id,field,before_value,after_value,reason,reviewer,created) VALUES(?,?,?,?,?,?,?,?)",
+            (
+                row["id"],
+                row["paper_id"],
+                field,
+                json.dumps(old, ensure_ascii=False),
+                json.dumps(value, ensure_ascii=False),
+                reason,
+                user["id"],
+                time.time(),
+            ),
+        )
+    return {"saved": True}

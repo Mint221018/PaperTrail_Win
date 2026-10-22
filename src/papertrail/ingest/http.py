@@ -8,7 +8,7 @@ from urllib.request import Request, urlopen
 
 
 class SourceClient:
-    """单进程来源客户端；arXiv相邻请求至少间隔3.1秒，其他来源至少0.5秒。"""
+    """单进程来源客户端；arXiv相邻请求至少间隔3.1秒，DataCite至少1秒，其他来源至少0.5秒。"""
 
     def __init__(self, opener=None):
         self.last_request = {}
@@ -18,7 +18,7 @@ class SourceClient:
         """返回需调用方关闭的响应；短暂故障重试三次，认证/限流失败保留明确状态。"""
         host = urlsplit(url).hostname or ""
         family = "arxiv" if host.endswith("arxiv.org") else host
-        interval = 3.1 if family == "arxiv" else 0.5
+        interval = 3.1 if family == "arxiv" else (1.0 if host == "api.datacite.org" else 0.5)
         headers = {"User-Agent": "PaperTrail/0.3 academic-research-pilot"}
         key = os.environ.get("OPENALEX_API_KEY")
         if host == "api.openalex.org" and key:

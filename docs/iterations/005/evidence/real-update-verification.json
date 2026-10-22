@@ -1,0 +1,116 @@
+{
+  "status": "passed",
+  "verified_at": "2026-10-23",
+  "plan": {
+    "id": 1,
+    "source": "openalex",
+    "group_id": 1702,
+    "start_day": "2026-10-21",
+    "completed_day": "2026-10-21",
+    "schedule_enabled": 0,
+    "lookback": 7,
+    "last_scheduled": null
+  },
+  "job": {
+    "id": 1,
+    "plan_id": 1,
+    "start_day": "2026-10-21",
+    "end_day": "2026-10-21",
+    "day": "2026-10-21",
+    "cursor": "*",
+    "state": "complete",
+    "resume_state": "fetching",
+    "next_run": 0.0,
+    "pages": 9,
+    "fetched": 848,
+    "published": 748,
+    "message": "本次范围已处理并发布；不代表上游绝无迟到或缺失",
+    "created": 1792682946.688973,
+    "updated": 1792683214.450856,
+    "actor": 1
+  },
+  "daily_publication": {
+    "plan_id": 1,
+    "day": "2026-10-21",
+    "job_id": 1,
+    "state": "published",
+    "batch": "hdfs://localhost:9000/user/tonylizt/papertrail/admin/admin-0f9a132b361c3cc90a5e",
+    "report": {
+      "batch": "hdfs://localhost:9000/user/tonylizt/papertrail/admin/admin-0f9a132b361c3cc90a5e",
+      "papers": 748,
+      "added": 748,
+      "updated": 0,
+      "report": {
+        "input_records": 748,
+        "accepted_records": 748,
+        "rejected_records": 0,
+        "papers": 748,
+        "linked": 0,
+        "with_abstract": 585,
+        "with_citations": 748,
+        "current_year_date_pending": 0,
+        "year_counts": [
+          {
+            "year": 2026,
+            "count": 748
+          }
+        ],
+        "rank_counts": [
+          {
+            "ccf_rank": null,
+            "count": 739
+          },
+          {
+            "ccf_rank": "B",
+            "count": 3
+          },
+          {
+            "ccf_rank": "C",
+            "count": 5
+          },
+          {
+            "ccf_rank": "A",
+            "count": 1
+          }
+        ],
+        "cutoff": "2026-10-21",
+        "elapsed_seconds": 6.856,
+        "spark_version": "3.5.8",
+        "master": "local[4]",
+        "output": "hdfs://localhost:9000/user/tonylizt/papertrail/admin/admin-0f9a132b361c3cc90a5e/processed",
+        "scope": "管理员按日更新：来源主分类1702"
+      }
+    }
+  },
+  "effective_pages": 8,
+  "unique_source_records": 748,
+  "total_query_papers": 1048,
+  "hdfs_spark_success_marker": true,
+  "unauthenticated_http_checks": {
+    "/api/admin/overview": 401,
+    "/api/collections": 401
+  },
+  "feedback": [
+    {
+      "id": 1,
+      "kind": "reference",
+      "note": "参考文献共有53条，其中两条没有题名，请核对W6750227808和W6783602645对应的书目信息。",
+      "state": "verify",
+      "decision": "已核对本轮采集记录，两项来源返回404。保留引用关系及缺失提示，等待第二来源补全，不编造题名。",
+      "created": 1792683445.9739149,
+      "reviewed": 1792683479.661226
+    }
+  ],
+  "review_history_entries": 1,
+  "quota_observation": {
+    "source": "openalex",
+    "remaining": 826.0,
+    "reset_at": 1792713600.0976331,
+    "blocked_until": 0.0,
+    "requests": 9,
+    "observed": 1792683196.0976331,
+    "message": "",
+    "next_request": 1792683197.0976331
+  },
+  "note": "额度等待与自动恢复采用隔离故障测试；本次没有故意消耗完真实额度。未为新增748篇全量下载全文。"
+}

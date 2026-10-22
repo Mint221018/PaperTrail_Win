@@ -1,0 +1,55 @@
+{
+  "checked_at": "2026-10-22T16:54:31.433323+00:00",
+  "external_api_requests_added": 0,
+  "budget": {
+    "source": "openalex",
+    "remaining": 0.0,
+    "reset_at": 1792713599.394569,
+    "blocked_until": 1792713599.394569,
+    "requests": 10,
+    "observed": 1792687037.394569,
+    "http_status": null,
+    "wait_state": "waiting_quota"
+  },
+  "papers": 1048,
+  "jobs": [
+    {
+      "id": 1,
+      "state": "complete",
+      "day": "2026-10-21",
+      "pages": 9,
+      "fetched": 848,
+      "published": 748
+    },
+    {
+      "id": 2,
+      "state": "paused",
+      "day": "2026-10-21",
+      "pages": 0,
+      "fetched": 0,
+      "published": 0
+    }
+  ],
+  "plans": [
+    {
+      "id": 1,
+      "group_id": 1702,
+      "completed_day": "2026-10-21",
+      "schedule_enabled": 0
+    },
+    {
+      "id": 2,
+      "group_id": 1709,
+      "completed_day": null,
+      "schedule_enabled": 0
+    }
+  ],
+  "browser_checks": [
+    "未登录显示右上角圆形头像和未登录，侧栏隐藏管理员入口",
+    "点击未登录头像进入登录注册页面",
+    "管理员登录成功后头像显示用户名，管理入口可见",
+    "头像点击进入我的账户与反馈",
+    "任务2保持暂停，额度等待提示附观测依据"
+  ],
+  "historical_http_status": "旧记录未保存；不回填猜测值"
+}

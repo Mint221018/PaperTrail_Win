@@ -1,5 +1,5 @@
 /** 真实业务API适配层：此处不生成演示论文，不把失败请求替换成虚构结果。 */
-async function request(path, data) {
+export async function request(path, data) {
   const response = await fetch(path, data === undefined ? {} : {
     method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data),
   });

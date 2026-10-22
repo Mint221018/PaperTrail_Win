@@ -20,7 +20,7 @@ class WorkspaceTests(unittest.TestCase):
             database.execute("INSERT INTO papers VALUES(?,?,?,?,?,?,?,?,?,?)",
                 ("p1", "100% Learning", 2024, "2024-01-01", None, '["Author"]',
                  "Test venue", "Example abstract", "AI", "https://openalex.org/W1"))
-        self.server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(self.path))
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(self.path,enforce_auth=False))
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
         self.url = "http://127.0.0.1:" + str(self.server.server_port)

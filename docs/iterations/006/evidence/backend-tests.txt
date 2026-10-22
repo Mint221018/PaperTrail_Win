@@ -1,0 +1,200 @@
+test_429_missing_balance_does_not_reuse_old_daily_zero (test_admin.BudgetTests.test_429_missing_balance_does_not_reuse_old_daily_zero) ... ok
+test_429_without_zero_balance_is_not_claimed_as_daily_exhaustion (test_admin.BudgetTests.test_429_without_zero_balance_is_not_claimed_as_daily_exhaustion) ... ok
+test_429_zero_balance_waits_for_daily_reset_and_old_observation_expires (test_admin.BudgetTests.test_429_zero_balance_waits_for_daily_reset_and_old_observation_expires) ... ok
+test_long_retry_after_is_preserved_and_auth_failure_requires_action (test_admin.BudgetTests.test_long_retry_after_is_preserved_and_auth_failure_requires_action) ... ok
+test_quota_headers_persist_and_no_request_before_reset (test_admin.BudgetTests.test_quota_headers_persist_and_no_request_before_reset) ... ok
+test_admin_access_is_server_enforced_registration_cannot_assign_role_and_collections_are_private (test_admin.PermissionTests.test_admin_access_is_server_enforced_registration_cannot_assign_role_and_collections_are_private) ... 127.0.0.1 - - [23/Oct/2026 00:50:38] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:38] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:38] "GET /api/admin/overview HTTP/1.1" 403 -
+127.0.0.1 - - [23/Oct/2026 00:50:38] "POST /api/register HTTP/1.1" 201 -
+127.0.0.1 - - [23/Oct/2026 00:50:38] "POST /api/collections HTTP/1.1" 201 -
+127.0.0.1 - - [23/Oct/2026 00:50:38] "GET /api/collections HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:38] "GET /api/collection-items?id=1 HTTP/1.1" 404 -
+ok
+test_anonymous_cannot_read_collections_or_write_jobs_and_cross_origin_is_rejected (test_admin.PermissionTests.test_anonymous_cannot_read_collections_or_write_jobs_and_cross_origin_is_rejected) ... 127.0.0.1 - - [23/Oct/2026 00:50:38] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:38] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:38] "GET /api/collections HTTP/1.1" 401 -
+127.0.0.1 - - [23/Oct/2026 00:50:38] "GET /api/admin/overview HTTP/1.1" 401 -
+127.0.0.1 - - [23/Oct/2026 00:50:38] "POST /api/admin/plan HTTP/1.1" 403 -
+ok
+test_feedback_correction_is_searchable_survives_recrawl_and_keeps_history (test_admin.PermissionTests.test_feedback_correction_is_searchable_survives_recrawl_and_keeps_history) ... 127.0.0.1 - - [23/Oct/2026 00:50:39] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:39] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:39] "POST /api/feedback HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:39] "POST /api/admin/review HTTP/1.1" 403 -
+127.0.0.1 - - [23/Oct/2026 00:50:39] "POST /api/admin/review HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:39] "GET /api/feedback HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:39] "POST /api/admin/review HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:39] "GET /api/papers?q=Corrected HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:39] "GET /api/paper-details?id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:39] "GET /api/feedback HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:39] "POST /api/admin/review HTTP/1.1" 400 -
+ok
+test_basic_paging_above_limit_waits_for_key_without_advancing (test_admin.TaskTests.test_basic_paging_above_limit_waits_for_key_without_advancing) ... ok
+test_inconsistent_pagination_is_failure_and_gap_is_not_skipped (test_admin.TaskTests.test_inconsistent_pagination_is_failure_and_gap_is_not_skipped) ... ERROR:root:管理员更新任务1在fetching阶段失败
+Traceback (most recent call last):
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/admin_tasks.py", line 128, in step
+    self.fetch(job)
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/admin_tasks.py", line 224, in fetch
+    raise ValueError("新页没有新增来源身份，分页不稳定，需重读当日")
+ValueError: 新页没有新增来源身份，分页不稳定，需重读当日
+ok
+test_page_checkpoint_and_quota_restore_do_not_advance_early (test_admin.TaskTests.test_page_checkpoint_and_quota_restore_do_not_advance_early) ... ok
+test_repeated_start_pause_restart_and_late_record_recheck (test_admin.TaskTests.test_repeated_start_pause_restart_and_late_record_recheck) ... ok
+test_restart_day_resets_partial_cursor_without_deleting_library (test_admin.TaskTests.test_restart_day_resets_partial_cursor_without_deleting_library) ... ERROR:root:管理员更新任务1在fetching阶段失败
+Traceback (most recent call last):
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/admin_tasks.py", line 128, in step
+    self.fetch(job)
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/admin_tasks.py", line 224, in fetch
+    raise ValueError("新页没有新增来源身份，分页不稳定，需重读当日")
+ValueError: 新页没有新增来源身份，分页不稳定，需重读当日
+ok
+test_scope_date_boundary_and_schedule_opt_in (test_admin.TaskTests.test_scope_date_boundary_and_schedule_opt_in) ... ok
+test_same_name_conflict_does_not_pick_a_rank (test_ccf.CatalogTests.test_same_name_conflict_does_not_pick_a_rank) ... ok
+test_full_name_only_and_non_latin_name_is_not_missing (test_ccf.CcfIntegrationTests.test_full_name_only_and_non_latin_name_is_not_missing) ... Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/10/23 00:50:41 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+[Stage 0:>                                                          (0 + 4) / 4]                                                                                /opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=10, family=2, type=1, proto=6, laddr=('127.0.0.1', 55462), raddr=('127.0.0.1', 55461)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=10, family=2, type=1, proto=6, laddr=('127.0.0.1', 55464), raddr=('127.0.0.1', 55463)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_abstract_reconstruction_does_not_invent_versions (test_collect.CollectorTests.test_abstract_reconstruction_does_not_invent_versions) ... ok
+test_anonymous_bulk_requires_key (test_collect.CollectorTests.test_anonymous_bulk_requires_key) ... ok
+test_key_is_header_only (test_collect.CollectorTests.test_key_is_header_only) ... ok
+test_placeholder_is_missing_but_real_sentence_is_preserved (test_collect.CollectorTests.test_placeholder_is_missing_but_real_sentence_is_preserved) ... ok
+test_resume_uses_cached_page_without_network_and_without_duplicates (test_collect.CollectorTests.test_resume_uses_cached_page_without_network_and_without_duplicates) ... ok
+test_external_resources_and_corrupt_archive_are_rejected (test_dblp_ingest.DblpIngestTests.test_external_resources_and_corrupt_archive_are_rejected) ... ok
+test_missing_citation_is_not_zero_but_observed_zero_is_retained (test_dblp_ingest.DblpIngestTests.test_missing_citation_is_not_zero_but_observed_zero_is_retained) ... ok
+test_stream_entities_nested_title_and_year_precision (test_dblp_ingest.DblpIngestTests.test_stream_entities_nested_title_and_year_precision) ... ok
+test_link_year_precision_zero_citations_and_isolated_publish (test_multisource.MultisourceTests.test_link_year_precision_zero_citations_and_isolated_publish) ... 26/10/23 00:50:46 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=10, family=2, type=1, proto=6, laddr=('127.0.0.1', 55482), raddr=('127.0.0.1', 55481)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=10, family=2, type=1, proto=6, laddr=('127.0.0.1', 55485), raddr=('127.0.0.1', 55484)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=10, family=2, type=1, proto=6, laddr=('127.0.0.1', 55489), raddr=('127.0.0.1', 55488)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=10, family=2, type=1, proto=6, laddr=('127.0.0.1', 55495), raddr=('127.0.0.1', 55494)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_reference_direction_text_processing_and_transaction_update_keep_collections (test_pilot.PilotSparkTests.test_reference_direction_text_processing_and_transaction_update_keep_collections) ... /opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=10, family=2, type=1, proto=6, laddr=('127.0.0.1', 55513), raddr=('127.0.0.1', 55512)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=10, family=2, type=1, proto=6, laddr=('127.0.0.1', 55515), raddr=('127.0.0.1', 55514)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=10, family=2, type=1, proto=6, laddr=('127.0.0.1', 55517), raddr=('127.0.0.1', 55516)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=9, family=2, type=1, proto=6, laddr=('127.0.0.1', 55531), raddr=('127.0.0.1', 55530)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=9, family=2, type=1, proto=6, laddr=('127.0.0.1', 55539), raddr=('127.0.0.1', 55538)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=10, family=2, type=1, proto=6, laddr=('127.0.0.1', 55541), raddr=('127.0.0.1', 55540)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=10, family=2, type=1, proto=6, laddr=('127.0.0.1', 55543), raddr=('127.0.0.1', 55542)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=9, family=2, type=1, proto=6, laddr=('127.0.0.1', 55548), raddr=('127.0.0.1', 55547)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=10, family=2, type=1, proto=6, laddr=('127.0.0.1', 55550), raddr=('127.0.0.1', 55549)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=10, family=2, type=1, proto=6, laddr=('127.0.0.1', 55552), raddr=('127.0.0.1', 55551)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_hdfs_unavailable_times_out_and_preserves_cluster_protection (test_pilot.PilotTests.test_hdfs_unavailable_times_out_and_preserves_cluster_protection) ... ok
+test_hdfs_waits_for_normal_startup_without_forcing_safe_mode (test_pilot.PilotTests.test_hdfs_waits_for_normal_startup_without_forcing_safe_mode) ... ok
+test_html_is_not_published_as_pdf_and_partial_is_cleaned (test_pilot.PilotTests.test_html_is_not_published_as_pdf_and_partial_is_cleaned) ... ok
+test_pdf_surrogate_characters_do_not_abort_utf8_output (test_pilot.PilotTests.test_pdf_surrogate_characters_do_not_abort_utf8_output) ... ok
+test_replay_hash_ignores_cache_statistics_but_preserves_paper_changes (test_pilot.PilotTests.test_replay_hash_ignores_cache_statistics_but_preserves_paper_changes) ... ok
+test_same_batch_reuses_verified_files_without_network_and_stamp_is_self_identity (test_pilot.PilotTests.test_same_batch_reuses_verified_files_without_network_and_stamp_is_self_identity) ... ok
+test_source_identity_requires_arxiv_location_and_run_lock_prevents_overlap (test_pilot.PilotTests.test_source_identity_requires_arxiv_location_and_run_lock_prevents_overlap) ... ok
+test_doi_dedup_keeps_title_collisions_and_rejects_bad_dates (test_pipeline.PipelineTests.test_doi_dedup_keeps_title_collisions_and_rejects_bad_dates) ... /opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=9, family=2, type=1, proto=6, laddr=('127.0.0.1', 55563), raddr=('127.0.0.1', 55562)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=9, family=2, type=1, proto=6, laddr=('127.0.0.1', 55565), raddr=('127.0.0.1', 55564)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_scope_rejection_counts_and_pending_review (test_quality.QualityTests.test_scope_rejection_counts_and_pending_review) ... /opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=9, family=2, type=1, proto=6, laddr=('127.0.0.1', 55574), raddr=('127.0.0.1', 55573)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=9, family=2, type=1, proto=6, laddr=('127.0.0.1', 55576), raddr=('127.0.0.1', 55575)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=9, family=2, type=1, proto=6, laddr=('127.0.0.1', 55578), raddr=('127.0.0.1', 55577)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=9, family=2, type=1, proto=6, laddr=('127.0.0.1', 55580), raddr=('127.0.0.1', 55579)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socket.py:791: ResourceWarning: unclosed <socket.socket fd=9, family=2, type=1, proto=6, laddr=('127.0.0.1', 55582), raddr=('127.0.0.1', 55581)>
+  self._sock = None
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_internal_address_and_html_login_page_cannot_become_papers (test_reading.PublisherTests.test_internal_address_and_html_login_page_cannot_become_papers) ... ok
+test_preprint_and_accepted_manuscript_are_not_labeled_published (test_reading.PublisherTests.test_preprint_and_accepted_manuscript_are_not_labeled_published) ... ok
+test_all_53_references_are_reachable_with_titles_and_missing_items_retained (test_reading.ReadingTests.test_all_53_references_are_reachable_with_titles_and_missing_items_retained) ... 127.0.0.1 - - [23/Oct/2026 00:50:56] "GET /api/paper-details?id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:56] "GET /api/paper-references?id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&offset=20&limit=100 HTTP/1.1" 200 -
+ok
+test_pdf_opens_inline_and_browser_range_is_correct (test_reading.ReadingTests.test_pdf_opens_inline_and_browser_range_is_correct) ... 127.0.0.1 - - [23/Oct/2026 00:50:57] "GET /api/paper-file?id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:57] "GET /api/paper-file?id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HTTP/1.1" 206 -
+127.0.0.1 - - [23/Oct/2026 00:50:57] "GET /api/paper-file?id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HTTP/1.1" 416 -
+ok
+test_unregistered_outside_and_modified_files_are_not_served (test_reading.ReadingTests.test_unregistered_outside_and_modified_files_are_not_served) ... 127.0.0.1 - - [23/Oct/2026 00:50:57] "GET /api/paper-file?id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HTTP/1.1" 404 -
+127.0.0.1 - - [23/Oct/2026 00:50:57] "GET /api/paper-file?id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HTTP/1.1" 404 -
+127.0.0.1 - - [23/Oct/2026 00:50:57] "GET /api/paper-file?id=../../outside.pdf HTTP/1.1" 400 -
+ok
+test_registry_identity_corrects_conflicting_title_and_retains_audit (test_reading.RegistryTests.test_registry_identity_corrects_conflicting_title_and_retains_audit) ... registry: 1 / 1
+ok
+test_failed_stratum_keeps_progress_without_complete_records (test_sampling.SamplingTests.test_failed_stratum_keeps_progress_without_complete_records) ... ok
+test_strata_truncate_current_year_and_reject_duplicate_queries (test_sampling.SamplingTests.test_strata_truncate_current_year_and_reject_duplicate_queries) ... ok
+test_filters_run_before_pagination_and_counts_cover_the_sample (test_search.SearchTests.test_filters_run_before_pagination_and_counts_cover_the_sample) ... ok
+test_invalid_filters_and_empty_results_are_explicit (test_search.SearchTests.test_invalid_filters_and_empty_results_are_explicit) ... ok
+test_unknown_states_do_not_become_unlisted_or_zero_citations (test_search.SearchTests.test_unknown_states_do_not_become_unlisted_or_zero_citations) ... ok
+test_category_filters_pagination_and_unknown_labels (test_server.WorkspaceTests.test_category_filters_pagination_and_unknown_labels) ... 127.0.0.1 - - [23/Oct/2026 00:50:58] "GET /api/papers?topic=AI&limit=10&offset=0 HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:58] "GET /api/papers?topic=missing HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:58] "GET /api/papers?ccf=D HTTP/1.1" 400 -
+127.0.0.1 - - [23/Oct/2026 00:50:58] "GET /api/papers?offset=-1 HTTP/1.1" 400 -
+ok
+test_collection_membership_is_idempotent_and_persists (test_server.WorkspaceTests.test_collection_membership_is_idempotent_and_persists) ... 127.0.0.1 - - [23/Oct/2026 00:50:58] "POST /api/collections HTTP/1.1" 201 -
+127.0.0.1 - - [23/Oct/2026 00:50:58] "POST /api/collection-items HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:58] "POST /api/collection-items HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:58] "GET /api/collection-items?id=1 HTTP/1.1" 200 -
+ok
+test_prototype_assets_use_correct_mime_and_no_directory_access (test_server.WorkspaceTests.test_prototype_assets_use_correct_mime_and_no_directory_access) ... 127.0.0.1 - - [23/Oct/2026 00:50:59] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:59] "GET /static/prototype-model.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:59] "GET /static/bibliography-export.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:59] "GET /static/search-presentation.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:59] "GET /legacy HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:59] "GET /static/../store.py HTTP/1.1" 404 -
+ok
+test_search_is_parameterized_and_percent_is_literal (test_server.WorkspaceTests.test_search_is_parameterized_and_percent_is_literal) ... 127.0.0.1 - - [23/Oct/2026 00:50:59] "GET /api/papers?q=%25 HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:59] "GET /api/papers?q=%27%20OR%201%3D1-- HTTP/1.1" 200 -
+127.0.0.1 - - [23/Oct/2026 00:50:59] "GET /api/papers?year=wrong HTTP/1.1" 400 -
+ok
+test_unknown_paper_and_cross_origin_are_rejected (test_server.WorkspaceTests.test_unknown_paper_and_cross_origin_are_rejected) ... 127.0.0.1 - - [23/Oct/2026 00:51:00] "POST /api/collections HTTP/1.1" 201 -
+127.0.0.1 - - [23/Oct/2026 00:51:00] "POST /api/collection-items HTTP/1.1" 400 -
+127.0.0.1 - - [23/Oct/2026 00:51:00] "POST /api/collections HTTP/1.1" 403 -
+ok
+test_citation_zero_is_observed_but_missing_negative_and_boolean_are_not (test_source_probe.SourceProbeTests.test_citation_zero_is_observed_but_missing_negative_and_boolean_are_not) ... ok
+test_gzip_xml_prefix_is_bounded_and_not_full_archive_validation (test_source_probe.SourceProbeTests.test_gzip_xml_prefix_is_bounded_and_not_full_archive_validation) ... ok
+test_html_is_not_json_data_even_with_misleading_content_type (test_source_probe.SourceProbeTests.test_html_is_not_json_data_even_with_misleading_content_type) ... ok
+test_manifest_formats_are_explicit_and_unknown_schema_is_not_empty_success (test_source_probe.SourceProbeTests.test_manifest_formats_are_explicit_and_unknown_schema_is_not_empty_success) ... ok
+test_oai_protocol_error_is_not_a_successful_record (test_source_probe.SourceProbeTests.test_oai_protocol_error_is_not_a_successful_record) ... ok
+
+----------------------------------------------------------------------
+Ran 56 tests in 22.955s
+
+OK

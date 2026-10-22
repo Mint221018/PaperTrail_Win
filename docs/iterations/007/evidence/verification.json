@@ -1,0 +1,48 @@
+{
+  "checked_at": "2026-10-22T17:29:56.684057+00:00",
+  "setting": {
+    "hint": "••••txJe",
+    "verification": "valid",
+    "verified_at": 1792690059.725918,
+    "checked_at": 1792690059.725918
+  },
+  "budgets": [
+    {
+      "access": "无Key",
+      "remaining": 0.0,
+      "reset_at": 1792713599.394569,
+      "observed": 1792687037.394569,
+      "http_status": null,
+      "requests": 10
+    },
+    {
+      "access": "Key预算",
+      "remaining": 10000.0,
+      "reset_at": 1792713600.725296,
+      "observed": 1792690059.725296,
+      "http_status": 200,
+      "requests": 3
+    }
+  ],
+  "jobs": [
+    {
+      "id": 1,
+      "state": "complete",
+      "pages": 9,
+      "fetched": 848,
+      "published": 748
+    },
+    {
+      "id": 2,
+      "state": "paused",
+      "pages": 0,
+      "fetched": 0,
+      "published": 0
+    }
+  ],
+  "paper_count": 1048,
+  "master_file_permission": "0o600",
+  "live_validation": "网页保存并验证成功；重启后配置保留，再次验证成功",
+  "external_calls": "本轮3次/rate-limit请求；未读取论文页，原匿名请求计数10保持不变",
+  "body_handling": "来源额度JSON正文回显api_key，只允许额度字段进入结果，不存储原响应"
+}

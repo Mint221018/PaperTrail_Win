@@ -31,7 +31,7 @@ main{max-width:1320px;margin:auto;padding:34px 38px 20px;min-height:calc(100vh -
 dialog{border:1px solid var(--line);border-radius:12px;width:min(600px,calc(100vw - 32px));max-height:85vh;color:var(--ink);padding:25px;box-shadow:0 20px 60px #173f3829}dialog::backdrop{background:#152b3060}.dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:20px}.dialog-heading h2{margin:0}.form-stack{display:grid;gap:16px}.form-stack label{display:grid;gap:6px;font-size:13px}.form-stack label input,.form-stack textarea{width:100%}.dialog-actions{display:flex;justify-content:end;gap:10px}.toast{position:fixed;bottom:25px;right:25px;max-width:460px;background:#254f43;color:white;padding:13px 20px;border-radius:8px;box-shadow:0 6px 20px #1a35242b;z-index:100;font-size:14px}.toast.error{background:#934f3c}[hidden]{display:none!important}.skip-link{position:fixed;top:-60px;left:10px;z-index:200;background:white;padding:8px}.skip-link:focus{top:10px}.help-list li{margin:10px 0}.demo-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 @media(min-width:1450px){.hero .hero-art{right:65px}}
 @media(max-width:1100px){.sidebar{width:205px;padding:25px 15px}.shell{margin-left:205px}main{padding:26px}.topbar{padding:0 26px}.hero-art{display:none}.grid3{grid-template-columns:1fr}.results-layout,.graph-layout{grid-template-columns:1fr}.sticky{position:static}.grid2{grid-template-columns:1fr}}
-@media(max-width:800px){.sidebar{position:static;width:auto;padding:17px}.brand{font-size:21px}.brand small{display:inline;margin-left:12px}.brand-mark{height:35px;width:33px}.nav-caption,.sidebar-bottom{display:none}.sidebar nav{display:flex;flex-wrap:wrap;gap:2px;margin-top:16px}.sidebar nav a{font-size:12px;padding:8px;gap:5px;margin:0}.sidebar nav a>span:first-child{font-size:17px}.nav-badge{display:none}.shell{margin:0}.topbar{height:55px;padding:0 18px}.avatar{display:none}main{padding:22px 16px}.hero{padding:22px}.hero h1{font-size:26px}.hero form{flex-wrap:wrap}.hero button{width:100%}.hero input{min-width:100%}.page-heading{flex-direction:column}.page-heading h1{font-size:24px}.steps{flex-direction:column}.grid2{gap:15px}.panel,.card{padding:18px}.filterbar label{width:100%}.filterbar button{width:100%}.paper-list{padding:0 16px}.section-heading{align-items:start;flex-direction:column;gap:7px}footer{padding:20px 16px}footer span{display:none}.toast{left:16px;right:16px;bottom:16px}.tabs{gap:16px}.collection-meta{gap:10px}.stats{gap:20px}}
+@media(max-width:800px){.sidebar{position:static;width:auto;padding:17px}.brand{font-size:21px}.brand small{display:inline;margin-left:12px}.brand-mark{height:35px;width:33px}.nav-caption,.sidebar-bottom{display:none}.sidebar nav{display:flex;flex-wrap:wrap;gap:2px;margin-top:16px}.sidebar nav a{font-size:12px;padding:8px;gap:5px;margin:0}.sidebar nav a>span:first-child{font-size:17px}.nav-badge{display:none}.shell{margin:0}.topbar{height:55px;padding:0 18px}.topbar>div{gap:10px}.topbar .pill{display:none}main{padding:22px 16px}.hero{padding:22px}.hero h1{font-size:26px}.hero form{flex-wrap:wrap}.hero button{width:100%}.hero input{min-width:100%}.page-heading{flex-direction:column}.page-heading h1{font-size:24px}.steps{flex-direction:column}.grid2{gap:15px}.panel,.card{padding:18px}.filterbar label{width:100%}.filterbar button{width:100%}.paper-list{padding:0 16px}.section-heading{align-items:start;flex-direction:column;gap:7px}footer{padding:20px 16px}footer span{display:none}.toast{left:16px;right:16px;bottom:16px}.tabs{gap:16px}.collection-meta{gap:10px}.stats{gap:20px}}
 
 /* 探索卡片先给判断依据和系统集合入口；滚动列表避免挤占弹窗操作区。 */
 .topic-evidence{display:grid;gap:5px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-bottom:12px}
@@ -54,3 +54,17 @@ dialog{border:1px solid var(--line);border-radius:12px;width:min(600px,calc(100v
 .reference-title {display:block; overflow-wrap:anywhere;}
 .reference-meta {margin:5px 0 0;}
 .reading-note {background:var(--paper); padding:14px; border-radius:8px;}
+
+/* 管理页沿用科研工作台的字号与卡片；表单和状态信息按职责分组。 */
+.account-form {max-width:540px;margin:auto}.metric {font-size:28px;color:var(--teal)}
+.source-facts {display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.source-facts dt {font-size:13px;color:#657572}.source-facts dd {margin:5px 0;font-size:18px}
+[hidden] {display:none!important}
+
+/* 账号入口始终在顶栏右侧，窄屏也保留圆形头像与登录状态。 */
+.account-entry{display:flex;align-items:center;gap:9px;min-height:44px;padding:3px 7px;border-radius:24px;color:var(--ink);white-space:nowrap;max-width:min(260px,50vw)}
+.account-entry:hover{background:#eef1e8}.account-entry:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.account-entry .avatar{width:36px;height:36px;flex-shrink:0}.avatar svg{width:24px;height:24px}
+#account-label{overflow:hidden;text-overflow:ellipsis;max-width:180px}
+
+.key-settings label{display:grid;gap:8px}.key-settings input{width:100%;max-width:540px}
