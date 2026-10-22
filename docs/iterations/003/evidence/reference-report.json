@@ -1,0 +1,10 @@
+{
+  "reference_edges": 11304,
+  "internal_edges": 13,
+  "meaning": "source引用target；外部目标仅保留OpenAlex标识；被引次数不是反向引用者清单",
+  "fulltext_documents": 298,
+  "fulltext_characters": 19373566,
+  "fulltext_output": "hdfs://localhost:9000/user/tonylizt/papertrail/pilot/20261022-4a4cb97b12/processed/fulltexts-v2",
+  "reference_output": "hdfs://localhost:9000/user/tonylizt/papertrail/pilot/20261022-4a4cb97b12/processed/reference_edges-v2",
+  "revision": 2
+}

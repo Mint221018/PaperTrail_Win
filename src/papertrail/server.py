@@ -8,9 +8,11 @@ from urllib.parse import parse_qs, urlsplit
 
 from .store import connect
 from .search import PaperSearchService
+from .details import paper_details, paper_references
+from .local_documents import registered_pdf, byte_range
 
 
-def make_handler(database_path, catalog_path=None):
+def make_handler(database_path, catalog_path=None, document_root=None):
     search_service = PaperSearchService(catalog_path)
     class Handler(BaseHTTPRequestHandler):
         def reply(self, status, value):
@@ -31,7 +33,7 @@ def make_handler(database_path, catalog_path=None):
                 "/prototype": ("index.html", "text/html; charset=utf-8"),
                 "/legacy": ("legacy.html", "text/html; charset=utf-8"),
                 **{"/static/" + name: (name, "text/javascript; charset=utf-8") for name in
-                   ("app.js", "api.js", "ui.js", "prototype-model.js", "prototype-storage.js", "bibliography-export.js", "search-presentation.js")},
+                   ("app.js", "api.js", "ui.js", "prototype-model.js", "prototype-storage.js", "bibliography-export.js", "search-presentation.js", "paper-detail.js")},
                 "/static/theme.css": ("theme.css", "text/css; charset=utf-8"),
             }
             if route.path in assets:
@@ -47,9 +49,55 @@ def make_handler(database_path, catalog_path=None):
                 return
             try:
                 with connect(database_path) as database:
+                    if route.path == "/api/paper-file":
+                        paper_id = query.get("id", [""])[0]
+                        kind = query.get("kind", ["arxiv"])[0]
+                        file = registered_pdf(database, paper_id, kind, root=document_root)
+                        if file is None:
+                            return self.reply(404, {"error": "本地PDF不存在、未就绪或校验失败"})
+                        path, digest = file
+                        size = path.stat().st_size
+                        try:
+                            start, end = byte_range(self.headers.get("Range"), size)
+                        except ValueError:
+                            self.send_response(416)
+                            self.send_header("Content-Range", "bytes */" + str(size))
+                            self.send_header("Content-Length", "0")
+                            self.end_headers()
+                            return
+                        self.send_response(206 if self.headers.get("Range") else 200)
+                        self.send_header("Content-Type", "application/pdf")
+                        self.send_header("Content-Disposition", 'inline; filename="paper-' + paper_id[:12] + '-' + kind + '.pdf"')
+                        self.send_header("Content-Length", str(end - start + 1))
+                        self.send_header("Accept-Ranges", "bytes")
+                        self.send_header("ETag", '"' + digest + '"')
+                        self.send_header("Cache-Control", "private, no-cache")
+                        self.send_header("X-Content-Type-Options", "nosniff")
+                        self.send_header("X-Frame-Options", "SAMEORIGIN")
+                        if self.headers.get("Range"):
+                            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+                        self.end_headers()
+                        try:
+                            with path.open("rb") as stream:
+                                stream.seek(start)
+                                remaining = end - start + 1
+                                while remaining:
+                                    block = stream.read(min(1024 * 1024, remaining))
+                                    if not block:
+                                        break
+                                    self.wfile.write(block)
+                                    remaining -= len(block)
+                        except (BrokenPipeError, ConnectionResetError):
+                            pass  # PDF阅读器可能取消旧的范围请求，取消不影响源文件。
+                        return
+                    if route.path == "/api/paper-references":
+                        return self.reply(200, paper_references(database, query.get("id", [""])[0], query.get("offset", ["0"])[0], query.get("limit", ["20"])[0]))
                     if route.path == "/api/papers":
                         filters = {key: values[0] for key, values in query.items()}
                         return self.reply(200, search_service.search(database, filters))
+                    if route.path == "/api/paper-details":
+                        result = paper_details(database, query.get("id", [""])[0], document_root)
+                        return self.reply(200, result) if result else self.reply(404, {"error": "论文不存在"})
                     if route.path == "/api/trends":
                         row = database.execute("SELECT value FROM metadata WHERE key='report'").fetchone()
                         return self.reply(200, json.loads(row[0]) if row else {"trends": []})

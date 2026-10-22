@@ -45,11 +45,15 @@ class PaperSearchService:
 
     def enrich_paper(self, paper):
         """给记录附加展示信号；未知引用量保持null，未分析不等于不热门。"""
+        count=paper.get("cited_by_count")
+        observed=paper.get("citation_observed_at")
+        citation = {"state": "observed" if type(count) is int and observed else "not_available",
+                    "count": count if type(count) is int and observed else None, "observed_at": observed,
+                    "reason": ("OpenAlex引用观测，时间：" + observed + "；尚未计算同领域高引用排名。") if type(count) is int and observed else "当前查询投影尚未发布引用统计；不是零引用，也不能判断是否高引用。"}
         return {**paper, "signals": {
             "ccf": self.ccf(paper.get("venue")),
             "hot": {"state": "not_evaluated", "reason": "尚未发布按领域和时间窗口计算的论文热度结果。"},
-            "citation": {"state": "not_available", "count": None, "observed_at": None,
-                         "reason": "当前查询投影尚未发布引用统计；不是零引用，也不能判断是否高引用。"},
+            "citation": citation,
         }}
 
     def facets(self, database):

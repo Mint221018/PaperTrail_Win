@@ -46,3 +46,11 @@ dialog{border:1px solid var(--line);border-radius:12px;width:min(600px,calc(100v
 .paper-badges{margin:9px 0 10px}.pill.category{background:#e9eff3;color:#47677c}.pill.hot{background:#f9e9df;color:#a04e2d}
 .pill.citation{background:#ede9f5;color:#6e568e}.pill.ccf{background:#e7eee1;color:#526d3d}.paper-links{flex-wrap:wrap}
 @media(max-width:800px){.search-filter-grid{grid-template-columns:1fr}.search-query{flex-direction:column;align-items:stretch}.search-query label{width:100%}}
+
+/* 论文阅读入口与书目逐条排版，避免长标题和链接挤在同一行。 */
+.paper-reading-actions {display:flex; flex-wrap:wrap; gap:12px 22px; margin:14px 0;}
+.reference-list {padding-left:25px;}
+.reference-list li {margin:0 0 18px; padding-left:5px; line-height:1.65;}
+.reference-title {display:block; overflow-wrap:anywhere;}
+.reference-meta {margin:5px 0 0;}
+.reading-note {background:var(--paper); padding:14px; border-radius:8px;}

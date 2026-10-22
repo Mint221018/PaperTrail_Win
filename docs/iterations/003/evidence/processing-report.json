@@ -1,0 +1,64 @@
+{
+  "input_records": 300,
+  "accepted_records": 300,
+  "rejected_records": 0,
+  "papers": 300,
+  "linked": 0,
+  "with_abstract": 300,
+  "with_citations": 300,
+  "current_year_date_pending": 0,
+  "year_counts": [
+    {
+      "year": 2020,
+      "count": 61
+    },
+    {
+      "year": 2021,
+      "count": 51
+    },
+    {
+      "year": 2022,
+      "count": 50
+    },
+    {
+      "year": 2023,
+      "count": 37
+    },
+    {
+      "year": 2024,
+      "count": 44
+    },
+    {
+      "year": 2025,
+      "count": 48
+    },
+    {
+      "year": 2026,
+      "count": 9
+    }
+  ],
+  "rank_counts": [
+    {
+      "ccf_rank": "B",
+      "count": 17
+    },
+    {
+      "ccf_rank": "C",
+      "count": 14
+    },
+    {
+      "ccf_rank": "A",
+      "count": 18
+    },
+    {
+      "ccf_rank": null,
+      "count": 251
+    }
+  ],
+  "cutoff": "2026-10-22",
+  "elapsed_seconds": 10.29,
+  "spark_version": "3.5.8",
+  "master": "local[4]",
+  "output": "hdfs://localhost:9000/user/tonylizt/papertrail/pilot/20261022-4a4cb97b12/processed",
+  "scope": "计算机六方向300篇完整链路验证样本"
+}

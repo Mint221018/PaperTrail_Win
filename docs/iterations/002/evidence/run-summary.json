@@ -1,0 +1,86 @@
+{
+  "finished_at": "2026-10-22T11:18:19.136782+00:00",
+  "snapshot": "data/raw/dblp/5573b6759af3eeaa",
+  "batch": "data/derived/dblp/de827a709ad99774",
+  "enrichment": {
+    "status": "complete",
+    "sample_rule": "每年DOI字典序前N，链路验证用途",
+    "per_year": 5,
+    "attempted": 35,
+    "matched": 35,
+    "not_found": 0,
+    "failed": 0,
+    "cache_hits": 0
+  },
+  "processing": {
+    "input_records": 338274,
+    "accepted_records": 338269,
+    "rejected_records": 5,
+    "papers": 338239,
+    "linked": 30,
+    "with_abstract": 10,
+    "with_citations": 30,
+    "current_year_date_pending": 48478,
+    "year_counts": [
+      {
+        "year": 2020,
+        "count": 34605
+      },
+      {
+        "year": 2021,
+        "count": 36064
+      },
+      {
+        "year": 2022,
+        "count": 42013
+      },
+      {
+        "year": 2023,
+        "count": 47797
+      },
+      {
+        "year": 2024,
+        "count": 60518
+      },
+      {
+        "year": 2025,
+        "count": 68759
+      },
+      {
+        "year": 2026,
+        "count": 48483
+      }
+    ],
+    "rank_counts": [
+      {
+        "ccf_rank": "B",
+        "count": 81154
+      },
+      {
+        "ccf_rank": "C",
+        "count": 136491
+      },
+      {
+        "ccf_rank": "A",
+        "count": 120594
+      }
+    ],
+    "cutoff": "2026-10-22",
+    "elapsed_seconds": 18.159,
+    "spark_version": "3.5.8",
+    "master": "local[4]",
+    "output": "hdfs://localhost:9000/user/tonylizt/papertrail/iteration002/processed/de827a709ad99774/run01",
+    "scope": "人工智能场所目录候选；补全为分年有限样本，不代表全量主题或热度分析"
+  },
+  "database": "data/app/iteration002-run01.db",
+  "published_records": 338239,
+  "api": {
+    "status": "passed",
+    "total": 338239,
+    "page_size": 10,
+    "topic_categories": 22,
+    "citation_record_available": true,
+    "ccf_badge_available": true
+  },
+  "hdfs_root": "hdfs://localhost:9000/user/tonylizt/papertrail/iteration002/"
+}

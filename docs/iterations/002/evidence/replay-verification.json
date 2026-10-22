@@ -1,0 +1,7 @@
+{
+  "status": "passed",
+  "cache_hits": 35,
+  "doi_records_sha256_unchanged": true,
+  "existing_hdfs_batches_verified": 2,
+  "extract_reused": true
+}

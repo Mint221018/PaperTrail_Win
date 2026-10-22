@@ -1,0 +1,19 @@
+{
+  "batch_id": "5573b6759af3eeaa",
+  "source": "dblp",
+  "identity": {
+    "url": "https://dblp.org/xml/dblp.xml.gz",
+    "bytes": 1114260058,
+    "etag": "\"426a425a-65e627afbb965\"",
+    "last_modified": "Wed, 21 Oct 2026 23:55:23 GMT"
+  },
+  "expected_md5": "0aeef23e8cf872c21ebc64184bc353b1",
+  "started_at": "2026-10-22T10:03:39.176893+00:00",
+  "status": "complete",
+  "download_seconds": 331.147,
+  "md5": "0aeef23e8cf872c21ebc64184bc353b1",
+  "sha256": "948b11317d33a45b2d169d0f606d92dc319f6f9f8d0cc9253ec08d07364a32df",
+  "dtd_sha256": "2d864498f9eef9298662df11e3874171ff24cd4a21ab5974f1369c90acdb1ef6",
+  "finished_at": "2026-10-22T11:15:43.382274+00:00",
+  "xml_validation": "pending"
+}

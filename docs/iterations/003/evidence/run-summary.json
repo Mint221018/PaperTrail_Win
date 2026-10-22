@@ -1,0 +1,164 @@
+{
+  "status": "complete",
+  "batch_id": "20261022-4a4cb97b12",
+  "database": "data/app/pilot.db",
+  "hdfs_root": "hdfs://localhost:9000/user/tonylizt/papertrail/pilot/20261022-4a4cb97b12",
+  "report": {
+    "batch_id": "20261022-4a4cb97b12",
+    "cutoff": "2026-10-22",
+    "configuration": {
+      "version": "cs-full-chain-v1",
+      "start_date": "2020-01-01",
+      "per_group": 50,
+      "seed": 20261022,
+      "groups": [
+        {
+          "id": 1702,
+          "name": "人工智能"
+        },
+        {
+          "id": 1703,
+          "name": "计算理论"
+        },
+        {
+          "id": 1705,
+          "name": "计算机网络"
+        },
+        {
+          "id": 1708,
+          "name": "硬件体系结构"
+        },
+        {
+          "id": 1709,
+          "name": "人机交互"
+        },
+        {
+          "id": 1712,
+          "name": "软件"
+        }
+      ]
+    },
+    "processing": {
+      "input_records": 300,
+      "accepted_records": 300,
+      "rejected_records": 0,
+      "papers": 300,
+      "linked": 0,
+      "with_abstract": 300,
+      "with_citations": 300,
+      "current_year_date_pending": 0,
+      "year_counts": [
+        {
+          "year": 2020,
+          "count": 61
+        },
+        {
+          "year": 2021,
+          "count": 51
+        },
+        {
+          "year": 2022,
+          "count": 50
+        },
+        {
+          "year": 2023,
+          "count": 37
+        },
+        {
+          "year": 2024,
+          "count": 44
+        },
+        {
+          "year": 2025,
+          "count": 48
+        },
+        {
+          "year": 2026,
+          "count": 9
+        }
+      ],
+      "rank_counts": [
+        {
+          "ccf_rank": "B",
+          "count": 17
+        },
+        {
+          "ccf_rank": "C",
+          "count": 14
+        },
+        {
+          "ccf_rank": "A",
+          "count": 18
+        },
+        {
+          "ccf_rank": null,
+          "count": 251
+        }
+      ],
+      "cutoff": "2026-10-22",
+      "elapsed_seconds": 10.29,
+      "spark_version": "3.5.8",
+      "master": "local[4]",
+      "output": "hdfs://localhost:9000/user/tonylizt/papertrail/pilot/20261022-4a4cb97b12/processed",
+      "scope": "计算机六方向300篇完整链路验证样本"
+    },
+    "references": {
+      "reference_edges": 11304,
+      "internal_edges": 13,
+      "meaning": "source引用target；外部目标仅保留OpenAlex标识；被引次数不是反向引用者清单",
+      "fulltext_documents": 298,
+      "fulltext_characters": 19373566,
+      "fulltext_output": "hdfs://localhost:9000/user/tonylizt/papertrail/pilot/20261022-4a4cb97b12/processed/fulltexts-v2",
+      "reference_output": "hdfs://localhost:9000/user/tonylizt/papertrail/pilot/20261022-4a4cb97b12/processed/reference_edges-v2",
+      "revision": 2
+    },
+    "with_abstract": 300,
+    "with_citation_count": 300,
+    "with_references": 300,
+    "fulltext_complete": 298,
+    "fulltext_failed": [],
+    "fulltext_unavailable": [
+      {
+        "source_record_id": "https://openalex.org/W3044848019",
+        "title": "Symmetries: From Proofs To Algorithms And Back",
+        "group": "计算理论",
+        "arxiv_id": "2007.13694",
+        "location_version": "submittedVersion",
+        "license": null,
+        "landing_url": "https://arxiv.org/abs/2007.13694",
+        "pdf_url": "https://arxiv.org/pdf/2007.13694",
+        "version": null,
+        "observed_at": "2026-10-22T12:06:54.624359+00:00",
+        "batch_directory": "/Users/tonylizt/Projects/PaperTrail/data/pilot/20261022-4a4cb97b12/fulltext",
+        "status": "unavailable",
+        "reason": "http_404"
+      },
+      {
+        "source_record_id": "https://openalex.org/W3151009766",
+        "title": "SMET: Scenario-based Metamorphic Testing for Autonomous Driving Models",
+        "group": "软件",
+        "arxiv_id": "2104.01093",
+        "location_version": "submittedVersion",
+        "license": null,
+        "landing_url": "https://arxiv.org/abs/2104.01093",
+        "pdf_url": "https://arxiv.org/pdf/2104.01093",
+        "version": null,
+        "observed_at": "2026-10-22T12:19:43.059186+00:00",
+        "batch_directory": "/Users/tonylizt/Projects/PaperTrail/data/pilot/20261022-4a4cb97b12/fulltext",
+        "status": "unavailable",
+        "reason": "http_404"
+      }
+    ],
+    "version_resolved": 263
+  },
+  "api": {
+    "status": "passed",
+    "total_database_papers": 300,
+    "sample_reference_edges": 59,
+    "abstract_verified": true,
+    "citations_verified": true,
+    "fulltext_status_verified": true
+  },
+  "finished_at": "2026-10-22T12:26:13.797257+00:00",
+  "correction": "Spark读取参数更正为每文件一条记录；初始报告保留供审查"
+}

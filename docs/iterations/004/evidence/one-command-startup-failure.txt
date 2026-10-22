@@ -1,0 +1,153 @@
+日志：/Users/tonylizt/Projects/PaperTrail/logs/pipeline/20261022-220956-4869.txt
+bibliography 100/10559
+bibliography 200/10559
+bibliography 300/10559
+bibliography 400/10559
+bibliography 500/10559
+bibliography 600/10559
+bibliography 700/10559
+bibliography 800/10559
+bibliography 900/10559
+bibliography 1000/10559
+bibliography 1100/10559
+bibliography 1200/10559
+bibliography 1300/10559
+bibliography 1400/10559
+bibliography 1500/10559
+bibliography 1600/10559
+bibliography 1700/10559
+bibliography 1800/10559
+bibliography 1900/10559
+bibliography 2000/10559
+bibliography 2100/10559
+bibliography 2200/10559
+bibliography 2300/10559
+bibliography 2400/10559
+bibliography 2500/10559
+bibliography 2600/10559
+bibliography 2700/10559
+bibliography 2800/10559
+bibliography 2900/10559
+bibliography 3000/10559
+bibliography 3100/10559
+bibliography 3200/10559
+bibliography 3300/10559
+bibliography 3400/10559
+bibliography 3500/10559
+bibliography 3600/10559
+bibliography 3700/10559
+bibliography 3800/10559
+bibliography 3900/10559
+bibliography 4000/10559
+bibliography 4100/10559
+bibliography 4200/10559
+bibliography 4300/10559
+bibliography 4400/10559
+bibliography 4500/10559
+bibliography 4600/10559
+bibliography 4700/10559
+bibliography 4800/10559
+bibliography 4900/10559
+bibliography 5000/10559
+bibliography 5100/10559
+bibliography 5200/10559
+bibliography 5300/10559
+bibliography 5400/10559
+bibliography 5500/10559
+bibliography 5600/10559
+bibliography 5700/10559
+bibliography 5800/10559
+bibliography 5900/10559
+bibliography 6000/10559
+bibliography 6100/10559
+bibliography 6200/10559
+bibliography 6300/10559
+bibliography 6400/10559
+bibliography 6500/10559
+bibliography 6600/10559
+bibliography 6700/10559
+bibliography 6800/10559
+bibliography 6900/10559
+bibliography 7000/10559
+bibliography 7100/10559
+bibliography 7200/10559
+bibliography 7300/10559
+bibliography 7400/10559
+bibliography 7500/10559
+bibliography 7600/10559
+bibliography 7700/10559
+bibliography 7800/10559
+bibliography 7900/10559
+bibliography 8000/10559
+bibliography 8100/10559
+bibliography 8200/10559
+bibliography 8300/10559
+bibliography 8400/10559
+bibliography 8500/10559
+bibliography 8600/10559
+bibliography 8700/10559
+bibliography 8800/10559
+bibliography 8900/10559
+bibliography 9000/10559
+bibliography 9100/10559
+bibliography 9200/10559
+bibliography 9300/10559
+bibliography 9400/10559
+bibliography 9500/10559
+bibliography 9600/10559
+bibliography 9700/10559
+bibliography 9800/10559
+bibliography 9900/10559
+bibliography 10000/10559
+bibliography 10100/10559
+bibliography 10200/10559
+bibliography 10300/10559
+bibliography 10400/10559
+bibliography 10500/10559
+bibliography 10559/10559
+registry: 50 / 661
+registry: 100 / 661
+registry: 150 / 661
+registry: 200 / 661
+registry: 250 / 661
+registry: 300 / 661
+registry: 350 / 661
+registry: 400 / 661
+registry: 450 / 661
+registry: 500 / 661
+registry: 550 / 661
+registry: 600 / 661
+registry: 650 / 661
+registry: 661 / 661
+Starting namenodes on [localhost]
+Starting datanodes
+Starting secondary namenodes [localhost]
+2026-10-22 22:10:05,704 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-22 22:10:05,995 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-22 22:10:06,578 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-22 22:10:07,084 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-22 22:10:07,596 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-22 22:10:08,102 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+put: Cannot create directory /user/tonylizt/papertrail/library/05cd752e2032a64650d2.uploading. Name node is in safe mode.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/ingest/pilot.py", line 229, in <module>
+    result = run(args.config, args.cutoff, args.refresh)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/ingest/pilot.py", line 141, in run
+    library = enrich_library(old["database"], run_path / "metadata")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/ingest/library.py", line 89, in run
+    report["hdfs_archive"] = archive_library(database_path)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/ingest/library.py", line 75, in archive_library
+    upload(directory, destination)
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/ingest/workflow.py", line 64, in upload
+    run("-put",str(directory),staging,check=True)
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/ingest/workflow.py", line 40, in <lambda>
+    run=lambda *args,**kwargs: subprocess.run([hdfs,"dfs",*args],**kwargs)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/Users/tonylizt/opt/hadoop/bin/hdfs', 'dfs', '-put', 'data/enrichment/archives/05cd752e2032a64650d2', 'hdfs://localhost:9000/user/tonylizt/papertrail/library/05cd752e2032a64650d2.uploading']' returned non-zero exit status 1.

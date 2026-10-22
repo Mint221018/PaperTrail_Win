@@ -1,0 +1,7 @@
+{
+  "status": "passed",
+  "local_partial_files": 0,
+  "hdfs_uploading_directories": 0,
+  "test_fixtures": "TemporaryDirectory自动清理",
+  "retained": "原始文件、有效响应缓存、正式批次和独立查询库，用于复现"
+}

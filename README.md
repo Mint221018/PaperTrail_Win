@@ -2,27 +2,41 @@
 
 面向科研选题前的论文探索，以及选题后的论文整理、研究脉络分析和持续追踪。
 
-当前状态：第001轮进行中。首个可运行增量已完成：公开机器学习样本采集、HDFS存储、PySpark清洗及年度统计、本地论文检索、论文集保存。尚未实现前沿推荐、多用户认证、论文内容版本和集合历史。
+当前状态：已形成交互原型，第002轮完成338,239篇人工智能CCF场所目录候选的批量处理；这些记录不都具备摘要和全文。第003轮完成六方向300篇完整数据链路验证。300篇均有摘要与引用信息，298篇已取得公开原文并提取文本，2篇来源不可用。HDFS与PySpark处理及查询发布已验证，提供一键更新命令。第004轮增加本地PDF阅读、正式发表入口及完整可读参考文献，自动取得29篇来源标注的公开正式版。自动热点推荐、完整论文版本管理与集合历史仍待实现。
 
 ## 快速启动
 
-现有环境已安装项目独立Python3.12环境与PySpark3.5.8，复用Hadoop的Java11：
+查看最新300篇样本、本地PDF和参考文献：
 
 ```bash
 cd /Users/tonylizt/Projects/PaperTrail
-bash scripts/dev.sh serve
+bash scripts/dev.sh serve --database data/app/pilot.db --port 8768
 ```
 
-浏览器打开http://127.0.0.1:8765。若已有服务正在运行，直接访问即可。
-完整的采集、HDFS、处理、发布及测试步骤见[第001轮运行指南](docs/iterations/001/运行指南.md)。
+浏览器打开http://127.0.0.1:8768。该命令只启动查询，不采集数据。不指定数据库时使用较早的原型库`data/app/papertrail.db`。
+
+运行六方向300篇采集与更新：
+
+```bash
+bash /Users/tonylizt/Projects/PaperTrail/scripts/run-pipeline.sh
+```
+
+只补全已有库的正式版与参考文献：
+
+```bash
+bash /Users/tonylizt/Projects/PaperTrail/scripts/enrich-library.sh
+```
+
+环境使用项目Python3.12、PySpark3.5.8、已有Hadoop与Java11。完整参数、周期调用边界、其他数据入口和额度说明见[数据源与采集运行说明](docs/research/计算机论文数据源评估与接入方案.md)。周期任务模板尚未安装。
 
 ## 文档入口
 
 - [文档索引](docs/README.md)
-- [当前需求分析V0.3](docs/requirements/需求分析说明书.md)
-- [最新决策及需求调整](docs/requirements/最新决策与待同步项.md)
-- [第一次迭代](docs/iterations/001/README.md)
-- [验证与复盘](docs/iterations/001/验证与复盘.md)
+- [当前需求分析V0.3](docs/requirements/需求分析说明书.md)与[最新决策](docs/requirements/最新决策与待同步项.md)
+- [第002轮：DBLP目录与跨源处理](docs/iterations/002/数据流程验证记录.md)
+- [第003轮：300篇完整链路](docs/iterations/003/README.md)
+- [第004轮：本地阅读、正式版与完整参考文献](docs/iterations/004/README.md)
+- [基础环境与分步运行指南](docs/iterations/001/运行指南.md)
 
 ## 技术与目录
 
@@ -35,11 +49,7 @@ Python标准库HTTP服务与SQLite提供单用户本地查询原型，后续再�
 - tests/：采集、数据质量和HTTP功能验证。
 - data/：本地数据及运行产物，默认不提交Git。
 
-当前100条样本按相关性截取，只验证数据链路；年度分布不能代表全领域热点。
+历史100条样本按相关性截取，当前300篇用于六方向数据链路验证；这些样本的年度分布不能代表全领域热点。两套查询库尚未统一，每日采样也不等于完整增量同步。
 完整数据、论文全文、处理输出及密钥不提交Git。协作约定见[AGENTS.md](AGENTS.md)。
 
-新增年度采样增量：已按2020—2026年采集350条来源记录并用Spark完成规则校验，去重后252篇。见[年度数据质量报告](docs/iterations/001/年度数据质量报告.md)。
-
-已增加官方CCF场所映射与Agent相关性初查；算法实现和评价范围见[算法方案](docs/iterations/001/算法方案与评价计划.md)。
-
-核心交互原型已可体验：运行bash scripts/dev.sh serve --port 8766后访问http://127.0.0.1:8766/#explore。详见[原型走查与真实/演示边界](docs/iterations/001/核心交互原型与走查.md)。
+早期年度采样、CCF映射、算法计划和交互原型资料保留在[第001轮](docs/iterations/001/README.md)，其历史数量与状态不作为当前汇总。

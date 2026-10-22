@@ -1,0 +1,23 @@
+日志：/Users/tonylizt/Projects/PaperTrail/logs/pipeline/20261022-201415-27750.txt
+Traceback (most recent call last):
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/ingest/pilot.py", line 34, in exclusive_run
+    fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+BlockingIOError: [Errno 35] Resource temporarily unavailable
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/ingest/pilot.py", line 219, in <module>
+    result = run(args.config, args.cutoff, args.refresh)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/ingest/pilot.py", line 132, in run
+    with exclusive_run("data/pilot/.run.lock"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/ingest/pilot.py", line 36, in exclusive_run
+    raise RuntimeError("已有数据任务运行，本次不重复启动") from error
+RuntimeError: 已有数据任务运行，本次不重复启动

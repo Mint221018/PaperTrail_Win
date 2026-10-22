@@ -1,0 +1,37 @@
+[
+  {
+    "source": "openalex",
+    "source_record_id": "https://openalex.org/W2995844073",
+    "doi": "https://doi.org/10.1002/int.22136",
+    "year": 2019,
+    "publication_date": "2019-12-12"
+  },
+  {
+    "source": "openalex",
+    "source_record_id": "https://openalex.org/W2985052366",
+    "doi": "https://doi.org/10.1002/int.22196",
+    "year": 2019,
+    "publication_date": "2019-10-30"
+  },
+  {
+    "source": "openalex",
+    "source_record_id": "https://openalex.org/W2982048083",
+    "doi": "https://doi.org/10.1002/int.22197",
+    "year": 2019,
+    "publication_date": "2019-10-24"
+  },
+  {
+    "source": "openalex",
+    "source_record_id": "https://openalex.org/W2980605159",
+    "doi": "https://doi.org/10.1002/int.22198",
+    "year": 2019,
+    "publication_date": "2019-10-16"
+  },
+  {
+    "source": "openalex",
+    "source_record_id": "https://openalex.org/W2980721748",
+    "doi": "https://doi.org/10.1002/int.22200",
+    "year": 2019,
+    "publication_date": "2019-10-17"
+  }
+]

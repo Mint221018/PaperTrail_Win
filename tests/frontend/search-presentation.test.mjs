@@ -19,6 +19,6 @@ test('正向热点和高引用需有批次，CCF明确为场所级，0引用是�
   const badges = paperBadges(paper);
   assert.ok(badges.some(b => b.text === '热点论文'));
   assert.ok(badges.some(b => b.text === '高引用'));
-  assert.ok(badges.some(b => b.text === 'CCF A类场所'));
+  assert.ok(badges.some(b => b.text === 'CCF A类'));
   assert.ok(paperBadges({signals:{citation:{count:0}}}).some(b => b.text === '引用0次'));
 });

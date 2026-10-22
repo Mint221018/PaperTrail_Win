@@ -1,0 +1,26 @@
+{
+  "status": "complete",
+  "publications": {
+    "papers": 300,
+    "published_pages": 231,
+    "other_doi_records": 2,
+    "open_pdf_candidates": 63,
+    "downloaded_published": 29,
+    "needs_review": 0,
+    "unavailable": 34
+  },
+  "references": {
+    "reference_targets": 10559,
+    "resolved_titles": 10327,
+    "pending": 232,
+    "failed_batches": 0
+  },
+  "registry": {
+    "requested_dois": 661,
+    "checked_records": 662,
+    "title_differences_this_run": 0,
+    "recorded_title_differences": 24,
+    "failed_batches": 0
+  },
+  "hdfs_archive": "hdfs://localhost:9000/user/tonylizt/papertrail/library/05cd752e2032a64650d2"
+}

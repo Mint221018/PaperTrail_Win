@@ -1,0 +1,70 @@
+{
+  "status": "complete",
+  "records": 300,
+  "cutoff": "2026-10-22",
+  "groups": [
+    {
+      "id": 1702,
+      "name": "人工智能",
+      "records": 50
+    },
+    {
+      "id": 1703,
+      "name": "计算理论",
+      "records": 50
+    },
+    {
+      "id": 1705,
+      "name": "计算机网络",
+      "records": 50
+    },
+    {
+      "id": 1708,
+      "name": "硬件体系结构",
+      "records": 50
+    },
+    {
+      "id": 1709,
+      "name": "人机交互",
+      "records": 50
+    },
+    {
+      "id": 1712,
+      "name": "软件",
+      "records": 50
+    }
+  ],
+  "configuration": {
+    "version": "cs-full-chain-v1",
+    "start_date": "2020-01-01",
+    "per_group": 50,
+    "seed": 20261022,
+    "groups": [
+      {
+        "id": 1702,
+        "name": "人工智能"
+      },
+      {
+        "id": 1703,
+        "name": "计算理论"
+      },
+      {
+        "id": 1705,
+        "name": "计算机网络"
+      },
+      {
+        "id": 1708,
+        "name": "硬件体系结构"
+      },
+      {
+        "id": 1709,
+        "name": "人机交互"
+      },
+      {
+        "id": 1712,
+        "name": "软件"
+      }
+    ]
+  },
+  "scope": "有摘要、参考文献及arXiv版本的计算机六方向样本；非总体代表性样本"
+}

@@ -1,0 +1,7 @@
+{
+  "status": "passed",
+  "local_partial_files": 0,
+  "hdfs_uploading_directories": 0,
+  "invalid_fulltext_output_removed": true,
+  "retained": "原始响应、有效PDF与文本缓存、正式HDFS批次、查询库和审查证据"
+}

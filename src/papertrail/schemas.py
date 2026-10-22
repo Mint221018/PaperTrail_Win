@@ -17,6 +17,9 @@ def source_schema():
             ("primary_field_id", T.StringType()), ("primary_subfield_id", T.StringType()),
             ("is_retracted", T.BooleanType()), ("sample_year", T.LongType()),
             ("sample_query", T.StringType()), ("scope_version", T.StringType()),
+            ("date_precision", T.StringType()), ("original_venue", T.StringType()),
+            ("catalog_entry_id", T.StringType()), ("ccf_rank", T.StringType()),
+            ("ccf_edition", T.StringType()), ("paper_eligibility", T.StringType()),
             ("_corrupt_record", T.StringType()),
         ]
     ])

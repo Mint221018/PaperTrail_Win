@@ -9,6 +9,8 @@ async function request(path, data) {
 }
 export const api = {
   papers: filters => request('/api/papers?' + new URLSearchParams(filters)),
+  paperReferences: (id, offset = 0, limit = 20) => request('/api/paper-references?' + new URLSearchParams({id, offset, limit})),
+  paperDetails: id => request('/api/paper-details?id=' + encodeURIComponent(id)),
   collections: () => request('/api/collections'),
   createCollection: name => request('/api/collections', {name}),
   collectionItems: id => request('/api/collection-items?id=' + encodeURIComponent(id)),

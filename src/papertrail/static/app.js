@@ -1,3 +1,4 @@
+import {showPaperDialog} from './paper-detail.js';
 /**
  * 原型应用编排层：路由和页面组合。
  * 真实数据通过api模块读写，演示领域操作只通过prototype-model及浏览器仓储。
@@ -69,16 +70,7 @@ function createCollection(topic = null) {
   h('label', {}, '范围条件', scope), h('div', {class: 'dialog-actions'}, submit));
   openDialog('建立你的研究论文集', form);
 }
-function paperDialog(paper) {
-  let authors;
-  try { authors = JSON.parse(paper.authors || '[]').join('、'); } catch { authors = '作者信息待整理'; }
-  openDialog('论文详情', h('div', {},
-    pill('真实采集记录', 'real'), h('h3', {style: 'margin-top:16px'}, paper.title),
-    h('p', {class: 'muted small'}, [paper.year, paper.venue || '场所待补充', authors].filter(Boolean).join(' · ')),
-    h('h3', {}, '摘要'), h('p', {}, paper.abstract || '这条来源没有提供有效摘要。'),
-    notice('当前只有元数据和可获取摘要，尚未下载全文；论文内容版本尚未识别。'),
-    externalLink('查看来源记录', paper.source_record_id)));
-}
+const paperDialog = showPaperDialog;
 /** 分开解释来源分类、时间性分析与场所目录，避免混成论文的永久质量属性。 */
 function signalDialog(paper) {
   const ccf = paper.signals?.ccf || {};
@@ -91,7 +83,7 @@ function labelPreview() {
   openDialog('论文标签样式预览', h('div', {class: 'stack'}, pill('纯界面示例，不对应真实论文', 'demo'),
     h('h3', {}, '示例论文：一个待调查的研究问题'),
     h('div', {class: 'paper-badges'}, pill('研究主题', 'category'), pill('热点论文 · 示例', 'hot'),
-      pill('高引用 · 示例', 'citation'), pill('CCF A类场所 · 示例', 'ccf')),
+      pill('高引用 · 示例', 'citation'), pill('CCF A类 · 示例', 'ccf')),
     h('p', {}, '热点：在指定领域与近期窗口内满足热度规则。高引用：在明确的可比范围内达到引用阈值。两项可同时出现，也可分别出现。'),
     h('p', {}, '正式标签需展示数据来源、截止时间、比较范围、判断依据和分析批次。CCF标签附目录版本，不能代替单篇论文评价。')));
 }
@@ -224,8 +216,8 @@ async function searchPage(params, token) {
   const venue = h('input', {value: filters.venue, placeholder: '期刊或会议名称', 'aria-label': '发表场所'});
   const topic = h('select', {'aria-label': '研究主题分类'}, h('option', {value: ''}, '全部主题'),
     ...result.facets.map(f => h('option', {value: f.value, selected: f.value === filters.topic}, topicLabel(f.label) + '（' + f.count + '）')));
-  const ccf = h('select', {'aria-label': 'CCF场所等级'}, ...[['', '全部等级'], ['A', 'CCF A类场所'], ['B', 'CCF B类场所'],
-    ['C', 'CCF C类场所'], ['unconfirmed', '无已确认等级（含未匹配/缺信息）']].map(([value, title]) => h('option', {value, selected: value === filters.ccf}, title)));
+  const ccf = h('select', {'aria-label': 'CCF等级'}, ...[['', '全部等级'], ['A', 'CCF A类'], ['B', 'CCF B类'],
+    ['C', 'CCF C类'], ['unconfirmed', '无已确认等级（含未匹配/缺信息）']].map(([value, title]) => h('option', {value, selected: value === filters.ccf}, title)));
   const signal = h('select', {'aria-label': '论文关注标记'}, h('option', {value: ''}, '全部论文'),
     h('option', {disabled: true}, '仅热点论文（待分析）'), h('option', {disabled: true}, '仅高引用论文（待发布统计）'));
   const navigate = changes => {
@@ -236,7 +228,7 @@ async function searchPage(params, token) {
     event.preventDefault(); navigate({q: q.value, year: year.value, venue: venue.value, topic: topic.value, ccf: ccf.value, offset: 0});
   }}, h('div', {class: 'search-query'}, h('label', {}, '关键词', q), h('button', {type: 'submit'}, '检索论文')),
     h('div', {class: 'search-filter-grid'}, h('label', {}, '研究主题分类', topic), h('label', {}, '发表年份', year),
-      h('label', {}, 'CCF场所等级', ccf), h('label', {}, '发表场所', venue), h('label', {}, '论文关注标记', signal)),
+      h('label', {}, 'CCF等级', ccf), h('label', {}, '发表场所', venue), h('label', {}, '论文关注标记', signal)),
     h('p', {class: 'small muted', style: 'margin:12px 0 0'}, '分类篇数对应已发布全样本。热点和高引用筛选需有分析结果后启用。'));
   const categoryNav = h('section', {class: 'category-browser'}, h('div', {class: 'section-heading'}, h('h2', {}, '按研究主题寻找论文'),
     h('p', {class: 'muted'}, '来源主题分类 · 可与关键词、年份和场所等级组合')),
@@ -268,7 +260,7 @@ async function searchPage(params, token) {
   }));
   return h('div', {}, pageHeading('论文检索', '按研究主题缩小范围，结合标签与依据判断值得继续阅读的论文。',
       button('预览标签样式', labelPreview, 'quiet')),
-    form, categoryNav, notice('当前为本机已发布样本：分类沿用来源标签，CCF按目录全名匹配；热度尚未分析，引用统计尚未发布到查询库。', true),
+    form, categoryNav, notice('当前为本机已发布样本：分类沿用来源标签，CCF按目录全名匹配；热度尚未分析，引用数据以条目观测为准。', true),
     h('div', {class: 'section-heading'}, h('p', {}, '找到' + result.total + '篇' + (filters.topic ? ' · 当前主题：' + topicLabel(filters.topic) : '')),
       h('span', {class: 'muted small'}, '发表时间从新到旧 · 每页10篇')),
     h('div', {class: 'results-layout'}, h('div', {}, list, pagination),
@@ -475,7 +467,7 @@ function guide() {
   return h('div', {}, pageHeading('先走通流程，再确认需求', '这版原型用于讨论页面、操作和对象之间的关系。'),
     h('div', {class: 'grid2'},
       h('section', {class: 'panel'}, pill('真实功能', 'real'), h('h2', {style: 'margin-top:15px'}, '可以实际保存的操作'),
-        h('ul', {class: 'help-list'}, h('li', {}, '按来源主题分类浏览100条样本，组合关键词、年份与CCF场所等级筛选。'),
+        h('ul', {class: 'help-list'}, h('li', {}, '按来源主题分类浏览已发布论文，组合关键词、年份与CCF等级筛选。'),
           h('li', {}, '查看CCF匹配依据；热度待分析、引用统计待发布，正向标签有独立样式预览。'),
           h('li', {}, '创建论文集，将论文加入集合，并查看已有成员。'),
           h('li', {}, '论文集名称与成员保存在本机；研究问题和范围暂存在此浏览器。'),

@@ -1,0 +1,62 @@
+{
+  "scope": "single_low_volume_observation_not_uptime_or_coverage_benchmark",
+  "started_at": "2026-10-22T09:47:56.412431+00:00",
+  "anonymous_only": true,
+  "probes": [
+    {
+      "probe": "dblp_bulk_prefix",
+      "source": "dblp",
+      "method": "GET",
+      "url": "https://dblp.org/xml/dblp.xml.gz",
+      "checked_at": "2026-10-22T09:47:58.484169+00:00",
+      "authenticated": false,
+      "http_status": 206,
+      "final_url": "https://dblp.org/xml/dblp.xml.gz",
+      "headers": {
+        "accept-ranges": "bytes",
+        "content-length": "65536",
+        "content-range": "bytes 0-65535/1114260058",
+        "content-type": "application/x-gzip",
+        "etag": "\"426a425a-65e627afbb965\"",
+        "last-modified": "Wed, 21 Oct 2026 23:55:23 GMT"
+      },
+      "bytes_read": 65536,
+      "body_sha256": "c7e6b0a68f49ab06ec6b69baf404175cf1b875e0df8a3ca0043a50226f4cb252",
+      "semantic_status": "gzip_xml_prefix",
+      "decompressed_prefix_bytes": 65536,
+      "elapsed_seconds": 1.917
+    },
+    {
+      "probe": "openalex_snapshot_manifest",
+      "source": "openalex_snapshot",
+      "method": "GET",
+      "url": "https://openalex.s3.amazonaws.com/data/jsonl/works/manifest.json",
+      "checked_at": "2026-10-22T09:48:00.402621+00:00",
+      "authenticated": false,
+      "http_status": 200,
+      "final_url": "https://openalex.s3.amazonaws.com/data/jsonl/works/manifest.json",
+      "headers": {
+        "Content-Length": "357013",
+        "Accept-Ranges": "bytes",
+        "Last-Modified": "Wed, 14 Oct 2026 18:26:07 GMT",
+        "ETag": "\"4cbcf5bc3fd2af9f6c6edb3d1bb585cd\"",
+        "Content-Type": "binary/octet-stream"
+      },
+      "bytes_read": 357013,
+      "body_sha256": "00ea35c5696d31ca88d814c4ba3ded371cac48681f843966191024f4609fc794",
+      "semantic_status": "unconfirmed_manifest_schema",
+      "fields": [
+        "content_length",
+        "date",
+        "entity",
+        "files",
+        "format",
+        "record_count"
+      ],
+      "date": "2026-10-14",
+      "entries": 0,
+      "elapsed_seconds": 1.525
+    }
+  ],
+  "finished_at": "2026-10-22T09:48:01.927971+00:00"
+}

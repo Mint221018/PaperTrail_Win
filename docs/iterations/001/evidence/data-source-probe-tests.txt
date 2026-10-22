@@ -1,0 +1,6 @@
+2026年10月22日
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -p test_source_probe.py -v
+Ran 5 tests in 0.001s. OK.
+覆盖：HTML验证页、OAI协议错误、files/entries清单及未知格式、引用0与缺失、GZip前缀验证边界。
+线上观测摘要分别保存在data-sources-20261022.json、data-sources-bulk-20261022.json、data-sources-manifest-20261022.json。
+git diff --check通过。未运行全量采集、完整归档校验或长期可用性测试。

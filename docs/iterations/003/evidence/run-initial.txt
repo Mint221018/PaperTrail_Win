@@ -1,0 +1,494 @@
+日志：/Users/tonylizt/Projects/PaperTrail/logs/pipeline/20261022-200548-23189.txt
+metadata: 人工智能 50
+metadata: 计算理论 50
+metadata: 计算机网络 50
+metadata: 硬件体系结构 50
+metadata: 人机交互 50
+metadata: 软件 50
+fulltext 1/300: complete 2104.01568
+fulltext 2/300: complete 2412.11298
+fulltext 3/300: complete 2505.06951
+fulltext 4/300: complete 2411.13060
+fulltext 5/300: complete 2306.06468
+fulltext 6/300: complete 2205.11814
+fulltext 7/300: complete 2009.14297
+fulltext 8/300: complete 2409.10857
+fulltext 9/300: complete 2201.09867
+fulltext 10/300: complete 2011.12160
+fulltext 11/300: complete 1911.08717
+fulltext 12/300: complete 2012.04224
+fulltext 13/300: complete 2003.04819
+fulltext 14/300: complete 2103.14698
+fulltext 15/300: complete 2102.08788
+fulltext 16/300: complete 2008.02965
+fulltext 17/300: complete 2208.00581
+fulltext 18/300: complete 2004.04690
+fulltext 19/300: complete 2302.07521
+fulltext 20/300: complete 2004.14637
+fulltext 21/300: complete 2005.03135
+fulltext 22/300: complete 2005.09324
+fulltext 23/300: complete 2110.08015
+fulltext 24/300: complete 2110.01852
+fulltext 25/300: complete 2011.12390
+fulltext 26/300: complete 2207.01376
+fulltext 27/300: complete 2112.11399
+fulltext 28/300: complete 2502.01339
+fulltext 29/300: complete 2502.09232
+fulltext 30/300: complete 2110.08042
+fulltext 31/300: complete 2111.08090
+fulltext 32/300: complete 2502.05617
+fulltext 33/300: complete 2401.12864
+fulltext 34/300: complete 2105.00470
+fulltext 35/300: complete 2207.00067
+fulltext 36/300: complete 2205.15060
+fulltext 37/300: complete 2602.14231
+fulltext 38/300: complete 2508.14648
+fulltext 39/300: complete 2411.11170
+fulltext 40/300: complete 2407.13421
+fulltext 41/300: complete 2007.02387
+fulltext 42/300: complete 2410.13037
+fulltext 43/300: complete 2210.11805
+fulltext 44/300: complete 2008.09518
+fulltext 45/300: complete 2307.08424
+fulltext 46/300: complete 2308.01279
+fulltext 47/300: complete 2502.01008
+fulltext 48/300: complete 2305.02131
+fulltext 49/300: complete 2512.13777
+fulltext 50/300: complete 2211.07016
+fulltext 51/300: complete 1711.05123
+fulltext 52/300: complete 2005.11116
+fulltext 53/300: unavailable 2007.13694
+fulltext 54/300: complete 2106.01292
+fulltext 55/300: complete 2011.03778
+fulltext 56/300: complete 2405.14370
+fulltext 57/300: complete 2109.12998
+fulltext 58/300: complete 1305.5617
+fulltext 59/300: complete 2209.10306
+fulltext 60/300: complete 2310.20493
+fulltext 61/300: complete 2502.07916
+fulltext 62/300: complete 2307.09487
+fulltext 63/300: complete 2509.06220
+fulltext 64/300: complete 2112.08886
+fulltext 65/300: complete 2011.12117
+fulltext 66/300: complete 2310.00265
+fulltext 67/300: complete 1908.04673
+fulltext 68/300: complete 2007.05344
+fulltext 69/300: complete 2102.08476
+fulltext 70/300: complete 2009.00384
+fulltext 71/300: complete 2409.01535
+fulltext 72/300: complete 2411.11019
+fulltext 73/300: complete 2112.07548
+fulltext 74/300: complete 2002.01214
+fulltext 75/300: complete 2404.06014
+fulltext 76/300: complete 2111.05617
+fulltext 77/300: complete 2206.09563
+fulltext 78/300: complete 2205.13726
+fulltext 79/300: complete 2407.00359
+fulltext 80/300: complete 1709.02358
+fulltext 81/300: complete 2106.05928
+fulltext 82/300: complete 2109.09888
+fulltext 83/300: complete 2408.06691
+fulltext 84/300: complete 2101.04143
+fulltext 85/300: complete 2012.02791
+fulltext 86/300: complete 2112.00437
+fulltext 87/300: complete 1411.3827
+fulltext 88/300: complete 1904.04502
+fulltext 89/300: complete 2107.12084
+fulltext 90/300: complete 1912.02928
+fulltext 91/300: complete 2211.14364
+fulltext 92/300: complete 2508.06917
+fulltext 93/300: complete 2004.11937
+fulltext 94/300: complete 2109.06561
+fulltext 95/300: complete 2105.14041
+fulltext 96/300: complete 2005.04944
+fulltext 97/300: complete 2001.10831
+fulltext 98/300: complete 2403.16982
+fulltext 99/300: complete 2011.14848
+fulltext 100/300: complete 2009.09317
+fulltext 101/300: complete 2308.12417
+fulltext 102/300: complete 2012.14219
+fulltext 103/300: complete 2001.03814
+fulltext 104/300: complete 2102.01020
+fulltext 105/300: complete 2010.16045
+fulltext 106/300: complete 2501.10654
+fulltext 107/300: complete 2408.16365
+fulltext 108/300: complete 2301.12355
+fulltext 109/300: complete 1912.06690
+fulltext 110/300: complete 2401.05525
+fulltext 111/300: complete 2202.13116
+fulltext 112/300: complete 2010.10278
+fulltext 113/300: complete 2401.03613
+fulltext 114/300: complete 2209.12888
+fulltext 115/300: complete 2005.07113
+fulltext 116/300: complete 2406.00583
+fulltext 117/300: complete 1801.03462
+fulltext 118/300: complete 2505.09214
+fulltext 119/300: complete 2104.12425
+fulltext 120/300: complete 2105.09836
+fulltext 121/300: complete 2007.11561
+fulltext 122/300: complete 2412.18897
+fulltext 123/300: complete 2007.01555
+fulltext 124/300: complete 2202.05929
+fulltext 125/300: complete 2101.09589
+fulltext 126/300: complete 2110.14053
+fulltext 127/300: complete 2007.03220
+fulltext 128/300: complete 2101.03405
+fulltext 129/300: complete 2205.14550
+fulltext 130/300: complete 2606.14350
+fulltext 131/300: complete 2103.15450
+fulltext 132/300: complete 2501.09237
+fulltext 133/300: complete 2012.09403
+fulltext 134/300: complete 2503.19055
+fulltext 135/300: complete 2103.15750
+fulltext 136/300: complete 2306.09956
+fulltext 137/300: complete 2004.14408
+fulltext 138/300: complete 2201.07323
+fulltext 139/300: complete 2207.03346
+fulltext 140/300: complete 2411.02171
+fulltext 141/300: complete 1901.06234
+fulltext 142/300: complete 2104.02231
+fulltext 143/300: complete 2504.00849
+fulltext 144/300: complete 2311.11156
+fulltext 145/300: complete 2111.11562
+fulltext 146/300: complete 2509.06920
+fulltext 147/300: complete 2103.10169
+fulltext 148/300: complete 2303.04404
+fulltext 149/300: complete 2110.13553
+fulltext 150/300: complete 2109.02278
+fulltext 151/300: complete 2412.04395
+fulltext 152/300: complete 2310.19699
+fulltext 153/300: complete 2009.11224
+fulltext 154/300: complete 2102.13018
+fulltext 155/300: complete 2209.04484
+fulltext 156/300: complete 2208.01154
+fulltext 157/300: complete 2012.11358
+fulltext 158/300: complete 2302.08984
+fulltext 159/300: complete 2407.00019
+fulltext 160/300: complete 2112.03592
+fulltext 161/300: complete 2405.18030
+fulltext 162/300: complete 2502.08807
+fulltext 163/300: complete 2309.03931
+fulltext 164/300: complete 1909.06842
+fulltext 165/300: complete 2305.19041
+fulltext 166/300: complete 2201.05024
+fulltext 167/300: complete 2002.07795
+fulltext 168/300: complete 2102.09317
+fulltext 169/300: complete 2203.13934
+fulltext 170/300: complete 2309.03717
+fulltext 171/300: complete 2408.13772
+fulltext 172/300: complete 2407.19165
+fulltext 173/300: complete 2511.22551
+fulltext 174/300: complete 2404.16730
+fulltext 175/300: complete 2312.05102
+fulltext 176/300: complete 2003.08477
+fulltext 177/300: complete 2501.15206
+fulltext 178/300: complete 2002.07858
+fulltext 179/300: complete 2407.16847
+fulltext 180/300: complete 2112.02972
+fulltext 181/300: complete 2104.08245
+fulltext 182/300: complete 2201.03558
+fulltext 183/300: complete 2004.11080
+fulltext 184/300: complete 2409.18620
+fulltext 185/300: complete 2401.02180
+fulltext 186/300: complete 2311.12224
+fulltext 187/300: complete 2511.00592
+fulltext 188/300: complete 2002.03944
+fulltext 189/300: complete 2411.11060
+fulltext 190/300: complete 2008.00332
+fulltext 191/300: complete 2311.05284
+fulltext 192/300: complete 2204.03332
+fulltext 193/300: complete 2308.05930
+fulltext 194/300: complete 2308.02749
+fulltext 195/300: complete 2411.15419
+fulltext 196/300: complete 2507.02660
+fulltext 197/300: complete 2005.00173
+fulltext 198/300: complete 2406.10511
+fulltext 199/300: complete 2507.05099
+fulltext 200/300: complete 2105.14500
+fulltext 201/300: complete 2201.05914
+fulltext 202/300: complete 2012.06708
+fulltext 203/300: complete 2304.09584
+fulltext 204/300: complete 2410.17082
+fulltext 205/300: complete 2203.17066
+fulltext 206/300: complete 2301.07669
+fulltext 207/300: complete 2501.13878
+fulltext 208/300: complete 2101.07906
+fulltext 209/300: complete 2108.05545
+fulltext 210/300: complete 2001.10608
+fulltext 211/300: complete 2207.06346
+fulltext 212/300: complete 2104.00358
+fulltext 213/300: complete 2212.00305
+fulltext 214/300: complete 2109.04791
+fulltext 215/300: complete 2211.12723
+fulltext 216/300: complete 2110.12100
+fulltext 217/300: complete 2404.00027
+fulltext 218/300: complete 2104.04846
+fulltext 219/300: complete 2003.14310
+fulltext 220/300: complete 2208.08390
+fulltext 221/300: complete 2101.04318
+fulltext 222/300: complete 2201.00055
+fulltext 223/300: complete 2305.04328
+fulltext 224/300: complete 2001.07701
+fulltext 225/300: complete 2311.13372
+fulltext 226/300: complete 2310.06349
+fulltext 227/300: complete 2206.09256
+fulltext 228/300: complete 2204.08156
+fulltext 229/300: complete 1907.12193
+fulltext 230/300: complete 2509.14412
+fulltext 231/300: complete 2305.18221
+fulltext 232/300: complete 2605.14628
+fulltext 233/300: complete 2311.09343
+fulltext 234/300: complete 2110.06161
+fulltext 235/300: complete 2104.05356
+fulltext 236/300: complete 2105.02877
+fulltext 237/300: complete 2204.05953
+fulltext 238/300: complete 2405.02858
+fulltext 239/300: complete 2408.06522
+fulltext 240/300: complete 2309.12304
+fulltext 241/300: complete 2509.12816
+fulltext 242/300: complete 2101.09157
+fulltext 243/300: complete 2507.03902
+fulltext 244/300: complete 2003.10886
+fulltext 245/300: complete 1907.05567
+fulltext 246/300: complete 2310.17417
+fulltext 247/300: complete 2205.04152
+fulltext 248/300: complete 2604.22491
+fulltext 249/300: complete 2005.13950
+fulltext 250/300: complete 2507.10099
+fulltext 251/300: complete 2506.14640
+fulltext 252/300: complete 2312.08418
+fulltext 253/300: complete 2208.06032
+fulltext 254/300: complete 2308.10228
+fulltext 255/300: complete 2405.00393
+fulltext 256/300: complete 2006.04911
+fulltext 257/300: complete 2202.06271
+fulltext 258/300: complete 2003.09539
+fulltext 259/300: complete 2106.16160
+fulltext 260/300: complete 2502.09787
+fulltext 261/300: complete 2105.01407
+fulltext 262/300: complete 2004.14375
+fulltext 263/300: unavailable 2104.01093
+fulltext 264/300: complete 2506.09043
+fulltext 265/300: complete 2102.08080
+fulltext 266/300: complete 2402.00093
+fulltext 267/300: complete 2210.12246
+fulltext 268/300: complete 2203.09604
+fulltext 269/300: complete 2408.05331
+fulltext 270/300: complete 2312.03335
+fulltext 271/300: complete 2401.09767
+fulltext 272/300: complete 2307.10818
+fulltext 273/300: complete 2405.05541
+fulltext 274/300: complete 2302.11150
+fulltext 275/300: complete 2406.07129
+fulltext 276/300: complete 2205.06439
+fulltext 277/300: complete 2110.06449
+fulltext 278/300: complete 2201.13348
+fulltext 279/300: complete 2008.11060
+fulltext 280/300: complete 2002.07443
+fulltext 281/300: complete 2207.13066
+fulltext 282/300: complete 2410.19277
+fulltext 283/300: complete 1912.05823
+fulltext 284/300: complete 2505.10593
+fulltext 285/300: complete 2008.05017
+fulltext 286/300: complete 2409.14968
+fulltext 287/300: complete 2501.11550
+fulltext 288/300: complete 2108.02961
+fulltext 289/300: complete 2406.19801
+fulltext 290/300: complete 2402.00950
+fulltext 291/300: complete 2503.08486
+fulltext 292/300: complete 2206.06550
+fulltext 293/300: complete 2412.10133
+fulltext 294/300: complete 2012.07380
+fulltext 295/300: complete 2206.10210
+fulltext 296/300: complete 2512.22633
+fulltext 297/300: complete 2304.02195
+fulltext 298/300: complete 2210.15469
+fulltext 299/300: complete 2008.09459
+fulltext 300/300: complete 2601.15493
+2026-10-22 20:22:01,614 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-22 20:22:02,124 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-22 20:22:02,651 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-22 20:22:03,174 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-22 20:22:04,396 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-22 20:22:04,931 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-22 20:22:05,439 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-22 20:22:05,958 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-22 20:22:06,478 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-22 20:22:07,209 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-22 20:22:07,823 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-22 20:22:08,330 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-22 20:22:08,837 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-22 20:22:09,340 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-22 20:25:52,283 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-22 20:25:52,818 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-22 20:25:53,284 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-22 20:25:53,762 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-22 20:25:54,238 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-22 20:25:54,880 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/10/22 20:25:56 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/10/22 20:25:58 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+26/10/22 20:25:59 WARN BlockManager: Block rdd_16_0 already exists on this machine; not re-adding it
+[Stage 15:>                                                         (0 + 4) / 8][Stage 15:=======>                                                  (1 + 4) / 8][Stage 15:==============>                                           (2 + 4) / 8][Stage 15:=====================>                                    (3 + 4) / 8][Stage 15:===========================================>              (6 + 2) / 8][Stage 15:==================================================>       (7 + 1) / 8]                                                                                [Stage 20:===========>                                             (2 + 4) / 10][Stage 20:=======================================>                 (7 + 3) / 10][Stage 21:===========>                                             (2 + 4) / 10][Stage 21:======================>                                  (4 + 4) / 10][Stage 21:=============================================>           (8 + 2) / 10]                                                                                127.0.0.1 - - [22/Oct/2026 20:26:13] "GET /api/papers?limit=10 HTTP/1.1" 200 -
+127.0.0.1 - - [22/Oct/2026 20:26:13] "GET /api/paper-details?id=75e6f59aa59f59326006e476735767f126effd4e8507037214fc6cf838e09b99 HTTP/1.1" 200 -
+{
+  "status": "complete",
+  "batch_id": "20261022-4a4cb97b12",
+  "database": "data/app/pilot.db",
+  "hdfs_root": "hdfs://localhost:9000/user/tonylizt/papertrail/pilot/20261022-4a4cb97b12",
+  "report": {
+    "batch_id": "20261022-4a4cb97b12",
+    "cutoff": "2026-10-22",
+    "configuration": {
+      "version": "cs-full-chain-v1",
+      "start_date": "2020-01-01",
+      "per_group": 50,
+      "seed": 20261022,
+      "groups": [
+        {
+          "id": 1702,
+          "name": "人工智能"
+        },
+        {
+          "id": 1703,
+          "name": "计算理论"
+        },
+        {
+          "id": 1705,
+          "name": "计算机网络"
+        },
+        {
+          "id": 1708,
+          "name": "硬件体系结构"
+        },
+        {
+          "id": 1709,
+          "name": "人机交互"
+        },
+        {
+          "id": 1712,
+          "name": "软件"
+        }
+      ]
+    },
+    "processing": {
+      "input_records": 300,
+      "accepted_records": 300,
+      "rejected_records": 0,
+      "papers": 300,
+      "linked": 0,
+      "with_abstract": 300,
+      "with_citations": 300,
+      "current_year_date_pending": 0,
+      "year_counts": [
+        {
+          "year": 2020,
+          "count": 61
+        },
+        {
+          "year": 2021,
+          "count": 51
+        },
+        {
+          "year": 2022,
+          "count": 50
+        },
+        {
+          "year": 2023,
+          "count": 37
+        },
+        {
+          "year": 2024,
+          "count": 44
+        },
+        {
+          "year": 2025,
+          "count": 48
+        },
+        {
+          "year": 2026,
+          "count": 9
+        }
+      ],
+      "rank_counts": [
+        {
+          "ccf_rank": "B",
+          "count": 17
+        },
+        {
+          "ccf_rank": "C",
+          "count": 14
+        },
+        {
+          "ccf_rank": "A",
+          "count": 18
+        },
+        {
+          "ccf_rank": null,
+          "count": 251
+        }
+      ],
+      "cutoff": "2026-10-22",
+      "elapsed_seconds": 10.29,
+      "spark_version": "3.5.8",
+      "master": "local[4]",
+      "output": "hdfs://localhost:9000/user/tonylizt/papertrail/pilot/20261022-4a4cb97b12/processed",
+      "scope": "计算机六方向300篇完整链路验证样本"
+    },
+    "references": {
+      "reference_edges": 11304,
+      "internal_edges": 13,
+      "meaning": "source引用target；外部目标仅保留OpenAlex标识；被引次数不是反向引用者清单",
+      "fulltext_documents": 397639,
+      "fulltext_characters": 18975917
+    },
+    "with_abstract": 300,
+    "with_citation_count": 300,
+    "with_references": 300,
+    "fulltext_complete": 298,
+    "fulltext_failed": [],
+    "fulltext_unavailable": [
+      {
+        "source_record_id": "https://openalex.org/W3044848019",
+        "title": "Symmetries: From Proofs To Algorithms And Back",
+        "group": "计算理论",
+        "arxiv_id": "2007.13694",
+        "location_version": "submittedVersion",
+        "license": null,
+        "landing_url": "https://arxiv.org/abs/2007.13694",
+        "pdf_url": "https://arxiv.org/pdf/2007.13694",
+        "version": null,
+        "observed_at": "2026-10-22T12:06:54.624359+00:00",
+        "batch_directory": "/Users/tonylizt/Projects/PaperTrail/data/pilot/20261022-4a4cb97b12/fulltext",
+        "status": "unavailable",
+        "reason": "http_404"
+      },
+      {
+        "source_record_id": "https://openalex.org/W3151009766",
+        "title": "SMET: Scenario-based Metamorphic Testing for Autonomous Driving Models",
+        "group": "软件",
+        "arxiv_id": "2104.01093",
+        "location_version": "submittedVersion",
+        "license": null,
+        "landing_url": "https://arxiv.org/abs/2104.01093",
+        "pdf_url": "https://arxiv.org/pdf/2104.01093",
+        "version": null,
+        "observed_at": "2026-10-22T12:19:43.059186+00:00",
+        "batch_directory": "/Users/tonylizt/Projects/PaperTrail/data/pilot/20261022-4a4cb97b12/fulltext",
+        "status": "unavailable",
+        "reason": "http_404"
+      }
+    ],
+    "version_resolved": 263
+  },
+  "api": {
+    "status": "passed",
+    "total_database_papers": 300,
+    "sample_reference_edges": 59,
+    "abstract_verified": true,
+    "citations_verified": true,
+    "fulltext_status_verified": true
+  },
+  "finished_at": "2026-10-22T12:26:13.797257+00:00"
+}

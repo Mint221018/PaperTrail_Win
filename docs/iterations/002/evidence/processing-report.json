@@ -1,0 +1,60 @@
+{
+  "input_records": 338274,
+  "accepted_records": 338269,
+  "rejected_records": 5,
+  "papers": 338239,
+  "linked": 30,
+  "with_abstract": 10,
+  "with_citations": 30,
+  "current_year_date_pending": 48478,
+  "year_counts": [
+    {
+      "year": 2020,
+      "count": 34605
+    },
+    {
+      "year": 2021,
+      "count": 36064
+    },
+    {
+      "year": 2022,
+      "count": 42013
+    },
+    {
+      "year": 2023,
+      "count": 47797
+    },
+    {
+      "year": 2024,
+      "count": 60518
+    },
+    {
+      "year": 2025,
+      "count": 68759
+    },
+    {
+      "year": 2026,
+      "count": 48483
+    }
+  ],
+  "rank_counts": [
+    {
+      "ccf_rank": "B",
+      "count": 81154
+    },
+    {
+      "ccf_rank": "C",
+      "count": 136491
+    },
+    {
+      "ccf_rank": "A",
+      "count": 120594
+    }
+  ],
+  "cutoff": "2026-10-22",
+  "elapsed_seconds": 18.159,
+  "spark_version": "3.5.8",
+  "master": "local[4]",
+  "output": "hdfs://localhost:9000/user/tonylizt/papertrail/iteration002/processed/de827a709ad99774/run01",
+  "scope": "人工智能场所目录候选；补全为分年有限样本，不代表全量主题或热度分析"
+}

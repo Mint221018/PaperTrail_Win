@@ -24,7 +24,7 @@ def normalize(work, batch_id, collected_at):
         "venue": source.get("display_name"), "venue_source_id": source.get("id"),
         "abstract": clean_abstract(" ".join(word for _, word in words)),
         "references": work.get("referenced_works") or [],
-        "cited_by_count": work.get("cited_by_count") or 0,
+        "cited_by_count": work.get("cited_by_count") if type(work.get("cited_by_count")) is int and work["cited_by_count"] >= 0 else None,
         "topic": topic.get("display_name"), "topic_id": topic.get("id"),
         "primary_field_id": (topic.get("field") or {}).get("id"),
         "primary_subfield_id": (topic.get("subfield") or {}).get("id"),
