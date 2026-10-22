@@ -1,0 +1,119 @@
+{
+  "papers": 300,
+  "stage_results": {
+    "arxiv": {
+      "complete": 299,
+      "unavailable": 1
+    },
+    "references": {
+      "complete": 194,
+      "missing": 106
+    },
+    "published": {
+      "complete": 34,
+      "missing": 217,
+      "unavailable": 49
+    }
+  },
+  "reference_edges": 11292,
+  "resolved_edges": 11040,
+  "papers_with_no_source_references": 1,
+  "reference_papers_with_partial_titles": 105,
+  "documents_archived": 333,
+  "text_documents_processed": 333,
+  "source_access": [
+    {
+      "source": "arxiv",
+      "next_request": 1792693773.9800909,
+      "blocked_until": 0.0,
+      "requests": 4,
+      "http_status": 404,
+      "message": "来源拒绝访问或资源不可用",
+      "observed": 1792693771.248138
+    },
+    {
+      "source": "publisher:doi.org",
+      "next_request": 1792694261.568637,
+      "blocked_until": 0.0,
+      "requests": 25,
+      "http_status": 200,
+      "message": "",
+      "observed": 1792694264.6699579
+    },
+    {
+      "source": "publisher:link.springer.com",
+      "next_request": 1792693971.215512,
+      "blocked_until": 0.0,
+      "requests": 3,
+      "http_status": 200,
+      "message": "",
+      "observed": 1792693974.4794931
+    },
+    {
+      "source": "publisher:research-repository.uwa.edu.au",
+      "next_request": 1792693958.526735,
+      "blocked_until": 0.0,
+      "requests": 2,
+      "http_status": 403,
+      "message": "来源拒绝访问或资源不可用",
+      "observed": 1792693957.8047569
+    },
+    {
+      "source": "publisher:researchprofiles.ku.dk",
+      "next_request": 1792693984.240674,
+      "blocked_until": 0.0,
+      "requests": 2,
+      "http_status": 403,
+      "message": "来源拒绝访问或资源不可用",
+      "observed": 1792693983.4500391
+    },
+    {
+      "source": "publisher:dx.doi.org",
+      "next_request": 1792693999.947131,
+      "blocked_until": 0.0,
+      "requests": 2,
+      "http_status": 200,
+      "message": "",
+      "observed": 1792694002.216672
+    },
+    {
+      "source": "publisher:pos.sissa.it",
+      "next_request": 1792693990.83336,
+      "blocked_until": 0.0,
+      "requests": 1,
+      "http_status": 200,
+      "message": "",
+      "observed": 1792693991.058995
+    },
+    {
+      "source": "publisher:www.jair.org",
+      "next_request": 1792694003.222194,
+      "blocked_until": 0.0,
+      "requests": 1,
+      "http_status": 200,
+      "message": "",
+      "observed": 1792694002.9847949
+    },
+    {
+      "source": "publisher:hdl.handle.net",
+      "next_request": 1792694408.31141,
+      "blocked_until": 0.0,
+      "requests": 7,
+      "http_status": 200,
+      "message": "",
+      "observed": 1792694412.948331
+    },
+    {
+      "source": "publisher:link.aps.org",
+      "next_request": 1792694265.9441931,
+      "blocked_until": 0.0,
+      "requests": 1,
+      "http_status": 200,
+      "message": "",
+      "observed": 1792694266.614495
+    }
+  ],
+  "collection_count_unchanged": 1,
+  "not_new_300_downloads": true,
+  "temporary_test_databases_created_in_live_data": false
+}

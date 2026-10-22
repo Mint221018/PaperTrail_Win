@@ -3,7 +3,6 @@ import argparse
 import hashlib
 import re
 import json
-import os
 import subprocess
 import threading
 from datetime import datetime,timezone
@@ -12,6 +11,7 @@ from pathlib import Path
 from urllib.request import urlopen
 from urllib.parse import urlencode
 from ..io import write_json
+from ..runtime import hdfs_executable, hdfs_path, hdfs_relative_parts
 from ..server import make_handler
 from .download import download_snapshot
 from .dblp import extract
@@ -36,7 +36,9 @@ def content_digest(stream, ignore_cache_hit=False):
 
 def upload(directory,destination):
     """上传目录到独立批次；先写临时目录后改名，失败不伪装为完整批次。"""
-    hdfs=str(Path(os.environ.get("HADOOP_HOME",str(Path.home()/"opt/hadoop")))/"bin/hdfs")
+    # 上传含暂存目录删除，先限定到当前配置项目根目录，不能只做字符串前缀检查。
+    hdfs_relative_parts(destination)
+    hdfs=hdfs_executable()
     run=lambda *args,**kwargs: subprocess.run([hdfs,"dfs",*args],**kwargs)
     if run("-test","-e",destination).returncode==0:
         # 已发布路径只允许复用相同清单，不盲目信任同名目录。
@@ -99,7 +101,7 @@ def run(snapshot=None,per_year=5,run_name="run01"):
     extra=Path("data/raw/openalex-by-doi")/(batch.name+"-n"+str(per_year))
     enrichment=enrich_dois(batch,extra,per_year)
     if enrichment["failed"]: raise RuntimeError("补全存在网络失败，缓存保留，请先重试失败批次")
-    base="hdfs://localhost:9000/user/tonylizt/papertrail/iteration002/"
+    base=hdfs_path("iteration002")+"/"
     upload(snapshot,base+"raw/dblp/"+snapshot.name)
     upload(batch,base+"derived/dblp/"+batch.name)
     upload(extra,base+"raw/openalex/"+extra.name)

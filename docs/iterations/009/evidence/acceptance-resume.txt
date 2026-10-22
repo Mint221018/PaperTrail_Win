@@ -1,0 +1,13 @@
+{"id": 1, "state": "working", "stage": "published", "done": 880, "total": 900, "message": "来源暂时不可用，稍后自动重试；其余可运行论文继续处理", "next_run": 0.0}
+published PDF: 1 complete
+{"id": 1, "state": "waiting_source", "stage": "published", "done": 899, "total": 900, "message": "来源暂时不可用，稍后自动重试", "next_run": 1792694282.679562}
+{"id": 1, "state": "working", "stage": "published", "done": 900, "total": 900, "message": "公开正式版来源拒绝访问或文件不可用，未绕过访问限制", "next_run": 0.0}
+2026-10-23 02:40:15,176 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 02:40:15,682 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 02:40:16,202 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 02:40:16,704 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 02:41:42,088 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/10/23 02:41:43 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+[Stage 14:=============================>                        (184 + 2) / 333][Stage 14:=============================================>        (280 + 2) / 333]                                                                                [Stage 18:====================>                                    (4 + 2) / 11][Stage 18:=========================>                               (5 + 2) / 11][Stage 18:=========================================>               (8 + 2) / 11][Stage 18:==================================================>     (10 + 1) / 11]                                                                                {"id": 1, "state": "completed_with_gaps", "stage": "archive", "done": 900, "total": 900, "message": "已归档并核验；部分信息来源未提供、不可访问或需核对，详见逐项结果", "next_run": 0.0}

@@ -1,49 +1,133 @@
-import {feedbackDialog} from './account.js';
-/** 论文阅读与完整引文列表；网络错误和缺失书目直接说明，不生成虚构题名。 */
-import {api} from './api.js';
-import {h, button, externalLink, openDialog} from './ui.js';
+/** 论文阅读与完整引文列表；来源缺失、等待与下载失败分别解释，不虚构题名。 */
+import {
+  feedbackDialog
+} from './account.js';
+import {
+  api,
+  request
+} from './api.js';
+import {
+  h,
+  button,
+  externalLink,
+  openDialog,
+  notify
+} from './ui.js';
+import {
+  enrichmentStateLabel,
+  stageLabel,
+  sourceChoices
+} from './enrichment-panel.js';
 
 export function referenceCaption(reference) {
   const authors = (reference.authors || []).filter(Boolean);
   return [authors.length ? authors.slice(0, 4).join('、') + (authors.length > 4 ? '等' : '') : '作者信息待补全',
-    reference.year || '年份待补全', reference.venue].filter(Boolean).join(' · ');
+    reference.year || '年份待补全', reference.venue
+  ].filter(Boolean).join(' · ');
 }
 
 export function publicationLabel(publication) {
   return publication.publication_state === 'published' ? '前往正式发表页面' : '查看DOI记录（版本待核实）';
 }
 
+/** 空列表说明来源覆盖情况，不能从0条推出原文没有参考文献。 */
+export function referenceProgress(total, shown, resolved) {
+  if (total == null) return '参考文献关系尚未采集，暂不能判断原文的参考文献数量。';
+  if (total === 0) return '元数据来源暂未提供参考文献关系；不表示原文没有参考文献。';
+  return '当前显示' + shown + '/' + total + '条来源引用关系；' + (resolved || 0) + '条已取得题名。';
+}
+
+export function fulltextCaption(original = {}, status) {
+  if (original.status === 'complete') return '本地arXiv版本：' + (original.pages || '页数待核对') + (original.pages ? '页' : '') + '；版本：' + (original.version || '待确认');
+  if (status) return 'arXiv预印本：' + enrichmentStateLabel(status.state) + (status.reason ? '。' + status.reason : '。');
+  if (original.status === 'unavailable') return 'arXiv文件当前不可用，既有下载未成功，可由管理员重试。';
+  return '尚未安排arXiv版本补全；可由管理员启动补全任务。';
+}
+
 function localLink(label, url) {
-  return h('a', {href: url, target: '_blank', rel: 'noopener', class: 'text-link local-paper-link'}, label + ' ↗');
+  return h('a', {
+    href: url,
+    target: '_blank',
+    rel: 'noopener',
+    class: 'text-link local-paper-link'
+  }, label + ' ↗');
+}
+
+function singlePaperEnrichment(paper) {
+  const sources = sourceChoices();
+  const submit = button('开始补全这篇论文', async () => {
+    if (!sources.value().length) return notify('请至少选择一种补全来源。', true);
+    submit.disabled = true;
+    try {
+      const result = await request('/api/admin/enrichment', {
+        paper_ids: [paper.paper_id],
+        sources: sources.value(),
+        limit: 1,
+        only_missing: true
+      });
+      const id = result.job?.id || result.id || result.job_id;
+      document.getElementById('dialog').close();
+      notify('补全任务已排队' + (id ? '，编号#' + id : '') + '。可在管理工作台查看逐篇结果。');
+    } catch (error) {
+      notify(error.message, true);
+    } finally {
+      submit.disabled = false;
+    }
+  });
+  openDialog('补全这篇论文', h('div', {
+      class: 'form-stack'
+    }, h('h3', {}, paper.title), sources.node,
+    h('p', {
+      class: 'small muted'
+    }, '只补缺项，不重复下载已有文件。没有找到公开原文或书目时，会记录原因供你查看。'), submit));
 }
 
 export async function showPaperDialog(paper) {
-  let detail;
-  try { detail = await api.paperDetails(paper.paper_id); }
-  catch (error) {
-    openDialog('论文详情', h('p', {role: 'alert'}, '读取失败：' + error.message));
+  let detail, me;
+  try {
+    [detail, me] = await Promise.all([api.paperDetails(paper.paper_id), request('/api/me').catch(() => ({
+      user: null
+    }))]);
+  } catch (error) {
+    openDialog('论文详情', h('p', {
+      role: 'alert'
+    }, '读取失败：' + error.message));
     return;
   }
-  paper=detail.paper || paper;
-  const original = detail.fulltext || {status: 'not_collected'};
+  paper = detail.paper || paper;
+  const original = detail.fulltext || {
+    status: 'not_collected'
+  };
   const publication = detail.publication || {};
-  const status = original.status === 'complete'
-    ? '本地arXiv版本：' + original.pages + '页；版本：' + (original.version || '待确认')
-    : original.status === 'unavailable' ? 'arXiv文件当前不可用。' : '本地arXiv文件尚未就绪。';
+  const enrichment = detail.enrichment_status || [];
+  const status = fulltextCaption(original, enrichment.find(item => item.stage === 'arxiv'));
   let authors;
-  try { authors = JSON.parse(paper.authors || '[]').join('、'); } catch { authors = '作者信息待补全'; }
-  const references = h('ol', {class: 'reference-list'});
-  const progress = h('p', {class: 'small muted', 'aria-live': 'polite'});
+  try {
+    authors = JSON.parse(paper.authors || '[]').join('、');
+  } catch {
+    authors = '作者信息待补全';
+  }
+  const references = h('ol', {
+    class: 'reference-list'
+  });
+  const progress = h('p', {
+    class: 'small muted',
+    'aria-live': 'polite'
+  });
   let shown = 0;
   const total = detail.reference_count;
   const append = items => {
     for (const reference of items) {
-      references.append(h('li', {}, h('div', {class: 'reference-title'},
-        externalLink(reference.title || '书目信息暂缺，查看来源', reference.publication_url || reference.doi || reference.target_source_id)),
-        h('p', {class: 'small muted reference-meta'}, referenceCaption(reference))));
+      references.append(h('li', {}, h('div', {
+            class: 'reference-title'
+          },
+          externalLink(reference.title || '书目信息暂缺，查看来源', reference.publication_url || reference.doi || reference.target_source_id)),
+        h('p', {
+          class: 'small muted reference-meta'
+        }, referenceCaption(reference))));
       shown++;
     }
-    progress.textContent = total == null ? '参考文献信息尚未采集。' : '当前显示' + shown + '/' + total + '条；' + (detail.references_resolved || 0) + '条已取得题名。';
+    progress.textContent = referenceProgress(total, shown, detail.references_resolved);
   };
   append(detail.references || []);
   const more = button('显示全部参考文献', async () => {
@@ -55,27 +139,56 @@ export async function showPaperDialog(paper) {
         append(page.items);
       }
       more.hidden = true;
-    } catch (error) { progress.textContent += '；读取失败：' + error.message; }
-    finally { more.disabled = false; }
+    } catch (error) {
+      progress.textContent += '；读取失败：' + error.message;
+    } finally {
+      more.disabled = false;
+    }
   }, 'quiet');
   more.hidden = total == null || shown >= total;
-  const publicationMessage = publication.download_status === 'complete' ? '公开正式发表版已下载并初步匹配题名，版本类型按来源标注。'
-    : publication.download_status === 'unavailable' ? '已发现公开终稿链接，但当前自动下载未成功；可访问正式发表页面。'
-    : publication.download_status === 'needs_review' ? '已取得PDF候选，题名仍待核对，暂不标为可用终稿。'
-    : publication.publication_state === 'published' ? '已发现正式发表记录，暂未取得公开终稿文件。'
-    : '暂未发现可确认的正式发表版。';
-  openDialog('论文详情', h('div', {class: 'paper-detail'},
-    h('h3', {}, paper.title), paper.has_correction ? h('p',{class:'small muted'},'此记录含管理员核对后的修订，原始来源与修改历史保留。') : null, h('p', {class: 'small muted'}, [paper.year, paper.venue, authors].filter(Boolean).join(' · ')),
-    h('h3', {}, '摘要'), h('p', {}, paper.abstract || '摘要暂缺。'),
-    h('h3', {}, '论文原文'), h('p', {class: 'reading-note'}, status),
-    h('div', {class: 'paper-reading-actions'},
+  const publicationStatus = enrichment.find(item => item.stage === 'published');
+  const publicationMessage = publication.download_status === 'complete' ? '公开正式发表版已下载并初步匹配题名，版本类型按来源标注。' :
+    publication.download_status === 'needs_review' ? '已取得PDF候选，题名仍待核对，暂不标为可用终稿。' :
+    publicationStatus ? '公开正式版：' + enrichmentStateLabel(publicationStatus.state) + (publicationStatus.reason ? '。' + publicationStatus.reason : '。') :
+    publication.download_status === 'unavailable' ? '已发现公开PDF候选，既有下载未成功；可访问正式发表页面。' :
+    publication.publication_state === 'published' ? '已发现正式发表记录，尚未安排公开正式版补全。' :
+    '暂未发现可确认的正式发表版，可由管理员检查公开来源。';
+  openDialog('论文详情', h('div', {
+      class: 'paper-detail'
+    },
+    h('h3', {}, paper.title), paper.has_correction ? h('p', {
+      class: 'small muted'
+    }, '此记录含管理员核对后的修订，原始来源与修改历史保留。') : null,
+    h('p', {
+      class: 'small muted'
+    }, [paper.year, paper.venue, authors].filter(Boolean).join(' · ')),
+    h('h3', {}, '摘要'), h('p', {}, paper.abstract || '摘要暂缺，来源尚未提供或仍待补全。'),
+    h('h3', {}, '论文原文'), h('p', {
+      class: 'reading-note'
+    }, status),
+    h('div', {
+        class: 'paper-reading-actions'
+      },
       publication.local_url ? localLink('打开本地正式发表版', publication.local_url) : null,
       original.local_url ? localLink('打开本地arXiv版本', original.local_url) : null,
       publication.publication_url ? externalLink(publicationLabel(publication), publication.publication_url) : null,
       original.pdf_url ? externalLink('arXiv来源', original.pdf_url) : null),
-    h('p', {class: 'small muted'}, publicationMessage),
+    h('p', {
+      class: 'small muted'
+    }, publicationMessage),
     h('h3', {}, '参考文献'), progress, references, more,
-    h('p', {class: 'small muted'}, '书目来自来源数据，arXiv条目尽量按DOI登记信息核对；列表顺序不代表原文中的引用编号。'),
-    externalLink('查看元数据来源', paper.source_record_id),
-    button('反馈数据问题',()=>feedbackDialog(paper),'quiet')));
+    h('p', {
+      class: 'small muted'
+    }, '书目来自来源数据，arXiv条目尽量按DOI登记信息核对；列表顺序不代表原文中的引用编号。'),
+    enrichment.length ? h('details', {
+        class: 'paper-enrichment-status'
+      }, h('summary', {}, '查看各步骤补全结果'),
+      ...enrichment.map(item => h('p', {
+        class: 'small'
+      }, stageLabel(item.stage) + '：' + enrichmentStateLabel(item.state) + (item.reason ? '；' + item.reason : '')))) : null,
+    h('div', {
+        class: 'paper-reading-actions'
+      }, externalLink('查看元数据来源', paper.source_record_id),
+      button('反馈数据问题', () => feedbackDialog(paper), 'quiet'),
+      me?.user?.role === 'admin' ? button('补全这篇论文', () => singlePaperEnrichment(paper), 'quiet') : null)));
 }

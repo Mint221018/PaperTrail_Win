@@ -1,0 +1,16 @@
+reformatted src/papertrail/enrichment_cli.py
+reformatted tests/test_admin_scope.py
+reformatted src/papertrail/details.py
+reformatted src/papertrail/managed_sources.py
+reformatted src/papertrail/enrichment_archive.py
+reformatted src/papertrail/admin_service.py
+reformatted tests/test_enrichment_ops.py
+reformatted src/papertrail/admin_tasks.py
+reformatted src/papertrail/enrichment_worker.py
+reformatted src/papertrail/admin_store.py
+reformatted src/papertrail/enrichment_store.py
+reformatted tests/test_enrichment_queue.py
+reformatted src/papertrail/enrichment_ops.py
+
+All done! ✨ 🍰 ✨
+13 files reformatted, 1 file left unchanged.

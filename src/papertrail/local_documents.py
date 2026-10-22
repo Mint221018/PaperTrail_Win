@@ -1,11 +1,12 @@
 """本机已登记PDF的受控读取；URL只接受论文ID，不接受文件系统路径。"""
+
 import hashlib
 import json
 import re
 from functools import lru_cache
 from pathlib import Path
 
-DEFAULT_ROOT = Path(__file__).resolve().parents[2] / "data/fulltext"
+from .runtime import project_root
 
 
 @lru_cache(maxsize=64)
@@ -23,15 +24,26 @@ def verified_content(path, size, modified, expected):
 
 def registered_pdf(database, paper_id, kind="arxiv", root=None):
     """返回此论文已登记且指纹正确的PDF路径，缺失返回None，非法ID/类型抛ValueError。"""
-    if not re.fullmatch(r"[a-f0-9]{64}", paper_id) or kind not in ("arxiv", "published"):
+    if not re.fullmatch(r"[a-f0-9]{64}", paper_id) or kind not in (
+        "arxiv",
+        "published",
+    ):
         raise ValueError("论文文件参数无效")
-    tables = {row[0] for row in database.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    tables = {
+        row[0]
+        for row in database.execute("SELECT name FROM sqlite_master WHERE type='table'")
+    }
     if kind == "arxiv" and "paper_assets" in tables:
-        row = database.execute("SELECT status,pdf_path,sha256 FROM paper_assets WHERE paper_id=?", (paper_id,)).fetchone()
+        row = database.execute(
+            "SELECT status,pdf_path,sha256 FROM paper_assets WHERE paper_id=?",
+            (paper_id,),
+        ).fetchone()
         record = dict(row) if row else {}
         complete = record.get("status") == "complete"
     elif kind == "published" and "paper_publications" in tables:
-        row = database.execute("SELECT record_json FROM paper_publications WHERE paper_id=?", (paper_id,)).fetchone()
+        row = database.execute(
+            "SELECT record_json FROM paper_publications WHERE paper_id=?", (paper_id,)
+        ).fetchone()
         record = json.loads(row[0]) if row else {}
         complete = record.get("download_status") == "complete"
     else:
@@ -40,13 +52,19 @@ def registered_pdf(database, paper_id, kind="arxiv", root=None):
         return None
     path = Path(record["pdf_path"])
     if not path.is_absolute():
-        path = DEFAULT_ROOT.parents[1] / path
+        path = project_root() / path
     path = path.resolve()
-    base = Path(root or DEFAULT_ROOT).resolve()
-    if not path.is_relative_to(base) or not path.is_file() or path.suffix.lower() != ".pdf":
+    base = Path(root or project_root() / "data/fulltext").resolve()
+    if (
+        not path.is_relative_to(base)
+        or not path.is_file()
+        or path.suffix.lower() != ".pdf"
+    ):
         return None
     stat = path.stat()
-    if not verified_content(str(path), stat.st_size, stat.st_mtime_ns, record["sha256"]):
+    if not verified_content(
+        str(path), stat.st_size, stat.st_mtime_ns, record["sha256"]
+    ):
         return None
     return path, record["sha256"]
 

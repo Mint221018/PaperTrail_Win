@@ -1,0 +1,21 @@
+{
+  "temporary_paths_removed": [
+    "src/papertrail/__pycache__",
+    "src/papertrail/ingest/__pycache__",
+    "src/papertrail/adapters/__pycache__",
+    "tests/__pycache__",
+    "/tmp/pt009-integrate.py",
+    "/tmp/pt009-waits.py",
+    "/tmp/pt009-docs.py",
+    "/tmp/pt009-paper-reading.png",
+    "/tmp/pt009-admin-complete.png",
+    "/tmp/pt009-local-published.png",
+    "/tmp/pt009-test-format.txt",
+    "/tmp/pt009-small-format.txt",
+    "/tmp/pt009-store-format.txt",
+    "docs/iterations/009/evidence/backend-initial.txt"
+  ],
+  "archive_staging_empty": true,
+  "live_test_database_created": false,
+  "real_metadata_documents_and_task_history_retained": true
+}

@@ -9,12 +9,14 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from html.parser import HTMLParser
 from urllib.error import HTTPError
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urljoin
 from urllib.request import HTTPRedirectHandler, build_opener
 
 from ..io import write_json
 from ..store import connect
+from ..source_budget import DeferredRequest
 from .fulltext import fingerprint
 from .http import SourceClient
 
@@ -42,7 +44,7 @@ def publication_record(work):
                  and not preprint_url(location.get("landing_page_url") or location.get("doi"))]
     official = next((location for location in published if (location.get("source") or {}).get("type") != "repository"), None)
     result = {"source_record_id": work["id"], "title": work.get("title"), "publication_url": None,
-              "publication_state": "not_found", "download_status": "no_open_pdf", "pdf_candidates": [],
+              "publication_state": "not_found", "download_status": "no_open_pdf", "pdf_candidates": [], "landing_candidates": [],
               "version_evidence": "OpenAlex locations.version，保留来源标注；不保证来源始终正确"}
     if official:
         result.update(publication_url=official.get("landing_page_url") or official.get("doi"),
@@ -50,6 +52,11 @@ def publication_record(work):
     elif web_url(work.get("doi")) and not preprint_url(work["doi"]):
         result.update(publication_url=work["doi"], publication_state="record_only", doi=work["doi"])
     for location in published:
+        # 只有来源明确标为OA的正式版本才继续解析落地页；不由有DOI推断可下载。
+        landing = web_url(location.get("landing_page_url") or location.get("doi"))
+        if location.get("is_oa") is True and landing:
+            result["landing_candidates"].append({"url": landing, "license": location.get("license"),
+                "source": (location.get("source") or {}).get("display_name"), "version": "publishedVersion"})
         url = web_url(location.get("pdf_url"))
         if location.get("is_oa") is True and url and not preprint_url(url):
             result["pdf_candidates"].append({"url": url, "license": location.get("license"),
@@ -117,7 +124,72 @@ def title_matches(title, text):
     return sum(token in first_page for token in tokens) / len(tokens) >= 0.6
 
 
-def enrich_publications(database_path, works, client=None, cache="data/fulltext/published", retry_unavailable=False):
+
+class _PublicationMetadata(HTMLParser):
+    """只读取公开页面声明的学术元数据，不执行脚本或猜测下载端点。"""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.pdfs, self.dois = [], []
+
+    def handle_starttag(self, tag, attrs):
+        data = {key.lower(): value for key, value in attrs}
+        if tag.lower() != "meta":
+            return
+        name = (data.get("name") or data.get("property") or "").lower()
+        value = data.get("content") or ""
+        if name in ("citation_pdf_url", "eprints.document_url"):
+            self.pdfs.append(value)
+        elif name in ("citation_doi", "dc.identifier", "dc.identifier.doi"):
+            if re.search(r"10\.\d{4,9}/", value, re.I):
+                self.dois.append(value)
+            elif value.lower().split("?", 1)[0].endswith(".pdf"):
+                self.pdfs.append(value)
+
+
+def _doi_key(value):
+    match = re.search(r"10\.\d{4,9}/[^\s<>\"]+", value or "", re.I)
+    return match[0].rstrip(".,;").lower() if match else None
+
+
+def discover_public_candidates(record, work, client):
+    """从标为OA的正式页面提取citation_pdf_url/DC元数据，保留来源依据。
+
+    下载前仍经过公开地址检查，PDF下载后还要核对首页题名。页面DOI冲突时拒绝
+    该页候选；不能把arXiv文件、任意页面链接或登录响应标为正式终稿。
+    """
+    found, attempts = list(record["pdf_candidates"]), []
+    seen = {candidate["url"] for candidate in found}
+    for landing in record.get("landing_candidates", []):
+        try:
+            with client.open(landing["url"], timeout=25) as response:
+                body = response.read(2 * 1024 * 1024 + 1)
+                base = response.url
+            if len(body) > 2 * 1024 * 1024:
+                raise ValueError("正式页面超过元数据解析大小限制")
+            parser = _PublicationMetadata()
+            if body.startswith(b"%PDF-"):
+                candidates = [base]
+            else:
+                parser.feed(body.decode("utf-8", "replace"))
+                expected = _doi_key(work.get("doi"))
+                if expected and parser.dois and all(_doi_key(value) != expected for value in parser.dois):
+                    raise ValueError("正式页面声明的DOI与论文不符")
+                candidates = [urljoin(base, value) for value in parser.pdfs]
+            for url in candidates:
+                if web_url(url) and not preprint_url(url) and url not in seen:
+                    found.append({**landing, "url": url, "discovered_from": landing["url"],
+                                  "discovery_evidence": "OA正式页面公开学术元数据"})
+                    seen.add(url)
+        except DeferredRequest:
+            raise
+        except HTTPError as error:
+            attempts.append({"url": landing["url"], "reason": "http_" + str(error.code)})
+            error.close()
+        except Exception as error:
+            attempts.append({"url": landing["url"], "reason": type(error).__name__})
+    return found, attempts
+
+def enrich_publications(database_path, works, client=None, cache="data/fulltext/published", retry_unavailable=False, paper_id=None, discover_landing=False):
     """自动识别所有库内论文的正式入口，尝试全部公开终稿候选；成功文件指纹验证后复用。
 
     文件保存本地，数据库保存索引与依据。403/404、未提供PDF及待核对分别记录，不绕过访问限制。
@@ -127,8 +199,10 @@ def enrich_publications(database_path, works, client=None, cache="data/fulltext/
     cache.mkdir(parents=True, exist_ok=True)
     with connect(database_path) as db:
         db.execute("CREATE TABLE IF NOT EXISTS paper_publications(paper_id TEXT PRIMARY KEY REFERENCES papers(paper_id),record_json TEXT NOT NULL)")
-        identities = {row["source_record_id"]: row["paper_id"] for row in db.execute("SELECT paper_id,source_record_id FROM papers")}
-        previous = {json.loads(row[0])["source_record_id"]: json.loads(row[0]) for row in db.execute("SELECT record_json FROM paper_publications")}
+        query = "SELECT paper_id,source_record_id FROM papers" + (" WHERE paper_id=?" if paper_id else "")
+        identities = {row["source_record_id"]: row["paper_id"] for row in db.execute(query, (paper_id,) if paper_id else ())}
+        query = "SELECT record_json FROM paper_publications" + (" WHERE paper_id=?" if paper_id else "")
+        previous = {json.loads(row[0])["source_record_id"]: json.loads(row[0]) for row in db.execute(query, (paper_id,) if paper_id else ())}
     results = []
     for work in works:
         if work["id"] not in identities:
@@ -136,19 +210,26 @@ def enrich_publications(database_path, works, client=None, cache="data/fulltext/
         record = publication_record(work)
         old_record = previous.get(work["id"], {})
         same_source = old_record.get("publication_url") == record["publication_url"] and old_record.get("pdf_candidates") == record["pdf_candidates"] and old_record.get("title") == record["title"]
-        record["observed_at"] = old_record.get("observed_at") if same_source else datetime.now(timezone.utc).isoformat()
+        previous_observed = old_record.get("observed_at")
+        try:
+            datetime.fromisoformat(previous_observed)
+        except (TypeError, ValueError):
+            previous_observed = None
+        record["observed_at"] = previous_observed if same_source and previous_observed else datetime.now(timezone.utc).isoformat()
         if same_source and old_record.get("download_status") == "complete":
             old_pdf, old_text = Path(old_record["pdf_path"]), Path(old_record["text_path"])
-            elapsed = time.time() - datetime.fromisoformat(old_record["observed_at"]).timestamp()
+            elapsed = time.time() - datetime.fromisoformat(record["observed_at"]).timestamp()
             if elapsed < 86400 and old_pdf.exists() and old_text.exists() and fingerprint(old_pdf) == old_record.get("sha256"):
                 results.append(old_record)
                 continue
         if not retry_unavailable and same_source and old_record.get("download_status") in ("unavailable", "needs_review"):
-            elapsed = time.time() - datetime.fromisoformat(old_record["observed_at"]).timestamp()
+            elapsed = time.time() - datetime.fromisoformat(record["observed_at"]).timestamp()
             if elapsed < 6 * 3600:
                 results.append(old_record)
                 continue
         attempts = []
+        if discover_landing and not record["pdf_candidates"]:
+            record["pdf_candidates"], attempts = discover_public_candidates(record, work, client)
         for candidate in record["pdf_candidates"]:
             key = hashlib.sha256(candidate["url"].encode()).hexdigest()
             pdf, text, metadata = cache/(key+".pdf"), cache/(key+".txt"), cache/(key+".json")
@@ -171,8 +252,11 @@ def enrich_publications(database_path, works, client=None, cache="data/fulltext/
                     write_json(metadata, record)
                 if record["download_status"] == "complete":
                     break
+            except DeferredRequest:
+                raise
             except HTTPError as error:
                 attempts.append({"url": candidate["url"], "reason": "http_"+str(error.code)})
+                error.close()
             except Exception as error:
                 text.with_suffix(".txt.partial").unlink(missing_ok=True)
                 attempts.append({"url": candidate["url"], "reason": type(error).__name__, "detail": str(error)[:160]})

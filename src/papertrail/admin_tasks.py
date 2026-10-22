@@ -13,12 +13,13 @@ from urllib.error import URLError
 from . import admin_store as repository, credentials
 from .store import connect
 from .source_budget import OpenAlexClient, DeferredRequest
+from .scope_rules import group_filter, work_matches_group
 
 
 def page_url(group, day, cursor, authenticated=None):
     """来源publication_date是日精度；相邻日过滤不交叠，明确保留来源日期语义。"""
     params = {
-        "filter": f"primary_topic.subfield.id:{group},from_publication_date:{day},to_publication_date:{day}",
+        "filter": f"{group_filter(group)},from_publication_date:{day},to_publication_date:{day}",
         "per_page": 100,
         "sort": "publication_date:asc",
     }
@@ -47,6 +48,9 @@ class UpdateWorker:
         self.publisher = publisher
         self.stop_event = threading.Event()
         self.thread = None
+        from .enrichment_worker import EnrichmentWorker
+
+        self.enrichment = EnrichmentWorker(self.database)
 
     def start(self):
         """启动后台执行线程，任务记录仍保存在数据库中。"""
@@ -96,6 +100,7 @@ class UpdateWorker:
             with exclusive_run(lock):
                 self.schedule()
                 self.step()
+                self.enrichment.step()
         except RuntimeError as error:
             if "已有数据任务" not in str(error):
                 raise
@@ -194,9 +199,7 @@ class UpdateWorker:
                 or work.get("publication_date") != job["day"]
             ):
                 raise ValueError("来源返回身份或日期不符")
-            if str(
-                (work.get("primary_topic") or {}).get("subfield", {}).get("id", "")
-            ).rsplit("/", 1)[-1] != str(job["group_id"]):
+            if not work_matches_group(work, job["group_id"]):
                 raise ValueError("来源返回范围不符")
         with connect(self.database) as db:
             inserted = db.execute(
@@ -281,6 +284,32 @@ class UpdateWorker:
                     json.dumps(result, ensure_ascii=False),
                 ),
             )
+            # 来源页保存一次，后续三个阶段复用同一输入。日期发布与全文完成分开计量。
+            from . import enrichment_store
+
+            works = [w for page in pages for w in page["results"]]
+            enrichment_store.remember(db, works)
+            selected = json.loads(job["sources_json"])
+            ids = [
+                r[0]
+                for work in works
+                for r in db.execute(
+                    "SELECT paper_id FROM papers WHERE source_record_id=?",
+                    (work["id"],),
+                )
+            ]
+            if selected and ids:
+                supplement = enrichment_store.enqueue(
+                    db,
+                    job["actor"],
+                    selected,
+                    paper_ids=ids,
+                    only_missing=False,
+                    parent_sync_job=job["id"],
+                )
+                repository.event(
+                    db, job["id"], "已排队后续补全任务#" + str(supplement["id"])
+                )
             repository.advance(db, job["plan_id"])
             next_day = (date.fromisoformat(job["day"]) + timedelta(days=1)).isoformat()
             phase = "complete" if next_day > job["end_day"] else "fetching"

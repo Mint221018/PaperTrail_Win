@@ -68,3 +68,25 @@ dialog{border:1px solid var(--line);border-radius:12px;width:min(600px,calc(100v
 #account-label{overflow:hidden;text-overflow:ellipsis;max-width:180px}
 
 .key-settings label{display:grid;gap:8px}.key-settings input{width:100%;max-width:540px}
+
+/* 补全流程与完整率分开呈现；复选框不沿用普通输入框的全宽规则。 */
+.workflow-steps{display:flex;flex-wrap:wrap;gap:9px 20px;padding:0;list-style:none;counter-reset:workflow;margin:6px 0 12px}
+.workflow-steps li{counter-increment:workflow;font-size:13px;display:flex;align-items:center;gap:7px}
+.workflow-steps li::before{content:counter(workflow);display:grid;place-items:center;width:25px;height:25px;background:#edf2e9;border-radius:50%;color:var(--teal)}
+.coverage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 24px}
+.coverage-grid>div{display:grid;gap:4px;border-left:2px solid #dfe8db;padding-left:13px}
+.coverage-grid strong{font-size:23px;font-weight:normal;color:var(--teal)}.coverage-grid small{color:var(--muted)}
+.source-choices{border:1px solid var(--line);border-radius:8px;padding:14px;margin:10px 0;min-width:0}
+.source-choices legend{font-size:13px;color:var(--muted);padding:0 5px}
+.form-stack .source-choice,.source-choice{display:flex;align-items:flex-start;gap:10px;font-size:14px;margin:0 0 13px}
+.source-choice:last-child{margin-bottom:0}.source-choice span{display:grid;gap:2px}.source-choice small{font-size:12px;color:var(--muted)}
+.form-stack .source-choice input,.source-choice input,.form-stack .checkbox-line input,.checkbox-line input{width:17px;height:17px;flex-shrink:0;margin:5px 0 0;padding:0;accent-color:var(--teal)}
+.form-stack .checkbox-line,.checkbox-line{display:flex;align-items:flex-start;gap:9px;font-size:14px}
+.advanced-options summary,.paper-enrichment-status summary{cursor:pointer;color:var(--teal);margin-bottom:12px}
+.advanced-options>label{margin:13px 0}.advanced-options>label input{max-width:220px}
+.enrichment-stages{display:flex;flex-wrap:wrap;gap:10px;padding:0;list-style:none;margin:8px 0}
+.enrichment-stages li{flex:1 1 150px;background:#f5f6f1;border-radius:6px;padding:10px;display:grid;gap:3px}
+.enrichment-stages strong{font-size:13px}.task-items{max-height:45vh;overflow:auto;overscroll-behavior:contain}
+.task-item{border-bottom:1px solid var(--line);padding:12px 0}.task-item strong{font-size:14px}.task-item p{margin:5px 0}
+.archive-path{overflow-wrap:anywhere}.source-status-row{border-bottom:1px solid var(--line);padding:10px 0}.source-status-row:last-child{border:0}
+@media(max-width:800px){.coverage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.enrichment-stages{gap:7px}.workflow-steps{gap:10px}.workflow-steps li{flex:1 1 45%;font-size:12px}}

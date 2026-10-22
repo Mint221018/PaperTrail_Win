@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 
 from ..io import write_json
+from ..source_budget import DeferredRequest
 
 ATOM = {"a": "http://www.w3.org/2005/Atom"}
 
@@ -36,6 +37,9 @@ def resolve_versions(assets, directory, client):
                 if match and match[1] in group:
                     versions[match[1]] = {"version": match[2], "version_date": entry.findtext("a:updated", None, ATOM),
                                            "version_source": "arxiv_atom"}
+        except DeferredRequest:
+            # 管理队列必须保存来源要求的等待，不能降级为unknown后继续请求PDF。
+            raise
         except Exception as error:
             # 元数据链路不掩盖失败；全文阶段仍可观测未固定版本的内容，明确标为unknown。
             write_json(directory / ("arxiv-" + str(start // 50) + "-error.json"),
@@ -169,6 +173,9 @@ def acquire(assets, directory, cache, client):
                 result.update(status="complete", cache_hit=False, bytes=size, sha256=fingerprint(pdf),
                               text_sha256=fingerprint(text), **parsed)
             result.update(pdf_path=str(pdf), text_path=str(text))
+        except DeferredRequest:
+            # 由持久任务恢复当前论文；不把限流写成单篇永久下载失败。
+            raise
         except HTTPError as error:
             result.update(status="unavailable" if error.code in (404, 410) else "failed", reason="http_" + str(error.code))
         except Exception as error:

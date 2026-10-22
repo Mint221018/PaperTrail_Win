@@ -1,3 +1,4 @@
+# 直接依赖与pyproject.toml保持一致；py4j为PySpark的已验证传递依赖。
 py4j==0.10.9.9
 pyspark==3.5.8
 lxml==6.1.3

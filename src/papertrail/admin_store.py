@@ -7,12 +7,20 @@ from zoneinfo import ZoneInfo
 
 from .auth import AccessError
 
+# 按官方fields/17列出全部11个子领域；范围入口不等于全库覆盖承诺。
 GROUPS = {
+    0: "全部计算机（主要分类）",
+    -1: "计算机相关（含次要主题）",
     1702: "人工智能",
-    1703: "计算理论",
-    1705: "计算机网络",
-    1708: "硬件体系结构",
+    1703: "计算理论与数学",
+    1704: "计算机图形学与计算机辅助设计",
+    1705: "计算机网络与通信",
+    1706: "计算机科学应用",
+    1707: "计算机视觉与模式识别",
+    1708: "硬件与体系结构",
     1709: "人机交互",
+    1710: "信息系统",
+    1711: "信号处理",
     1712: "软件",
 }
 ACTIVE = (
@@ -76,6 +84,20 @@ def initialize(db):
             """UPDATE sync_plans SET credential_owner=(SELECT actor FROM sync_jobs
             WHERE plan_id=sync_plans.id AND actor IS NOT NULL ORDER BY id DESC LIMIT 1)"""
         )
+    if "sources_json" not in {
+        r[1] for r in db.execute("PRAGMA table_info(sync_plans)")
+    }:
+        # 旧计划保持仅元数据，迁移时不擅自启动历史论文下载。
+        db.execute(
+            "ALTER TABLE sync_plans ADD COLUMN sources_json TEXT NOT NULL DEFAULT '[]'"
+        )
+    if "sources_json" not in {r[1] for r in db.execute("PRAGMA table_info(sync_jobs)")}:
+        db.execute(
+            "ALTER TABLE sync_jobs ADD COLUMN sources_json TEXT NOT NULL DEFAULT '[]'"
+        )
+    from . import enrichment_store
+
+    enrichment_store.initialize(db)
     columns = {r[1] for r in db.execute("PRAGMA table_info(source_budgets)")}
     for name, definition in {
         "http_status": "INTEGER",
@@ -92,8 +114,11 @@ def initialize(db):
     )
 
 
-def create_plan(db, group_id, start_day):
+def create_plan(db, group_id, start_day, sources=None):
     """按方向建立固定起点计划，重复提交返回已有一致配置。"""
+    from .enrichment_store import STAGES, stages
+
+    selected = stages([] if sources is None else sources)
     group_id = int(group_id)
     if (
         group_id not in GROUPS
@@ -102,15 +127,17 @@ def create_plan(db, group_id, start_day):
     ):
         raise ValueError("请选择有效方向及2020年至昨天之间的起始日期")
     db.execute(
-        "INSERT OR IGNORE INTO sync_plans(group_id,start_day) VALUES(?,?)",
-        (group_id, start_day),
+        "INSERT OR IGNORE INTO sync_plans(group_id,start_day,sources_json) VALUES(?,?,?)",
+        (group_id, start_day, json.dumps(selected)),
     )
     plan = db.execute(
         "SELECT * FROM sync_plans WHERE group_id=?", (group_id,)
     ).fetchone()
     if plan["start_day"] != start_day:
         raise ValueError("此方向已有计划，请沿用既定起点；历史补抓使用补抓日期操作")
-    return dict(plan)
+    result = dict(plan)
+    result["sources"] = json.loads(result.pop("sources_json"))
+    return result
 
 
 def enqueue(db, plan_id, actor, start=None, end=None, target=None):
@@ -143,8 +170,8 @@ def enqueue(db, plan_id, actor, start=None, end=None, target=None):
     date.fromisoformat(end)
     now = time.time()
     result = db.execute(
-        "INSERT INTO sync_jobs(plan_id,start_day,end_day,day,created,updated,actor) VALUES(?,?,?,?,?,?,?)",
-        (plan["id"], start, end, start, now, now, actor),
+        "INSERT INTO sync_jobs(plan_id,start_day,end_day,day,created,updated,actor,sources_json) VALUES(?,?,?,?,?,?,?,?)",
+        (plan["id"], start, end, start, now, now, actor, plan["sources_json"]),
     )
     event(db, result.lastrowid, "任务已创建；包括近期回查，不表示上游绝无遗漏")
     return dict(

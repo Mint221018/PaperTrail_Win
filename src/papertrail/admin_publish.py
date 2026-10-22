@@ -2,13 +2,13 @@
 
 import hashlib
 import json
-import os
 import subprocess
 from pathlib import Path
 
 from .adapters.openalex import normalize
 from .io import write_json
 from .store import connect
+from .runtime import hdfs_executable, hdfs_path
 
 
 def publish_day(database, job, pages):
@@ -48,12 +48,7 @@ def publish_day(database, job, pages):
             },
         )
         ensure_hdfs()
-        destination = (
-            "hdfs://localhost:9000/user/"
-            + os.environ.get("USER", "tonylizt")
-            + "/papertrail/admin/"
-            + batch
-        )
+        destination = hdfs_path("admin", batch)
         upload(raw, destination + "/raw")
         if not records:
             return {
@@ -65,7 +60,7 @@ def publish_day(database, job, pages):
             }
         report_path = root / "processing.json"
         processed = destination + "/processed"
-        hdfs = str(Path(os.environ["HADOOP_HOME"]) / "bin/hdfs")
+        hdfs = hdfs_executable()
         if not report_path.exists():
             if (
                 subprocess.run(

@@ -5,7 +5,7 @@ import os
 import time
 from pathlib import Path
 
-from . import admin_store as repository
+from . import admin_store as repository, enrichment_store
 from .auth import require_admin, AccessError, current_user, create_account
 from .source_budget import quota_view, budget_row
 from . import credentials
@@ -29,6 +29,8 @@ def overview(db, user=None):
         {**dict(r), "group_name": repository.GROUPS[r["group_id"]]}
         for r in db.execute("SELECT * FROM sync_plans")
     ]
+    for plan in plans:
+        plan["sources"] = json.loads(plan.pop("sources_json"))
     jobs = [
         dict(r) for r in db.execute("SELECT * FROM sync_jobs ORDER BY id DESC LIMIT 50")
     ]
@@ -76,17 +78,23 @@ def overview(db, user=None):
             "status": record.get("status"),
             "bytes": record.get("identity", {}).get("bytes"),
         }
+    live_publications = {}
+    if "paper_publications" in tables:
+        for row in db.execute("SELECT record_json FROM paper_publications"):
+            publication = json.loads(row[0])
+            status = publication.get("download_status", "not_checked")
+            live_publications[status] = live_publications.get(status, 0) + 1
     sources = [
         {
             "name": "OpenAlex",
-            "mode": "按日元数据更新已接通",
+            "mode": "按日元数据更新与参考文献书目补全已接通",
             "interactive": True,
             "budget": budget,
         },
         {
             "name": "arXiv",
-            "mode": "已有全文下载；网页增量任务待接入",
-            "interactive": False,
+            "mode": "已接入逐篇下载与断点恢复；只下载可确认身份的arXiv文件",
+            "interactive": True,
             "report": {
                 "downloaded_arxiv": assets.get("complete", 0),
                 "not_collected": db.execute("SELECT count(*) FROM papers").fetchone()[0]
@@ -109,12 +117,18 @@ def overview(db, user=None):
         },
         {
             "name": "公开正式版",
-            "mode": "已有下载命令；网页独立下载队列待接入",
-            "interactive": False,
-            "report": report.get("publications", {}),
+            "mode": "已接入公开正式版获取；受来源开放和访问权限限制",
+            "interactive": True,
+            "report": {
+                "downloaded_published": live_publications.get("complete", 0),
+                "unavailable": live_publications.get("unavailable", 0),
+                "needs_review": live_publications.get("needs_review", 0),
+                "no_open_pdf": live_publications.get("no_open_pdf", 0),
+            },
         },
     ]
     return {
+        "enrichment": enrichment_store.overview(db),
         "plans": plans,
         "jobs": jobs,
         "days": days,
@@ -136,6 +150,8 @@ def get(db, user, path, query):
     require_admin(user)
     if path == "/api/admin/overview":
         return overview(db, user)
+    if path == "/api/admin/enrichment-job":
+        return enrichment_store.detail(db, int(query.get("id", ["0"])[0]))
     if path == "/api/admin/feedback":
         return feedback_rows(db, user, True)
     if path == "/api/admin/job":
@@ -193,7 +209,32 @@ def post(db, user, path, data):
         return repository.feedback(db, user, data)
     require_admin(user)
     if path == "/api/admin/plan":
-        return repository.create_plan(db, data["group_id"], data["start_day"])
+        return repository.create_plan(
+            db,
+            data["group_id"],
+            data["start_day"],
+            data.get("sources", list(enrichment_store.STAGES)),
+        )
+    if path == "/api/admin/plan-sources":
+        selected = enrichment_store.stages(data.get("sources"))
+        changed = db.execute(
+            "UPDATE sync_plans SET sources_json=? WHERE id=?",
+            (json.dumps(selected), int(data["plan_id"])),
+        ).rowcount
+        if not changed:
+            raise ValueError("计划不存在")
+        return {"saved": True, "sources": selected}
+    if path == "/api/admin/enrichment":
+        return enrichment_store.enqueue(
+            db,
+            user["id"],
+            data.get("sources"),
+            data.get("limit", 300),
+            data.get("paper_ids"),
+            data.get("only_missing", True),
+        )
+    if path == "/api/admin/enrichment-control":
+        return enrichment_store.control(db, int(data["job_id"]), data["action"])
     if path == "/api/admin/update":
         return repository.enqueue(
             db, data["plan_id"], user["id"], data.get("start"), data.get("end")

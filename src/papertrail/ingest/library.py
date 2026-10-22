@@ -8,6 +8,7 @@ from pathlib import Path
 
 from ..io import write_json
 from ..store import connect
+from ..runtime import hdfs_path
 from .bibliography import enrich_references
 from .http import SourceClient
 from .registry import reconcile_arxiv
@@ -71,7 +72,7 @@ def archive_library(database_path):
             if not target.exists():
                 os.link(source, target)
     ensure_hdfs()
-    destination = "hdfs://localhost:9000/user/" + os.environ.get("USER", "tonylizt") + "/papertrail/library/" + batch_id
+    destination = hdfs_path("library", batch_id)
     upload(directory, destination)
     shutil.rmtree(directory)
     return destination

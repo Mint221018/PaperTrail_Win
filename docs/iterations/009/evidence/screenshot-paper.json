@@ -1,0 +1,61 @@
+{
+  "enrichment_status": [
+    {
+      "stage": "arxiv",
+      "state": "complete",
+      "reason": "arXiv版本文件已下载、提取文本并核对题名"
+    },
+    {
+      "stage": "references",
+      "state": "missing",
+      "reason": "来源暂未提供参考文献，不能推断原文没有参考文献"
+    },
+    {
+      "stage": "published",
+      "state": "complete",
+      "reason": "公开正式版已取得，首页题名核对通过"
+    }
+  ],
+  "paper": {
+    "paper_id": "0003bfff803dea4495af64133726d0aee87db3924adb931b1d9b67d1f658f6c6",
+    "title": "Investigation of cardinality classification for bacterial colony counting using explainable artificial intelligence",
+    "year": 2026,
+    "publication_date": "2026-10-21",
+    "doi": "10.1007/s00500-026-11483-9",
+    "authors": "[\"Minghua Zheng\", \"Na Helian B\", \"Peter C. R. Lane\", \"Yi Sun\", \"Allen Donald\"]",
+    "venue": "Soft Computing",
+    "abstract": "Abstract Automatic bacterial colony counting is a highly sought-after technology in modern biological laboratories because it eliminates manual counting effort. Previous work has observed that MicrobiaNet, currently the best-performing cardinality classification model for colony counting, has difficulty distinguishing colonies of three or more individuals. However, it is unclear if this is due to properties of the data together with inherent characteristics of the MicrobiaNet model. By analysing MicrobiaNet with explainable artificial intelligence (XAI), we demonstrate that XAI can provide insights into how data properties constrain cardinality classification performance in colony counting. Our results show that high visual similarity across classes is the key issue hindering further performance improvement, revising prior assertions about MicrobiaNet. These findings suggest future work should focus on models that explicitly incorporate visual similarity or explore density estimation approaches, with broader implications for neural network classifiers trained on imbalanced datasets.",
+    "topic": "Explainable Artificial Intelligence (XAI)",
+    "source_record_id": "https://openalex.org/W7155402212",
+    "cited_by_count": 0,
+    "citation_observed_at": "2026-10-22T15:33:18.931542+00:00",
+    "has_correction": false
+  },
+  "fulltext": {
+    "status": "complete",
+    "pdf_url": "https://arxiv.org/pdf/2604.20026v1",
+    "version": "v1",
+    "sha256": "4221e9ee24d0ed03e0efcf9a650dcac02e39fb0c8140a32d90957af2ab184668",
+    "pages": 54,
+    "text_characters": 74928,
+    "reason": null,
+    "observed_at": "2026-10-22T18:29:16.350803+00:00",
+    "local_url": "/api/paper-file?id=0003bfff803dea4495af64133726d0aee87db3924adb931b1d9b67d1f658f6c6&kind=arxiv"
+  },
+  "publication": {
+    "publication_url": "https://doi.org/10.1007/s00500-026-11483-9",
+    "publication_state": "published",
+    "doi": "https://doi.org/10.1007/s00500-026-11483-9",
+    "download_status": "complete",
+    "version": "publishedVersion",
+    "license": "cc-by",
+    "version_evidence": "OpenAlex locations.version，保留来源标注；不保证来源始终正确",
+    "pages": 35,
+    "identity_check": "title_matched",
+    "local_url": "/api/paper-file?id=0003bfff803dea4495af64133726d0aee87db3924adb931b1d9b67d1f658f6c6&kind=published"
+  },
+  "references": [],
+  "reference_count": 0,
+  "references_resolved": 0,
+  "references_truncated": false
+}

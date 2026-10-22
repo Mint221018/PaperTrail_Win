@@ -56,6 +56,7 @@ def make_handler(
                         "search-presentation.js",
                         "paper-detail.js",
                         "admin.js",
+                        "enrichment-panel.js",
                         "account.js",
                         "key-settings.js",
                     )

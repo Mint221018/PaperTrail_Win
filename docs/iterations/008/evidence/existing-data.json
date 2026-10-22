@@ -1,0 +1,9 @@
+{
+  "hdfs_pipeline_preflight": "passed",
+  "checks_are_mac_only": true,
+  "papers": 1089,
+  "collections": 1,
+  "existing_pdf_readable": true,
+  "pdf_registered_path": "data/fulltext/arxiv/2104.01568.pdf",
+  "diagnostic_directory": "hdfs://localhost:9000/user/tonylizt/papertrail/diagnostics"
+}

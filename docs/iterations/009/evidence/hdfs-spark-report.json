@@ -1,0 +1,52 @@
+{
+  "path": "hdfs://localhost:9000/user/tonylizt/papertrail/enrichment/d9ed156635cb705c6002",
+  "sha256": "d9ed156635cb705c60021a48fbe1fca1b7f475872ffeaef71fb0b7056aa75009",
+  "papers": 300,
+  "items": 900,
+  "references": 11292,
+  "documents": 333,
+  "sources": [
+    "arxiv",
+    "references",
+    "published"
+  ],
+  "counts": [
+    {
+      "stage": "references",
+      "state": "missing",
+      "count": 106
+    },
+    {
+      "stage": "published",
+      "state": "unavailable",
+      "count": 49
+    },
+    {
+      "stage": "references",
+      "state": "complete",
+      "count": 194
+    },
+    {
+      "stage": "arxiv",
+      "state": "unavailable",
+      "count": 1
+    },
+    {
+      "stage": "published",
+      "state": "complete",
+      "count": 34
+    },
+    {
+      "stage": "arxiv",
+      "state": "complete",
+      "count": 299
+    },
+    {
+      "stage": "published",
+      "state": "missing",
+      "count": 217
+    }
+  ],
+  "texts": 333,
+  "verified": true
+}

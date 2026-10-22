@@ -10,6 +10,13 @@ import {
   openDialog,
   externalLink
 } from './ui.js';
+import {
+  coveragePanel,
+  enrichmentPanel,
+  enrichmentSourceStatus,
+  sourceChoices,
+  sourceSummary
+} from './enrichment-panel.js';
 
 export const stateLabel = value => ({
   queued: '排队中',
@@ -20,7 +27,8 @@ export const stateLabel = value => ({
   paused: '管理员已暂停',
   needs_auth: '需要配置认证',
   failed: '待检查后重试',
-  complete: '本次范围已完成'
+  complete: '元数据范围已完成',
+  completed_with_gaps: '已执行完，仍有缺项'
 } [value] || value);
 const stamp = value => value ? new Date(value * 1000).toLocaleString('zh-CN', {
   timeZone: 'Asia/Shanghai',
@@ -147,7 +155,11 @@ function planCard(plan, data, refresh) {
           },
           h('p', {}, '来源：OpenAlex；方向：' + plan.group_name),
           h('p', {}, '日期：' + window.start + '至' + window.end + '结束，包含近期回查。'),
-          h('p', {}, '范围：元数据与来源引用关系。全文及引文书目另行补全。'),
+          h('p', {}, '发现来源：OpenAlex，采集基本信息、摘要及来源提供的引用关系。'),
+          h('p', {}, '发布后自动补全：' + sourceSummary(plan.sources)),
+          h('p', {
+            class: 'small muted'
+          }, '元数据和补全任务分别记录完成情况；来源没有提供的内容会保留缺失原因。'),
           h('p', {}, '请求数量在首批返回后确定；遇额度限制保存进度并等待恢复。'),
           button('开始更新', safe(async () => {
             await call('update', {
@@ -192,9 +204,28 @@ function planCard(plan, data, refresh) {
         }))));
       }, 'quiet')),
     h('p', {}, '定时状态：' + (plan.schedule_enabled ? '服务运行时每天自动排队' : '未启用')),
+    h('p', {}, '发布后自动补全：' + sourceSummary(plan.sources)),
+    button('调整后续补全来源', () => {
+      const choices = sourceChoices(plan.sources || []);
+      openDialog('设置计划的后续补全', h('div', {
+          class: 'form-stack'
+        },
+        h('p', {}, '计划：' + plan.group_name), choices.node,
+        h('p', {
+          class: 'small muted'
+        }, '只影响以后发布的论文；取消全部来源表示仅更新元数据。已经入库的论文请使用“补全已有论文”，现有任务的范围不改变。'),
+        button('保存后续来源', safe(async () => {
+          await call('plan-sources', {
+            plan_id: plan.id,
+            sources: choices.value()
+          });
+          document.getElementById('dialog').close();
+          await refresh();
+        }))));
+    }, 'quiet'),
     latest ? h('p', {
       class: 'small muted'
-    }, '最近发布日期区间：' + latest.day + '；完整书目和PDF下载另行补全') : null);
+    }, '最近元数据发布日期区间：' + latest.day + '；全文与书目进度见下方补全任务') : null);
 }
 
 export async function adminPage(path, user) {
@@ -213,6 +244,13 @@ export async function adminPage(path, user) {
   page.addEventListener('input', () => {
     dirty = true;
   });
+  page.addEventListener('change', () => {
+    dirty = true;
+  });
+  // 展开表单也算正在操作，轮询不能在用户阅读选项时将它折叠。
+  page.addEventListener('toggle', event => {
+    if (event.target.tagName === 'DETAILS' && event.target.open) dirty = true;
+  }, true);
   const refresh = async () => {
     const data = await call('overview');
     const nav = h('nav', {
@@ -241,7 +279,7 @@ export async function adminPage(path, user) {
         }, ...[
           ['当前论文', data.paper_count + '篇'],
           ['待审核反馈', data.pending_feedback + '条'],
-          ['未完成任务', data.jobs.filter(j => j.state !== 'complete').length + '个']
+          ['未完成任务', (data.jobs.filter(j => j.state !== 'complete').length + (data.enrichment?.jobs || []).filter(j => !['complete', 'completed_with_gaps'].includes(j.state)).length) + '个']
         ].map(([title, value]) => h('section', {
           class: 'panel'
         }, h('h3', {}, title), h('p', {
@@ -250,6 +288,7 @@ export async function adminPage(path, user) {
         h('div', {
           class: 'notice'
         }, '各来源独立记录进度；完成到某天表示既定范围已处理，不代表所有论文都有摘要或全文。'),
+        coveragePanel(data.enrichment?.coverage),
         ...data.plans.map(p => h('section', {
           class: 'panel'
         }, h('h3', {}, p.group_name + ' · OpenAlex'), h('p', {}, '连续发布至：' + textDay(p.completed_day)))),
@@ -266,11 +305,24 @@ export async function adminPage(path, user) {
             href: '#admin/sources'
           }, '查看数据源与额度详情')));
       }
+      const available = Object.entries(data.groups).filter(([v]) => !data.plans.some(p => p.group_id === Number(v)))
+        .sort(([a], [b]) => (a === '0' ? -2 : a === '-1' ? -1 : Number(a)) - (b === '0' ? -2 : b === '-1' ? -1 : Number(b)));
       const group = h('select', {
-        'aria-label': '更新研究方向'
-      }, ...Object.entries(data.groups).filter(([v]) => !data.plans.some(p => p.group_id === Number(v))).map(([v, t]) => h('option', {
+        'aria-label': '更新研究方向',
+        disabled: !available.length
+      }, ...available.map(([v, t]) => h('option', {
         value: v
       }, t)));
+      const automaticSources = sourceChoices();
+      const savePlan = button('保存更新计划', safe(async () => {
+        await call('plan', {
+          group_id: Number(group.value),
+          start_day: start.value,
+          sources: automaticSources.value()
+        });
+        await refresh();
+      }));
+      savePlan.disabled = !available.length;
       const start = h('input', {
         type: 'date',
         min: '2020-01-01',
@@ -278,22 +330,41 @@ export async function adminPage(path, user) {
         value: data.yesterday,
         'aria-label': '首次采集起始日期'
       });
-      children.push(h('details', {
-          class: 'panel',
-          open: !data.plans.length
-        }, h('summary', {}, '添加研究方向更新计划'), h('section', {
-            class: 'form-stack'
-          }, h('h2', {}, '配置按日更新'), h('p', {
-            class: 'muted'
-          }, '首次起点必须明确；默认仅从昨天开始，不表示已补齐2020年以来历史。当前网页接通OpenAlex元数据，其他来源接入状态见数据源页。'),
-          h('label', {}, '研究方向', group), h('label', {}, '首次起始日期', start), button('保存更新计划', safe(async () => {
-            await call('plan', {
-              group_id: Number(group.value),
-              start_day: start.value
-            });
-            await refresh();
-          })))),
-        ...data.plans.map(p => planCard(p, data, refresh)), h('h2', {}, '更新任务'),
+      children.push(h('section', {
+            class: 'panel stack'
+          }, h('h2', {}, '从发现到可阅读'),
+          h('ol', {
+              class: 'workflow-steps'
+            },
+            ...['OpenAlex发现论文', '按身份关联与去重', 'arXiv预印本', '参考文献书目', '公开正式版', 'HDFS归档与Spark检查'].map(step => h('li', {}, step))),
+          h('p', {
+            class: 'small muted'
+          }, '后续三种补全来源可自行选择。每个步骤独立记录结果；原文暂缺不会阻止基本信息入库。')),
+        coveragePanel(data.enrichment?.coverage),
+        h('details', {
+            class: 'panel',
+            open: !data.plans.length
+          },
+          h('summary', {}, '添加研究方向更新计划'), h('section', {
+              class: 'form-stack'
+            },
+            h('h2', {}, '配置按日更新'), h('p', {
+              class: 'muted'
+            }, '先按范围与日期从OpenAlex发现论文，再自动执行所选补全步骤。默认从昨日开始，不表示已经补齐2020年以来历史。'),
+            h('label', {}, '收集范围', group),
+            h('p', {
+              class: 'small muted'
+            }, '“全部计算机”匹配主要分类；“含次要主题”扩大到交叉研究。一篇论文可以有多个主题标签，仍只入库一次。覆盖依赖OpenAlex分类与来源记录，不能保证收齐所有计算机或AI论文。'),
+            h('label', {}, '首次起始日期', start),
+            h('details', {
+                class: 'advanced-options'
+              }, h('summary', {}, '调整自动补全来源（默认三项）'), automaticSources.node,
+              h('p', {
+                class: 'small muted'
+              }, '全部取消则只更新元数据。DBLP独立发现与Crossref补全待接入，本轮不提供尚未实现的来源操作。')),
+            available.length ? savePlan : h('p', {}, '所有范围已有计划，请在下方使用现有计划。'))),
+        ...data.plans.map(p => planCard(p, data, refresh)),
+        ...enrichmentPanel(data.enrichment, refresh), h('h2', {}, '元数据更新任务'),
         ...data.jobs.map(j => h('section', {
             class: 'panel stack'
           }, h('div', {
@@ -319,7 +390,7 @@ export async function adminPage(path, user) {
             await refresh();
           }), 'quiet') : null))));
     } else if (path === 'admin/sources') {
-      children.push(...data.sources.map(s => h('section', {
+      children.push(...data.sources.sort((a, b) => ['OpenAlex', 'arXiv', '公开正式版', 'DBLP', 'DataCite'].indexOf(a.name) - ['OpenAlex', 'arXiv', '公开正式版', 'DBLP', 'DataCite'].indexOf(b.name)).map(s => h('section', {
             class: 'panel stack'
           }, h('h2', {}, s.name), h('p', {}, s.mode),
           s.budget ? h('div', {
@@ -341,6 +412,7 @@ export async function adminPage(path, user) {
             open_pdf_candidates: '公开PDF候选',
             downloaded_published: '已取得正式版',
             unavailable: '当前不可用',
+            no_open_pdf: '未发现公开正式版PDF',
             requested_dois: '查询DOI',
             downloaded_arxiv: '本地arXiv文件',
             not_collected: '尚未登记原文',
@@ -351,9 +423,14 @@ export async function adminPage(path, user) {
             needs_review: '待核对候选',
             title_differences_this_run: '本次题名差异'
           })[k] || k), h('dd', {}, v)))) : null)),
+        enrichmentSourceStatus(data.enrichment?.source_status || data.enrichment?.sources),
         h('p', {
           class: 'muted'
-        }, '历史数量来自当前库保存的采集报告；未记录的状态保持未知，不能当作零失败。'));
+        }, '历史数量来自当前库保存的采集报告；未记录的状态保持未知，不能当作零失败。'),
+        h('section', {
+            class: 'panel'
+          }, h('h2', {}, '后续接入范围'),
+          h('p', {}, 'DBLP当前保留既有快照核对能力，独立发现尚未接入网页任务。Crossref自动补全待接入。DataCite沿用已有书目核对能力；实际执行情况以补全任务记录为准。')));
     } else {
       const feedback = await call('feedback');
       children.push(h('p', {}, '审核会保留原始来源和理由。字段纠错已接通；身份合并、引用及文件问题可记录待核实。'),

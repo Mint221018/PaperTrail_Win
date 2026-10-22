@@ -16,6 +16,7 @@ from urllib.request import urlopen
 
 from ..ccf import catalog_rows, venue_key
 from ..io import write_json
+from ..runtime import hdfs_executable, hdfs_path, hdfs_relative_parts, hdfs_root
 from ..server import make_handler
 from .batch import process
 from .fulltext import acquire, inspect_pdf_versions
@@ -43,15 +44,21 @@ def exclusive_run(path):
 
 def ensure_hdfs():
     """检查HDFS并等待启动后的可写状态；不强制退出安全模式，不修改集群保护设置。"""
-    home = Path(os.environ["HADOOP_HOME"])
-    hdfs = str(home / "bin/hdfs")
-    command = [hdfs, "dfs", "-test", "-d", "/"]
+    hdfs = hdfs_executable()
+    # 显式指定目标集群，不能用另一套默认配置的根目录探测代替真实目的地。
+    from urllib.parse import urlsplit
+    cluster = urlsplit(hdfs_root())
+    filesystem = cluster.scheme + "://" + cluster.netloc
+    command = [hdfs, "dfs", "-test", "-d", filesystem + "/"]
     if subprocess.run(command, capture_output=True, timeout=15).returncode:
-        subprocess.run([str(home / "sbin/start-dfs.sh")], check=True, timeout=60)
+        home = os.environ.get("HADOOP_HOME")
+        if not home or cluster.hostname not in ("localhost", "127.0.0.1", "::1"):
+            raise RuntimeError("目标HDFS不可访问；请启动或检查已配置的集群，本程序不启动远程集群")
+        subprocess.run([str(Path(home).expanduser() / "sbin/start-dfs.sh")], check=True, timeout=60)
     # 能读取根目录并不代表已可写：启动时NameNode还需要接收DataNode的块汇报。
     # 等待自然恢复；超时保留缓存并报错，让下一次运行继续，绝不强制解除保护。
     for attempt in range(20):
-        state = subprocess.run([hdfs, "dfsadmin", "-safemode", "get"], capture_output=True, text=True, timeout=15)
+        state = subprocess.run([hdfs, "dfsadmin", "-fs", filesystem, "-safemode", "get"], capture_output=True, text=True, timeout=15)
         if state.returncode == 0 and "Safe mode is OFF" in state.stdout:
             subprocess.run(command, check=True, timeout=15)
             return
@@ -60,11 +67,19 @@ def ensure_hdfs():
     raise RuntimeError("HDFS尚未进入可写状态，请检查DataNode与安全模式；本次数据缓存已保留")
 
 
-def discard_uncommitted(path):
-    """仅清理本轮无完成报告的处理目录，允许Spark阶段失败后重新计算。"""
-    if not path.startswith("hdfs://localhost:9000/user/") or "/papertrail/pilot/" not in path:
-        raise ValueError("拒绝清理试点批次以外的目录")
-    hdfs = str(Path(os.environ["HADOOP_HOME"]) / "bin/hdfs")
+def discard_uncommitted(path, batch_id):
+    """只清理调用方当前批次的指定计算输出；不允许删除原始数据或其他批次。
+
+    batch_id不能从待删除路径自行推断，否则旧批次或攻击性路径也可能绕过检查。
+    完成报告是否存在仍由本轮调用方判断；这里始终限定目录与集群边界。
+    """
+    parts = hdfs_relative_parts(path)
+    expected = {("pilot", batch_id, "processed"),
+                ("pilot", batch_id, "processed", "reference_edges"),
+                ("pilot", batch_id, "processed", "fulltexts")}
+    if not batch_id or parts not in expected or path != hdfs_path(*parts):
+        raise ValueError("拒绝清理当前试点批次指定处理目录以外的路径")
+    hdfs = hdfs_executable()
     if subprocess.run([hdfs, "dfs", "-test", "-e", path], capture_output=True).returncode == 0:
         subprocess.run([hdfs, "dfs", "-rm", "-r", path], check=True)
 
@@ -172,7 +187,7 @@ def run(config_path="config/collection/cs_full_chain.json", cutoff=None, refresh
                 print(json.dumps(summary, ensure_ascii=False, indent=2), flush=True)
                 return summary
             ensure_hdfs()
-            base = "hdfs://localhost:9000/user/" + os.environ.get("USER", "tonylizt") + "/papertrail/pilot/" + batch_id
+            base = hdfs_path("pilot", batch_id)
             catalog_path = "config/reference/ccf2026.json"
             annotate_catalog(rows, catalog_path)
             normalized = run_path / "normalized"
@@ -188,7 +203,7 @@ def run(config_path="config/collection/cs_full_chain.json", cutoff=None, refresh
             if processing_path.exists():
                 processing = json.loads(processing_path.read_text())
             else:
-                discard_uncommitted(processed)
+                discard_uncommitted(processed, batch_id)
                 processing = process([base + "/normalized/records.jsonl"], processed, processing_path, catalog_path,
                                      cutoff=cutoff, scope="计算机六方向300篇完整链路验证样本")
             edges_path = processed + "/reference_edges"
@@ -196,8 +211,8 @@ def run(config_path="config/collection/cs_full_chain.json", cutoff=None, refresh
             if relation_report_path.exists():
                 relation_report = json.loads(relation_report_path.read_text())
             else:
-                discard_uncommitted(edges_path)
-                discard_uncommitted(processed + "/fulltexts")
+                discard_uncommitted(edges_path, batch_id)
+                discard_uncommitted(processed + "/fulltexts", batch_id)
                 relation_report = relations(processed, edges_path, base + "/raw/documents")
                 write_json(relation_report_path, relation_report)
             report = {"batch_id": batch_id, "cutoff": cutoff, "configuration": config, "processing": processing,

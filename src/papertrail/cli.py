@@ -1,12 +1,12 @@
 """项目命令入口；采集、上传、计算、发布分步执行，便于重跑与追踪。"""
 import argparse
 import json
-import os
 import subprocess
 from datetime import date
 from pathlib import Path
 
 from .collect import collect
+from .runtime import hdfs_executable, hdfs_relative_parts
 
 
 def main():
@@ -45,8 +45,20 @@ def main():
     web = commands.add_parser("serve")
     web.add_argument("--database", default="data/app/papertrail.db")
     web.add_argument("--port", type=int, default=8765)
+    supplement = commands.add_parser("enrich", help="创建或继续网页同一套可恢复补全任务")
+    supplement.add_argument("--database", default="data/app/pilot.db")
+    supplement.add_argument("--account", default="admin")
+    supplement.add_argument("--limit", type=int, default=300)
+    supplement.add_argument("--sources", default="arxiv,references,published")
+    supplement.add_argument("--job", type=int)
+    supplement.add_argument("--recheck", action="store_true", help="也核对已有成功项；有效文件仍复用")
     args = parser.parse_args()
-    if args.command == "collect":
+    if args.command == "enrich":
+        from .enrichment_cli import run
+        result = run(args.database, args.account, args.limit, args.sources.split(","), args.job, not args.recheck)
+        if result["state"] not in ("complete", "completed_with_gaps"):
+            raise SystemExit(3)  # 等待、暂停或失败须由调用方按持久状态区分，不能误报完成。
+    elif args.command == "collect":
         print(collect(args.output, args.query, args.limit, args.cutoff))
     elif args.command == "collect-yearly":
         from .sampling import collect_yearly
@@ -64,7 +76,8 @@ def main():
             raise ValueError("只上传完整采集批次")
         destination = args.destination.rstrip("/") + "/" + manifest["batch_id"]
         # subprocess参数列表避免路径或用户输入被Shell执行；已有目录不覆盖。
-        hdfs = str(Path(os.environ.get("HADOOP_HOME", Path.home() / "opt/hadoop")) / "bin/hdfs")
+        hdfs_relative_parts(destination)
+        hdfs = hdfs_executable()
         subprocess.run([hdfs, "dfs", "-mkdir", "-p", args.destination], check=True)
         if subprocess.run([hdfs, "dfs", "-test", "-e", destination]).returncode == 0:
             raise FileExistsError("目标批次已存在，拒绝重复上传：" + destination)
