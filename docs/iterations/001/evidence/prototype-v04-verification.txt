@@ -1,0 +1,26 @@
+2026年10月22日 分类检索与论文标签原型v0.4
+
+前端：bash scripts/test-frontend.sh
+9 tests passed, 0 failed.
+新增2项验证未知与零区别、CCF状态、正向热点/高引用需批次。
+
+应用服务：PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -p test_search.py -v
+Ran 3 tests in 0.005s. OK.
+覆盖目录缺失、歧义、不同匹配状态；115篇数据先筛选后分页、完整类别篇数、组合筛选、非法参数及空结果。
+
+HTTP：PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -p test_server.py -v
+Ran 5 tests in 2.595s. OK.
+新增分类/分页及未知指标检查；保留资源MIME、目录不可读、参数安全、幂等写入与跨站拒绝。
+
+浏览器：http://127.0.0.1:8767/#search
+当前全样本100篇，来源主题导航可见，CCF B类场所过滤4篇。
+叠加可解释人工智能得到1篇A Survey on the Explainability of Supervised Machine Learning。
+标签依据显示来源主题、2026目录版本、场所推荐级别及单篇资格尚未核验。
+清除CCF并仅选可解释人工智能得到9篇；热点与引用保持未知，不补造结论。
+独立样式预览显示热点、高引用、CCF A类场所示例，明确不对应真实论文。
+全样本第一页勾选1篇，翻第二页仍显示已选择1篇；改变主题后变为已选择0篇。
+本轮未写入或修改个人集合，未新增采集，未运行热点/高引用算法。
+
+app.js语法检查通过，git diff --check通过。
+UML经PNG渲染检查，修正连线交叉和标签重叠；图中概念不代表全部已持久化。
+开发者走查不等于用户正式验收。本轮未提交Git。

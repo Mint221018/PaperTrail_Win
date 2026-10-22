@@ -24,3 +24,5 @@
 
 - [核心交互原型与走查](iterations/001/核心交互原型与走查.md)
 - [可编辑原型流程图](iterations/001/prototype-flow.drawio)
+
+- [分类检索与论文标签分析设计](iterations/001/分类检索与论文标签分析设计.md)：从需求、领域对象到原型与验证的OOAD增量。

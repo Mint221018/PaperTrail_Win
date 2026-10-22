@@ -7,9 +7,11 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from .store import connect
+from .search import PaperSearchService
 
 
-def make_handler(database_path):
+def make_handler(database_path, catalog_path=None):
+    search_service = PaperSearchService(catalog_path)
     class Handler(BaseHTTPRequestHandler):
         def reply(self, status, value):
             payload = json.dumps(value, ensure_ascii=False).encode("utf-8")
@@ -29,7 +31,7 @@ def make_handler(database_path):
                 "/prototype": ("index.html", "text/html; charset=utf-8"),
                 "/legacy": ("legacy.html", "text/html; charset=utf-8"),
                 **{"/static/" + name: (name, "text/javascript; charset=utf-8") for name in
-                   ("app.js", "api.js", "ui.js", "prototype-model.js", "prototype-storage.js")},
+                   ("app.js", "api.js", "ui.js", "prototype-model.js", "prototype-storage.js", "bibliography-export.js", "search-presentation.js")},
                 "/static/theme.css": ("theme.css", "text/css; charset=utf-8"),
             }
             if route.path in assets:
@@ -46,25 +48,8 @@ def make_handler(database_path):
             try:
                 with connect(database_path) as database:
                     if route.path == "/api/papers":
-                        term = query.get("q", [""])[0].strip()[:200]
-                        year = query.get("year", [""])[0]
-                        venue = query.get("venue", [""])[0].strip()[:200]
-                        # LIKE通配符也需转义；参数绑定只解决SQL注入，不能消除通配符歧义。
-                        def pattern(text):
-                            return "%" + text.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%"
-                        conditions = ["(title LIKE ? ESCAPE '!' OR COALESCE(abstract,'') LIKE ? ESCAPE '!')"]
-                        parameters = [pattern(term), pattern(term)]
-                        if year:
-                            conditions.append("year=?")
-                            parameters.append(int(year))
-                        if venue:
-                            conditions.append("COALESCE(venue,'') LIKE ? ESCAPE '!'")
-                            parameters.append(pattern(venue))
-                        where = " AND ".join(conditions)
-                        total = database.execute("SELECT count(*) FROM papers WHERE " + where, parameters).fetchone()[0]
-                        rows = database.execute("SELECT * FROM papers WHERE " + where +
-                            " ORDER BY year DESC,paper_id LIMIT 100", parameters).fetchall()
-                        return self.reply(200, {"total": total, "items": [dict(row) for row in rows]})
+                        filters = {key: values[0] for key, values in query.items()}
+                        return self.reply(200, search_service.search(database, filters))
                     if route.path == "/api/trends":
                         row = database.execute("SELECT value FROM metadata WHERE key='report'").fetchone()
                         return self.reply(200, json.loads(row[0]) if row else {"trends": []})
@@ -80,7 +65,7 @@ def make_handler(database_path):
                             SELECT p.*,i.added_at FROM collection_items i
                             JOIN papers p ON p.paper_id=i.paper_id WHERE i.collection_id=? ORDER BY i.added_at DESC
                         """, (collection_id,)).fetchall()
-                        return self.reply(200, {"items": [dict(row) for row in rows]})
+                        return self.reply(200, {"items": [search_service.enrich_paper(dict(row)) for row in rows]})
                 self.reply(404, {"error": "接口不存在"})
             except ValueError:
                 self.reply(400, {"error": "查询参数格式错误"})

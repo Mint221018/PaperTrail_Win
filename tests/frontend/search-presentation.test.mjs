@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {paperBadges} from '../../src/papertrail/static/search-presentation.js';
+
+test('未知统计和CCF未匹配不变成零引用、非热点或D级', () => {
+  const badges = paperBadges({topic: 'Example', signals: {citation: {count: null}, ccf: {state: 'not_matched'}}});
+  const text = badges.map(b => b.text).join('；');
+  assert.ok(text.includes('热点待分析'));
+  assert.ok(text.includes('引用数据待补充'));
+  assert.ok(text.includes('CCF未匹配'));
+  assert.ok(!text.includes('0次'));
+  assert.ok(!text.includes('D类'));
+});
+
+test('正向热点和高引用需有批次，CCF明确为场所级，0引用是有效观测', () => {
+  const paper = {signals: {hot: {state: 'confirmed'}, citation: {state: 'confirmed_high'}, ccf: {state: 'matched_full_name', rank: 'A'}}};
+  assert.ok(!paperBadges(paper).some(b => b.text === '热点论文' || b.text === '高引用'));
+  paper.signals.hot.batch_id = 'batch1'; paper.signals.citation.batch_id = 'batch1';
+  const badges = paperBadges(paper);
+  assert.ok(badges.some(b => b.text === '热点论文'));
+  assert.ok(badges.some(b => b.text === '高引用'));
+  assert.ok(badges.some(b => b.text === 'CCF A类场所'));
+  assert.ok(paperBadges({signals:{citation:{count:0}}}).some(b => b.text === '引用0次'));
+});

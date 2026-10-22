@@ -1,0 +1,157 @@
+<mxfile host="Electron">
+  <diagram id="2J7HmPkIgJ8bIPmYm3pA" name="分类与标签领域模型（目标）">
+    <mxGraphModel grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="0" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <UserObject label="&lt;b&gt;论文&lt;/b&gt;" mermaidId="n:Paper" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=48;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#edf2e7;whiteSpace=wrap;fillColor=#edf2e7;strokeColor=#628575;fontColor=#233c3f;fontFamily=SimSun;" mermaidBaseValue="&lt;b&gt;论文&lt;/b&gt;" id="2">
+          <mxCell parent="1" style="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=48;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#edf2e7;whiteSpace=wrap;fillColor=#edf2e7;strokeColor=#628575;fontColor=#233c3f;fontFamily=SimSun;" vertex="1">
+            <mxGeometry height="144" width="210" x="440" y="300" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="3" parent="2" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=SimSun;fontColor=#233c3f;" value="规范身份" vertex="1">
+          <mxGeometry height="24" width="104" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="2" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=SimSun;fontColor=#233c3f;" value="标题" vertex="1">
+          <mxGeometry height="24" width="104" y="84" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="2" style="line;strokeWidth=1;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="104" y="108" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;研究主题&lt;/b&gt;" mermaidId="n:Topic" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=48;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#edf2e7;whiteSpace=wrap;fillColor=#edf2e7;strokeColor=#628575;fontColor=#233c3f;fontFamily=SimSun;" mermaidBaseValue="&lt;b&gt;研究主题&lt;/b&gt;" id="6">
+          <mxCell parent="1" style="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=48;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#edf2e7;whiteSpace=wrap;fillColor=#edf2e7;strokeColor=#628575;fontColor=#233c3f;fontFamily=SimSun;" vertex="1">
+            <mxGeometry height="144" width="210" x="40" y="40" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="7" parent="6" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=SimSun;fontColor=#233c3f;" value="主题身份" vertex="1">
+          <mxGeometry height="24" width="168" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="6" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=SimSun;fontColor=#233c3f;" value="名称与体系版本" vertex="1">
+          <mxGeometry height="24" width="168" y="84" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="6" style="line;strokeWidth=1;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="168" y="108" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;分类归属&lt;/b&gt;" mermaidId="n:Assignment" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=48;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#edf2e7;whiteSpace=wrap;fillColor=#edf2e7;strokeColor=#628575;fontColor=#233c3f;fontFamily=SimSun;" mermaidBaseValue="&lt;b&gt;分类归属&lt;/b&gt;" id="10">
+          <mxCell parent="1" style="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=48;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#edf2e7;whiteSpace=wrap;fillColor=#edf2e7;strokeColor=#628575;fontColor=#233c3f;fontFamily=SimSun;" vertex="1">
+            <mxGeometry height="144" width="210" x="440" y="40" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="11" parent="10" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=SimSun;fontColor=#233c3f;" value="分类来源与方法" vertex="1">
+          <mxGeometry height="24" width="168" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="10" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=SimSun;fontColor=#233c3f;" value="置信度与版本" vertex="1">
+          <mxGeometry height="24" width="168" y="84" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="10" style="line;strokeWidth=1;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="168" y="108" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;引用观测&lt;/b&gt;" mermaidId="n:Citation" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=48;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#edf2e7;whiteSpace=wrap;fillColor=#edf2e7;strokeColor=#628575;fontColor=#233c3f;fontFamily=SimSun;" mermaidBaseValue="&lt;b&gt;引用观测&lt;/b&gt;" id="14">
+          <mxCell parent="1" style="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=48;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#edf2e7;whiteSpace=wrap;fillColor=#edf2e7;strokeColor=#628575;fontColor=#233c3f;fontFamily=SimSun;" vertex="1">
+            <mxGeometry height="144" width="210" x="840" y="300" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="15" parent="14" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=SimSun;fontColor=#233c3f;" value="观测来源与时间" vertex="1">
+          <mxGeometry height="24" width="184" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="16" parent="14" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=SimSun;fontColor=#233c3f;" value="引用数或缺失状态" vertex="1">
+          <mxGeometry height="24" width="184" y="84" as="geometry" />
+        </mxCell>
+        <mxCell id="17" parent="14" style="line;strokeWidth=1;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="184" y="108" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;分析结论&lt;/b&gt;" mermaidId="n:Finding" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=48;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#edf2e7;whiteSpace=wrap;fillColor=#edf2e7;strokeColor=#628575;fontColor=#233c3f;fontFamily=SimSun;" mermaidBaseValue="&lt;b&gt;分析结论&lt;/b&gt;" id="18">
+          <mxCell parent="1" style="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=48;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#edf2e7;whiteSpace=wrap;fillColor=#edf2e7;strokeColor=#628575;fontColor=#233c3f;fontFamily=SimSun;" vertex="1">
+            <mxGeometry height="144" width="210" x="440" y="560" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="19" parent="18" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=SimSun;fontColor=#233c3f;" value="标签类型与状态" vertex="1">
+          <mxGeometry height="24" width="168" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="20" parent="18" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=SimSun;fontColor=#233c3f;" value="数值与证据" vertex="1">
+          <mxGeometry height="24" width="168" y="84" as="geometry" />
+        </mxCell>
+        <mxCell id="21" parent="18" style="line;strokeWidth=1;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="168" y="108" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;分析批次&lt;/b&gt;" mermaidId="n:Batch" mermaidBaseStyle="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=48;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#edf2e7;whiteSpace=wrap;fillColor=#edf2e7;strokeColor=#628575;fontColor=#233c3f;fontFamily=SimSun;" mermaidBaseValue="&lt;b&gt;分析批次&lt;/b&gt;" id="22">
+          <mxCell parent="1" style="swimlane;html=1;fontStyle=1;fontSize=16;align=center;verticalAlign=middle;horizontal=1;childLayout=stackLayout;startSize=48;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginTop=12;marginBottom=12;stackSpacing=0;swimlaneFillColor=#edf2e7;whiteSpace=wrap;fillColor=#edf2e7;strokeColor=#628575;fontColor=#233c3f;fontFamily=SimSun;" vertex="1">
+            <mxGeometry height="168" width="210" x="40" y="560" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="23" parent="22" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=SimSun;fontColor=#233c3f;" value="范围与输入快照" vertex="1">
+          <mxGeometry height="24" width="168" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="24" parent="22" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=SimSun;fontColor=#233c3f;" value="截止时间与窗口" vertex="1">
+          <mxGeometry height="24" width="168" y="84" as="geometry" />
+        </mxCell>
+        <mxCell id="25" parent="22" style="text;fontSize=16;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=12;spacingBottom=2;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=SimSun;fontColor=#233c3f;" value="规则和算法版本" vertex="1">
+          <mxGeometry height="24" width="168" y="108" as="geometry" />
+        </mxCell>
+        <mxCell id="26" parent="22" style="line;strokeWidth=1;fillColor=none;spacingLeft=3;spacingRight=3;rotatable=0;points=[];strokeColor=inherit;" vertex="1">
+          <mxGeometry height="24" width="168" y="132" as="geometry" />
+        </mxCell>
+        <UserObject label="具有" mermaidId="e:Paper-&gt;Assignment#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=none;endArrow=none;fontFamily=SimSun;fontSize=16;fontColor=#233c3f;strokeColor=#628575;labelBackgroundColor=#ffffff;" mermaidBaseValue="具有" id="27">
+          <mxCell edge="1" parent="1" source="2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=none;endArrow=none;fontFamily=SimSun;fontSize=16;fontColor=#233c3f;strokeColor=#628575;labelBackgroundColor=#ffffff;" target="10">
+            <mxGeometry relative="1" as="geometry">
+              </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <mxCell id="28" parent="27" style="edgeLabel;resizable=0;labelBackgroundColor=none;fontSize=11;spacing=8;align=left;verticalAlign=bottom;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-1" as="geometry" />
+        </mxCell>
+        <mxCell id="29" parent="27" style="edgeLabel;resizable=0;labelBackgroundColor=none;fontSize=11;spacing=8;align=right;verticalAlign=top;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="1" as="geometry" />
+        </mxCell>
+        <UserObject label="归入" mermaidId="e:Topic-&gt;Assignment#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=none;endArrow=none;fontFamily=SimSun;fontSize=16;fontColor=#233c3f;strokeColor=#628575;labelBackgroundColor=#ffffff;" mermaidBaseValue="归入" id="30">
+          <mxCell edge="1" parent="1" source="6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=none;endArrow=none;fontFamily=SimSun;fontSize=16;fontColor=#233c3f;strokeColor=#628575;labelBackgroundColor=#ffffff;" target="10">
+            <mxGeometry relative="1" as="geometry">
+              </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <mxCell id="31" parent="30" style="edgeLabel;resizable=0;labelBackgroundColor=none;fontSize=11;spacing=8;align=left;verticalAlign=bottom;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-1" as="geometry" />
+        </mxCell>
+        <mxCell id="32" parent="30" style="edgeLabel;resizable=0;labelBackgroundColor=none;fontSize=11;spacing=8;align=right;verticalAlign=top;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="1" as="geometry" />
+        </mxCell>
+        <UserObject label="留存" mermaidId="e:Paper-&gt;Citation#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=none;endArrow=none;fontFamily=SimSun;fontSize=16;fontColor=#233c3f;strokeColor=#628575;labelBackgroundColor=#ffffff;" mermaidBaseValue="留存" id="33">
+          <mxCell edge="1" parent="1" source="2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=none;endArrow=none;fontFamily=SimSun;fontSize=16;fontColor=#233c3f;strokeColor=#628575;labelBackgroundColor=#ffffff;" target="14">
+            <mxGeometry relative="1" as="geometry">
+              </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <mxCell id="34" parent="33" style="edgeLabel;resizable=0;labelBackgroundColor=none;fontSize=11;spacing=8;align=left;verticalAlign=bottom;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-1" as="geometry" />
+        </mxCell>
+        <mxCell id="35" parent="33" style="edgeLabel;resizable=0;labelBackgroundColor=none;fontSize=11;spacing=8;align=right;verticalAlign=top;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="1" as="geometry" />
+        </mxCell>
+        <UserObject label="获得" mermaidId="e:Paper-&gt;Finding#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=none;endArrow=none;fontFamily=SimSun;fontSize=16;fontColor=#233c3f;strokeColor=#628575;labelBackgroundColor=#ffffff;" mermaidBaseValue="获得" id="36">
+          <mxCell edge="1" parent="1" source="2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=none;endArrow=none;fontFamily=SimSun;fontSize=16;fontColor=#233c3f;strokeColor=#628575;labelBackgroundColor=#ffffff;" target="18">
+            <mxGeometry relative="1" as="geometry">
+              </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <mxCell id="37" parent="36" style="edgeLabel;resizable=0;labelBackgroundColor=none;fontSize=11;spacing=8;align=left;verticalAlign=top;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-1" as="geometry" />
+        </mxCell>
+        <mxCell id="38" parent="36" style="edgeLabel;resizable=0;labelBackgroundColor=none;fontSize=11;spacing=8;align=right;verticalAlign=bottom;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="1" as="geometry" />
+        </mxCell>
+        <UserObject label="产出" mermaidId="e:Batch-&gt;Finding#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=none;endArrow=none;fontFamily=SimSun;fontSize=16;fontColor=#233c3f;strokeColor=#628575;labelBackgroundColor=#ffffff;" mermaidBaseValue="产出" id="39">
+          <mxCell edge="1" parent="1" source="22" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=none;endArrow=none;fontFamily=SimSun;fontSize=16;fontColor=#233c3f;strokeColor=#628575;labelBackgroundColor=#ffffff;" target="18">
+            <mxGeometry relative="1" as="geometry">
+              </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <mxCell id="40" parent="39" style="edgeLabel;resizable=0;labelBackgroundColor=none;fontSize=11;spacing=8;align=left;verticalAlign=bottom;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-1" as="geometry" />
+        </mxCell>
+        <mxCell id="41" parent="39" style="edgeLabel;resizable=0;labelBackgroundColor=none;fontSize=11;spacing=8;align=right;verticalAlign=top;" value="0..*" vertex="1">
+          <mxGeometry relative="1" x="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

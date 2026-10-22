@@ -43,6 +43,11 @@ class WorkspaceTests(unittest.TestCase):
             self.assertIn(b'/static/app.js', response.read())
         with urlopen(self.url + "/static/prototype-model.js") as response:
             self.assertIn("javascript", response.headers["Content-Type"])
+        with urlopen(self.url + "/static/bibliography-export.js") as response:
+            self.assertIn("javascript", response.headers["Content-Type"])
+            self.assertIn(b'buildBibliography', response.read())
+        with urlopen(self.url + "/static/search-presentation.js") as response:
+            self.assertIn("javascript", response.headers["Content-Type"])
         with urlopen(self.url + "/legacy") as response:
             self.assertIn("text/html", response.headers["Content-Type"])
         with self.assertRaises(HTTPError) as error:
@@ -55,6 +60,17 @@ class WorkspaceTests(unittest.TestCase):
         with self.assertRaises(HTTPError) as error:
             self.request("/api/papers?year=wrong")
         self.assertEqual(error.exception.code, 400)
+
+    def test_category_filters_pagination_and_unknown_labels(self):
+        result = self.request("/api/papers?topic=AI&limit=10&offset=0")
+        self.assertEqual(result["total"], 1)
+        self.assertEqual(result["facets"][0]["label"], "AI")
+        self.assertIsNone(result["items"][0]["signals"]["citation"]["count"])
+        self.assertEqual(self.request("/api/papers?topic=missing")["total"], 0)
+        for route in ("/api/papers?ccf=D", "/api/papers?offset=-1"):
+            with self.assertRaises(HTTPError) as error:
+                self.request(route)
+            self.assertEqual(error.exception.code, 400)
 
     def test_collection_membership_is_idempotent_and_persists(self):
         collection = self.request("/api/collections", {"name": "机器学习"})

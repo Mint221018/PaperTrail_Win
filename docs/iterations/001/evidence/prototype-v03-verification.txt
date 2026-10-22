@@ -1,0 +1,19 @@
+2026年10月22日 原型v0.3反馈修订验证
+
+bash scripts/test-frontend.sh
+7 tests passed, 0 failed.
+新增2项：CSV快照/演示标识、公式前缀与转义；BibTeX转义、缺失字段及未支持格式。
+既有5项：演示更新幂等、不可变快照、恢复保留历史、差异分类、缓存校验与存储隔离。
+
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -p test_server.py -v
+Ran 4 tests in 2.042s. OK.
+新增bibliography-export.js资源白名单及MIME检查，原有检索、幂等成员写入与跨站拒绝通过。
+
+浏览器走查：http://127.0.0.1:8767/#explore
+首页可见“发现热点与前沿”，3个原型示例主题均有方向、系统集合及加入入口。
+可解释机器学习系统预览：interpretable真实匹配2篇。
+新建“系统论文集加入（原型走查）”，本机集合ID4，2篇成员。
+真实集合顶部打开导出，下载PaperTrail-workspace.csv，核对2条论文、范围和工作区标识。
+演示集合导出弹窗可选s0与BibTeX；PDF专题报告选项禁用并显示待接入。
+app.js语法检查通过；git diff --check通过。
+开发者走查不等于正式用户验收；未运行自动热点/主题算法，未验证PDF报告。
