@@ -11,6 +11,10 @@ import {
 } from './ui.js';
 
 export const enrichmentSources = [{
+  id: 'crossref',
+  name: 'Crossref出版登记与引用',
+  description: '按精确DOI补充出版信息及原始参考文献，不覆盖已有丰富字段'
+}, {
   id: 'arxiv',
   name: 'arXiv预印本',
   description: '匹配预印本、下载公开PDF并提取文字'
@@ -24,6 +28,8 @@ export const enrichmentSources = [{
   description: '检查正式发表入口，获取允许公开访问的PDF'
 }, ];
 export const stageLabel = stage => ({
+  crossref: 'Crossref出版登记与引用',
+  dblp: 'DBLP发现',
   arxiv: 'arXiv预印本',
   references: '参考文献书目',
   published: '公开正式版',
@@ -83,7 +89,7 @@ export function sourceSummary(sources) {
 }
 
 /** 每个控件维护自己的选择，避免定时刷新或别处表单串改任务范围。 */
-export function sourceChoices(sources = enrichmentSources.map(source => source.id)) {
+export function sourceChoices(sources = ['arxiv', 'references', 'published']) {
   const initial = selectedSources(sources);
   const choices = enrichmentSources.map(source => ({
     source,
@@ -163,6 +169,7 @@ export function enrichmentControls(state, failed = 0) {
 function stageCounts(counts = {}, sources = []) {
   const stages = selectedSources(sources);
   const countLabel = (stage, state) => {
+    if (stage === 'crossref') return state === 'complete' ? '登记已保存' : enrichmentStateLabel(state);
     if (state === 'complete') return stage === 'references' ? '题名已补齐' : '本地文件可用';
     if (state === 'missing') return stage === 'references' ? '尚有书目缺项' : stage === 'published' ? '未发现公开PDF' : '缺少明确arXiv标识';
     return enrichmentStateLabel(state);
@@ -282,7 +289,7 @@ export function enrichmentPanel(data = {}, refresh) {
     }, h('h3', {}, '补全已有论文'),
     h('p', {
       class: 'small muted'
-    }, '先取得基本信息，再依次补预印本、参考文献书目与公开正式版。每个来源独立限速，失败会保留原因；不绕过付费或登录限制。'),
+    }, '先取得基本信息，再按选择补Crossref登记、预印本、参考文献书目与公开正式版。每个来源独立限速，失败会保留原因；不绕过付费或登录限制。'),
     h('label', {
       class: 'checkbox-line'
     }, missing, h('span', {}, '只补缺失内容，保留已经取得的文件和书目')),

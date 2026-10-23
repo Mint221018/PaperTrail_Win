@@ -6,6 +6,7 @@ import re
 import time
 
 STAGES = ("arxiv", "references", "published")
+AVAILABLE_STAGES = ("crossref", *STAGES)
 TERMINAL = ("complete", "completed_with_gaps")
 ITEM_STATES = ("complete", "missing", "unavailable", "needs_review", "failed")
 
@@ -46,9 +47,9 @@ def initialize(db):
 
 def stages(values):
     """严格验证来源选择，返回固定流水线顺序；空数组表示只更新元数据。"""
-    if not isinstance(values, list) or any(v not in STAGES for v in values):
+    if not isinstance(values, list) or any(v not in AVAILABLE_STAGES for v in values):
         raise ValueError("请选择有效的补全来源")
-    return [s for s in STAGES if s in values]
+    return [s for s in AVAILABLE_STAGES if s in values]
 
 
 def remember(db, works):

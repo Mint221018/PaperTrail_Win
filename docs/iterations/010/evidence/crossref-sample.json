@@ -1,0 +1,347 @@
+{
+  "items": [
+    {
+      "ordinal": 0,
+      "title": null,
+      "doi": null,
+      "description": "Agarap AF (2018) Deep Learning using Rectified Linear Units (ReLU). arXiv:1803.08375 [cs, stat]"
+    },
+    {
+      "ordinal": 1,
+      "title": "An image-processing based automated bacteria colony counter",
+      "doi": "https://doi.org/10.1109/iscis.2009.5291926",
+      "description": "Ates H, Gerek ON (2009) An image-processing based automated bacteria colony counter. In: 24th International Symposium on Computer and Information Sciences. IEEE, pp. 18–23"
+    },
+    {
+      "ordinal": 2,
+      "title": "Generalizing the Hough transform to detect arbitrary shapes",
+      "doi": "https://doi.org/10.1016/0031-3203(81)90009-1",
+      "description": "Ballard DH (1981) Generalizing the hough transform to detect arbitrary shapes 13(2):111–122"
+    },
+    {
+      "ordinal": 3,
+      "title": "Automated counting of mammalian cell colonies",
+      "doi": "https://doi.org/10.1088/0031-9155/46/1/305",
+      "description": "Barber PR, Vojnovic B, Kelly J, Mayes CR, Boulton P, Woodcock M, Joiner MC (2001) Automated counting of mammalian cell colonies. Phys Med Biol 46(1):63–76"
+    },
+    {
+      "ordinal": 4,
+      "title": "Predicting commercially available antiviral drugs that may act on the novel coronavirus (SARS-CoV-2) through a drug-target interaction deep learning model",
+      "doi": "https://doi.org/10.1016/j.csbj.2020.03.025",
+      "description": "Beck BR, Shin B, Choi Y, Park S, Kang K (2020) Predicting commercially available antiviral drugs that may act on the novel coronavirus (SARS-CoV-2) through a drug-target interaction deep learning model. Comput Struct Biotechnol J 18:784–790"
+    },
+    {
+      "ordinal": 5,
+      "title": null,
+      "doi": null,
+      "description": "Bochkovskiy A, Wang CY, Liao HYM (2020) YOLOv4: optimal speed and accuracy of object detection. arXiv.arXiv:2004.10934"
+    },
+    {
+      "ordinal": 6,
+      "title": "Cascade R-CNN: Delving Into High Quality Object Detection",
+      "doi": "https://doi.org/10.1109/cvpr.2018.00644",
+      "description": "Cai Z, Vasconcelos N (2018) Cascade R-CNN: delving into high quality object detection. In: IEEE/CVF Conference on Computer Vision and Pattern Recognition, pp. 6154–6162"
+    },
+    {
+      "ordinal": 7,
+      "title": "Grad-CAM++: Generalized Gradient-Based Visual Explanations for Deep Convolutional Networks",
+      "doi": "https://doi.org/10.1109/wacv.2018.00097",
+      "description": "Chattopadhay A, Sarkar A, Howlader P, Balasubramanian VN (2018) Grad-CAM++: Generalized gradient-based visual explanations for deep convolutional networks. In: 2018 IEEE Winter Conference on Applications of Computer Vision (WACV), pp. 839–847"
+    },
+    {
+      "ordinal": 8,
+      "title": "An automated bacterial colony counting and classification system",
+      "doi": "https://doi.org/10.1007/s10796-009-9149-0",
+      "description": "Chen W-B, Zhang C (2009) An automated bacterial colony counting and classification system. Inf Syst Front 11(4):349–368"
+    },
+    {
+      "ordinal": 9,
+      "title": "Automated counting of bacterial colonies by image analysis",
+      "doi": "https://doi.org/10.1016/j.mimet.2014.11.009",
+      "description": "Chiang P-J, Tseng M-J, He Z-S, Li C-H (2015) Automated counting of bacterial colonies by image analysis. J Microbiol Methods 108:74–82. arXiv:quant-ph/0312207"
+    },
+    {
+      "ordinal": 10,
+      "title": "High-Throughput Method for Automated Colony and Cell Counting by Digital Image Analysis Based on Edge Detection",
+      "doi": "https://doi.org/10.1371/journal.pone.0148469",
+      "description": "Choudhry P (2016) High-throughput method for automated colony and cell counting by digital image analysis based on edge detection. PLoS ONE 11(2):e0148469"
+    },
+    {
+      "ordinal": 11,
+      "title": null,
+      "doi": null,
+      "description": "Collobert R, Weston J, Bottou L, Karlen M, Kavukcuoglu K, Kuksa P (2011) Natural language processing (Almost) from scratch. J Mach Learn Res 12:2493–2537"
+    },
+    {
+      "ordinal": 12,
+      "title": "Class-Balanced Loss Based on Effective Number of Samples",
+      "doi": "https://doi.org/10.1109/cvpr.2019.00949",
+      "description": "Cui Y, Jia M, Lin T-Y, Song Y, Belongie S (2019) Class-balanced loss based on effective number of samples. In: IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), pp. 9260–9269"
+    },
+    {
+      "ordinal": 13,
+      "title": null,
+      "doi": null,
+      "description": "Draelos RL, Carin L (2021) Use HiResCAM instead of grad-CAM for faithful explanations of convolutional neural networks. arXiv:2011.08891"
+    },
+    {
+      "ordinal": 14,
+      "title": "Bacterial colony counting by Convolutional Neural Networks",
+      "doi": "https://doi.org/10.1109/embc.2015.7320116",
+      "description": "Ferrari A, Lombardi S, Signoroni A (2015) Bacterial colony counting by Convolutional Neural Networks. In: 2015 37th Annual International Conference of the IEEE Engineering in Medicine and Biology Society (EMBC) (Vol. 2015-Novem, pp. 7458–7461). IEEE"
+    },
+    {
+      "ordinal": 15,
+      "title": "Bacterial colony counting with Convolutional Neural Networks in Digital Microbiology Imaging",
+      "doi": "https://doi.org/10.1016/j.patcog.2016.07.016",
+      "description": "Ferrari A, Lombardi S, Signoroni A (2017) Bacterial colony counting with convolutional neural networks in digital microbiology imaging. Pattern Recogn 61:629–640"
+    },
+    {
+      "ordinal": 16,
+      "title": null,
+      "doi": null,
+      "description": "Flaccavento G, Lempitsky V, Pope I, Barber P, Zisserman A, Noble J, Vojnovic B (2011) Learning to count cells: applications to lens-free imaging of large fields, pp. 1–6"
+    },
+    {
+      "ordinal": 17,
+      "title": "Axiom-based Grad-CAM: Towards Accurate Visualization and Explanation of CNNs",
+      "doi": "https://doi.org/10.5244/c.34.146",
+      "description": "Fu R, Hu Q, Dong X, Guo Y, Gao Y, Li B (2020) Axiom-based Grad-CAM: towards accurate visualization and explanation of CNNs. arXiv:2008.02312"
+    },
+    {
+      "ordinal": 18,
+      "title": "OpenCFU, a New Free and Open-Source Software to Count Cell Colonies and Other Circular Objects",
+      "doi": "https://doi.org/10.1371/journal.pone.0054072",
+      "description": "Geissmann Q (2013) OpenCFU, a new free and open-source software to count cell colonies and other circular objects. PLoS ONE 8(2):1–10"
+    },
+    {
+      "ordinal": 19,
+      "title": null,
+      "doi": null,
+      "description": "Gildenblat J, contributors (2021) Pytorch library for cam methods. GitHub. https://github.com/jacobgil/pytorch-grad-cam"
+    },
+    {
+      "ordinal": 20,
+      "title": "Generative adversarial networks",
+      "doi": "https://doi.org/10.1145/3422622",
+      "description": "Goodfellow I, Pouget-Abadie J, Mirza M, Xu B, Warde-Farley D, Ozair S, Bengio Y (2020) Generative adversarial networks. Commun ACM 63(11):139–144"
+    },
+    {
+      "ordinal": 21,
+      "title": "Deep Residual Learning for Image Recognition",
+      "doi": "https://doi.org/10.1109/cvpr.2016.90",
+      "description": "He K, Zhang X, Ren S, Sun J (2015) Deep residual learning for image recognition. In: 2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR), 2016-Decem, 770–778. arXiv:1512.03385"
+    },
+    {
+      "ordinal": 22,
+      "title": null,
+      "doi": null,
+      "description": "Ioffe S, Szegedy C (2015) Batch normalization: accelerating deep network training by reducing internal covariate shift. In: Proceedings of the 32nd International Conference on International Conference on Machine Learning - Volume 37 (pp. 448–456). Lille, France: JMLR.org"
+    },
+    {
+      "ordinal": 23,
+      "title": "AutoCellSeg: robust automatic colony forming unit (CFU)/cell analysis using adaptive image segmentation and easy-to-use post-editing techniques",
+      "doi": "https://doi.org/10.1038/s41598-018-24916-9",
+      "description": "Khan AUM, Torelli A, Wolf I, Gretz N (2018) AutoCellSeg: robust automatic colony forming unit (CFU)/cell analysis using adaptive image segmentation and easy-to-use post-editing techniques. Sci Rep 8(1):7302"
+    },
+    {
+      "ordinal": 24,
+      "title": null,
+      "doi": null,
+      "description": "Kingma DP, Ba J (2014) Adam: a method for stochastic optimization. In: 3rd International Conference on Learning Representations, ICLR 2015 - Conference Track Proceedings, pp. 1–15. arXiv:1412.6980"
+    },
+    {
+      "ordinal": 25,
+      "title": null,
+      "doi": null,
+      "description": "Krizhevsky A, Sutskever I, Hinton GE (2012) ImageNet classification with deep convolutional neural networks. In: NIPS’12: Proceedings of the 25th International Conference on Neural Information Processing Systems, vol 1. pp. 1097–1105"
+    },
+    {
+      "ordinal": 26,
+      "title": null,
+      "doi": null,
+      "description": "Lempitsky V, Zisserman A (2010) Learning to count objects in images. In: Advances in Neural Information Processing Systems 23: 24th Annual Conference on Neural Information Processing Systems 2010, NIPS 2010, pp. 1–9"
+    },
+    {
+      "ordinal": 27,
+      "title": "CBNet: A Composite Backbone Network Architecture for Object Detection",
+      "doi": "https://doi.org/10.1109/tip.2022.3216771",
+      "description": "Liang T, Chu X, Liu Y, Wang Y, Tang Z, Chu W, Ling H (2022) CBNet: a composite backbone network architecture for object detection. IEEE Trans Image Process 31:6893–6906"
+    },
+    {
+      "ordinal": 28,
+      "title": "Focal Loss for Dense Object Detection",
+      "doi": "https://doi.org/10.1109/tpami.2018.2858826",
+      "description": "Lin T-Y, Goyal P, Girshick R, He K, Dollár P (2020) Focal loss for dense object detection. IEEE Trans Pattern Anal Mach Intell 42(2):318–327"
+    },
+    {
+      "ordinal": 29,
+      "title": "An image analysis‐based approach for automated counting of cancer cell nuclei in tissue sections",
+      "doi": "https://doi.org/10.1002/cyto.a.10060",
+      "description": "Loukas CG, Wilson GD, Vojnovic B, Linney A (2003) An image analysis-based approach for automated counting of cancer cell nuclei in tissue sections. Cytometry 55A(1):30–42"
+    },
+    {
+      "ordinal": 30,
+      "title": "Deep Neural Networks Approach to Microbial Colony Detection—A Comparative Analysis",
+      "doi": "https://doi.org/10.1007/978-3-031-11432-8_9",
+      "description": "Majchrowska S, Pawłowski J, Czerep N, Górecki A, Kuciński J, Golan T (2021a) Deep neural networks approach to microbial colony detection—a comparative analysis. arXiv:2108.10103 [cs, eess, q-bio]"
+    },
+    {
+      "ordinal": 31,
+      "title": "AGAR a Microbial Colony Dataset for Deep Learning Detection",
+      "doi": "https://doi.org/10.21203/rs.3.rs-668667/v1",
+      "description": "Majchrowska S, Pawłowski J, Guła G, Bonus T, Hanas A, Loch A, Drulis-Kawa Z (2021b) AGAR a microbial colony dataset for deep learning detection. arXiv:2108.01234 [cs, q-bio]"
+    },
+    {
+      "ordinal": 32,
+      "title": "Automatic Particle and Bacterial Colony Counter",
+      "doi": "https://doi.org/10.1126/science.126.3278.823",
+      "description": "Mansberg HP (1957) Automatic particle and bacterial colony counter. Science 126(3278):823–827"
+    },
+    {
+      "ordinal": 33,
+      "title": "Semi-automatic prototype system for bacterial colony counting",
+      "doi": "https://doi.org/10.1109/sst.2016.7765660",
+      "description": "Matic T, Vidovic I, Siladi E, Tkalec F (2016) Semi-automatic prototype system for bacterial colony counting. In:2016 International Conference on Smart Systems and Technologies (SST). IEEE, pp. 205–210"
+    },
+    {
+      "ordinal": 34,
+      "title": "Explainable artificial intelligence: a comprehensive review",
+      "doi": "https://doi.org/10.1007/s10462-021-10088-y",
+      "description": "Minh D, Wang HX, Li YF, Nguyen TN (2022) Explainable artificial intelligence: a comprehensive review. Artif Intell Rev 55(5):3503–3568"
+    },
+    {
+      "ordinal": 35,
+      "title": "Automated Bacteria Colony Counting on Agar Plates Using Machine Learning",
+      "doi": "https://doi.org/10.1061/(asce)ee.1943-7870.0001948",
+      "description": "Mohammad Khan F, Gupta R, Sekhri S (2021) Automated bacteria colony counting on agar plates using machine learning. J Environ Eng 147(12):04021066"
+    },
+    {
+      "ordinal": 36,
+      "title": "Eigen-CAM: Class Activation Map using Principal Components",
+      "doi": "https://doi.org/10.1109/ijcnn48605.2020.9206626",
+      "description": "Muhammad MB, Yeasin, M (2020) Eigen-CAM: class activation map using principal components. In: 2020 International Joint Conference on Neural Networks (IJCNN), pp. 1–7"
+    },
+    {
+      "ordinal": 37,
+      "title": "The Ten Commandments of Ethical Medical AI",
+      "doi": "https://doi.org/10.1109/mc.2021.3074263",
+      "description": "Muller H, Mayrhofer MT, Van Veen E-B, Holzinger A (2021) The ten commandments of ethical medical AI. Computer 54(7):119–123"
+    },
+    {
+      "ordinal": 38,
+      "title": "Counting colonies of clonogenic assays by using densitometric software",
+      "doi": "https://doi.org/10.1186/1748-717x-2-4",
+      "description": "Niyazi M, Niyazi I, Belka C (2007) Counting colonies of clonogenic assays by using densitometric software. Radiat Oncol 2(1):3–5"
+    },
+    {
+      "ordinal": 39,
+      "title": "Feature Visualization",
+      "doi": "https://doi.org/10.23915/distill.00007",
+      "description": "Olah C, Mordvintsev A, Schubert L (2017) Feature visualization distill 2(11):e7"
+    },
+    {
+      "ordinal": 40,
+      "title": "Libra R-CNN: Towards Balanced Learning for Object Detection",
+      "doi": "https://doi.org/10.1109/cvpr.2019.00091",
+      "description": "Pang J, Chen K, Shi J, Feng H, Ouyang W, Lin D (2019) Libra R-CNN: towards balanced learning for object detection. In: IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), pp. 821–830"
+    },
+    {
+      "ordinal": 41,
+      "title": null,
+      "doi": null,
+      "description": "Paszke A, Gross S, Massa F, Lerer A, Bradbury J, Chanan G, Chintala S (2019) PyTorch: an imperative style, high-performance deep learning library, pp. 12"
+    },
+    {
+      "ordinal": 42,
+      "title": null,
+      "doi": null,
+      "description": "Pedregosa F, Varoquaux G, Gramfort A, Michel V, Thirion B, Grisel O, Cournapeau D (2011) Scikit-learn: machine learning in python. J Mach Learn Res 12:2825–2830"
+    },
+    {
+      "ordinal": 43,
+      "title": "Learning To Count Everything",
+      "doi": "https://doi.org/10.1109/cvpr46437.2021.00340",
+      "description": "Ranjan V, Sharma U, Nguyen T, Hoai M (2021) Learning to count everything. In: IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), pp. 3393–3402"
+    },
+    {
+      "ordinal": 44,
+      "title": "Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks",
+      "doi": "https://doi.org/10.1109/tpami.2016.2577031",
+      "description": "Ren S, He K, Girshick R, Sun J (2017) Faster R-CNN: towards real-time object detection with region proposal networks. IEEE Trans Pattern Anal Mach Intell 39(6):1137–1149 arXiv:1506.01497"
+    },
+    {
+      "ordinal": 45,
+      "title": "Transparency of deep neural networks for medical image analysis: A review of interpretability methods",
+      "doi": "https://doi.org/10.1016/j.compbiomed.2021.105111",
+      "description": "Salahuddin Z, Woodruff HC, Chatterjee A, Lambin P (2022) Transparency of deep neural networks for medical image analysis: a review of interpretability methods. Comput Biol Med 140:105111"
+    },
+    {
+      "ordinal": 46,
+      "title": "The European Legal Framework for Medical AI",
+      "doi": "https://doi.org/10.1007/978-3-030-57321-8_12",
+      "description": "Schneeberger D, Stöger K, Holzinger A (2020) The European Legal Framework for Medical AI. In: Holzinger, A, Kieseberg P, Tjoa AM, Weippl E (eds) Machine Learning and Knowledge Extraction (pp. 209–226). Springer International Publishing, Cham"
+    },
+    {
+      "ordinal": 47,
+      "title": "Grad-CAM: Visual Explanations from Deep Networks via Gradient-Based Localization",
+      "doi": "https://doi.org/10.1109/iccv.2017.74",
+      "description": "Selvaraju RR, Cogswell M, Das A, Vedantam R, Parikh D, Batra D (2017) Grad-CAM: visual explanations from deep networks via gradient-based localization. In: IEEE International Conference on Computer Vision (ICCV), pp. 618–626"
+    },
+    {
+      "ordinal": 48,
+      "title": null,
+      "doi": null,
+      "description": "Simonyan K, Zisserman A (2014) Very Deep convolutional networks for large-scale image recognition. arXiv:1409.1556"
+    },
+    {
+      "ordinal": 49,
+      "title": "Active Learning Strategies for Phenotypic Profiling of High-Content Screens",
+      "doi": "https://doi.org/10.1177/1087057114527313",
+      "description": "Smith K, Horvath P (2014) Active learning strategies for phenotypic profiling of high-content screens. J Biomol Screen 19(5):685–695"
+    },
+    {
+      "ordinal": 50,
+      "title": "EfficientDet: Scalable and Efficient Object Detection",
+      "doi": "https://doi.org/10.1109/cvpr42600.2020.01079",
+      "description": "Tan M, Pang R, Le QV (2020) EfficientDet: scalable and efficient object detection. In: IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), pp. 10778–10787"
+    },
+    {
+      "ordinal": 51,
+      "title": null,
+      "doi": null,
+      "description": "van der Maaten L, Hinton G (2008) Visualizing data using t-SNE. J Mach Learn Res 9(86):2579–2605"
+    },
+    {
+      "ordinal": 52,
+      "title": "How to Use t-SNE Effectively",
+      "doi": "https://doi.org/10.23915/distill.00002",
+      "description": "Wattenberg M, Viégas F, Johnson I (2016) How to use t-sne effectively. Distill. https://doi.org/10.23915/distill.00002. Retrieved from http://distill.pub/2016/misread-tsne"
+    },
+    {
+      "ordinal": 53,
+      "title": "Detection and Segmentation of Cell Nuclei in Virtual Microscopy Images: A Minimum-Model Approach",
+      "doi": "https://doi.org/10.1038/srep00503",
+      "description": "Wienert S, Heim D, Saeger K, Stenzinger A, Beil M, Hufnagl P, Klauschen F (2012) Detection and segmentation of cell nuclei in virtual microscopy images: a minimum-model approach. Sci Rep 2:1–7"
+    },
+    {
+      "ordinal": 54,
+      "title": "An Effective and Robust Method for Automatic Bacterial Colony Enumeration",
+      "doi": "https://doi.org/10.1109/icsc.2007.20",
+      "description": "Zhang C, Chen W-B (2007) An effective and robust method for automatic bacterial colony enumeration. Int Conf Seman Comput (ICSC 2007) (pp. 581–588). IEEE"
+    },
+    {
+      "ordinal": 55,
+      "title": "Learning Deep Features for Discriminative Localization",
+      "doi": "https://doi.org/10.1109/cvpr.2016.319",
+      "description": "Zhou B, Khosla A, Lapedriza A, Oliva A, Torralba A (2015) Learning deep features for discriminative localization. arXiv:1512.04150 [cs]"
+    },
+    {
+      "ordinal": 56,
+      "title": null,
+      "doi": null,
+      "description": "Zhu X, Su W, Lu L, Li B, Wang X, Dai J (2021) Deformable DETR: deformable transformers for end-to-end object detection. arXiv:2010.04159"
+    }
+  ],
+  "total": 57
+}

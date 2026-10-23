@@ -122,7 +122,7 @@ class EnrichmentWorker:
         else:
             operations = self.operations
         work = json.loads(item["work_json"]) if item["work_json"] else None
-        if hasattr(operations, "resolve_work"):
+        if item["stage"] != "crossref" and hasattr(operations, "resolve_work"):
             work = operations.resolve_work(item["paper_id"], work)
             if item["work_json"] is None:
                 with connect(self.database) as db:
@@ -275,9 +275,7 @@ class EnrichmentWorker:
             repository.event(db, job["id"], message)
 
 
-_STAGE_ORDER = (
-    "CASE {alias}.stage WHEN 'arxiv' THEN 0 WHEN 'references' THEN 1 ELSE 2 END"
-)
+_STAGE_ORDER = "CASE {alias}.stage WHEN 'crossref' THEN -1 WHEN 'arxiv' THEN 0 WHEN 'references' THEN 1 ELSE 2 END"
 
 
 def frontier_sql():

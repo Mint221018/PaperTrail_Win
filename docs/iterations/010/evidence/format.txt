@@ -1,0 +1,7 @@
+reformatted tests/test_sources_010.py
+reformatted src/papertrail/enrichment_archive.py
+reformatted src/papertrail/crossref.py
+reformatted src/papertrail/discovery.py
+
+All done! ✨ 🍰 ✨
+4 files reformatted.

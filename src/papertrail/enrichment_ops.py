@@ -155,6 +155,32 @@ class EnrichmentOperations:
         """取得该论文原始OpenAlex记录；外层可持久化返回值，三阶段使用同一快照。"""
         paper = self._paper(paper_id)
         source_id = paper["source_record_id"]
+        if source_id.startswith("https://dblp.org/rec/") and work is None:
+            from .crossref import doi_key
+
+            doi = doi_key(paper.get("doi"))
+            if doi:
+                rows = self._json(
+                    "https://api.openalex.org/works?"
+                    + urlencode({"filter": "doi:https://doi.org/" + doi, "per_page": 2})
+                )["results"]
+                if len(rows) > 1:
+                    raise ValueError("DOI返回多个候选，需人工核对")
+                if rows:
+                    if doi_key(rows[0].get("doi")) != doi:
+                        raise ValueError("OpenAlex DOI不符")
+                    # 任务上下文以本地已知来源定位；原始OpenAlex身份单独保留，不伪造W标识。
+                    work = {
+                        **rows[0],
+                        "id": source_id,
+                        "_openalex_record_id": rows[0]["id"],
+                    }
+            if work is None:
+                work = {
+                    "id": source_id,
+                    "title": paper["title"],
+                    "doi": "https://doi.org/" + doi if doi else None,
+                }
         if work is None:
             work = self._works.get(paper_id)
         if work is None:
@@ -193,7 +219,7 @@ class EnrichmentOperations:
 
     def run(self, stage, paper_id, work=None, retry=False):
         """执行arxiv/references/published中的一阶段，等待不被吞掉或变成永久失败。"""
-        if stage not in ("arxiv", "references", "published"):
+        if stage not in ("crossref", "arxiv", "references", "published"):
             raise ValueError("不支持的论文补全步骤")
         try:
             return getattr(self, "_" + stage)(paper_id, work, retry)
@@ -214,6 +240,11 @@ class EnrichmentOperations:
                 "reason": "此步骤暂未完成，进度保留，可重试或人工核对",
                 "details": {"error_type": type(error).__name__},
             }
+
+    def _crossref(self, paper_id, work, retry):
+        from .crossref import supplement
+
+        return supplement(self.database, paper_id, self.client, retry)
 
     def _arxiv(self, paper_id, work, retry):
         paper = self._paper(paper_id)

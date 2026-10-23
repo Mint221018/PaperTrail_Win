@@ -86,6 +86,11 @@ def overview(db, user=None):
             live_publications[status] = live_publications.get(status, 0) + 1
     sources = [
         {
+            "name": "Crossref",
+            "mode": "已接入精确DOI出版登记与原始引文补全",
+            "interactive": True,
+        },
+        {
             "name": "OpenAlex",
             "mode": "按日元数据更新与参考文献书目补全已接通",
             "interactive": True,
@@ -105,8 +110,8 @@ def overview(db, user=None):
         },
         {
             "name": "DBLP",
-            "mode": "已有批量快照命令；网页更新待接入",
-            "interactive": False,
+            "mode": "已接入独立关键词检索批次；批量快照命令继续保留",
+            "interactive": True,
             "snapshot": dblp,
         },
         {
@@ -127,7 +132,15 @@ def overview(db, user=None):
             },
         },
     ]
+    from . import discovery
+
+    discovery_jobs = [
+        dict(r)
+        for r in db.execute("SELECT * FROM discovery_jobs ORDER BY id DESC LIMIT 30")
+    ]
     return {
+        "discovery_jobs": discovery_jobs,
+        "dblp_snapshots": discovery.snapshots(),
         "enrichment": enrichment_store.overview(db),
         "plans": plans,
         "jobs": jobs,
@@ -208,6 +221,14 @@ def post(db, user, path, data):
     if path == "/api/feedback":
         return repository.feedback(db, user, data)
     require_admin(user)
+    if path == "/api/admin/discovery":
+        from . import discovery
+
+        return discovery.enqueue(db, user["id"], data)
+    if path == "/api/admin/discovery-control":
+        from . import discovery
+
+        return discovery.control(db, data["job_id"], data["action"])
     if path == "/api/admin/plan":
         return repository.create_plan(
             db,

@@ -106,8 +106,20 @@ class ManagedSources:
             raise ValueError("OpenAlex请求必须使用账户额度客户端")
         validate_public_url(url)
         arxiv = target.hostname in ("arxiv.org", "export.arxiv.org")
-        source = "arxiv" if arxiv else "publisher:" + target.hostname
-        self._reserve(source, 3.1 if arxiv else 1.0)
+        source = (
+            "arxiv"
+            if arxiv
+            else (
+                "dblp"
+                if target.hostname in ("dblp.org", "dblp.uni-trier.de")
+                else (
+                    "crossref"
+                    if target.hostname == "api.crossref.org"
+                    else "publisher:" + target.hostname
+                )
+            )
+        )
+        self._reserve(source, 3.1 if arxiv else 2.0 if source == "dblp" else 1.0)
         try:
             response = self.opener.open(
                 Request(

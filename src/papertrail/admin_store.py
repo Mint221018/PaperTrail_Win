@@ -98,6 +98,8 @@ def initialize(db):
     from . import enrichment_store
 
     enrichment_store.initialize(db)
+    from . import discovery
+    discovery.initialize(db)
     columns = {r[1] for r in db.execute("PRAGMA table_info(source_budgets)")}
     for name, definition in {
         "http_status": "INTEGER",

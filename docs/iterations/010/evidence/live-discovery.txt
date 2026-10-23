@@ -1,0 +1,16 @@
+Starting namenodes on [localhost]
+Starting datanodes
+Starting secondary namenodes [localhost]
+2026-10-23 15:51:15,572 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 15:51:44,024 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 15:51:44,606 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 15:51:45,078 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 15:51:45,584 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 15:51:46,055 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 15:51:47,231 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/10/23 15:51:48 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/10/23 15:51:50 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[Stage 0:>                                                          (0 + 0) / 2][Stage 0:>                                                          (0 + 2) / 2]                                                                                26/10/23 15:51:52 WARN BlockManager: Block rdd_16_0 already exists on this machine; not re-adding it
+[Stage 14:=======>                                                  (1 + 2) / 8][Stage 14:====================================>                     (5 + 2) / 8][Stage 14:===========================================>              (6 + 2) / 8][Stage 14:==================================================>       (7 + 1) / 8]                                                                                {'id': 1, 'actor': 1, 'query': 'machine learning', 'limit_count': 10, 'sources': '[]', 'state': 'complete', 'offset': 865, 'total': 10, 'next_run': 0.0, 'message': '{"batch": "hdfs://localhost:9000/user/tonylizt/papertrail/discovery/dblp-2a283bce35de80b19c50", "selected": 10, "added": 10, "existing": 0, "scope": "有界检索批次，年份2020起；不更新日精度完成日期"}', 'batch': 'hdfs://localhost:9000/user/tonylizt/papertrail/discovery/dblp-2a283bce35de80b19c50', 'created': 1792741779.138687, 'updated': 1792741917.12894, 'mode': 'snapshot', 'snapshot': 'de827a709ad99774', 'resume_state': 'processing'}

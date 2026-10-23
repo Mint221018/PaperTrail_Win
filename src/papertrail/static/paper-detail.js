@@ -176,7 +176,8 @@ export async function showPaperDialog(paper) {
     h('p', {
       class: 'small muted'
     }, publicationMessage),
-    h('h3', {}, '参考文献'), progress, references, more,
+    crossrefPanel(detail.crossref, paper.paper_id),
+    h('h3', {}, '已关联的引用关系'), progress, references, more,
     h('p', {
       class: 'small muted'
     }, '书目来自来源数据，arXiv条目尽量按DOI登记信息核对；列表顺序不代表原文中的引用编号。'),
@@ -191,4 +192,44 @@ export async function showPaperDialog(paper) {
       }, externalLink('查看元数据来源', paper.source_record_id),
       button('反馈数据问题', () => feedbackDialog(paper), 'quiet'),
       me?.user?.role === 'admin' ? button('补全这篇论文', () => singlePaperEnrichment(paper), 'quiet') : null)));
+}
+
+
+/** 来源原始引文独立呈现，保留无DOI的可读条目，并支持全部分页。 */
+function crossrefPanel(data, id) {
+  if (data?.total == null) return null;
+  const list = h('ol', {
+    class: 'reference-list'
+  });
+  let shown = 0;
+  const append = items => {
+    for (const item of items) {
+      list.append(h('li', {}, item.doi ? externalLink(item.title || item.description, item.doi) : h('span', {}, item.title || item.description), item.title ? h('p', {
+        class: 'small muted'
+      }, item.description) : null));
+      shown++;
+    }
+  };
+  append(data.items || []);
+  const count = h('p', {
+    class: 'small muted'
+  }, 'Crossref来源共' + data.total + '条，已展示' + shown + '条；条目顺序沿用来源，不保证对应PDF编号。');
+  const more = button('显示全部Crossref参考文献', async () => {
+    more.disabled = true;
+    try {
+      while (shown < data.total) {
+        const page = await request('/api/paper-crossref-references?id=' + id + '&offset=' + shown + '&limit=100');
+        if (!page.items.length) throw Error('来源列表已变化，请重开详情');
+        append(page.items);
+      }
+      count.textContent = 'Crossref来源共' + data.total + '条，已全部展示';
+      more.hidden = true;
+    } catch (e) {
+      notify(e.message, true);
+    } finally {
+      more.disabled = false;
+    }
+  }, 'quiet');
+  more.hidden = shown >= data.total;
+  return h('section', {}, h('h3', {}, 'Crossref原始参考文献'), count, list, more);
 }

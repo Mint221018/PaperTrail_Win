@@ -1,3 +1,6 @@
+import {
+  discoveryPanel
+} from './discovery-panel.js';
 /** 管理工作台：所有任务、额度和审核状态来自真实接口，未接通来源明确说明。 */
 import {
   request
@@ -279,7 +282,7 @@ export async function adminPage(path, user) {
         }, ...[
           ['当前论文', data.paper_count + '篇'],
           ['待审核反馈', data.pending_feedback + '条'],
-          ['未完成任务', (data.jobs.filter(j => j.state !== 'complete').length + (data.enrichment?.jobs || []).filter(j => !['complete', 'completed_with_gaps'].includes(j.state)).length) + '个']
+          ['未完成任务', (data.jobs.filter(j => j.state !== 'complete').length + (data.enrichment?.jobs || []).filter(j => !['complete', 'completed_with_gaps'].includes(j.state)).length + (data.discovery_jobs || []).filter(j => j.state !== 'complete').length) + '个']
         ].map(([title, value]) => h('section', {
           class: 'panel'
         }, h('h3', {}, title), h('p', {
@@ -336,10 +339,10 @@ export async function adminPage(path, user) {
           h('ol', {
               class: 'workflow-steps'
             },
-            ...['OpenAlex发现论文', '按身份关联与去重', 'arXiv预印本', '参考文献书目', '公开正式版', 'HDFS归档与Spark检查'].map(step => h('li', {}, step))),
+            ...['OpenAlex或DBLP发现论文', '按身份关联与去重', 'Crossref登记（可选）', 'arXiv预印本', '参考文献书目', '公开正式版', 'HDFS归档与Spark检查'].map(step => h('li', {}, step))),
           h('p', {
             class: 'small muted'
-          }, '后续三种补全来源可自行选择。每个步骤独立记录结果；原文暂缺不会阻止基本信息入库。')),
+          }, '后续补全来源可自行选择。每个步骤独立记录结果；原文暂缺不会阻止基本信息入库。')),
         coveragePanel(data.enrichment?.coverage),
         h('details', {
             class: 'panel',
@@ -361,10 +364,10 @@ export async function adminPage(path, user) {
               }, h('summary', {}, '调整自动补全来源（默认三项）'), automaticSources.node,
               h('p', {
                 class: 'small muted'
-              }, '全部取消则只更新元数据。DBLP独立发现与Crossref补全待接入，本轮不提供尚未实现的来源操作。')),
+              }, '全部取消则只更新元数据。DBLP可另建独立发现任务；Crossref可按DOI补充登记与引文。')),
             available.length ? savePlan : h('p', {}, '所有范围已有计划，请在下方使用现有计划。'))),
         ...data.plans.map(p => planCard(p, data, refresh)),
-        ...enrichmentPanel(data.enrichment, refresh), h('h2', {}, '元数据更新任务'),
+        ...discoveryPanel(data, refresh), ...enrichmentPanel(data.enrichment, refresh), h('h2', {}, '元数据更新任务'),
         ...data.jobs.map(j => h('section', {
             class: 'panel stack'
           }, h('div', {
@@ -390,7 +393,7 @@ export async function adminPage(path, user) {
             await refresh();
           }), 'quiet') : null))));
     } else if (path === 'admin/sources') {
-      children.push(...data.sources.sort((a, b) => ['OpenAlex', 'arXiv', '公开正式版', 'DBLP', 'DataCite'].indexOf(a.name) - ['OpenAlex', 'arXiv', '公开正式版', 'DBLP', 'DataCite'].indexOf(b.name)).map(s => h('section', {
+      children.push(...data.sources.sort((a, b) => ['OpenAlex', 'DBLP', 'Crossref', 'arXiv', '公开正式版', 'DataCite'].indexOf(a.name) - ['OpenAlex', 'DBLP', 'Crossref', 'arXiv', '公开正式版', 'DataCite'].indexOf(b.name)).map(s => h('section', {
             class: 'panel stack'
           }, h('h2', {}, s.name), h('p', {}, s.mode),
           s.budget ? h('div', {
@@ -430,7 +433,7 @@ export async function adminPage(path, user) {
         h('section', {
             class: 'panel'
           }, h('h2', {}, '后续接入范围'),
-          h('p', {}, 'DBLP当前保留既有快照核对能力，独立发现尚未接入网页任务。Crossref自动补全待接入。DataCite沿用已有书目核对能力；实际执行情况以补全任务记录为准。')));
+          h('p', {}, 'DBLP已接入有界独立发现，快照范围与在线访问限制分别显示。Crossref按DOI补全已接入。DataCite沿用已有书目核对能力；实际执行情况以补全任务记录为准。')));
     } else {
       const feedback = await call('feedback');
       children.push(h('p', {}, '审核会保留原始来源和理由。字段纠错已接通；身份合并、引用及文件问题可记录待核实。'),

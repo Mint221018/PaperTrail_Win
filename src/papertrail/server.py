@@ -57,6 +57,7 @@ def make_handler(
                         "paper-detail.js",
                         "admin.js",
                         "enrichment-panel.js",
+                        "discovery-panel.js",
                         "account.js",
                         "key-settings.js",
                     )
@@ -158,6 +159,18 @@ def make_handler(
                         except (BrokenPipeError, ConnectionResetError):
                             pass  # PDF阅读器可能取消旧的范围请求，取消不影响源文件。
                         return
+                    if route.path == "/api/paper-crossref-references":
+                        from .crossref import reference_page
+
+                        return self.reply(
+                            200,
+                            reference_page(
+                                database,
+                                query.get("id", [""])[0],
+                                query.get("offset", ["0"])[0],
+                                query.get("limit", ["20"])[0],
+                            ),
+                        )
                     if route.path == "/api/paper-references":
                         return self.reply(
                             200,

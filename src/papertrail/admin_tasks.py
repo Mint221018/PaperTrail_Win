@@ -101,6 +101,8 @@ class UpdateWorker:
                 self.schedule()
                 self.step()
                 self.enrichment.step()
+                from .discovery import DiscoveryWorker
+                DiscoveryWorker(self.database).step()
         except RuntimeError as error:
             if "已有数据任务" not in str(error):
                 raise

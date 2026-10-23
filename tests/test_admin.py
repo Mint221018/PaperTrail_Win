@@ -448,6 +448,11 @@ class PermissionTests(Fixture):
         with self.assertRaises(HTTPError) as e:
             self.request(self.user_browser, "/api/admin/overview")
         self.assertEqual(e.exception.code, 403)
+        # 新来源入口也必须在服务端拒绝普通用户，不能仅靠隐藏菜单。
+        for endpoint in ("/api/admin/discovery", "/api/admin/discovery-control"):
+            with self.assertRaises(HTTPError) as forbidden:
+                self.request(self.user_browser, endpoint, {})
+            self.assertEqual(forbidden.exception.code, 403)
         created = self.request(
             self.user_browser,
             "/api/register",

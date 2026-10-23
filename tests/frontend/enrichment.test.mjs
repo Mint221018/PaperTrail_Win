@@ -50,7 +50,7 @@ test('来源复选控件按管理员修改的状态读取，取消全部不会�
   const inputs = elements(choices.node).filter(node => node.tag === 'input');
   inputs.forEach(input => {input.checked = false;});
   assert.deepEqual(choices.value(), []);
-  inputs[1].checked = true;
+  inputs.find(input => input.value === 'references').checked = true;
   assert.deepEqual(choices.value(), ['references']);
 });
 

@@ -1,0 +1,29 @@
+{
+  "before": 1099,
+  "after": 1099,
+  "replay": {
+    "batch": "hdfs://localhost:9000/user/tonylizt/papertrail/discovery/dblp-2a283bce35de80b19c50",
+    "selected": 10,
+    "added": 0,
+    "existing": 10,
+    "scope": "有界检索批次，年份2020起；不更新日精度完成日期"
+  },
+  "job": {
+    "id": 1,
+    "actor": 1,
+    "query": "machine learning",
+    "limit_count": 10,
+    "sources": "[]",
+    "state": "complete",
+    "offset": 865,
+    "total": 10,
+    "next_run": 0.0,
+    "message": "{\"batch\": \"hdfs://localhost:9000/user/tonylizt/papertrail/discovery/dblp-2a283bce35de80b19c50\", \"selected\": 10, \"added\": 10, \"existing\": 0, \"scope\": \"有界检索批次，年份2020起；不更新日精度完成日期\"}",
+    "batch": "hdfs://localhost:9000/user/tonylizt/papertrail/discovery/dblp-2a283bce35de80b19c50",
+    "created": 1792741779.138687,
+    "updated": 1792741917.12894,
+    "mode": "snapshot",
+    "snapshot": "de827a709ad99774",
+    "resume_state": "processing"
+  }
+}

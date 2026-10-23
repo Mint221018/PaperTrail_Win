@@ -122,9 +122,12 @@ def paper_details(database, paper_id, document_root=None):
     references = paper_references(database, paper_id)
     from .admin_store import effective_paper
 
+    from .crossref import reference_page
+
+    crossref = reference_page(database, paper_id)
     enrichment_status = []
     if "enrichment_items" in tables:
-        for stage in ("arxiv", "references", "published"):
+        for stage in ("crossref", "arxiv", "references", "published"):
             status = database.execute(
                 "SELECT stage,state,reason FROM enrichment_items WHERE paper_id=? AND stage=? ORDER BY updated DESC,job_id DESC LIMIT 1",
                 (paper_id, stage),
@@ -133,6 +136,7 @@ def paper_details(database, paper_id, document_root=None):
                 enrichment_status.append(dict(status))
     return {
         "enrichment_status": enrichment_status,
+        "crossref": crossref,
         "paper": effective_paper(database, dict(row)),
         "fulltext": fulltext,
         "publication": publication,

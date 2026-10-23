@@ -1,0 +1,17 @@
+{
+  "removed": [
+    "src/papertrail/__pycache__",
+    "src/papertrail/ingest/__pycache__",
+    "src/papertrail/adapters/__pycache__",
+    "tests/__pycache__",
+    "/tmp/pt010-integrate.py",
+    "/tmp/pt010-format.txt",
+    "/tmp/pt010-discovery.png",
+    "/tmp/pt010-crossref.png"
+  ],
+  "isolated_tests": "TemporaryDirectory已在tearDown清理",
+  "retained": "真实DBLP新增10篇、来源缓存、HDFS批次及Crossref观测保留；未删除业务数据",
+  "staging_files": [],
+  "wsl_tested": false,
+  "git_committed": false
+}

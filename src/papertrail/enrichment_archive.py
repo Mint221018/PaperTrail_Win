@@ -56,7 +56,9 @@ def archive_job(database, identity):
                 r[0]
                 for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")
             }
-            if "references" in job["sources"] and "paper_references" in tables:
+            if (
+                "references" in job["sources"] or "crossref" in job["sources"]
+            ) and "paper_references" in tables:
                 for row in db.execute(
                     """SELECT r.source_paper_id,r.target_source_id,r.target_paper_id FROM paper_references r
                   JOIN enrichment_papers e ON e.paper_id=r.source_paper_id WHERE e.job_id=? ORDER BY r.source_paper_id,r.target_source_id""",
@@ -71,6 +73,24 @@ def archive_job(database, identity):
                         if book:
                             ref.update(dict(book))
                     references.append(ref)
+            for filename, table in (
+                ("crossref.jsonl", "crossref_records"),
+                ("crossref-references.jsonl", "crossref_references"),
+            ):
+                extra = (
+                    [
+                        dict(r)
+                        for r in db.execute(
+                            "SELECT c.* FROM "
+                            + table
+                            + " c JOIN enrichment_papers e ON e.paper_id=c.paper_id WHERE e.job_id=?",
+                            (identity,),
+                        )
+                    ]
+                    if table in tables and "crossref" in job["sources"]
+                    else []
+                )
+                write_rows(root / filename, extra)
             artifacts = {
                 (row["paper_id"], row["stage"]): json.loads(row["details_json"]).get(
                     "artifact"
@@ -159,6 +179,8 @@ def archive_job(database, identity):
             "records.jsonl",
             "references.jsonl",
             "documents.jsonl",
+            "crossref.jsonl",
+            "crossref-references.jsonl",
         ):
             digest.update((root / name).read_bytes())
         content = digest.hexdigest()

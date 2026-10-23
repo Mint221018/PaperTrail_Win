@@ -1,0 +1,11 @@
+{"id": 4, "state": "waiting_source", "stage": "crossref", "done": 0, "total": 1, "message": "参考文献已保存，剩余DOI题名将在下一步继续补全", "next_run": 1792742368.039414}
+{"id": 4, "state": "working", "stage": "crossref", "done": 1, "total": 1, "message": "Crossref出版登记及原始参考文献已保存", "next_run": 0.0}
+2026-10-23 16:00:13,904 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 16:00:14,411 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 16:00:14,934 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 16:00:15,440 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 16:00:16,624 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/10/23 16:00:17 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+{"id": 4, "state": "complete", "stage": "archive", "done": 1, "total": 1, "message": "已归档并核验；所选步骤全部完成", "next_run": 0.0}
