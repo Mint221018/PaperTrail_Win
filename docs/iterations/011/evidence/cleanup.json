@@ -1,0 +1,15 @@
+{
+  "removed": [
+    "src/papertrail/__pycache__",
+    "src/papertrail/ingest/__pycache__",
+    "src/papertrail/adapters/__pycache__",
+    "tests/__pycache__",
+    "/tmp/papertrail-011-verify.py"
+  ],
+  "temporary_hdfs_removed": true,
+  "isolated_sqlite_and_sources": "TemporaryDirectory已清理",
+  "retained": "真实主库、1099篇基线来源与334份有效文件登记、回滚备份保留",
+  "git_commit": "48a8014仅含第010轮；第011轮未提交",
+  "ui_changed": false,
+  "wsl_tested": false
+}

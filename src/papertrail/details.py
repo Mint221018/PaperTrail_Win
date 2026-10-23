@@ -134,7 +134,9 @@ def paper_details(database, paper_id, document_root=None):
             ).fetchone()
             if status:
                 enrichment_status.append(dict(status))
+    from .paper_model import Paper
     return {
+        "data_quality": Paper.load(database, paper_id).summary(),
         "enrichment_status": enrichment_status,
         "crossref": crossref,
         "paper": effective_paper(database, dict(row)),

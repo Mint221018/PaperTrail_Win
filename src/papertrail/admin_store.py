@@ -59,6 +59,8 @@ def initialize(db):
           cursor TEXT NOT NULL,response TEXT NOT NULL,PRIMARY KEY(job_id,day,cursor));
         CREATE TABLE IF NOT EXISTS sync_days(plan_id INTEGER NOT NULL REFERENCES sync_plans(id),day TEXT NOT NULL,
           job_id INTEGER NOT NULL,state TEXT NOT NULL,batch TEXT,report TEXT NOT NULL,PRIMARY KEY(plan_id,day));
+        CREATE TABLE IF NOT EXISTS sync_seen(job_id INTEGER NOT NULL,day TEXT NOT NULL,source_id TEXT NOT NULL,
+          PRIMARY KEY(job_id,day,source_id));
         CREATE TABLE IF NOT EXISTS sync_events(id INTEGER PRIMARY KEY,job_id INTEGER NOT NULL,event TEXT NOT NULL,created REAL NOT NULL);
         CREATE TABLE IF NOT EXISTS source_budgets(source TEXT PRIMARY KEY,remaining REAL,reset_at REAL,blocked_until REAL NOT NULL DEFAULT 0,
           requests INTEGER NOT NULL DEFAULT 0,observed REAL,message TEXT NOT NULL DEFAULT '',next_request REAL NOT NULL DEFAULT 0);
@@ -95,11 +97,23 @@ def initialize(db):
         db.execute(
             "ALTER TABLE sync_jobs ADD COLUMN sources_json TEXT NOT NULL DEFAULT '[]'"
         )
+    from . import library_setup, paper_repository
+
+    paper_repository.initialize(db)
+    library_setup.initialize(db)
     from . import enrichment_store
 
     enrichment_store.initialize(db)
     from . import discovery
+
     discovery.initialize(db)
+    from . import admin_runs
+
+    admin_runs.initialize(db)
+    if "purpose" not in {r[1] for r in db.execute("PRAGMA table_info(sync_jobs)")}:
+        db.execute(
+            "ALTER TABLE sync_jobs ADD COLUMN purpose TEXT NOT NULL DEFAULT 'update'"
+        )
     columns = {r[1] for r in db.execute("PRAGMA table_info(source_budgets)")}
     for name, definition in {
         "http_status": "INTEGER",
@@ -142,7 +156,7 @@ def create_plan(db, group_id, start_day, sources=None):
     return result
 
 
-def enqueue(db, plan_id, actor, start=None, end=None, target=None):
+def enqueue(db, plan_id, actor, start=None, end=None, target=None, historical=False):
     """同一计划只允许一个未完成任务；回查不重置连续完成起点。"""
     plan = db.execute("SELECT * FROM sync_plans WHERE id=?", (int(plan_id),)).fetchone()
     if not plan:
@@ -166,7 +180,12 @@ def enqueue(db, plan_id, actor, start=None, end=None, target=None):
             frontier - timedelta(days=plan["lookback"]),
         ).isoformat()
     )
-    if not plan["start_day"] <= start <= end <= target:
+    if (
+        not ("2020-01-01" if historical else plan["start_day"])
+        <= start
+        <= end
+        <= target
+    ):
         raise ValueError("日期必须从计划起点至昨天，且开始不晚于结束")
     date.fromisoformat(start)
     date.fromisoformat(end)
@@ -174,6 +193,20 @@ def enqueue(db, plan_id, actor, start=None, end=None, target=None):
     result = db.execute(
         "INSERT INTO sync_jobs(plan_id,start_day,end_day,day,created,updated,actor,sources_json) VALUES(?,?,?,?,?,?,?,?)",
         (plan["id"], start, end, start, now, now, actor, plan["sources_json"]),
+    )
+    if historical:
+        db.execute(
+            "UPDATE sync_jobs SET purpose='history' WHERE id=?", (result.lastrowid,)
+        )
+    from .library_setup import window_end
+
+    db.execute(
+        "UPDATE sync_jobs SET partition_mode=?,window_end=? WHERE id=?",
+        (
+            plan["partition_mode"],
+            window_end(start, end, plan["partition_mode"]),
+            result.lastrowid,
+        ),
     )
     event(db, result.lastrowid, "任务已创建；包括近期回查，不表示上游绝无遗漏")
     return dict(
@@ -207,7 +240,10 @@ def control(db, job_id, action):
             "DELETE FROM sync_pages WHERE job_id=? AND day=?", (row["id"], row["day"])
         )
         db.execute(
-            "UPDATE sync_jobs SET state='fetching',resume_state='fetching',cursor='*',next_run=0,message='重新读取当前日期',updated=? WHERE id=?",
+            "DELETE FROM sync_seen WHERE job_id=? AND day=?", (row["id"], row["day"])
+        )
+        db.execute(
+            "UPDATE sync_jobs SET state='fetching',resume_state='fetching',cursor='*',next_run=0,message='重新读取当前区间',updated=? WHERE id=?",
             (time.time(), row["id"]),
         )
     elif action == "resume":

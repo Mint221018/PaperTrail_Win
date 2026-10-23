@@ -57,13 +57,14 @@ def remember(db, works):
     for work in works:
         if not isinstance(work, dict) or not isinstance(work.get("id"), str):
             continue
-        row = db.execute(
-            "SELECT paper_id FROM papers WHERE source_record_id=?", (work["id"],)
-        ).fetchone()
-        if row:
+        from .paper_repository import identity_for_source
+
+        source_id = work.get("_openalex_record_id") or work["id"]
+        pid = identity_for_source(db, source_id)
+        if pid:
             db.execute(
                 "INSERT OR REPLACE INTO enrichment_inputs VALUES(?,?,?,?)",
-                (row[0], work["id"], time.time(), json.dumps(work, ensure_ascii=False)),
+                (pid, source_id, time.time(), json.dumps({**work, "id": source_id})),
             )
 
 
@@ -113,13 +114,60 @@ def seed_inputs(db, paper_ids):
             break
 
 
-def last_complete(db, paper_id, stage):
-    """只采用最新一次该阶段的结果；旧成功不能掩盖后来失败。"""
+def reusable_result(db, paper_id, stage, exclude_job=None):
+    """元数据成功七天、来源缺失一天复用；文件须仍存在且指纹正确，失败不缓存为缺失。"""
     row = db.execute(
-        "SELECT state FROM enrichment_items WHERE paper_id=? AND stage=? ORDER BY updated DESC,job_id DESC LIMIT 1",
-        (paper_id, stage),
+        "SELECT * FROM enrichment_items WHERE paper_id=? AND stage=?"
+        + (" AND job_id!=?" if exclude_job else "")
+        + " ORDER BY updated DESC,job_id DESC LIMIT 1",
+        (paper_id, stage, exclude_job) if exclude_job else (paper_id, stage),
     ).fetchone()
-    return bool(row and row[0] == "complete")
+    if not row or row["state"] not in ("complete", "missing", "unavailable"):
+        return None
+    if row["state"] == "complete" and stage in ("arxiv", "published"):
+        table = "paper_assets" if stage == "arxiv" else "paper_publications"
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name=?", (table,)).fetchone():
+            from .local_documents import registered_pdf
+
+            verified = registered_pdf(db, paper_id, stage)
+            if not verified:
+                return None
+            artifact = json.loads(row["details"]).get("artifact")
+            if artifact and artifact.get("sha256") != verified[1]:
+                return None
+    elif time.time() - row["updated"] >= (
+        7 * 86400 if row["state"] == "complete" else 86400
+    ):
+        return None
+    if stage == "references":
+        latest = db.execute(
+            (
+                "SELECT work_json FROM enrichment_papers WHERE job_id=? AND paper_id=?"
+                if exclude_job
+                else "SELECT work_json FROM enrichment_inputs WHERE paper_id=?"
+            ),
+            (exclude_job, paper_id) if exclude_job else (paper_id,),
+        ).fetchone()
+        previous = db.execute(
+            "SELECT work_json FROM enrichment_papers WHERE job_id=? AND paper_id=?",
+            (row["job_id"], paper_id),
+        ).fetchone()
+        if (
+            latest
+            and previous
+            and latest[0]
+            and previous[0]
+            and json.loads(latest[0]).get("referenced_works")
+            != json.loads(previous[0]).get("referenced_works")
+        ):
+            return None
+    return dict(row)
+
+
+def last_complete(db, paper_id, stage):
+    """保留旧调用名；仅成功可视为完成，缺失的短期复用另行判断。"""
+    result = reusable_result(db, paper_id, stage)
+    return bool(result and result["state"] == "complete")
 
 
 def enqueue(
@@ -133,7 +181,7 @@ def enqueue(
 ):
     """冻结选定论文/来源并排队；相同未完成范围只返回原任务，完成项不因重启重复执行。
 
-    手动最多1000篇；自动按日任务可接收已发布的完整当天身份列表。only_missing只过滤三项均已有成功记录的论文，
+    手动最多1000篇；自动按日任务可接收已发布的完整当天身份列表。only_missing过滤所有所选阶段均有有效结果的论文，并逐阶段复用；
     未尝试、缺失或失败均保留可解释检查。下载器仍会校验并复用真实缓存。
     """
     selected = stages(sources)
@@ -177,7 +225,7 @@ def enqueue(
                 raise ValueError("选择的论文不存在")
     papers = []
     for pid in candidates:
-        if only_missing and all(last_complete(db, pid, s) for s in selected):
+        if only_missing and all(reusable_result(db, pid, s) for s in selected):
             continue
         papers.append(pid)
         if not parent_sync_job and len(papers) >= limit:
@@ -216,9 +264,19 @@ def enqueue(
             (identity, pid, source[0] if source else None),
         )
         for stage in selected:
+            reused = reusable_result(db, pid, stage) if only_missing else None
             db.execute(
-                "INSERT INTO enrichment_items(job_id,paper_id,stage,updated) VALUES(?,?,?,?)",
-                (identity, pid, stage, now),
+                "INSERT INTO enrichment_items(job_id,paper_id,stage,updated,state,reason,details,retry) VALUES(?,?,?,?,?,?,?,?)",
+                (
+                    identity,
+                    pid,
+                    stage,
+                    reused["updated"] if reused else now,
+                    reused["state"] if reused else "pending",
+                    "复用已有结果：" + reused["reason"] if reused else "",
+                    reused["details"] if reused else "{}",
+                    int(not only_missing),
+                ),
             )
     event(
         db,
@@ -307,19 +365,25 @@ def control(db, identity, action):
     return job_view(db, identity)
 
 
-def detail(db, identity):
+def detail(db, identity, offset=0, limit=3000):
     """返回有限大小的逐篇阶段结果；全部清单在归档与数据库中保留。"""
+    offset, limit = int(offset), int(limit)
+    if offset < 0 or not 1 <= limit <= 3000:
+        raise ValueError("分页参数无效")
     job = job_view(db, identity)
     return {
         "job": job,
+        "offset": offset,
+        "limit": limit,
+        "total": job["total"],
         "items": [
             dict(r)
             for r in db.execute(
                 """SELECT i.paper_id,p.title,i.stage,i.state,i.reason,i.attempts,i.updated,i.next_run,i.wait_state
       FROM enrichment_items i JOIN papers p ON p.paper_id=i.paper_id WHERE job_id=?
       ORDER BY CASE i.state WHEN 'failed' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END,i.paper_id,
-      CASE i.stage WHEN 'arxiv' THEN 0 WHEN 'references' THEN 1 ELSE 2 END LIMIT 3000""",
-                (identity,),
+      CASE i.stage WHEN 'crossref' THEN -1 WHEN 'arxiv' THEN 0 WHEN 'references' THEN 1 ELSE 2 END LIMIT ? OFFSET ?""",
+                (identity, limit, offset),
             )
         ],
         "events": [
@@ -393,3 +457,23 @@ def overview(db):
         "coverage": coverage,
         "source_status": status,
     }
+
+
+def enqueue_missing(db, actor, sources, paper_ids, parent_sync_job=None):
+    """自动发现统一入口：全有有效结果时返回None，否则只安排尚需执行的步骤。"""
+    selected = stages(sources)
+    ids = sorted(set(paper_ids))
+    if (
+        not selected
+        or not ids
+        or all(reusable_result(db, pid, stage) for pid in ids for stage in selected)
+    ):
+        return None
+    return enqueue(
+        db,
+        actor,
+        selected,
+        paper_ids=ids,
+        only_missing=True,
+        parent_sync_job=parent_sync_job,
+    )

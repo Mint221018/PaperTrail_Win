@@ -35,4 +35,4 @@ if [[ "$papertrail_skip_install" == false ]]; then
   .venv/bin/python -m pip check
 fi
 echo 'Python环境初始化结束。下一步：bash scripts/doctor.sh --full'
-echo '启动工作台：bash scripts/dev.sh serve --database data/app/pilot.db --port 8769'
+echo '启动工作台：bash scripts/dev.sh serve --database data/app/papertrail.db --port 8769'

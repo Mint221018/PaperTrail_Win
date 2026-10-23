@@ -500,7 +500,7 @@ async function render() {
     if (selected) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
   });
   document.getElementById('breadcrumb').textContent = '科研助手 / ' +
-    ({explore: '选题探索', search: '论文检索', collections: '我的论文集', guide: '原型说明', account:'账户与反馈', admin:'管理概览', 'admin/updates':'数据更新', 'admin/sources':'数据源状态', 'admin/reviews':'数据审核'}[path] || '论文集工作区');
+    ({explore: '选题探索', search: '论文检索', collections: '我的论文集', guide: '原型说明', account:'账户与反馈', admin:'管理概览', 'admin/updates':'更新中心', 'admin/history':'执行记录', 'admin/sources':'数据源设置', 'admin/reviews':'数据审核'}[path] || '论文集工作区');
   app.replaceChildren(h('div', {class: 'empty'}, '正在打开研究空间…'));
   try {
     const me=await request('/api/me');

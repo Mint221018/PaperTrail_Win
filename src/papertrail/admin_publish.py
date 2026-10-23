@@ -1,4 +1,4 @@
-"""按日原始响应进入HDFS和Spark，随后事务发布查询投影；不在HTTP请求线程计算。"""
+"""完整分区的原始响应进入HDFS和Spark，随后事务发布查询投影；不在HTTP请求线程计算。"""
 
 import hashlib
 import json
@@ -24,7 +24,10 @@ def publish_day(database, job, pages):
     with exclusive_run("data/pilot/.run.lock"):
         body = json.dumps(pages, sort_keys=True, ensure_ascii=False)
         batch = "admin-" + hashlib.sha256(body.encode()).hexdigest()[:20]
-        root = Path("data/admin") / batch
+        from .data_contract import batch_root, write_batch
+        from .runtime import project_root
+
+        root = batch_root(project_root(), "openalex", batch, "admin")
         raw = root / "raw"
         raw.mkdir(parents=True, exist_ok=True)
         works = {w["id"]: w for p in pages for w in p["results"]}
@@ -32,32 +35,61 @@ def publish_day(database, job, pages):
         from datetime import datetime, timezone
 
         observed = datetime.fromtimestamp(observed, timezone.utc).isoformat()
-        records = [normalize(w, batch, observed) for w in works.values()]
+        from .paper_model import SourceRecord
+
+        records, quarantined = [], []
+        for work in works.values():
+            try:
+                record = normalize(work, batch, observed)
+                valid = SourceRecord.from_mapping(record)
+                if "invalid_publication_date" in valid.issues:
+                    raise ValueError("来源年份与日期不一致")
+                records.append(record)
+            except (ValueError, TypeError, KeyError) as error:
+                # 缺少核心信息的记录留在原始响应及隔离清单，不能冒充可检索论文。
+                # 其余有效论文继续处理；管理员在任务结果看到隔离数和批次位置。
+                quarantined.append(
+                    {
+                        "source_id": work.get("id"),
+                        "reason": str(error),
+                        "error_type": type(error).__name__,
+                    }
+                )
         annotate_catalog(records, "config/reference/ccf2026.json")
-        (raw / "responses.json").write_text(body)
-        (raw / "records.jsonl").write_text(
-            "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records)
-        )
-        write_json(
-            raw / "manifest.json",
-            {
-                "status": "complete",
-                "batch_id": batch,
-                "records": len(records),
-                "sha256": hashlib.sha256(body.encode()).hexdigest(),
-            },
-        )
+        write_batch(raw, records, pages, quarantined)
+        with connect(database) as db:
+            from .paper_repository import initialize
+
+            initialize(db)
+            receipt = db.execute(
+                "SELECT report FROM ingest_publications WHERE batch=?", (batch,)
+            ).fetchone()
+            if receipt:
+                return json.loads(receipt[0])
         ensure_hdfs()
-        destination = hdfs_path("admin", batch)
+        destination = (
+            hdfs_path("admin", batch)
+            if root.parent.name == "admin"
+            else hdfs_path("ingest", "openalex", batch)
+        )
         upload(raw, destination + "/raw")
         if not records:
-            return {
+            result = {
                 "batch": destination,
                 "papers": 0,
                 "added": 0,
                 "updated": 0,
-                "note": "完整分页的空日期已归档",
+                "note": "全部来源页已归档；有效记录为空",
+                "quarantined": len(quarantined),
+                "excluded_source_ids": [item["source_id"] for item in quarantined],
+                "local_raw": str(raw.relative_to(project_root())),
             }
+            with connect(database) as db:
+                db.execute(
+                    "INSERT INTO ingest_publications VALUES(?,?)",
+                    (batch, json.dumps(result, ensure_ascii=False)),
+                )
+            return result
         report_path = root / "processing.json"
         processed = destination + "/processed"
         hdfs = hdfs_executable()
@@ -79,8 +111,8 @@ def publish_day(database, job, pages):
                 processed,
                 report_path,
                 "config/reference/ccf2026.json",
-                job["day"],
-                "管理员按日更新：来源主分类" + str(job["group_id"]),
+                job.get("window_end") or job["day"],
+                "论文库统一采集：来源分类" + str(job["group_id"]),
             )
         else:
             report = json.loads(report_path.read_text())
@@ -91,6 +123,7 @@ def publish_day(database, job, pages):
             publish(processed + "/papers", projection, report_path)
         with connect(projection) as source:
             papers = [dict(r) for r in source.execute("SELECT * FROM papers")]
+        projected = {r["source_record_id"]: r for r in papers}
         with connect(database) as db:
             # 发布和引文关联均按来源ID定位；避免目录扩大后每条关系扫描整张论文表。
             db.execute(
@@ -111,53 +144,35 @@ def publish_day(database, job, pages):
             db.execute(
                 "CREATE TABLE IF NOT EXISTS paper_publications(paper_id TEXT PRIMARY KEY REFERENCES papers(paper_id),record_json TEXT NOT NULL)"
             )
-            added, updated = 0, 0
-            for paper in papers:
-                # 来源ID优先复用已有稳定身份。DOI被上游修正时不让用户收藏断开或复制新论文。
-                existing = db.execute(
-                    "SELECT paper_id FROM papers WHERE source_record_id=?",
-                    (paper["source_record_id"],),
-                ).fetchone()
-                if not existing:
-                    existing = db.execute(
-                        "SELECT paper_id FROM source_paper_map WHERE source_id=?",
-                        (paper["source_record_id"],),
-                    ).fetchone()
-                identity = existing[0] if existing else paper["paper_id"]
-                exists = db.execute(
-                    "SELECT 1 FROM papers WHERE paper_id=?", (identity,)
-                ).fetchone()
-                added += not bool(exists)
-                updated += bool(exists)
-                paper["paper_id"] = identity
-                columns = list(paper)
-                db.execute(
-                    "INSERT INTO papers("
-                    + ",".join(columns)
-                    + ") VALUES("
-                    + ",".join("?" for _ in columns)
-                    + ") ON CONFLICT(paper_id) DO UPDATE SET "
-                    + ",".join(
-                        c + "=excluded." + c for c in columns if c != "paper_id"
-                    ),
-                    list(paper.values()),
+            added_ids, observed_ids = set(), set()
+            # Spark可将两个来源ID归为一篇论文，但每个来源的观测和别名都必须入账。
+            # 不能只遍历去重后的展示行，否则第二个ID的引用将无法定位。
+            for normalized in records:
+                from .paper_repository import merge_source
+
+                source_id = normalized["source_record_id"]
+                paper = projected.get(source_id, normalized)
+                merged = merge_source(
+                    db,
+                    {
+                        **paper,
+                        **normalized,
+                        "venue": paper.get("venue") or normalized.get("venue"),
+                    },
                 )
-                db.execute(
-                    "INSERT OR REPLACE INTO source_paper_map VALUES(?,?)",
-                    (paper["source_record_id"], identity),
-                )
-                work = works[paper["source_record_id"]]
-                db.execute(
-                    "DELETE FROM paper_references WHERE source_paper_id=?", (identity,)
-                )
+                identity = merged["paper_id"]
+                observed_ids.add(identity)
+                if merged["added"]:
+                    added_ids.add(identity)
+                work = works[source_id]
+                # 来源缺失和重新观测不能清除Crossref等其他来源已取得的引用。
                 for target in set(work.get("referenced_works") or []):
-                    found = db.execute(
-                        "SELECT paper_id FROM papers WHERE source_record_id=?",
-                        (target,),
-                    ).fetchone()
+                    from .paper_repository import identity_for_source
+
+                    found = identity_for_source(db, target)
                     db.execute(
                         "INSERT OR IGNORE INTO paper_references VALUES(?,?,?,?)",
-                        (identity, target, found[0] if found else None, observed),
+                        (identity, target, found, observed),
                     )
                 # 新增论文有正式发表链接，已有文件资产继续保留，下载另行补全。
                 db.execute(
@@ -167,13 +182,24 @@ def publish_day(database, job, pages):
                         json.dumps(publication_record(work), ensure_ascii=False),
                     ),
                 )
+            added, updated = len(added_ids), len(observed_ids - added_ids)
             result = {
                 "batch": destination,
-                "papers": len(papers),
+                "papers": len(observed_ids),
+                "source_records": len(records),
                 "added": added,
                 "updated": updated,
                 "report": report,
+                "quarantined": len(quarantined),
+                "excluded_source_ids": [item["source_id"] for item in quarantined],
+                "local_raw": str(raw.relative_to(project_root())),
             }
+            # 发布回执与论文同一事务提交。进程恰好在提交后、更新队列前退出时，重启复用回执，
+            # 既不重复合入，也不把首次新增错误统计成零；队列随后仍可登记同一覆盖区间。
+            db.execute(
+                "INSERT INTO ingest_publications VALUES(?,?)",
+                (batch, json.dumps(result, ensure_ascii=False)),
+            )
             event(
                 db,
                 job["id"],

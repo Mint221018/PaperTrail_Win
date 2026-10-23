@@ -115,6 +115,26 @@ class EnrichmentWorker:
 
     def process(self, job, item):
         """解析同一输入快照后运行一个来源；网络限流直交外层，不标记为缺失。"""
+        # 两个不同范围任务可能交叠；前一个刚完成的步骤也应直接复用，不能再次请求来源。
+        if not item["retry"]:
+            with connect(self.database) as db:
+                reused = repository.reusable_result(
+                    db, item["paper_id"], item["stage"], job["id"]
+                )
+                if reused:
+                    db.execute(
+                        "UPDATE enrichment_items SET state=?,reason=?,details=?,updated=? WHERE job_id=? AND paper_id=? AND stage=?",
+                        (
+                            reused["state"],
+                            "复用其他任务结果：" + reused["reason"],
+                            reused["details"],
+                            reused["updated"],
+                            job["id"],
+                            item["paper_id"],
+                            item["stage"],
+                        ),
+                    )
+                    return
         if self.operations is None:
             from .enrichment_ops import EnrichmentOperations
 
@@ -144,6 +164,37 @@ class EnrichmentWorker:
             raise ValueError("来源结果协议无效")
         details = dict(result.get("details", {}))
         with connect(self.database) as db:
+            if result["state"] == "complete" and item["stage"] in (
+                "arxiv",
+                "published",
+            ):
+                from .paper_repository import remember_version
+
+                if item["stage"] == "arxiv":
+                    asset = (
+                        db.execute(
+                            "SELECT * FROM paper_assets WHERE paper_id=?",
+                            (item["paper_id"],),
+                        ).fetchone()
+                        if db.execute(
+                            "SELECT 1 FROM sqlite_master WHERE name='paper_assets'"
+                        ).fetchone()
+                        else None
+                    )
+                    record = dict(asset) if asset else {}
+                else:
+                    asset = (
+                        db.execute(
+                            "SELECT record_json FROM paper_publications WHERE paper_id=?",
+                            (item["paper_id"],),
+                        ).fetchone()
+                        if db.execute(
+                            "SELECT 1 FROM sqlite_master WHERE name='paper_publications'"
+                        ).fetchone()
+                        else None
+                    )
+                    record = json.loads(asset[0]) if asset else {}
+                remember_version(db, item["paper_id"], item["stage"], record)
             # 固定本项实际取得的文件记录；其他任务以后更新版本不能改写本任务的归档指向。
             if result["state"] == "complete" and item["stage"] == "arxiv":
                 saved = (

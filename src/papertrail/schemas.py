@@ -3,8 +3,9 @@
 def source_schema():
     """返回来源JSONL的固定schema，缺失字段保持null。"""
     from pyspark.sql import types as T
+    from .paper_model import SCHEMA_VERSION
     return T.StructType([
-        T.StructField(name, kind, True) for name, kind in [
+        T.StructField(name, kind, True, metadata={"papertrail_schema_version": SCHEMA_VERSION}) for name, kind in [
             ("source", T.StringType()), ("source_record_id", T.StringType()),
             ("batch_id", T.StringType()), ("collected_at", T.StringType()),
             ("title", T.StringType()), ("year", T.LongType()),

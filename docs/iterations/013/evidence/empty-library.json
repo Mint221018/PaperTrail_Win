@@ -1,0 +1,14 @@
+{
+  "active_database": "data/app/papertrail.db",
+  "retired_directory": "data/retired/013",
+  "counts": {
+    "papers": 0,
+    "accounts": 1,
+    "sync_plans": 0,
+    "sync_jobs": 0,
+    "enrichment_jobs": 0
+  },
+  "administrator_key_retained": true,
+  "old_papers_reused": 0,
+  "production_collection_started": false
+}

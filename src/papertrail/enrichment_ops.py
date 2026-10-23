@@ -155,6 +155,14 @@ class EnrichmentOperations:
         """取得该论文原始OpenAlex记录；外层可持久化返回值，三阶段使用同一快照。"""
         paper = self._paper(paper_id)
         source_id = paper["source_record_id"]
+        if work and work.get("id") != source_id:
+            from .paper_repository import identity_for_source
+
+            with connect(self.database) as db:
+                confirmed = identity_for_source(db, work.get("id"))
+            if confirmed != paper_id:
+                raise ValueError("来源别名未确认属于此论文，拒绝关联")
+            work = {**work, "id": source_id, "_openalex_record_id": work["id"]}
         if source_id.startswith("https://dblp.org/rec/") and work is None:
             from .crossref import doi_key
 
@@ -361,12 +369,12 @@ class EnrichmentOperations:
         with connect(self.database) as db:
             # 来源缺失或旧ID未返回时不删除已有引文，不把缺失误作不存在。
             for source_id in ids:
-                target = db.execute(
-                    "SELECT paper_id FROM papers WHERE source_record_id=?", (source_id,)
-                ).fetchone()
+                from .paper_repository import identity_for_source
+
+                target_id = identity_for_source(db, source_id)
                 db.execute(
                     "INSERT INTO paper_references(source_paper_id,target_source_id,target_paper_id,observed_at) VALUES(?,?,?,?) ON CONFLICT(source_paper_id,target_source_id) DO UPDATE SET observed_at=excluded.observed_at,target_paper_id=COALESCE(excluded.target_paper_id,paper_references.target_paper_id)",
-                    (paper_id, source_id, target[0] if target else None, observed),
+                    (paper_id, source_id, target_id, observed),
                 )
             pending = [
                 value

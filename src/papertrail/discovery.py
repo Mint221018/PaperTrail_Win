@@ -266,7 +266,7 @@ def publish(database, job):
     from .ingest.pilot import ensure_hdfs
     from .ingest.pilot import annotate_catalog
     from .admin_store import yesterday
-    from .enrichment_store import enqueue as supplement
+    from .enrichment_store import enqueue_missing as supplement
 
     with connect(database) as db:
         pages = [
@@ -278,7 +278,9 @@ def publish(database, job):
         ]
     body = json.dumps(pages, ensure_ascii=False, sort_keys=True)
     batch = "dblp-" + hashlib.sha256((body + job["query"]).encode()).hexdigest()[:20]
-    root = project_root() / "data/discovery" / batch
+    from .data_contract import batch_root, write_batch
+
+    root = batch_root(project_root(), "dblp", batch, "discovery")
     root.mkdir(parents=True, exist_ok=True)
     observed = datetime.now(timezone.utc).isoformat()
     rows = [
@@ -289,22 +291,13 @@ def publish(database, job):
     annotate_catalog(rows, "config/reference/ccf2026.json")
     raw = root / "raw"
     raw.mkdir(exist_ok=True)
-    # 重放复用相同原始记录（含原观测时间），避免同一批次出现不同内容。
-    if not (raw / "manifest.json").exists():
-        (raw / "responses.json").write_text(body)
-        (raw / "records.jsonl").write_text(
-            "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
-        )
-        (raw / "manifest.json").write_text(
-            json.dumps(
-                {
-                    "sha256": hashlib.sha256(body.encode()).hexdigest(),
-                    "records": len(rows),
-                }
-            )
-        )
+    write_batch(raw, rows, pages)
     ensure_hdfs()
-    destination = hdfs_path("discovery", batch)
+    destination = (
+        hdfs_path("discovery", batch)
+        if root.parent.name == "discovery"
+        else hdfs_path("ingest", "dblp", batch)
+    )
     upload(raw, destination + "/raw")
     if rows:
         report = root / "processing.json"
@@ -345,53 +338,11 @@ def publish(database, job):
             "CREATE TABLE IF NOT EXISTS source_paper_map(source_id TEXT PRIMARY KEY,paper_id TEXT NOT NULL REFERENCES papers(paper_id))"
         )
         for row in rows:
-            candidates = list(
-                db.execute(
-                    "SELECT paper_id FROM papers WHERE source_record_id=? OR (? IS NOT NULL AND lower(doi)=?)",
-                    (row["source_record_id"], row["doi"], row["doi"]),
-                )
-            )
-            aliases = db.execute(
-                "SELECT paper_id FROM source_paper_map WHERE source_id=?",
-                (row["source_record_id"],),
-            ).fetchone()
-            identities = {r[0] for r in candidates}
-            if aliases:
-                identities.add(aliases[0])
-            if len(identities) > 1:
-                raise ValueError("来源与DOI存在身份冲突，需核对后再发布")
-            identity = (
-                next(iter(identities))
-                if identities
-                else hashlib.sha256(
-                    (
-                        "doi:" + row["doi"]
-                        if row["doi"]
-                        else "source:" + row["source_record_id"]
-                    ).encode()
-                ).hexdigest()
-            )
-            if not identities:
-                db.execute(
-                    "INSERT INTO papers(paper_id,title,year,publication_date,doi,authors,venue,abstract,topic,source_record_id) VALUES(?,?,?,?,?,?,?,?,?,?)",
-                    (
-                        identity,
-                        row["title"],
-                        row["year"],
-                        None,
-                        row["doi"],
-                        json.dumps(row["authors"], ensure_ascii=False),
-                        row["venue"],
-                        None,
-                        row["topic"],
-                        row["source_record_id"],
-                    ),
-                )
-                added += 1
-            db.execute(
-                "INSERT OR REPLACE INTO source_paper_map VALUES(?,?)",
-                (row["source_record_id"], identity),
-            )
+            from .paper_repository import merge_source
+
+            merged = merge_source(db, row)
+            identity = merged["paper_id"]
+            added += merged["added"]
             db.execute(
                 "INSERT OR IGNORE INTO source_observations VALUES(?,?,?,?)",
                 (
@@ -403,13 +354,16 @@ def publish(database, job):
             )
             ids.append(identity)
         if ids and json.loads(job["sources"]):
-            supplement(
+            followup = supplement(
                 db,
                 job["actor"],
                 json.loads(job["sources"]),
                 paper_ids=list(set(ids)),
-                only_missing=False,
             )
+            if followup:
+                from .admin_runs import link_child
+
+                link_child(db, "discovery", job["id"], "enrichment", followup["id"])
     return {
         "batch": destination,
         "selected": len(rows),

@@ -1,0 +1,16 @@
+{
+  "scope": "OpenAlex计算机图形学与计算机辅助设计，2020-02-29完整日范围",
+  "api_collection_pages": 1,
+  "source_count": 15,
+  "published_papers": 15,
+  "source_observations": 15,
+  "reference_edges": 67,
+  "repeated_publish_same_receipt": true,
+  "continuous_date": "2020-02-29",
+  "spark": {
+    "version": "3.5.8",
+    "master": "local[2]"
+  },
+  "production_papers": 0,
+  "full_collection_started": false
+}

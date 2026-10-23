@@ -185,8 +185,8 @@ function stageCounts(counts = {}, sources = []) {
   }));
 }
 
-export async function enrichmentDialog(id) {
-  const result = await call('enrichment-job?id=' + encodeURIComponent(id));
+export async function enrichmentDialog(id, offset = 0) {
+  const result = await call('enrichment-job?id=' + encodeURIComponent(id) + '&offset=' + offset + '&limit=50');
   const job = result.job;
   openDialog('补全任务#' + id, h('div', {
       class: 'stack'
@@ -209,6 +209,11 @@ export async function enrichmentDialog(id) {
       h('p', {
         class: 'small muted'
       }, '累计尝试' + (item.attempts || 0) + '次；最近更新：' + stamp(item.updated))))),
+    h('div', {
+        class: 'paper-reading-actions'
+      }, h('span', {}, '显示' + (result.items.length ? offset + 1 : 0) + '—' + (offset + result.items.length) + '/' + result.total + '项'),
+      offset > 0 ? button('上一页', () => enrichmentDialog(id, Math.max(0, offset - 50)), 'quiet') : null,
+      offset + 50 < result.total ? button('下一页', () => enrichmentDialog(id, offset + 50), 'quiet') : null),
     h('details', {}, h('summary', {}, '查看执行记录'), ...(result.events || []).map(event => h('p', {
       class: 'small'
     }, stamp(event.created) + ' · ' + (event.event || event.message || '状态已更新'))))));

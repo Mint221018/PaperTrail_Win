@@ -13,7 +13,7 @@ class MultisourceTests(unittest.TestCase):
     def test_link_year_precision_zero_citations_and_isolated_publish(self):
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary)
-            common={"title":"Test paper","authors":[],"collected_at":"2026-10-22","year":2020,"doi":"10.1234/test"}
+            common={"title":"Test paper","authors":[],"collected_at":"2026-10-22T00:00:00+00:00","year":2020,"doi":"10.1234/test"}
             rows=[dict(common,source="dblp",source_record_id="dblp:1",catalog_entry_id="x"),
                   dict(common,source="openalex",source_record_id="openalex:1",publication_date="2020-02-01",cited_by_count=0,topic="Example"),
                   dict(common,source="dblp",source_record_id="dblp:2",year=2026,doi=None),

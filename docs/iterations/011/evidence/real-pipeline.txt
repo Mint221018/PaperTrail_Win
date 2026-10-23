@@ -1,0 +1,24 @@
+2026-10-23 17:10:09,988 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 17:10:10,512 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 17:10:10,994 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 17:10:11,503 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 17:10:11,987 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 17:10:12,641 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/10/23 17:10:14 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/10/23 17:10:15 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[Stage 0:>                                                          (0 + 2) / 2]                                                                                26/10/23 17:10:17 WARN BlockManager: Block rdd_16_0 already exists on this machine; not re-adding it
+[Stage 14:=======>                                                  (1 + 2) / 8][Stage 14:===========================================>              (6 + 2) / 8]                                                                                2026-10-23 17:10:22,309 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 17:10:22,887 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 17:10:24,002 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 17:10:25,585 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 17:10:26,155 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 17:10:26,705 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 17:10:27,299 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 17:10:27,849 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 17:10:28,517 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+[Stage 14:===========================================>              (6 + 2) / 8][Stage 14:==================================================>       (7 + 1) / 8]                                                                                2026-10-23 17:10:33,647 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 17:10:34,156 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-23 17:10:35,214 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+{"temporary_hdfs": "hdfs://localhost:9000/user/tonylizt/papertrail/_validation/contract-011-d7605cb835814c0791b44dc9a2650e58", "cleanup": true, "dblp": {"batch": "hdfs://localhost:9000/user/tonylizt/papertrail/_validation/contract-011-d7605cb835814c0791b44dc9a2650e58/ingest/dblp/dblp-2a283bce35de80b19c50", "selected": 10, "added": 10, "existing": 0, "scope": "有界检索批次，年份2020起；不更新日精度完成日期"}, "dblp_replay": {"batch": "hdfs://localhost:9000/user/tonylizt/papertrail/_validation/contract-011-d7605cb835814c0791b44dc9a2650e58/ingest/dblp/dblp-2a283bce35de80b19c50", "selected": 10, "added": 0, "existing": 10, "scope": "有界检索批次，年份2020起；不更新日精度完成日期"}, "validation_papers": 15, "source_observations": 15, "crossref_cached": {"state": "complete", "reason": "Crossref出版登记及原始参考文献已保存", "details": {"doi": "10.1007/s00500-026-11483-9", "provided": true, "references": 57, "with_doi": 42, "observed": "2026-10-23T09:10:35.514225+00:00"}}}

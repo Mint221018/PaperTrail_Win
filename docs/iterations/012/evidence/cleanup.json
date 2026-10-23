@@ -1,0 +1,12 @@
+{
+  "removed": [
+    "/tmp/pt012-center.png",
+    "/tmp/pt012-history.png",
+    "/tmp/pt012-settings.png"
+  ],
+  "test_data": "所有夹具在TemporaryDirectory内，测试结束自动清理；未向主库写测试论文或操作",
+  "retained": "真实数据、执行记录及回滚备份保留",
+  "new_runtime_dependencies": false,
+  "wsl_tested": false,
+  "git_committed": false
+}

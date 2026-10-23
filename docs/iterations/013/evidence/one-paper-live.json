@@ -1,0 +1,156 @@
+{
+  "paper_doi": "https://doi.org/10.1007/s00500-026-11483-9",
+  "papers": 1,
+  "state": "completed_with_gaps",
+  "stages": [
+    {
+      "stage": "crossref",
+      "state": "complete",
+      "reason": "Crossref出版登记及原始参考文献已保存",
+      "details": {
+        "doi": "10.1007/s00500-026-11483-9",
+        "provided": true,
+        "references": 57,
+        "with_doi": 42,
+        "observed": "2026-10-23T13:46:30.781307+00:00"
+      }
+    },
+    {
+      "stage": "arxiv",
+      "state": "complete",
+      "reason": "arXiv版本文件已下载、提取文本并核对题名",
+      "details": {
+        "arxiv_id": "2604.20026",
+        "landing_url": "https://arxiv.org/abs/2604.20026",
+        "location_version": "submittedVersion",
+        "license": null,
+        "identity_source": "OpenAlex明确arXiv来源地址",
+        "source_record_id": "https://openalex.org/W7155402212",
+        "title": "Investigation of cardinality classification for bacterial colony counting using explainable artificial intelligence",
+        "version": "v1",
+        "version_date": "2026-04-21T22:11:20Z",
+        "version_source": "arxiv_atom",
+        "pdf_url": "https://arxiv.org/pdf/2604.20026v1",
+        "observed_at": "2026-10-23T13:46:35.667424+00:00",
+        "batch_directory": "data/enrichment/jobs/d207a8a14bc8e4fa78b8185d",
+        "status": "complete",
+        "cache_hit": false,
+        "bytes": 17145690,
+        "sha256": "4221e9ee24d0ed03e0efcf9a650dcac02e39fb0c8140a32d90957af2ab184668",
+        "text_sha256": "c2a4e63447ac2d836de0bcac0d1c98fa50da259f772b4c754eead5fd8ff7c238",
+        "pages": 54,
+        "text_characters": 74928,
+        "pdf_path": "data/fulltext/enrichment/arxiv/2604.20026v1.pdf",
+        "text_path": "data/fulltext/enrichment/arxiv/2604.20026v1.txt",
+        "artifact": {
+          "paper_id": "0003bfff803dea4495af64133726d0aee87db3924adb931b1d9b67d1f658f6c6",
+          "status": "complete",
+          "pdf_url": "https://arxiv.org/pdf/2604.20026v1",
+          "version": "v1",
+          "sha256": "4221e9ee24d0ed03e0efcf9a650dcac02e39fb0c8140a32d90957af2ab184668",
+          "pdf_path": "data/fulltext/enrichment/arxiv/2604.20026v1.pdf",
+          "text_path": "data/fulltext/enrichment/arxiv/2604.20026v1.txt",
+          "pages": 54,
+          "text_characters": 74928,
+          "reason": null,
+          "observed_at": "2026-10-23T13:46:35.667424+00:00"
+        }
+      }
+    },
+    {
+      "stage": "references",
+      "state": "missing",
+      "reason": "来源暂未提供参考文献，不能推断原文没有参考文献",
+      "details": {
+        "provided": false,
+        "observed_targets": 0,
+        "reference_count": null
+      }
+    },
+    {
+      "stage": "published",
+      "state": "complete",
+      "reason": "公开正式版已取得，首页题名核对通过",
+      "details": {
+        "source_record_id": "https://openalex.org/W7155402212",
+        "title": "Investigation of cardinality classification for bacterial colony counting using explainable artificial intelligence",
+        "publication_url": "https://doi.org/10.1007/s00500-026-11483-9",
+        "publication_state": "published",
+        "download_status": "complete",
+        "pdf_candidates": [
+          {
+            "url": "https://link.springer.com/content/pdf/10.1007/s00500-026-11483-9.pdf",
+            "license": "cc-by",
+            "source": "Soft Computing",
+            "version": "publishedVersion",
+            "discovered_from": "https://doi.org/10.1007/s00500-026-11483-9",
+            "discovery_evidence": "OA正式页面公开学术元数据"
+          }
+        ],
+        "landing_candidates": [
+          {
+            "url": "https://doi.org/10.1007/s00500-026-11483-9",
+            "license": "cc-by",
+            "source": "Soft Computing",
+            "version": "publishedVersion"
+          }
+        ],
+        "version_evidence": "OpenAlex locations.version，保留来源标注；不保证来源始终正确",
+        "doi": "https://doi.org/10.1007/s00500-026-11483-9",
+        "observed_at": "2026-10-23T13:46:40.185776+00:00",
+        "pdf_path": "data/fulltext/enrichment/published/4ced77780b48feb79e441ca9ab5163124daa10cf1cb8fe729decaf18424acf39.pdf",
+        "text_path": "data/fulltext/enrichment/published/4ced77780b48feb79e441ca9ab5163124daa10cf1cb8fe729decaf18424acf39.txt",
+        "sha256": "2ec4a6028b829a69f1131f95bd068014bc202fce481fb675aa9a9121597730fb",
+        "bytes": 17188024,
+        "pages": 35,
+        "source_pdf_url": "https://link.springer.com/content/pdf/10.1007/s00500-026-11483-9.pdf",
+        "license": "cc-by",
+        "version": "publishedVersion",
+        "identity_check": "title_matched",
+        "attempts": [],
+        "artifact": {
+          "source_record_id": "https://openalex.org/W7155402212",
+          "title": "Investigation of cardinality classification for bacterial colony counting using explainable artificial intelligence",
+          "publication_url": "https://doi.org/10.1007/s00500-026-11483-9",
+          "publication_state": "published",
+          "download_status": "complete",
+          "pdf_candidates": [
+            {
+              "url": "https://link.springer.com/content/pdf/10.1007/s00500-026-11483-9.pdf",
+              "license": "cc-by",
+              "source": "Soft Computing",
+              "version": "publishedVersion",
+              "discovered_from": "https://doi.org/10.1007/s00500-026-11483-9",
+              "discovery_evidence": "OA正式页面公开学术元数据"
+            }
+          ],
+          "landing_candidates": [
+            {
+              "url": "https://doi.org/10.1007/s00500-026-11483-9",
+              "license": "cc-by",
+              "source": "Soft Computing",
+              "version": "publishedVersion"
+            }
+          ],
+          "version_evidence": "OpenAlex locations.version，保留来源标注；不保证来源始终正确",
+          "doi": "https://doi.org/10.1007/s00500-026-11483-9",
+          "observed_at": "2026-10-23T13:46:40.185776+00:00",
+          "pdf_path": "data/fulltext/enrichment/published/4ced77780b48feb79e441ca9ab5163124daa10cf1cb8fe729decaf18424acf39.pdf",
+          "text_path": "data/fulltext/enrichment/published/4ced77780b48feb79e441ca9ab5163124daa10cf1cb8fe729decaf18424acf39.txt",
+          "sha256": "2ec4a6028b829a69f1131f95bd068014bc202fce481fb675aa9a9121597730fb",
+          "bytes": 17188024,
+          "pages": 35,
+          "source_pdf_url": "https://link.springer.com/content/pdf/10.1007/s00500-026-11483-9.pdf",
+          "license": "cc-by",
+          "version": "publishedVersion",
+          "identity_check": "title_matched",
+          "attempts": []
+        }
+      }
+    }
+  ],
+  "crossref_raw_references": 57,
+  "raw_relation_edges_not_distinct_citations": 42,
+  "no_full_date_coverage_claim": true,
+  "archive_state": "complete"
+}

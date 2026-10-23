@@ -1,0 +1,12 @@
+{
+  "database": "data/app/papertrail.db",
+  "counts": {
+    "papers": 0,
+    "sync_plans": 0,
+    "sync_jobs": 0,
+    "enrichment_jobs": 0,
+    "discovery_jobs": 0
+  },
+  "local_validation_root_removed": true,
+  "full_collection_started": false
+}

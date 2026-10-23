@@ -90,3 +90,23 @@ dialog{border:1px solid var(--line);border-radius:12px;width:min(600px,calc(100v
 .task-item{border-bottom:1px solid var(--line);padding:12px 0}.task-item strong{font-size:14px}.task-item p{margin:5px 0}
 .archive-path{overflow-wrap:anywhere}.source-status-row{border-bottom:1px solid var(--line);padding:10px 0}.source-status-row:last-child{border:0}
 @media(max-width:800px){.coverage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.enrichment-stages{gap:7px}.workflow-steps{gap:10px}.workflow-steps li{flex:1 1 45%;font-size:12px}}
+/* 更新中心将常用动作与执行历史分离，窄屏保持单列。 */
+.update-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.update-action{border-top:3px solid var(--teal);align-items:start}
+.update-action>button{margin-top:auto;min-height:44px}
+.update-action h2{font-size:23px;margin:0}.update-action p{margin:0;line-height:1.8}
+.scope-summary{padding:12px 14px;background:#f5f6f1;border-radius:8px;width:100%}
+.eyebrow{font-size:12px;color:var(--muted);letter-spacing:.1em}
+.history-filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.history-filters label{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.history-filters input,.history-filters select{min-height:40px;max-width:100%}
+.tool-stack{padding-top:18px}.storage-path{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+@media(max-width:900px){.update-actions{grid-template-columns:1fr}.history-filters label{flex:1 1 42%}}
+.update-action{display:flex;flex-direction:column;gap:12px}.update-action>a{display:block;font-size:13px}.update-action>button{align-self:flex-start}
+.update-action.stack>*{margin-top:0}.update-action.stack>button{margin-top:auto}
+.update-action.stack>*{margin-bottom:0}
+
+/* 首次建库与日常操作分开，窄屏时字段自然换行。 */
+.library-setup {border-top:4px solid var(--accent, #285d57)}
+.setup-fields {display:grid;grid-template-columns:2fr 1fr;gap:1rem}
+@media(max-width:680px){.setup-fields{grid-template-columns:1fr}}

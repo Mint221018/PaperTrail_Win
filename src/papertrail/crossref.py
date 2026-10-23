@@ -12,12 +12,7 @@ from .store import connect
 from .io import write_json
 
 
-def doi_key(value):
-    """统一DOI身份，保持后缀完整；无可靠标识返回None。"""
-    value = re.sub(
-        r"^https?://(?:dx\.)?doi\.org/|^doi:\s*", "", (value or "").strip(), flags=re.I
-    ).lower()
-    return value if re.fullmatch(r"10\.\d{4,9}/\S+", value) else None
+from .paper_model import doi_key
 
 
 class PlainText(HTMLParser):
@@ -111,13 +106,37 @@ def supplement(database, paper_id, client, retry=False):
             "INSERT OR REPLACE INTO crossref_records VALUES(?,?,?,?)",
             (paper_id, doi, json.dumps(record, ensure_ascii=False), observed),
         )
-        if not paper.get("abstract") and record.get("abstract"):
-            parser = PlainText()
-            parser.feed(record["abstract"])
-            db.execute(
-                "UPDATE papers SET abstract=? WHERE paper_id=? AND (abstract IS NULL OR trim(abstract)='')",
-                (" ".join(parser.parts).strip(), paper_id),
-            )
+        from .paper_repository import merge_source
+
+        parser = PlainText()
+        parser.feed(record.get("abstract") or "")
+        merge_source(
+            db,
+            {
+                "source": "crossref",
+                "source_record_id": "https://doi.org/" + doi,
+                "batch_id": "crossref-"
+                + hashlib.sha256(
+                    json.dumps(record, sort_keys=True).encode()
+                ).hexdigest()[:20],
+                "collected_at": observed,
+                "title": titles[0] if titles else paper["title"],
+                "year": (
+                    (record.get("published") or {}).get("date-parts")
+                    or [[paper["year"]]]
+                )[0][0],
+                "original_record": record,
+                "inherited_fields": (
+                    []
+                    if (record.get("published") or {}).get("date-parts")
+                    else ["year"]
+                ),
+                "doi": doi,
+                "authors": [],
+                "abstract": " ".join(parser.parts).strip() or None,
+            },
+            preferred_id=paper_id,
+        )
         # 独立保存原始引文（含无DOI项），保留次序和unstructured，不能只保留可关联的那部分。
         db.execute("DELETE FROM crossref_references WHERE paper_id=?", (paper_id,))
         for index, reference in enumerate(references or []):

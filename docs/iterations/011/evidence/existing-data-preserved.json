@@ -1,0 +1,15 @@
+{
+  "before": {
+    "papers": 1099,
+    "bibliography_sha256": "e4942f738a206b36587a9f0582d00823703d79e10ac065f396f087e998a9ae5d",
+    "collection_items": 2,
+    "collection_sha256": "6b8f5b5f0fb83dd67569cad1165442f6861edb73549dbc583a520f56915eb51f"
+  },
+  "after": {
+    "papers": 1099,
+    "bibliography_sha256": "e4942f738a206b36587a9f0582d00823703d79e10ac065f396f087e998a9ae5d",
+    "collection_items": 2,
+    "collection_sha256": "6b8f5b5f0fb83dd67569cad1165442f6861edb73549dbc583a520f56915eb51f"
+  },
+  "equal": true
+}

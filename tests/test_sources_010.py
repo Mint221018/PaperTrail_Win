@@ -367,6 +367,9 @@ class SourcesTests(unittest.TestCase):
                 )
 
         first = {
+            "source": "dblp",
+            "batch_id": "fixture",
+            "collected_at": "2026-10-23T00:00:00+00:00",
             "source_record_id": "https://dblp.org/rec/matched",
             "doi": "10.1000/example",
             "title": "Machine learning example",

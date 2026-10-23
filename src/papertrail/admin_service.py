@@ -31,6 +31,9 @@ def overview(db, user=None):
     ]
     for plan in plans:
         plan["sources"] = json.loads(plan.pop("sources_json"))
+        from .library_setup import baseline_ready
+
+        plan["baseline_ready"] = baseline_ready(plan)
     jobs = [
         dict(r) for r in db.execute("SELECT * FROM sync_jobs ORDER BY id DESC LIMIT 50")
     ]
@@ -92,7 +95,7 @@ def overview(db, user=None):
         },
         {
             "name": "OpenAlex",
-            "mode": "按日元数据更新与参考文献书目补全已接通",
+            "mode": "历史分区建库、每日元数据更新与参考文献书目补全已接通",
             "interactive": True,
             "budget": budget,
         },
@@ -138,7 +141,12 @@ def overview(db, user=None):
         dict(r)
         for r in db.execute("SELECT * FROM discovery_jobs ORDER BY id DESC LIMIT 30")
     ]
+    from .admin_runs import preferences
+    from .admin_history import page as history_page
+
     return {
+        "preferences": preferences(db, user["id"]) if user else [],
+        "active_tasks": history_page(db, {"state": ["active"], "limit": ["5"]}),
         "discovery_jobs": discovery_jobs,
         "dblp_snapshots": discovery.snapshots(),
         "enrichment": enrichment_store.overview(db),
@@ -161,10 +169,23 @@ def get(db, user, path, query):
     if path == "/api/feedback":
         return feedback_rows(db, user)
     require_admin(user)
+    if path == "/api/admin/history":
+        from .admin_history import page
+
+        return page(db, query)
+    if path == "/api/admin/history-detail":
+        from .admin_history import detail
+
+        return detail(db, query.get("key", [""])[0])
     if path == "/api/admin/overview":
         return overview(db, user)
     if path == "/api/admin/enrichment-job":
-        return enrichment_store.detail(db, int(query.get("id", ["0"])[0]))
+        return enrichment_store.detail(
+            db,
+            int(query.get("id", ["0"])[0]),
+            query.get("offset", [0])[0],
+            query.get("limit", [3000])[0],
+        )
     if path == "/api/admin/feedback":
         return feedback_rows(db, user, True)
     if path == "/api/admin/job":
@@ -221,6 +242,35 @@ def post(db, user, path, data):
     if path == "/api/feedback":
         return repository.feedback(db, user, data)
     require_admin(user)
+    if path == "/api/admin/establish":
+        from .library_setup import establish
+
+        return establish(db, user["id"], data)
+    if path == "/api/admin/backfill":
+        if not data.get("start") or not data.get("end"):
+            raise ValueError("请明确选择历史日期")
+        existing = db.execute(
+            "SELECT id FROM sync_jobs WHERE plan_id=? AND state!='complete'",
+            (int(data["plan_id"]),),
+        ).fetchone()
+        job = repository.enqueue(
+            db, data["plan_id"], user["id"], data["start"], data["end"], historical=True
+        )
+        return {"key": "sync:" + str(job["id"]), "reused": bool(existing)}
+    if path == "/api/admin/actions":
+        from .admin_runs import start
+
+        return start(db, user["id"], data.get("action"))
+    if path == "/api/admin/preferences":
+        from .admin_runs import save_preferences
+
+        return save_preferences(db, user["id"], data.get("sources"))
+    if path == "/api/admin/history-control":
+        from .admin_history import parse_key
+        from .admin_runs import control
+
+        kind, identity = parse_key(data.get("key", ""))
+        return control(db, kind, identity, data.get("action"))
     if path == "/api/admin/discovery":
         from . import discovery
 

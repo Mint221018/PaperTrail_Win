@@ -1,0 +1,11 @@
+{
+  "synthetic_input_records": 3,
+  "spark_accepted_records": 2,
+  "independent_papers": 1,
+  "source_observations": 2,
+  "confirmed_aliases": 3,
+  "quarantined": 1,
+  "bad_input_excluded_from_enrichment": true,
+  "state": "complete",
+  "external_requests": 0
+}

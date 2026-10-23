@@ -23,7 +23,7 @@ def normalize(work, batch_id, collected_at):
         "authors": [(a.get("author") or {}).get("display_name", "") for a in work.get("authorships", [])],
         "venue": source.get("display_name"), "venue_source_id": source.get("id"),
         "abstract": clean_abstract(" ".join(word for _, word in words)),
-        "references": work.get("referenced_works") or [],
+        "references": work.get("referenced_works"),
         "cited_by_count": work.get("cited_by_count") if type(work.get("cited_by_count")) is int and work["cited_by_count"] >= 0 else None,
         "topic": topic.get("display_name"), "topic_id": topic.get("id"),
         "primary_field_id": (topic.get("field") or {}).get("id"),

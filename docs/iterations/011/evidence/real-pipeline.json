@@ -1,0 +1,180 @@
+{
+  "temporary_hdfs": "hdfs://localhost:9000/user/tonylizt/papertrail/_validation/contract-011-d7605cb835814c0791b44dc9a2650e58",
+  "cleanup": true,
+  "dblp": {
+    "batch": "hdfs://localhost:9000/user/tonylizt/papertrail/_validation/contract-011-d7605cb835814c0791b44dc9a2650e58/ingest/dblp/dblp-2a283bce35de80b19c50",
+    "selected": 10,
+    "added": 10,
+    "existing": 0,
+    "scope": "有界检索批次，年份2020起；不更新日精度完成日期"
+  },
+  "dblp_replay": {
+    "batch": "hdfs://localhost:9000/user/tonylizt/papertrail/_validation/contract-011-d7605cb835814c0791b44dc9a2650e58/ingest/dblp/dblp-2a283bce35de80b19c50",
+    "selected": 10,
+    "added": 0,
+    "existing": 10,
+    "scope": "有界检索批次，年份2020起；不更新日精度完成日期"
+  },
+  "openalex": {
+    "batch": "hdfs://localhost:9000/user/tonylizt/papertrail/_validation/contract-011-d7605cb835814c0791b44dc9a2650e58/ingest/openalex/admin-19390d5ede046e5cc1e9",
+    "papers": 5,
+    "added": 5,
+    "updated": 0,
+    "report": {
+      "input_records": 5,
+      "accepted_records": 5,
+      "rejected_records": 0,
+      "papers": 5,
+      "linked": 0,
+      "with_abstract": 4,
+      "with_citations": 5,
+      "current_year_date_pending": 0,
+      "year_counts": [
+        {
+          "year": 2026,
+          "count": 5
+        }
+      ],
+      "rank_counts": [
+        {
+          "ccf_rank": null,
+          "count": 5
+        }
+      ],
+      "cutoff": "2026-10-21",
+      "elapsed_seconds": 2.469,
+      "spark_version": "3.5.8",
+      "master": "local[2]",
+      "output": "hdfs://localhost:9000/user/tonylizt/papertrail/_validation/contract-011-d7605cb835814c0791b44dc9a2650e58/ingest/openalex/admin-19390d5ede046e5cc1e9/processed",
+      "scope": "管理员按日更新：来源主分类1702"
+    }
+  },
+  "openalex_replay": {
+    "batch": "hdfs://localhost:9000/user/tonylizt/papertrail/_validation/contract-011-d7605cb835814c0791b44dc9a2650e58/ingest/openalex/admin-19390d5ede046e5cc1e9",
+    "papers": 5,
+    "added": 0,
+    "updated": 5,
+    "report": {
+      "input_records": 5,
+      "accepted_records": 5,
+      "rejected_records": 0,
+      "papers": 5,
+      "linked": 0,
+      "with_abstract": 4,
+      "with_citations": 5,
+      "current_year_date_pending": 0,
+      "year_counts": [
+        {
+          "year": 2026,
+          "count": 5
+        }
+      ],
+      "rank_counts": [
+        {
+          "ccf_rank": null,
+          "count": 5
+        }
+      ],
+      "cutoff": "2026-10-21",
+      "elapsed_seconds": 2.469,
+      "spark_version": "3.5.8",
+      "master": "local[2]",
+      "output": "hdfs://localhost:9000/user/tonylizt/papertrail/_validation/contract-011-d7605cb835814c0791b44dc9a2650e58/ingest/openalex/admin-19390d5ede046e5cc1e9/processed",
+      "scope": "管理员按日更新：来源主分类1702"
+    }
+  },
+  "validation_papers": 15,
+  "source_observations": 15,
+  "crossref_cached": {
+    "state": "complete",
+    "reason": "Crossref出版登记及原始参考文献已保存",
+    "details": {
+      "doi": "10.1007/s00500-026-11483-9",
+      "provided": true,
+      "references": 57,
+      "with_doi": 42,
+      "observed": "2026-10-23T09:10:35.514225+00:00"
+    }
+  },
+  "main_audit": {
+    "schema_version": 1,
+    "papers": 1099,
+    "missing_fields": {
+      "abstract": 181,
+      "venue": 83,
+      "doi": 11,
+      "authors": 10
+    },
+    "invalid_core": [],
+    "warnings": [
+      {
+        "paper_id": "16005590a943e564e087db75afa7455448ac766c46cc2eb15e713c09867e01c0",
+        "issues": [
+          "missing_authors"
+        ]
+      },
+      {
+        "paper_id": "34d4aac6e6f558a672b72161a16bf7fed397e8a090f2f9d677aaffb4b298cf43",
+        "issues": [
+          "missing_authors"
+        ]
+      },
+      {
+        "paper_id": "370d71c4e19173f164b8c5e6265917f8fce79843362b0ff7d245ff2c2e61cbf3",
+        "issues": [
+          "missing_authors"
+        ]
+      },
+      {
+        "paper_id": "52c3232285b82fe2aa79add618ce7166ccfa061a8a55b618ae0f0ff5258dd694",
+        "issues": [
+          "missing_authors"
+        ]
+      },
+      {
+        "paper_id": "86faa31925987a948f257f7eedf12a3ba94fa405bedb0cbdb2c8eb9757d51491",
+        "issues": [
+          "missing_authors"
+        ]
+      },
+      {
+        "paper_id": "913eb2a279b4fead50fb24df33aa657d59a2d3b9ad024864ef58ecc2b875b928",
+        "issues": [
+          "missing_authors"
+        ]
+      },
+      {
+        "paper_id": "ac4b543898ce5e3429fa2788bc8123f006fed5ee880932f70a103feb7da69803",
+        "issues": [
+          "missing_authors"
+        ]
+      },
+      {
+        "paper_id": "c277bc8a4415cc2a9923c6d89b72d880ad4157f8179e268f1cdc3e8117c5f8a8",
+        "issues": [
+          "missing_authors"
+        ]
+      },
+      {
+        "paper_id": "f3122082c94e72a603085142d0a2c08b44b27473568b7cfe0729fafa7516367f",
+        "issues": [
+          "missing_authors"
+        ]
+      },
+      {
+        "paper_id": "f4a63f0d7d54450a2f6348c1717465c13261ba9a14c8ecdc40fe40728cfdc2b2",
+        "issues": [
+          "missing_authors"
+        ]
+      }
+    ],
+    "duplicate_dois": [],
+    "files": {
+      "arxiv_valid": 300,
+      "published_valid": 34
+    },
+    "baseline_recorded": 0,
+    "identity_conflicts": [],
+    "changes_to_bibliography": 0
+  }
+}

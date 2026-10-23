@@ -16,10 +16,10 @@ from .source_budget import OpenAlexClient, DeferredRequest
 from .scope_rules import group_filter, work_matches_group
 
 
-def page_url(group, day, cursor, authenticated=None):
+def page_url(group, day, cursor, authenticated=None, end=None):
     """来源publication_date是日精度；相邻日过滤不交叠，明确保留来源日期语义。"""
     params = {
-        "filter": f"{group_filter(group)},from_publication_date:{day},to_publication_date:{day}",
+        "filter": f"{group_filter(group)},from_publication_date:{day},to_publication_date:{end or day}",
         "per_page": 100,
         "sort": "publication_date:asc",
     }
@@ -76,12 +76,15 @@ class UpdateWorker:
             for plan in db.execute(
                 "SELECT * FROM sync_plans WHERE schedule_enabled=1"
             ).fetchall():
-                if plan["last_scheduled"] == target:
-                    continue
                 if db.execute(
                     "SELECT 1 FROM sync_jobs WHERE plan_id=? AND state!='complete'",
                     (plan["id"],),
                 ).fetchone():
+                    continue
+                if plan["last_scheduled"] == target:
+                    from .library_setup import schedule_history
+
+                    schedule_history(db, plan, plan["credential_owner"])
                     continue
                 repository.enqueue(
                     db, plan["id"], plan["credential_owner"], target=target
@@ -92,7 +95,7 @@ class UpdateWorker:
                 )
 
     def tick(self):
-        """每步最多取一页或发布一天；持久化状态就是恢复依据。"""
+        """每步最多取一页或发布一个日期区间；持久化状态就是恢复依据。"""
         from .ingest.pilot import exclusive_run
 
         lock = Path(self.database).with_suffix(".worker.lock")
@@ -102,7 +105,11 @@ class UpdateWorker:
                 self.step()
                 self.enrichment.step()
                 from .discovery import DiscoveryWorker
+
                 DiscoveryWorker(self.database).step()
+                from .admin_runs import step
+
+                step(self.database)
         except RuntimeError as error:
             if "已有数据任务" not in str(error):
                 raise
@@ -185,7 +192,13 @@ class UpdateWorker:
             job["cursor"] == "*" and not authenticated
         )
         response = client.get(
-            page_url(job["group_id"], job["day"], job["cursor"], authenticated)
+            page_url(
+                job["group_id"],
+                job["day"],
+                job["cursor"],
+                authenticated,
+                job.get("window_end"),
+            )
         )
         response["_papertrail_observed_at"] = time.time()
         works = response["results"]
@@ -195,10 +208,33 @@ class UpdateWorker:
             raise ValueError("来源缺少总数")
         if not basic and next_cursor == job["cursor"]:
             raise ValueError("游标未前进")
+        # 大月份先缩小日期区间，避免整月数据无限堆进内存。第一响应未写检查点前可安全重分区。
+        # 单日不能继续按日期切分；保持游标完整读取，匿名超上限则明确要求Key。
+        end = job.get("window_end") or job["day"]
+        if (
+            job["cursor"] == "*"
+            and job["partition_mode"] == "month"
+            and meta["count"] > 5000
+            and end > job["day"]
+        ):
+            first, last = date.fromisoformat(job["day"]), date.fromisoformat(end)
+            end = (first + (last - first) // 2).isoformat()
+            with connect(self.database) as db:
+                db.execute(
+                    "UPDATE sync_jobs SET window_end=?,updated=? WHERE id=?",
+                    (end, time.time(), job["id"]),
+                )
+                repository.event(
+                    db,
+                    job["id"],
+                    "当前区间超过5000条，自动缩小至" + job["day"] + "至" + end,
+                )
+            return
         for work in works:
             if (
                 not isinstance(work.get("id"), str)
-                or work.get("publication_date") != job["day"]
+                or not isinstance(work.get("publication_date"), str)
+                or not job["day"] <= work["publication_date"] <= end
             ):
                 raise ValueError("来源返回身份或日期不符")
             if not work_matches_group(work, job["group_id"]):
@@ -213,15 +249,36 @@ class UpdateWorker:
                     json.dumps(response, ensure_ascii=False),
                 ),
             ).rowcount
-            # 对源站分页不稳定做保守计数核对；不一致时保留区间待检查，不伪装完整。
-            all_pages = [
-                json.loads(r[0])
-                for r in db.execute(
-                    "SELECT response FROM sync_pages WHERE job_id=? AND day=?",
+            # 每条来源ID建唯一索引；避免第N页反复反序列化前N页造成平方级开销。
+            # 旧版断点只在第一次恢复时补索引。
+            previous_count = db.execute(
+                "SELECT count(*) FROM sync_seen WHERE job_id=? AND day=?",
+                (job["id"], job["day"]),
+            ).fetchone()[0]
+            if not previous_count:
+                for cached in db.execute(
+                    "SELECT response FROM sync_pages WHERE job_id=? AND day=? AND cursor!=?",
+                    (job["id"], job["day"], job["cursor"]),
+                ):
+                    db.executemany(
+                        "INSERT OR IGNORE INTO sync_seen VALUES(?,?,?)",
+                        [
+                            (job["id"], job["day"], w["id"])
+                            for w in json.loads(cached[0])["results"]
+                        ],
+                    )
+                previous_count = db.execute(
+                    "SELECT count(*) FROM sync_seen WHERE job_id=? AND day=?",
                     (job["id"], job["day"]),
-                )
-            ]
-            ids = {w["id"] for p in all_pages for w in p["results"]}
+                ).fetchone()[0]
+            db.executemany(
+                "INSERT OR IGNORE INTO sync_seen VALUES(?,?,?)",
+                [(job["id"], job["day"], w["id"]) for w in works],
+            )
+            count = db.execute(
+                "SELECT count(*) FROM sync_seen WHERE job_id=? AND day=?",
+                (job["id"], job["day"]),
+            ).fetchone()[0]
             if basic:
                 number = (
                     int(job["cursor"].split(":")[1])
@@ -229,13 +286,12 @@ class UpdateWorker:
                     else 1
                 )
                 next_cursor = (
-                    "page:" + str(number + 1) if len(ids) < meta["count"] else None
+                    "page:" + str(number + 1) if count < meta["count"] else None
                 )
-            done = not next_cursor or len(ids) == meta["count"]
-            previous_ids = {w["id"] for p in all_pages[:-1] for w in p["results"]}
-            if inserted and len(all_pages) > 1 and works and ids == previous_ids:
+            done = not next_cursor or count == meta["count"]
+            if inserted and previous_count and works and count == previous_count:
                 raise ValueError("新页没有新增来源身份，分页不稳定，需重读当日")
-            if done and len(ids) != meta["count"]:
+            if done and count != meta["count"]:
                 raise ValueError("分页总数不一致，区间尚未完整")
             if not works and not done:
                 raise ValueError("空页仍返回后续游标")
@@ -253,16 +309,16 @@ class UpdateWorker:
                 ),
             )
             repository.event(
-                db, job["id"], job["day"] + "：已读取一页，累计" + str(len(ids)) + "条"
+                db, job["id"], job["day"] + "：已读取一页，累计" + str(count) + "条"
             )
             if not done and basic and (meta["count"] > 10000 or number >= 100):
                 db.execute(
-                    "UPDATE sync_jobs SET state=CASE WHEN state='paused' THEN state ELSE 'needs_auth' END,message='普通分页已达10000条上限；配置Key后重新读取当日以使用游标' WHERE id=?",
+                    "UPDATE sync_jobs SET state=CASE WHEN state='paused' THEN state ELSE 'needs_auth' END,message='普通分页已达10000条上限；配置Key后点击重新读取当前区间，改用游标分页' WHERE id=?",
                     (job["id"],),
                 )
 
     def publish(self, job):
-        """发布完整一天，再登记成功区间并推进连续完成日期。"""
+        """发布完整日期区间，再登记成功范围并推进连续完成日期。"""
         with connect(self.database) as db:
             pages = [
                 json.loads(r[0])
@@ -276,44 +332,60 @@ class UpdateWorker:
         # 独立处理后一次事务发布；审核层与用户集合不随来源重新采集而覆盖。
         result = self.publisher(self.database, job, pages)
         with connect(self.database) as db:
+            end = job.get("window_end") or job["day"]
+            covered = date.fromisoformat(job["day"])
+            while covered.isoformat() <= end:
+                db.execute(
+                    "INSERT OR REPLACE INTO sync_days VALUES(?,?,?,'published',?,?)",
+                    (
+                        job["plan_id"],
+                        covered.isoformat(),
+                        job["id"],
+                        result["batch"],
+                        json.dumps(
+                            {"batch": result["batch"], "partition_start": job["day"]}
+                        ),
+                    ),
+                )
+                covered += timedelta(days=1)
             db.execute(
-                "INSERT OR REPLACE INTO sync_days VALUES(?,?,?,'published',?,?)",
-                (
-                    job["plan_id"],
-                    job["day"],
-                    job["id"],
-                    result["batch"],
-                    json.dumps(result, ensure_ascii=False),
-                ),
+                "INSERT OR REPLACE INTO admin_sync_results VALUES(?,?,?)",
+                (job["id"], job["day"], json.dumps(result, ensure_ascii=False)),
             )
             # 来源页保存一次，后续三个阶段复用同一输入。日期发布与全文完成分开计量。
             from . import enrichment_store
 
-            works = [w for page in pages for w in page["results"]]
+            excluded = set(result.get("excluded_source_ids", []))
+            # 隔离记录不能因命中旧身份而进入下载/书目补全，避免坏输入影响已有效的论文。
+            works = [
+                w for page in pages for w in page["results"] if w["id"] not in excluded
+            ]
             enrichment_store.remember(db, works)
             selected = json.loads(job["sources_json"])
-            ids = [
-                r[0]
-                for work in works
-                for r in db.execute(
-                    "SELECT paper_id FROM papers WHERE source_record_id=?",
-                    (work["id"],),
-                )
-            ]
+            from .paper_repository import identity_for_source
+
+            ids = list(
+                {pid for work in works if (pid := identity_for_source(db, work["id"]))}
+            )
             if selected and ids:
-                supplement = enrichment_store.enqueue(
-                    db,
-                    job["actor"],
-                    selected,
-                    paper_ids=ids,
-                    only_missing=False,
-                    parent_sync_job=job["id"],
+                supplement = enrichment_store.enqueue_missing(
+                    db, job["actor"], selected, ids, parent_sync_job=job["id"]
                 )
+                if supplement:
+                    from .admin_runs import link_child
+
+                    link_child(db, "sync", job["id"], "enrichment", supplement["id"])
                 repository.event(
-                    db, job["id"], "已排队后续补全任务#" + str(supplement["id"])
+                    db,
+                    job["id"],
+                    (
+                        "已排队后续补全任务#" + str(supplement["id"])
+                        if supplement
+                        else "所选补全已有有效结果，本次直接复用"
+                    ),
                 )
             repository.advance(db, job["plan_id"])
-            next_day = (date.fromisoformat(job["day"]) + timedelta(days=1)).isoformat()
+            next_day = (date.fromisoformat(end) + timedelta(days=1)).isoformat()
             phase = "complete" if next_day > job["end_day"] else "fetching"
             db.execute(
                 "UPDATE sync_jobs SET day=?,cursor='*',resume_state='fetching',state=CASE WHEN state='paused' AND ?!='complete' THEN state ELSE ? END,published=published+?,message=?,updated=? WHERE id=?",
@@ -327,6 +399,33 @@ class UpdateWorker:
                     job["id"],
                 ),
             )
+            from .library_setup import window_end, finish_history
+
+            db.execute(
+                "UPDATE sync_jobs SET window_end=? WHERE id=?",
+                (
+                    (
+                        window_end(next_day, job["end_day"], job["partition_mode"])
+                        if phase != "complete"
+                        else end
+                    ),
+                    job["id"],
+                ),
+            )
+            if phase == "complete":
+                finish_history(db, job)
+            # 规范原始批次已经保存在本地与HDFS；查询库仅保留尚未发布的恢复页面，避免无限膨胀。
+            if job["partition_mode"] == "month":
+                db.execute(
+                    "DELETE FROM sync_pages WHERE job_id=? AND day=?",
+                    (job["id"], job["day"]),
+                )
+                db.execute(
+                    "DELETE FROM sync_seen WHERE job_id=? AND day=?",
+                    (job["id"], job["day"]),
+                )
             repository.event(
-                db, job["id"], job["day"] + "已发布：" + str(result["papers"]) + "篇"
+                db,
+                job["id"],
+                job["day"] + "至" + end + "已发布：" + str(result["papers"]) + "篇",
             )
