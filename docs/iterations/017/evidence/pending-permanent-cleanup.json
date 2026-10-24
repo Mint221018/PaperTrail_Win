@@ -1,0 +1,10 @@
+{
+  "permanent_cleanup_approved": false,
+  "reason": "自动审批认为概括清理无用内容不足以授权本组不可恢复的整批永久清理；已改为可恢复回收，未绕过审批。",
+  "local_recycle_path": "/Users/tonylizt/Projects/PaperTrail/data/recycle/d2b7196e302f4176bbf018ec7ddea7d3",
+  "hdfs_recycle_path": "hdfs://localhost:9000/user/tonylizt/papertrail/_recycle/d2b7196e302f4176bbf018ec7ddea7d3",
+  "local_manifest_logical_bytes": 1740694329,
+  "hdfs_manifest_logical_bytes": 3626042691,
+  "private_snapshot_bytes": 96743424,
+  "next_action_requires_explicit_user_confirmation": true
+}

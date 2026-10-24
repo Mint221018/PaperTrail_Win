@@ -54,7 +54,7 @@ def initialize(db):
           state TEXT NOT NULL DEFAULT 'queued',resume_state TEXT NOT NULL DEFAULT 'fetching',next_run REAL NOT NULL DEFAULT 0,
           pages INTEGER NOT NULL DEFAULT 0,fetched INTEGER NOT NULL DEFAULT 0,published INTEGER NOT NULL DEFAULT 0,
           message TEXT NOT NULL DEFAULT '',created REAL NOT NULL,updated REAL NOT NULL,actor INTEGER REFERENCES accounts(id));
-        CREATE UNIQUE INDEX IF NOT EXISTS one_active_plan_job ON sync_jobs(plan_id) WHERE state!='complete';
+        CREATE UNIQUE INDEX IF NOT EXISTS one_active_plan_job ON sync_jobs(plan_id) WHERE state NOT IN ('complete','cancelled');
         CREATE TABLE IF NOT EXISTS sync_pages(job_id INTEGER NOT NULL REFERENCES sync_jobs(id),day TEXT NOT NULL,
           cursor TEXT NOT NULL,response TEXT NOT NULL,PRIMARY KEY(job_id,day,cursor));
         CREATE TABLE IF NOT EXISTS sync_days(plan_id INTEGER NOT NULL REFERENCES sync_plans(id),day TEXT NOT NULL,
@@ -101,6 +101,9 @@ def initialize(db):
 
     paper_repository.initialize(db)
     library_setup.initialize(db)
+    from . import sync_batches
+
+    sync_batches.initialize(db)
     from . import enrichment_store
 
     enrichment_store.initialize(db)
@@ -110,6 +113,9 @@ def initialize(db):
     from . import admin_runs
 
     admin_runs.initialize(db)
+    from . import data_lifecycle
+
+    data_lifecycle.initialize(db)
     if "purpose" not in {r[1] for r in db.execute("PRAGMA table_info(sync_jobs)")}:
         db.execute(
             "ALTER TABLE sync_jobs ADD COLUMN purpose TEXT NOT NULL DEFAULT 'update'"
@@ -158,11 +164,14 @@ def create_plan(db, group_id, start_day, sources=None):
 
 def enqueue(db, plan_id, actor, start=None, end=None, target=None, historical=False):
     """同一计划只允许一个未完成任务；回查不重置连续完成起点。"""
+    from .data_lifecycle import require_idle
+
+    require_idle(db)
     plan = db.execute("SELECT * FROM sync_plans WHERE id=?", (int(plan_id),)).fetchone()
     if not plan:
         raise ValueError("更新计划不存在")
     existing = db.execute(
-        "SELECT * FROM sync_jobs WHERE plan_id=? AND state!='complete'", (plan["id"],)
+        "SELECT * FROM sync_jobs WHERE plan_id=? AND state NOT IN ('complete','cancelled')", (plan["id"],)
     ).fetchone()
     if existing:
         return dict(existing)
@@ -208,6 +217,10 @@ def enqueue(db, plan_id, actor, start=None, end=None, target=None, historical=Fa
             result.lastrowid,
         ),
     )
+    db.execute(
+        "UPDATE sync_jobs SET screening_policy=?,source_type_filter=? WHERE id=?",
+        (plan["screening_policy"], plan["source_type_filter"], result.lastrowid),
+    )
     event(db, result.lastrowid, "任务已创建；包括近期回查，不表示上游绝无遗漏")
     return dict(
         db.execute("SELECT * FROM sync_jobs WHERE id=?", (result.lastrowid,)).fetchone()
@@ -224,8 +237,11 @@ def event(db, job_id, message):
 
 def control(db, job_id, action):
     """暂停、继续或重读当日，不绕过来源额度限制。"""
+    # 操作前先取得写锁，使重读的检查、清理和尝试编号更新不可与批次准备穿插。
+    if not db.in_transaction:
+        db.execute("BEGIN IMMEDIATE")
     row = db.execute("SELECT * FROM sync_jobs WHERE id=?", (int(job_id),)).fetchone()
-    if not row or row["state"] == "complete":
+    if not row or row["state"] in ("complete","cancelled"):
         raise ValueError("没有可操作的未完成任务")
     if action == "pause":
         db.execute(
@@ -235,7 +251,10 @@ def control(db, job_id, action):
     elif action == "restart_day":
         if row["state"] not in ("failed", "needs_auth", "paused"):
             raise ValueError("请先暂停任务，再重新读取当前日期")
-        # 游标失效时从本日重取；只清理未发布检查点，既有论文和日发布记录保留。
+        # 未确认批次可能已提交论文回执，须先继续完成确认，不能丢弃恢复依据。
+        if db.execute("SELECT 1 FROM sync_publish_batches WHERE job_id=? AND state='prepared'", (row["id"],)).fetchone():
+            raise ValueError("当前批次尚未确认，请修复失败原因并继续完成该批次，再重读区间")
+        # 游标失效时从本日重取；既有论文、原始批次和逐批发布回执保留。
         db.execute(
             "DELETE FROM sync_pages WHERE job_id=? AND day=?", (row["id"], row["day"])
         )
@@ -243,7 +262,7 @@ def control(db, job_id, action):
             "DELETE FROM sync_seen WHERE job_id=? AND day=?", (row["id"], row["day"])
         )
         db.execute(
-            "UPDATE sync_jobs SET state='fetching',resume_state='fetching',cursor='*',next_run=0,message='重新读取当前区间',updated=? WHERE id=?",
+            "UPDATE sync_jobs SET state='fetching',resume_state='fetching',cursor='*',publish_rowid=0,fetch_complete=0,window_expected=NULL,window_attempt=window_attempt+1,next_run=0,message='重新读取当前区间',updated=? WHERE id=?",
             (time.time(), row["id"]),
         )
     elif action == "resume":

@@ -1,0 +1,36 @@
+{
+  "operation_id": "d2b7196e302f4176bbf018ec7ddea7d3",
+  "state": "trashed",
+  "recoverable": true,
+  "permanent_cleanup_performed": false,
+  "counts": {
+    "papers": 0,
+    "sync_plans": 0,
+    "sync_jobs": 0,
+    "sync_pages": 0,
+    "sync_seen": 0,
+    "enrichment_jobs": 0,
+    "discovery_jobs": 0,
+    "admin_runs": 0,
+    "ingest_publications": 0
+  },
+  "system_tables_preserved": true,
+  "no_foreign_key_errors": true,
+  "no_maintenance_block": true,
+  "full_collection_started": false,
+  "files_or_directories": 25,
+  "local_logical_bytes_recycled": 1740694329,
+  "hdfs_logical_bytes_recycled": 3626042691,
+  "retained": [
+    {
+      "path": "data/derived/dblp",
+      "reason": "未选择清理DBLP基础目录"
+    },
+    {
+      "path": "data/raw/dblp",
+      "reason": "未选择清理DBLP基础目录"
+    }
+  ],
+  "recovery_snapshot_available": true,
+  "all_manifest_original_paths_absent": true
+}

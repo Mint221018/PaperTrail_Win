@@ -1,0 +1,17 @@
+{
+  "fixture_papers": 2,
+  "real_parquet_rows": 2,
+  "local_and_hdfs_move_verified": true,
+  "parquet_restored_and_read": true,
+  "reference_kept_when_not_selected": true,
+  "reference_deleted_when_selected": true,
+  "permanent_cleanup_verified": true,
+  "credentials_and_budget_preserved": true,
+  "restored_snapshot_cleaned": true,
+  "external_requests": 0,
+  "preview": {
+    "files": 7,
+    "local_bytes": 166,
+    "hdfs_bytes": 1596
+  }
+}

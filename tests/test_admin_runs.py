@@ -66,7 +66,7 @@ class AdminRunsTests(unittest.TestCase):
         worker = EnrichmentWorker(
             self.path, Operations(), lambda db, j: {"path": "hdfs://fixture/" + str(j)}
         )
-        for _ in range(350):
+        for _ in range(700):
             runs.step(self.path)
             worker.step()
         self.assertEqual(len(calls), 301)
@@ -154,7 +154,7 @@ class AdminRunsTests(unittest.TestCase):
                 len(history.detail(db, "sync:" + str(parent["id"]))["steps"]), 2
             )
             items = enrich.detail(db, child["id"], 0, 1)
-            self.assertEqual(items["total"], 1)
+            self.assertEqual(items["total"], 2)
             self.assertEqual(len(items["items"]), 1)
 
     def test_history_backfill_can_precede_plan_start_without_changing_start(self):

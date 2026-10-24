@@ -1,0 +1,171 @@
+{
+  "papers": 0,
+  "personal_collection_items": 0,
+  "existing_tasks": 1,
+  "old_preview_count": 4,
+  "key_decrypts": true,
+  "resources": [
+    {
+      "backend": "local",
+      "path": "data/admin",
+      "kind": "admin",
+      "bytes": 14347658
+    },
+    {
+      "backend": "local",
+      "path": "data/backups",
+      "kind": "backups",
+      "bytes": 393244672
+    },
+    {
+      "backend": "local",
+      "path": "data/discovery",
+      "kind": "discovery",
+      "bytes": 57920
+    },
+    {
+      "backend": "local",
+      "path": "data/enrichment",
+      "kind": "enrichment",
+      "bytes": 86507589
+    },
+    {
+      "backend": "local",
+      "path": "data/fulltext",
+      "kind": "fulltext",
+      "bytes": 968657662
+    },
+    {
+      "backend": "local",
+      "path": "data/pilot/latest.json",
+      "kind": "pilot",
+      "bytes": 134
+    },
+    {
+      "backend": "local",
+      "path": "data/pilot/20261022-4a4cb97b12",
+      "kind": "pilot",
+      "bytes": 12815583
+    },
+    {
+      "backend": "local",
+      "path": "data/quality",
+      "kind": "quality",
+      "bytes": 34599
+    },
+    {
+      "backend": "local",
+      "path": "data/raw/openalex-by-doi",
+      "kind": "raw",
+      "bytes": 956226
+    },
+    {
+      "backend": "local",
+      "path": "data/raw/openalex",
+      "kind": "raw",
+      "bytes": 4572130
+    },
+    {
+      "backend": "local",
+      "path": "data/raw/yearly",
+      "kind": "raw",
+      "bytes": 11920061
+    },
+    {
+      "backend": "local",
+      "path": "data/reports",
+      "kind": "reports",
+      "bytes": 87316
+    },
+    {
+      "backend": "local",
+      "path": "data/retired",
+      "kind": "retired",
+      "bytes": 247492779
+    },
+    {
+      "backend": "hdfs",
+      "path": "hdfs://localhost:9000/user/tonylizt/papertrail/admin",
+      "kind": "admin",
+      "bytes": 14335952
+    },
+    {
+      "backend": "hdfs",
+      "path": "hdfs://localhost:9000/user/tonylizt/papertrail/diagnostics",
+      "kind": "diagnostics",
+      "bytes": 0
+    },
+    {
+      "backend": "hdfs",
+      "path": "hdfs://localhost:9000/user/tonylizt/papertrail/discovery",
+      "kind": "discovery",
+      "bytes": 134103
+    },
+    {
+      "backend": "hdfs",
+      "path": "hdfs://localhost:9000/user/tonylizt/papertrail/enriched",
+      "kind": "enriched",
+      "bytes": 1125878
+    },
+    {
+      "backend": "hdfs",
+      "path": "hdfs://localhost:9000/user/tonylizt/papertrail/enrichment",
+      "kind": "enrichment",
+      "bytes": 992745982
+    },
+    {
+      "backend": "hdfs",
+      "path": "hdfs://localhost:9000/user/tonylizt/papertrail/iteration002",
+      "kind": "iteration002",
+      "bytes": 1520299244
+    },
+    {
+      "backend": "hdfs",
+      "path": "hdfs://localhost:9000/user/tonylizt/papertrail/library",
+      "kind": "library",
+      "bytes": 199848096
+    },
+    {
+      "backend": "hdfs",
+      "path": "hdfs://localhost:9000/user/tonylizt/papertrail/pilot",
+      "kind": "pilot",
+      "bytes": 875944033
+    },
+    {
+      "backend": "hdfs",
+      "path": "hdfs://localhost:9000/user/tonylizt/papertrail/processed",
+      "kind": "processed",
+      "bytes": 3148683
+    },
+    {
+      "backend": "hdfs",
+      "path": "hdfs://localhost:9000/user/tonylizt/papertrail/quality",
+      "kind": "quality",
+      "bytes": 1968529
+    },
+    {
+      "backend": "hdfs",
+      "path": "hdfs://localhost:9000/user/tonylizt/papertrail/raw/openalex",
+      "kind": "raw",
+      "bytes": 4572130
+    },
+    {
+      "backend": "hdfs",
+      "path": "hdfs://localhost:9000/user/tonylizt/papertrail/raw/yearly",
+      "kind": "raw",
+      "bytes": 11920061
+    }
+  ],
+  "retained": [
+    {
+      "path": "data/derived/dblp",
+      "reason": "未选择清理DBLP基础目录"
+    },
+    {
+      "path": "data/raw/dblp",
+      "reason": "未选择清理DBLP基础目录"
+    }
+  ],
+  "local_bytes": 1740694329,
+  "hdfs_bytes": 3626042691
+}

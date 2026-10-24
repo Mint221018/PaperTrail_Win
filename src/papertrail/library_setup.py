@@ -13,6 +13,8 @@ def initialize(db):
     additions = {
         "sync_plans": {
             "partition_mode": "TEXT NOT NULL DEFAULT 'day'",
+            "screening_policy": "TEXT NOT NULL DEFAULT 'legacy'",
+            "source_type_filter": "INTEGER NOT NULL DEFAULT 0",
             "baseline_end": "TEXT",
             "history_day": "TEXT",
             "history_checked_at": "REAL",
@@ -20,6 +22,8 @@ def initialize(db):
         },
         "sync_jobs": {
             "partition_mode": "TEXT NOT NULL DEFAULT 'day'",
+            "screening_policy": "TEXT NOT NULL DEFAULT 'legacy'",
+            "source_type_filter": "INTEGER NOT NULL DEFAULT 0",
             "window_end": "TEXT",
         },
     }
@@ -57,21 +61,61 @@ def establish(db, actor, data):
     start = f"{year}-01-01"
     old = db.execute("SELECT * FROM sync_plans WHERE group_id=?", (group,)).fetchone()
     if old:
-        if old["start_day"] != start or json.loads(old["sources_json"]) != selected:
-            raise ValueError("该范围已有不同配置的计划，请在已建论文库中查看和调整")
-        job = db.execute(
-            "SELECT id FROM sync_jobs WHERE plan_id=? ORDER BY id DESC LIMIT 1",
+        different = (
+            old["start_day"] != start or json.loads(old["sources_json"]) != selected
+        )
+        active = db.execute(
+            "SELECT 1 FROM sync_jobs WHERE plan_id=? AND state NOT IN ('complete','cancelled')",
             (old["id"],),
         ).fetchone()
-        return {
-            "key": "sync:" + str(job[0]) if job else None,
-            "reused": True,
-            "plan_id": old["id"],
-        }
+        members = db.execute(
+            "SELECT 1 FROM paper_memberships WHERE plan_id=? LIMIT 1", (old["id"],)
+        ).fetchone()
+        if different:
+            if active or members or old["completed_day"]:
+                raise ValueError(
+                    "该范围仍有任务或数据；请先在数据管理中处理，再修改首次配置"
+                )
+            db.execute(
+                "UPDATE sync_plans SET start_day=?,sources_json=?,baseline_end=?,history_day=?,partition_mode='month',screening_policy='papers-v1',source_type_filter=1,schedule_enabled=?,credential_owner=? WHERE id=?",
+                (
+                    start,
+                    json.dumps(selected),
+                    repo.yesterday(),
+                    start,
+                    int(automatic),
+                    actor,
+                    old["id"],
+                ),
+            )
+        job = db.execute(
+            "SELECT id,state FROM sync_jobs WHERE plan_id=? ORDER BY id DESC LIMIT 1",
+            (old["id"],),
+        ).fetchone()
+        removed = db.execute(
+            "SELECT 1 FROM sync_days WHERE plan_id=? AND state='removed' LIMIT 1",
+            (old["id"],),
+        ).fetchone()
+        if (
+            different
+            or not job
+            or job["state"] == "cancelled"
+            or (job["state"] == "complete" and removed)
+        ):
+            renewed = repo.enqueue(db, old["id"], actor)
+            db.execute(
+                "UPDATE sync_jobs SET purpose='bootstrap' WHERE id=?", (renewed["id"],)
+            )
+            return {
+                "key": "sync:" + str(renewed["id"]),
+                "reused": False,
+                "plan_id": old["id"],
+            }
+        return {"key": "sync:" + str(job["id"]), "reused": True, "plan_id": old["id"]}
     plan = repo.create_plan(db, group, start, selected)
     db.execute(
         """UPDATE sync_plans SET partition_mode='month',baseline_end=?,
-        schedule_enabled=?,credential_owner=?,history_day=? WHERE id=?""",
+        schedule_enabled=?,credential_owner=?,history_day=?,screening_policy='papers-v1',source_type_filter=1 WHERE id=?""",
         (repo.yesterday(), int(automatic), actor, start, plan["id"]),
     )
     job = repo.enqueue(db, plan["id"], actor)

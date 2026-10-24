@@ -110,3 +110,7 @@ dialog{border:1px solid var(--line);border-radius:12px;width:min(600px,calc(100v
 .library-setup {border-top:4px solid var(--accent, #285d57)}
 .setup-fields {display:grid;grid-template-columns:2fr 1fr;gap:1rem}
 @media(max-width:680px){.setup-fields{grid-template-columns:1fr}}
+
+.screening-results{max-height:55vh;overflow:auto}.screening-results details{padding:12px 0;border-top:1px solid var(--line)}
+
+button.danger{background:#9b3c32;color:#fff;border-color:#9b3c32;}

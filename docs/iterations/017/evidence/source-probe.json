@@ -1,0 +1,49 @@
+{
+  "checked_at": "2026-10-24T08:44:54.100867+00:00",
+  "saved_key_used": true,
+  "full_collection_started": false,
+  "downloaded_pdfs": 0,
+  "probe_papers_published": 0,
+  "quota_endpoint_ok": true,
+  "quota": {
+    "credits_remaining": 10000,
+    "resets_in_seconds": 54905
+  },
+  "paper_endpoint_ok": true,
+  "sample_size": 3,
+  "requested_window": [
+    "2023-01-01",
+    "2023-01-31"
+  ],
+  "sample": [
+    {
+      "source_id": "https://openalex.org/W4385245566",
+      "title": "Exploiting Generative AI to Scale up Intelligent Tutoring Systems",
+      "date": "2023-01-01",
+      "type": "article",
+      "screening": "accept"
+    },
+    {
+      "source_id": "https://openalex.org/W4320013936",
+      "title": "Generative Adversarial Nets",
+      "date": "2023-01-01",
+      "type": "book-chapter",
+      "screening": "review"
+    },
+    {
+      "source_id": "https://openalex.org/W4381304672",
+      "title": "Suspending OpenMP Tasks on Asynchronous Events: Extending the Taskwait Construct",
+      "date": "2023-01-01",
+      "type": "conference-paper",
+      "screening": "accept"
+    }
+  ],
+  "ready": true,
+  "budget_after": {
+    "remaining": 9999.0,
+    "reset_local": "2026-10-25T08:00:00.729577+08:00",
+    "http_status": 200,
+    "status_note": "最近观测仍有可用额度；实际以新请求为准",
+    "observation_expired": false
+  }
+}

@@ -7,7 +7,7 @@ import time
 
 STAGES = ("arxiv", "references", "published")
 AVAILABLE_STAGES = ("crossref", *STAGES)
-TERMINAL = ("complete", "completed_with_gaps")
+TERMINAL = ("complete", "completed_with_gaps", "cancelled")
 ITEM_STATES = ("complete", "missing", "unavailable", "needs_review", "failed")
 
 
@@ -21,7 +21,7 @@ def initialize(db):
           parent_sync_job INTEGER REFERENCES sync_jobs(id),archive_path TEXT,archive_state TEXT NOT NULL DEFAULT 'pending');
         CREATE INDEX IF NOT EXISTS enrichment_runnable ON enrichment_jobs(state,next_run);
         CREATE UNIQUE INDEX IF NOT EXISTS enrichment_active_scope ON enrichment_jobs(scope_hash)
-          WHERE state NOT IN ('complete','completed_with_gaps');
+          WHERE state NOT IN ('complete','completed_with_gaps','cancelled');
         CREATE TABLE IF NOT EXISTS enrichment_papers(
           job_id INTEGER NOT NULL REFERENCES enrichment_jobs(id),paper_id TEXT NOT NULL REFERENCES papers(paper_id),
           work_json TEXT,PRIMARY KEY(job_id,paper_id));
@@ -43,6 +43,59 @@ def initialize(db):
     }.items():
         if name not in columns:
             db.execute(f"ALTER TABLE enrichment_items ADD COLUMN {name} {definition}")
+
+    # 只新增内部书目阶段，保留管理员原先选择的来源和已完成任务历史。
+    from .enrichment_ops import initialize as initialize_assets
+
+    initialize_assets(db)
+    from .ingest.bibliography import ensure_catalog
+    from . import reference_queue, enrichment_metrics
+
+    ensure_catalog(db)
+    reference_queue.initialize(db)
+    enrichment_metrics.initialize(db)
+    from .managed_sources import initialize as initialize_sources
+
+    initialize_sources(db)
+    for name, definition in {
+        "lease": "TEXT NOT NULL DEFAULT ''",
+        "lease_pid": "INTEGER NOT NULL DEFAULT 0",
+        "lease_until": "REAL NOT NULL DEFAULT 0",
+    }.items():
+        if name not in {
+            r[1] for r in db.execute("PRAGMA table_info(enrichment_items)")
+        }:
+            db.execute(
+                "ALTER TABLE enrichment_items ADD COLUMN " + name + " " + definition
+            )
+    for name, definition in {
+        "archive_lease": "TEXT NOT NULL DEFAULT ''",
+        "archive_pid": "INTEGER NOT NULL DEFAULT 0",
+        "archive_until": "REAL NOT NULL DEFAULT 0",
+    }.items():
+        if name not in {r[1] for r in db.execute("PRAGMA table_info(enrichment_jobs)")}:
+            db.execute(
+                "ALTER TABLE enrichment_jobs ADD COLUMN " + name + " " + definition
+            )
+    db.execute(
+        "CREATE TABLE IF NOT EXISTS reference_preparations(job_id INTEGER NOT NULL REFERENCES enrichment_jobs(id),paper_id TEXT NOT NULL REFERENCES papers(paper_id),PRIMARY KEY(job_id,paper_id))"
+    )
+    db.execute(
+        "CREATE INDEX IF NOT EXISTS enrichment_active_leases ON enrichment_items(lease_until) WHERE lease!=''"
+    )
+    db.execute(
+        "CREATE INDEX IF NOT EXISTS enrichment_frontier ON enrichment_items(job_id,state,stage,next_run)"
+    )
+    db.execute(
+        "CREATE INDEX IF NOT EXISTS paper_reference_source ON paper_references(source_paper_id)"
+    )
+    db.execute(
+        """INSERT OR IGNORE INTO enrichment_items(job_id,paper_id,stage,updated)
+        SELECT p.job_id,p.paper_id,'titles',? FROM enrichment_papers p JOIN enrichment_jobs j ON j.id=p.job_id
+        WHERE j.state NOT IN ('complete','completed_with_gaps','cancelled')
+        AND (EXISTS(SELECT 1 FROM enrichment_items i WHERE i.job_id=p.job_id AND i.stage IN ('references','crossref')))""",
+        (time.time(),),
+    )
 
 
 def stages(values):
@@ -184,6 +237,9 @@ def enqueue(
     手动最多1000篇；自动按日任务可接收已发布的完整当天身份列表。only_missing过滤所有所选阶段均有有效结果的论文，并逐阶段复用；
     未尝试、缺失或失败均保留可解释检查。下载器仍会校验并复用真实缓存。
     """
+    from .data_lifecycle import require_idle
+
+    require_idle(db)
     selected = stages(sources)
     if not selected:
         raise ValueError("至少选择一个补全步骤")
@@ -196,7 +252,7 @@ def enqueue(
     if paper_ids is None:
         # 重复点击默认批量启动时复用既有手动任务，不能因优先级变化悄悄创建另一批。
         for active in db.execute(
-            "SELECT id FROM enrichment_jobs WHERE actor IS ? AND sources_json=? AND parent_sync_job IS NULL AND state NOT IN ('complete','completed_with_gaps') ORDER BY id",
+            "SELECT id FROM enrichment_jobs WHERE actor IS ? AND sources_json=? AND parent_sync_job IS NULL AND state NOT IN ('complete','completed_with_gaps','cancelled') ORDER BY id",
             (actor, json.dumps(selected)),
         ):
             previous = job_view(db, active[0])
@@ -225,7 +281,15 @@ def enqueue(
                 raise ValueError("选择的论文不存在")
     papers = []
     for pid in candidates:
-        if only_missing and all(reusable_result(db, pid, s) for s in selected):
+        if only_missing and all(
+            reusable_result(db, pid, s)
+            for s in selected
+            + (
+                ["titles"]
+                if any(s in selected for s in ("crossref", "references"))
+                else []
+            )
+        ):
             continue
         papers.append(pid)
         if not parent_sync_job and len(papers) >= limit:
@@ -236,7 +300,7 @@ def enqueue(
         json.dumps([actor, selected, sorted(papers)], separators=(",", ":")).encode()
     ).hexdigest()
     existing = db.execute(
-        "SELECT id FROM enrichment_jobs WHERE scope_hash=? AND state NOT IN ('complete','completed_with_gaps')",
+        "SELECT id FROM enrichment_jobs WHERE scope_hash=? AND state NOT IN ('complete','completed_with_gaps','cancelled')",
         (signature,),
     ).fetchone()
     if existing:
@@ -263,7 +327,9 @@ def enqueue(
             "INSERT INTO enrichment_papers VALUES(?,?,?)",
             (identity, pid, source[0] if source else None),
         )
-        for stage in selected:
+        for stage in selected + (
+            ["titles"] if any(s in selected for s in ("crossref", "references")) else []
+        ):
             reused = reusable_result(db, pid, stage) if only_missing else None
             db.execute(
                 "INSERT INTO enrichment_items(job_id,paper_id,stage,updated,state,reason,details,retry) VALUES(?,?,?,?,?,?,?,?)",
@@ -312,7 +378,7 @@ def job_view(db, identity):
         "SELECT stage,state,count(*) AS n FROM enrichment_items WHERE job_id=? GROUP BY stage,state",
         (identity,),
     ):
-        counts[item["stage"]][item["state"]] = item["n"]
+        counts.setdefault(item["stage"], {})[item["state"]] = item["n"]
     job["counts"] = counts
     job["total"] = sum(sum(c.values()) for c in counts.values())
     job["done"] = sum(
@@ -323,21 +389,40 @@ def job_view(db, identity):
         c.get("missing", 0) + c.get("unavailable", 0) + c.get("needs_review", 0)
         for c in counts.values()
     )
+    from . import reference_queue, enrichment_metrics
+
+    job["bibliography"] = reference_queue.progress(db, identity)
+    job["metrics"] = enrichment_metrics.summary(db, identity)
+    job["timings"] = enrichment_metrics.timings(db, identity)
+    job["finished_papers"] = db.execute(
+        """SELECT count(*) FROM enrichment_papers p WHERE p.job_id=? AND NOT EXISTS
+        (SELECT 1 FROM enrichment_items i WHERE i.job_id=p.job_id AND i.paper_id=p.paper_id AND i.state='pending')""",
+        (identity,),
+    ).fetchone()[0]
+    job["lanes"] = [
+        dict(r)
+        for r in db.execute(
+            "SELECT stage,count(*) n FROM enrichment_items WHERE job_id=? AND lease!='' GROUP BY stage",
+            (identity,),
+        )
+    ]
     return job
 
 
 def control(db, identity, action):
     """暂停不丢检查点；继续不清来源封锁；失败重试仅重置失败项。"""
     job = job_view(db, identity)
+    if job["state"] == "cancelled":
+        raise ValueError("任务已取消，请新建任务或恢复原记录")
     if action == "pause" and job["state"] not in TERMINAL:
-        state, message = "paused", "管理员已暂停；正在请求的一项完成后停止"
+        state, message = "paused", "已暂停新步骤；正在进行的请求或本地处理收尾后停止"
     elif action == "resume" and job["state"] not in TERMINAL:
         state, message = "queued", "管理员请求继续，仍遵守来源限速与额度恢复时间"
     elif action == "retry_failed":
         active = db.execute(
             """SELECT other.id FROM enrichment_jobs current JOIN enrichment_jobs other
           ON other.scope_hash=current.scope_hash WHERE current.id=? AND other.id!=current.id
-          AND other.state NOT IN ('complete','completed_with_gaps') LIMIT 1""",
+          AND other.state NOT IN ('complete','completed_with_gaps','cancelled') LIMIT 1""",
             (identity,),
         ).fetchone()
         if active:
@@ -350,6 +435,11 @@ def control(db, identity, action):
         ).rowcount
         if not count and job["archive_state"] != "failed":
             raise ValueError("没有失败项需要重试；来源缺失不等于运行失败")
+        db.execute(
+            """UPDATE reference_targets SET state='pending',errors=0,next_run=0,oa_checked=0
+            WHERE state='failed' AND target_key IN (SELECT target_key FROM reference_tasks WHERE job_id=?)""",
+            (identity,),
+        )
         state, message = "queued", f"已重新排队{count}个失败项；成功项保留"
         db.execute(
             "UPDATE enrichment_jobs SET archive_state='pending',archive_path=NULL WHERE id=?",
@@ -447,6 +537,8 @@ def overview(db):
         if "source_access" in tables
         else []
     )
+    from . import enrichment_metrics
+
     return {
         "jobs": [
             job_view(db, r[0])
@@ -456,6 +548,7 @@ def overview(db):
         ],
         "coverage": coverage,
         "source_status": status,
+        "metrics": enrichment_metrics.summary(db),
     }
 
 

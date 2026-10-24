@@ -6,7 +6,7 @@ from datetime import datetime, timezone, timedelta
 from . import admin_store, enrichment_store as enrich
 from .store import connect
 
-TERMINAL = ("complete", "completed_with_gaps")
+TERMINAL = ("complete", "completed_with_gaps", "cancelled")
 DEFAULT_SOURCES = ["crossref", "arxiv", "references", "published"]
 
 
@@ -18,7 +18,7 @@ def initialize(db):
           cursor TEXT NOT NULL DEFAULT '',processed INTEGER NOT NULL DEFAULT 0,message TEXT NOT NULL DEFAULT '',
           created REAL NOT NULL,updated REAL NOT NULL,next_run REAL NOT NULL DEFAULT 0)""",
         """CREATE UNIQUE INDEX IF NOT EXISTS admin_run_active ON admin_runs(actor,kind)
-          WHERE state NOT IN ('complete','completed_with_gaps')""",
+          WHERE state NOT IN ('complete','completed_with_gaps','cancelled')""",
         """CREATE TABLE IF NOT EXISTS admin_run_tasks(run_id INTEGER NOT NULL REFERENCES admin_runs(id),kind TEXT NOT NULL,
           task_id INTEGER NOT NULL,PRIMARY KEY(run_id,kind,task_id))""",
         """CREATE TABLE IF NOT EXISTS admin_run_papers(run_id INTEGER NOT NULL REFERENCES admin_runs(id),paper_id TEXT NOT NULL REFERENCES papers(paper_id),
@@ -107,7 +107,7 @@ def start(db, actor, kind):
     if kind not in ("update", "enrich"):
         raise ValueError("请选择更新或补齐资料")
     existing = db.execute(
-        "SELECT * FROM admin_runs WHERE actor=? AND kind=? AND state NOT IN ('complete','completed_with_gaps')",
+        "SELECT * FROM admin_runs WHERE actor=? AND kind=? AND state NOT IN ('complete','completed_with_gaps','cancelled')",
         (actor, kind),
     ).fetchone()
     if existing:
@@ -167,6 +167,14 @@ def start(db, actor, kind):
                 "SELECT id FROM sync_jobs WHERE plan_id=? AND state='complete' AND end_day>=? AND created>=? ORDER BY id DESC LIMIT 1",
                 (plan["id"], admin_store.yesterday(), today),
             ).fetchone()
+            if (
+                previous
+                and db.execute(
+                    "SELECT 1 FROM sync_days WHERE plan_id=? AND state='removed' LIMIT 1",
+                    (plan["id"],),
+                ).fetchone()
+            ):
+                previous = None  # 删除后的缺口必须重新采集，不能复用旧完成任务。
             job = (
                 {"id": previous[0]}
                 if previous
@@ -197,6 +205,8 @@ def overall(states):
             if any(s not in ("waiting_source", "waiting_quota") for s in active)
             else ("waiting_quota" if "waiting_quota" in active else "waiting_source")
         )
+    if "cancelled" in states:
+        return "cancelled"
     return "completed_with_gaps" if "completed_with_gaps" in states else "complete"
 
 
@@ -204,7 +214,7 @@ def step(database):
     """每次只推进一个父操作；工作线程存续时继续，重启不丢冻结范围和批次位置。"""
     with connect(database) as db:
         row = db.execute(
-            "SELECT * FROM admin_runs WHERE state NOT IN ('complete','completed_with_gaps','paused','failed','needs_auth') ORDER BY updated,id LIMIT 1"
+            "SELECT * FROM admin_runs WHERE state NOT IN ('complete','completed_with_gaps','cancelled','paused','failed','needs_auth') ORDER BY updated,id LIMIT 1"
         ).fetchone()
         if not row:
             return False
@@ -269,6 +279,8 @@ def step(database):
 def control_task(db, kind, identity, action):
     """复用原队列的控制规则，完成步骤不因父任务恢复而重新执行。"""
     row = task(db, kind, identity)
+    if row["state"] == "cancelled":
+        raise ValueError("任务已取消，请新建任务或从回收站恢复")
     if action == "pause" and row["state"] in (*TERMINAL, "paused"):
         return
     if action == "resume" and row["state"] not in ("paused", "needs_auth", "failed"):
@@ -299,6 +311,8 @@ def control(db, kind, identity, action):
         run = db.execute("SELECT * FROM admin_runs WHERE id=?", (identity,)).fetchone()
         if not run:
             raise ValueError("任务不存在")
+        if run["state"] == "cancelled":
+            raise ValueError("任务已取消，不能直接重新执行")
         if run["state"] in TERMINAL and action != "retry_failed":
             raise ValueError("已结束任务不能暂停或继续")
         roots = [

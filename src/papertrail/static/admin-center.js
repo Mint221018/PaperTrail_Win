@@ -2,7 +2,7 @@
 import {
   h,
   button,
-  notify
+  notify, openDialog, externalLink
 } from './ui.js';
 import {
   request
@@ -48,6 +48,7 @@ export function updateCenter(data, refresh) {
   return [h('div', {
       class: 'notice'
     }, data.paper_count ? '截至北京时间昨日（' + data.yesterday + '）更新。已有论文和有效文件直接复用，来源缺失、额度等待分别记录。' : '首次使用请先选择范围和年份建立论文库；资料补全和每日更新可分别设置。'),
+    h('p',{},h('a',{href:'#admin/data'},'管理已抓取数据、原文与回收站 →')),
     establishPanel(data, refresh),
     h('div', {
         class: 'update-actions'
@@ -89,7 +90,8 @@ export function updateCenter(data, refresh) {
       }, h('h2', {}, '进行中的操作'), h('a', {
         href: '#admin/history'
       }, '全部执行记录 →')),
-      ...active.items.map(task => taskCard(task, refresh)), !active.items.length ? h('p', {
+      ...active.items.map(task => taskCard(task, refresh)),
+      (data.jobs || []).some(job=>job.fetched>job.published) ? button('检查已抓取数据（最多80条）',()=>inspectCachedQuality(data.jobs.find(job=>job.fetched>job.published).id),'quiet') : null, !active.items.length ? h('p', {
         class: 'muted'
       }, '当前没有未完成操作。可在上方一键启动。') : null,
       active.total > active.items.length ? h('p', {}, '另有' + (active.total - active.items.length) + '次未完成操作，请到执行记录查看。') : null),
@@ -206,16 +208,32 @@ export function establishPanel(data, refresh) {
   }}, h('p',{},'从所选年份1月1日开始，收录至北京时间昨日（'+data.yesterday+'）。无需预先入库，也无需每批手动点击。'),
   h('div',{class:'setup-fields'},h('label',{},'研究范围',group),h('label',{},'起始年份',year)),
   h('p',{class:'small muted'},'元数据来源：OpenAlex。默认“计算机相关”包含次要主题；也可选全部计算机主要分类或任一子领域。收录范围以来源分类为准。'),
-  h('p',{class:'small'},'默认先建立论文目录，保存来源提供的摘要、主题和引用关系。需要时勾选后续补全，或建库后再一键补齐。'),
+  h('p',{class:'small'},'优先收录期刊、会议论文、综述与预印本。整书等非目标类型过滤；无法确认的章节或身份信息留待核实。来源日期独立标记可信程度。'),
   h('details',{},h('summary',{},'选择后续补全资料（可选）'),materials.node,h('p',{class:'small muted'},'可取消全部补全，先建立论文目录。全文下载耗时和磁盘占用较大；无公开文件会记录原因，后续可一键补齐。DBLP专题收录为另外的扩充入口。')),
   h('label',{class:'checkbox-line'},automatic,'历史入库完成后每日更新（本地服务运行时执行）'),
   h('p',{class:'small muted'},'按月分区，数据多时自动缩小区间；暂停、重启或额度恢复后从检查点继续。重复提交相同范围会复用原计划。'), submit);
   const plans = data.plans || [];
   const coverage = plans.map(plan=>h('article',{class:'task-item stack'},h('h3',{},plan.group_name),
+    h('p',{class:'small muted'},plan.screening_policy==='papers-v1'?'每批最多10页、1000条，完成一批即可检索；整段日期完成后才推进连续进度。来源只给年份的论文可能集中在01-01，不代表当天发表。入库前检查论文类型、身份与日期质量。':'旧计划，质量规则尚未升级。'),
     h('p',{},plan.start_day+'至'+(plan.baseline_end || data.yesterday)+' · '+(plan.baseline_ready?'历史元数据已入库':'历史元数据尚未完成')),
     h('p',{class:'small'},'连续入库至：'+(plan.completed_day || '尚未发布')+'；每日更新：'+(plan.schedule_enabled?'已开启':'未开启')),
     plan.history_checked_at?h('p',{class:'small muted'},'历史轮查最近完成：'+new Date(plan.history_checked_at*1000).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})+'；下次从'+plan.history_day+'继续'):null));
   return h('section',{class:'panel stack library-setup'},h('span',{class:'eyebrow'},'第一步 · 建立数据基础'),h('h2',{},'从指定年份建立论文库'),
     !plans.length?form:h('div',{class:'stack'},...coverage,h('details',{},h('summary',{},'添加新的收录范围'),form)),
     h('p',{class:'small muted'},'每日更新会回查近期7天；旧论文的迟到收录及修订每周轮查一个历史月份。免费接口不能保证所有历史修订次日可见，全文完整度单独统计。'));
+}
+
+/** 本地缓存的小样本检查不恢复任务、不访问第三方、不写入论文库。 */
+export async function inspectCachedQuality(jobId) {
+  try {
+    const data=await request('/api/admin/screening-audit?job='+encodeURIComponent(jobId)+'&limit=80');
+    const names={accept:'通过收录门槛',exclude:'过滤',review:'待核实'};
+    openDialog('小样本质量检查',h('div',{class:'stack'},
+      h('p',{},'按文献类型分层检查'+data.sample_size+'条已有缓存；不代表全库准确率。没有继续抓取或入库。'),
+      h('p',{},'通过'+(data.decisions.accept||0)+'条 · 过滤'+(data.decisions.exclude||0)+'条 · 待核实'+(data.decisions.review||0)+'条'),
+      h('div',{class:'screening-results'},...data.items.map(item=>h('details',{},h('summary',{},names[item.decision]+'：'+(item.title||'缺少题名')),
+        h('p',{},item.reason_text||'通过基础元数据检查，尚不能据此证明内容质量。'),
+        h('p',{class:'small muted'},'来源类型：'+(item.document_type||'未知')+'；来源日期：'+(item.source_publication_date||'未知')+'，具体发表月日未核实。'),
+        externalLink('查看来源记录',item.source_id))))));
+  } catch(error) {notify(error.message,true);}
 }

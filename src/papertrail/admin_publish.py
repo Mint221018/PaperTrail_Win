@@ -1,4 +1,4 @@
-"""完整分区的原始响应进入HDFS和Spark，随后事务发布查询投影；不在HTTP请求线程计算。"""
+"""有界批次原始响应进入HDFS和Spark，随后事务发布查询投影；日期覆盖由队列单独确认。"""
 
 import hashlib
 import json
@@ -22,11 +22,45 @@ def publish_day(database, job, pages):
 
     # 与已有命令行流程共用采集锁，避免同时启动两套Spark或覆盖同一查询库。
     with exclusive_run("data/pilot/.run.lock"):
-        body = json.dumps(pages, sort_keys=True, ensure_ascii=False)
+        strict = job.get("screening_policy") == "papers-v1"
+        context = (
+            [
+                "bounded-v1",
+                job["id"],
+                job.get("window_attempt", 0),
+                job["group_id"],
+                job.get("window_end") or job["day"],
+                job.get("screening_policy"),
+                pages,
+            ]
+            if "publish_rowid" in job
+            else (["papers-v1", pages] if strict else pages)
+        )
+        body = json.dumps(
+            context,
+            sort_keys=True,
+            ensure_ascii=False,
+        )
         batch = "admin-" + hashlib.sha256(body.encode()).hexdigest()[:20]
         from .data_contract import batch_root, write_batch
         from .runtime import project_root
 
+        # 先复用已提交回执，不能因缓存过期重新判定或改写已归档原始批次。
+        with connect(database) as db:
+            from .paper_repository import initialize
+
+            initialize(db)
+            if db.execute(
+                "SELECT 1 FROM retired_ingest_batches WHERE batch=?", (batch,)
+            ).fetchone():
+                raise ValueError(
+                    "此原始批次的论文已删除，请新建收录任务，不能重放旧回执"
+                )
+            receipt = db.execute(
+                "SELECT report FROM ingest_publications WHERE batch=?", (batch,)
+            ).fetchone()
+            if receipt:
+                return json.loads(receipt[0])
         root = batch_root(project_root(), "openalex", batch, "admin")
         raw = root / "raw"
         raw.mkdir(parents=True, exist_ok=True)
@@ -37,35 +71,78 @@ def publish_day(database, job, pages):
         observed = datetime.fromtimestamp(observed, timezone.utc).isoformat()
         from .paper_model import SourceRecord
 
-        records, quarantined = [], []
-        for work in works.values():
-            try:
-                record = normalize(work, batch, observed)
-                valid = SourceRecord.from_mapping(record)
-                if "invalid_publication_date" in valid.issues:
-                    raise ValueError("来源年份与日期不一致")
-                records.append(record)
-            except (ValueError, TypeError, KeyError) as error:
-                # 缺少核心信息的记录留在原始响应及隔离清单，不能冒充可检索论文。
-                # 其余有效论文继续处理；管理员在任务结果看到隔离数和批次位置。
-                quarantined.append(
-                    {
-                        "source_id": work.get("id"),
-                        "reason": str(error),
-                        "error_type": type(error).__name__,
-                    }
-                )
-        annotate_catalog(records, "config/reference/ccf2026.json")
-        write_batch(raw, records, pages, quarantined)
-        with connect(database) as db:
-            from .paper_repository import initialize
+        records, quarantined, assessments = [], [], {}
+        screened = {"accept": 0, "exclude": 0, "review": 0, "date_unverified": 0}
+        if (raw / "manifest.json").exists():
+            records = [
+                json.loads(line)
+                for line in (raw / "records.jsonl").read_text().splitlines()
+            ]
+            quarantined = json.loads((raw / "quarantine.json").read_text())
+            quality_path = raw / "quality.json"
+            if strict and not quality_path.is_file():
+                raise ValueError("批次缺少冻结的质量依据，不能重新猜测")
+            assessments = json.loads(quality_path.read_text()) if strict else {}
+            write_batch(
+                raw, records, pages, quarantined, assessments if strict else None
+            )
+            for check in assessments.values():
+                screened[check["decision"]] += 1
+                screened["date_unverified"] += int(check["decision"] == "accept")
+        else:
+            for work in works.values():
+                try:
+                    if strict:
+                        from .paper_screening import assess, cached_registry
 
-            initialize(db)
-            receipt = db.execute(
-                "SELECT report FROM ingest_publications WHERE batch=?", (batch,)
-            ).fetchone()
-            if receipt:
-                return json.loads(receipt[0])
+                        check = assess(work, job["group_id"], cached_registry(work))
+                        assessments[work["id"]] = check
+                        screened[check["decision"]] += 1
+                        if check["decision"] != "accept":
+                            quarantined.append(
+                                {
+                                    **check,
+                                    "reason": check["reasons"][0],
+                                    "error_type": "screening",
+                                }
+                            )
+                            continue
+                        screened["date_unverified"] += 1
+                    record = normalize(work, batch, observed)
+                    valid = SourceRecord.from_mapping(record)
+                    if "invalid_publication_date" in valid.issues:
+                        raise ValueError("来源年份与日期不一致")
+                    if strict:
+                        record["date_precision"] = "unverified"
+                        record["date_status"] = assessments[work["id"]]["date_status"]
+                    records.append(record)
+                except (ValueError, TypeError, KeyError, AttributeError) as error:
+                    if (
+                        strict
+                        and assessments.get(work["id"], {}).get("decision") == "accept"
+                    ):
+                        check = assessments[work["id"]]
+                        check.update(
+                            decision="review",
+                            reasons=["normalization_failed"],
+                            reason_text="基础字段无法规范化，需核实来源数据",
+                        )
+                        screened["accept"] -= 1
+                        screened["date_unverified"] -= 1
+                        screened["review"] += 1
+                    # 缺少核心信息的记录留在原始响应及隔离清单，不能冒充可检索论文。
+                    # 其余有效论文继续处理；管理员在任务结果看到隔离数和批次位置。
+                    quarantined.append(
+                        {
+                            "source_id": work.get("id"),
+                            "reason": str(error),
+                            "error_type": type(error).__name__,
+                        }
+                    )
+            annotate_catalog(records, "config/reference/ccf2026.json")
+            write_batch(
+                raw, records, pages, quarantined, assessments if strict else None
+            )
         ensure_hdfs()
         destination = (
             hdfs_path("admin", batch)
@@ -81,6 +158,8 @@ def publish_day(database, job, pages):
                 "updated": 0,
                 "note": "全部来源页已归档；有效记录为空",
                 "quarantined": len(quarantined),
+                "screening": screened if strict else None,
+                "screening_policy": "papers-v1" if strict else "legacy",
                 "excluded_source_ids": [item["source_id"] for item in quarantined],
                 "local_raw": str(raw.relative_to(project_root())),
             }
@@ -161,6 +240,10 @@ def publish_day(database, job, pages):
                     },
                 )
                 identity = merged["paper_id"]
+                if strict:
+                    from .paper_screening import remember
+
+                    remember(db, identity, assessments[source_id])
                 observed_ids.add(identity)
                 if merged["added"]:
                     added_ids.add(identity)
@@ -191,6 +274,8 @@ def publish_day(database, job, pages):
                 "updated": updated,
                 "report": report,
                 "quarantined": len(quarantined),
+                "screening": screened if strict else None,
+                "screening_policy": "papers-v1" if strict else "legacy",
                 "excluded_source_ids": [item["source_id"] for item in quarantined],
                 "local_raw": str(raw.relative_to(project_root())),
             }

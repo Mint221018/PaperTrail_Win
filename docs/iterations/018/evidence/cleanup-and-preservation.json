@@ -1,0 +1,12 @@
+{
+  "isolated_ui_server_stopped": true,
+  "isolated_ui_root_removed": true,
+  "isolated_account_removed": true,
+  "isolated_hdfs_removed": true,
+  "source_requests_in_test_ui": 0,
+  "production_papers": 11407,
+  "production_states_preserved": true,
+  "production_source_request_counts_unchanged": true,
+  "production_http_status": 200,
+  "full_collection_started": false
+}

@@ -61,3 +61,25 @@ test('空库直接提供全部计算机范围和起始年份，提交一次即�
     assert.equal(location.hash,'#admin/history');
   } finally {globalThis.fetch=previous;}
 });
+
+test('日期可靠性提示不把来源元旦日期当成已核实日',async()=>{
+  const {dateQualityCaption}=await import('../../src/papertrail/static/paper-detail.js');
+  assert.match(dateQualityCaption({source_date:'2020-01-01',date_status:'possible_year_placeholder'}),/可能只表示年份/);
+  assert.match(dateQualityCaption({}),/尚未独立核实/);
+});
+
+test('逐批记录按25条翻页，展示真实新增与归档位置',async()=>{
+  dom();let content;
+  const dialog={replaceChildren(...nodes){content=nodes;},showModal(){},close(){}};
+  globalThis.document.getElementById=()=>dialog;
+  const {batchDialog}=await import('../../src/papertrail/static/admin-history.js');
+  const previous=globalThis.fetch,calls=[];
+  globalThis.fetch=async path=>{calls.push(path);return {ok:true,json:async()=>({total:26,offset:0,limit:25,items:Array.from({length:25},(_,n)=>({id:n+1,day:'2020-01-01',state:'published',record_count:1000,page_count:10,result:{added:3,updated:997,local_raw:'data/ingest/openalex/test/raw',batch:'hdfs://host/papertrail/test'}}))})};};
+  try {
+    await batchDialog(7);
+    let all=content.flatMap(elements);
+    assert.match(all.filter(n=>n.tag==='#text').map(n=>n.text).join(' '),/单批入库不表示整段日期已抓取完整/);
+    await all.find(n=>n.tag==='button'&&n.children.some(c=>c.text==='下一页')).listeners.click();
+    assert.match(calls[1],/job=7&offset=25&limit=25/);
+  } finally {globalThis.fetch=previous;}
+});

@@ -59,9 +59,17 @@ def budget_row(db, credential):
 class OpenAlexClient:
     """单次请求固定凭据快照；同凭据共享预算，Key不写入任务、URL或日志。"""
 
-    def __init__(self, database, opener=open_source, clock=time.time, credential=None):
+    def __init__(
+        self,
+        database,
+        opener=open_source,
+        clock=time.time,
+        credential=None,
+        telemetry=None,
+    ):
         self.database, self.opener, self.clock = database, opener, clock
         self.credential = credential or credentials.resolve(database)
+        self.telemetry = telemetry
 
     def get(self, url, require_list=True):
         """读取列表JSON；受限时抛DeferredRequest及恢复时刻，不返回伪造空列表。"""
@@ -82,7 +90,7 @@ class OpenAlexClient:
                 raise DeferredRequest(
                     "按来源限速排队，即将自动继续",
                     state["next_request"],
-                    "waiting_source",
+                    "queued",
                 )
             db.execute(
                 "UPDATE source_budgets SET next_request=?,requests=requests+1 WHERE source=?",
@@ -92,8 +100,10 @@ class OpenAlexClient:
         key = self.credential.key
         if key:
             headers["Authorization"] = "Bearer " + key
+        started, status = time.perf_counter(), 0
         try:
             with self.opener(Request(url, headers=headers), timeout=45) as response:
+                status = getattr(response, "status", 200)
                 self.observe(response.headers, self.clock())
                 body = json.load(response)
                 if not isinstance(body, dict):
@@ -107,6 +117,7 @@ class OpenAlexClient:
                     return self.observe_rate_limit(body)
                 return body
         except HTTPError as error:
+            status = error.code
             try:
                 now = self.clock()
                 self.observe(error.headers, now, error.code)
@@ -142,6 +153,9 @@ class OpenAlexClient:
                 raise
             finally:
                 error.close()
+        finally:
+            if self.telemetry:
+                self.telemetry(time.perf_counter() - started, status)
 
     def observe_rate_limit(self, body):
         """额度端点有时无额度响应头；只取白名单数值，丢弃正文回显的api_key。"""

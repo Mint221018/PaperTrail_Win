@@ -449,11 +449,11 @@ class PermissionTests(Fixture):
             self.request(self.user_browser, "/api/admin/overview")
         self.assertEqual(e.exception.code, 403)
         # 新来源入口也必须在服务端拒绝普通用户，不能仅靠隐藏菜单。
-        for endpoint in ("/api/admin/discovery", "/api/admin/discovery-control", "/api/admin/actions", "/api/admin/preferences", "/api/admin/history-control", "/api/admin/backfill", "/api/admin/establish"):
+        for endpoint in ("/api/admin/discovery", "/api/admin/discovery-control", "/api/admin/actions", "/api/admin/preferences", "/api/admin/history-control", "/api/admin/backfill", "/api/admin/establish", "/api/admin/data-preview", "/api/admin/data-action", "/api/admin/task-delete"):
             with self.assertRaises(HTTPError) as forbidden:
                 self.request(self.user_browser, endpoint, {})
             self.assertEqual(forbidden.exception.code, 403)
-        for endpoint in ("/api/admin/history", "/api/admin/history-detail?key=sync:1"):
+        for endpoint in ("/api/admin/history", "/api/admin/history-detail?key=sync:1", "/api/admin/screening-audit?job=1", "/api/admin/sync-batches?job=1", "/api/admin/data", "/api/admin/data-detail?id=x", "/api/admin/data-papers", "/api/admin/task-delete-preview?key=sync:1"):
             with self.assertRaises(HTTPError) as forbidden:
                 self.request(self.user_browser, endpoint)
             self.assertEqual(forbidden.exception.code,403)
@@ -474,6 +474,29 @@ class PermissionTests(Fixture):
                 self.admin_browser, "/api/collection-items?id=" + str(collection["id"])
             )
         self.assertEqual(e.exception.code, 404)
+
+    def test_admin_overview_and_data_management_reads_are_accessible(self):
+        self.assertEqual(self.request(self.admin_browser,"/api/admin/overview")["paper_count"],1)
+        self.assertEqual(self.request(self.admin_browser,"/api/admin/data")["paper_count"],1)
+        self.assertEqual(self.request(self.admin_browser,"/api/admin/data-papers?limit=20")["total"],1)
+        job=self.job()
+        preview=self.request(self.admin_browser,"/api/admin/task-delete-preview?key=sync:"+str(job['id']))
+        self.assertEqual(preview['count'],1)
+        self.assertTrue(preview['preview_hash'])
+
+    def test_cached_quality_endpoint_is_bounded_and_does_not_resume_job(self):
+        job = self.job()
+        with connect(self.path) as db:
+            repo.control(db, job["id"], "pause")
+            db.execute("INSERT INTO sync_pages VALUES(?,?,?,?)", (job["id"], job["day"], "*", json.dumps(page([work(n, job["day"]) for n in range(100)]))))
+        result = self.request(self.admin_browser, "/api/admin/screening-audit?job=" + str(job["id"]) + "&limit=9999")
+        self.assertEqual(result["sample_size"], 80)
+        self.assertEqual(result["external_requests"], 0)
+        self.assertEqual(result["decisions"], {"review": 80})
+        self.assertEqual(self.row("sync_jobs")["state"], "paused")
+        with self.assertRaises(HTTPError) as error:
+            self.request(self.admin_browser, "/api/admin/screening-audit?job=" + str(job["id"]) + "&limit=0")
+        self.assertEqual(error.exception.code, 400)
 
     def test_feedback_correction_is_searchable_survives_recrawl_and_keeps_history(self):
         feedback = self.request(

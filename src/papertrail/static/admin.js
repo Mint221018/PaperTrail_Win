@@ -1,3 +1,4 @@
+import {dataManagement} from './data-management.js';
 import {
   updateCenter,
   planSettings
@@ -18,7 +19,7 @@ import {
 } from './ui.js';
 import {
   coveragePanel,
-  enrichmentSourceStatus
+  enrichmentSourceStatus,metricsPanel
 } from './enrichment-panel.js';
 
 export const stateLabel = value => ({
@@ -137,6 +138,7 @@ export async function adminPage(path, user) {
     class: 'stack'
   });
   let dirty = false;
+  const dataFilters = {offset:0,selected:new Set()};
   const historyFilters = {
     offset: 0
   };
@@ -159,6 +161,7 @@ export async function adminPage(path, user) {
       admin: '管理概览',
       'admin/updates': '更新中心',
       'admin/history': '执行记录',
+      'admin/data': '数据管理',
       'admin/sources': '数据源设置',
       'admin/reviews': '数据审核'
     }).map(([key, label]) => h('a', {
@@ -171,6 +174,7 @@ export async function adminPage(path, user) {
       admin: '管理概览',
       'admin/updates': '更新中心',
       'admin/history': '执行记录',
+      'admin/data': '数据管理',
       'admin/sources': '数据源设置',
       'admin/reviews': '数据审核'
     })[path] || '管理员'), h('p', {}, data.service_note)), button('刷新状态', safe(refresh), 'quiet')), nav];
@@ -198,6 +202,8 @@ export async function adminPage(path, user) {
       children.push(...updateCenter(data, refresh));
     } else if (path === 'admin/history') {
       children.push(...await historyPage(historyFilters, refresh));
+    } else if (path === 'admin/data') {
+      children.push(...await dataManagement(refresh,dataFilters));
     } else if (path === 'admin/sources') {
       children.push(...planSettings(data, refresh), h('h2', {}, '来源状态与额度'));
       children.push(...data.sources.sort((a, b) => ['OpenAlex', 'DBLP', 'Crossref', 'arXiv', '公开正式版', 'DataCite'].indexOf(a.name) - ['OpenAlex', 'DBLP', 'Crossref', 'arXiv', '公开正式版', 'DataCite'].indexOf(b.name)).map(s => h('section', {
@@ -233,7 +239,7 @@ export async function adminPage(path, user) {
             needs_review: '待核对候选',
             title_differences_this_run: '本次题名差异'
           })[k] || k), h('dd', {}, v)))) : null)),
-        enrichmentSourceStatus(data.enrichment?.source_status || data.enrichment?.sources),
+        enrichmentSourceStatus(data.enrichment?.source_status || data.enrichment?.sources),metricsPanel(data.enrichment?.metrics),
         h('p', {
           class: 'muted'
         }, '历史数量来自当前库保存的采集报告；未记录的状态保持未知，不能当作零失败。'),

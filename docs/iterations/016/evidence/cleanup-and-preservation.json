@@ -1,0 +1,8 @@
+{
+  "local_fixture_removed": true,
+  "hdfs_fixture_removed": true,
+  "production_unchanged": true,
+  "production_task_state": "paused",
+  "production_cumulative_fetched": 5100,
+  "production_papers": 0
+}

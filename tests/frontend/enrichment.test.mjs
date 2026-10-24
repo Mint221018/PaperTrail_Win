@@ -83,3 +83,20 @@ test('未选来源时拒绝发请求，避免空任务造成误导', async () =>
   await all.find(node => node.tag === 'form').listeners.submit({preventDefault() {}});
   assert.match(toast.textContent, /至少选择/);
 });
+
+test('共享书目用独立目标作分母，本地复用与来源缺失分开呈现', async () => {
+  dom();
+  const {bibliographyProgress}=await import('../../src/papertrail/static/enrichment-panel.js');
+  const node=bibliographyProgress({paper_count:300,bibliography:{unique_targets:80,resolved:60,pending:10,not_returned:5,not_found:2,missing_title:2,failed:1,methods:{local:40,openalex:15,crossref:5}}});
+  const text=elements(node).map(n=>n.text||'').join(' ');
+  assert.match(text,/独立书目80条/);assert.match(text,/本地复用40条/);assert.match(text,/404未找到2条/);
+  assert.doesNotMatch(text,/300条|100%/);
+});
+
+test('请求指标未观测不显示虚构速度，排队与来源等待标签不同', async () => {
+  dom();
+  const {metricsPanel,enrichmentStateLabel}=await import('../../src/papertrail/static/enrichment-panel.js');
+  const text=elements(metricsPanel([{source:'openalex',requests:0,success_rate:null,average_seconds:null,limited:0,cache_hits:4,received:0,resolved:0}])).map(n=>n.text||'').join(' ');
+  assert.match(text,/平均耗时尚无观测/);assert.match(text,/响应缓存复用4次/);assert.doesNotMatch(text,/NaN|Infinity/);
+  assert.notEqual(enrichmentStateLabel('queued'),enrichmentStateLabel('waiting_source'));
+});

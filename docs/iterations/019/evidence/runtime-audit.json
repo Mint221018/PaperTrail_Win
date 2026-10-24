@@ -1,0 +1,435 @@
+{
+  "checked_at": "2026-10-25T01:04:19+08:00",
+  "mode": "read_only",
+  "paper_count": 11407,
+  "abstract_count": 9300,
+  "sync_jobs": [
+    {
+      "id": 1,
+      "start_day": "2023-01-01",
+      "end_day": "2026-10-23",
+      "day": "2023-01-01",
+      "window_end": "2023-01-01",
+      "state": "paused",
+      "fetch_complete": 0,
+      "pages": 120,
+      "fetched": 12000,
+      "published": 11407,
+      "updated": 1792852480.029116
+    }
+  ],
+  "parent_runs": [
+    {
+      "id": 1,
+      "kind": "enrich",
+      "state": "paused",
+      "total": 11407,
+      "processed": 300,
+      "updated": 1792859692.285939
+    }
+  ],
+  "enrichment_jobs": [
+    {
+      "id": 1,
+      "state": "paused",
+      "stage": "arxiv",
+      "archive_state": "pending",
+      "updated": 1792859694.369789
+    }
+  ],
+  "stages": [
+    {
+      "job_id": 1,
+      "stage": "arxiv",
+      "state": "complete",
+      "n": 60
+    },
+    {
+      "job_id": 1,
+      "stage": "crossref",
+      "state": "complete",
+      "n": 222
+    },
+    {
+      "job_id": 1,
+      "stage": "references",
+      "state": "complete",
+      "n": 275
+    },
+    {
+      "job_id": 1,
+      "stage": "titles",
+      "state": "complete",
+      "n": 143
+    },
+    {
+      "job_id": 1,
+      "stage": "arxiv",
+      "state": "failed",
+      "n": 10
+    },
+    {
+      "job_id": 1,
+      "stage": "titles",
+      "state": "failed",
+      "n": 2
+    },
+    {
+      "job_id": 1,
+      "stage": "arxiv",
+      "state": "missing",
+      "n": 216
+    },
+    {
+      "job_id": 1,
+      "stage": "crossref",
+      "state": "missing",
+      "n": 78
+    },
+    {
+      "job_id": 1,
+      "stage": "references",
+      "state": "missing",
+      "n": 25
+    },
+    {
+      "job_id": 1,
+      "stage": "titles",
+      "state": "missing",
+      "n": 138
+    },
+    {
+      "job_id": 1,
+      "stage": "arxiv",
+      "state": "needs_review",
+      "n": 1
+    },
+    {
+      "job_id": 1,
+      "stage": "titles",
+      "state": "needs_review",
+      "n": 17
+    },
+    {
+      "job_id": 1,
+      "stage": "arxiv",
+      "state": "pending",
+      "n": 13
+    },
+    {
+      "job_id": 1,
+      "stage": "published",
+      "state": "pending",
+      "n": 300
+    }
+  ],
+  "reference_targets": [
+    {
+      "state": "failed",
+      "method": "",
+      "n": 2
+    },
+    {
+      "state": "missing_title",
+      "method": "",
+      "n": 1
+    },
+    {
+      "state": "needs_review",
+      "method": "",
+      "n": 17
+    },
+    {
+      "state": "not_found",
+      "method": "",
+      "n": 30
+    },
+    {
+      "state": "not_returned",
+      "method": "",
+      "n": 260
+    },
+    {
+      "state": "resolved",
+      "method": "crossref",
+      "n": 17
+    },
+    {
+      "state": "resolved",
+      "method": "local",
+      "n": 79
+    },
+    {
+      "state": "resolved",
+      "method": "openalex",
+      "n": 10408
+    }
+  ],
+  "raw_reference_relationships": 473354,
+  "published_batches": [
+    {
+      "state": "published",
+      "batches": 12,
+      "raw_records": 12000
+    }
+  ],
+  "date_reliability": [
+    {
+      "date_precision": "unverified",
+      "date_status": "possible_year_placeholder",
+      "n": 11407
+    }
+  ],
+  "arxiv_failures": [
+    {
+      "reason": "OperationalError",
+      "detail": "database is locked",
+      "error_type": null,
+      "count": 8
+    },
+    {
+      "reason": null,
+      "detail": null,
+      "error_type": "OperationalError",
+      "count": 1
+    },
+    {
+      "reason": "WorkPaused",
+      "detail": "",
+      "error_type": null,
+      "count": 1
+    }
+  ],
+  "reference_failures": [
+    {
+      "state": "failed",
+      "reason": "网络或响应暂时失败，未当成题名缺失",
+      "n": 2
+    },
+    {
+      "state": "needs_review",
+      "reason": "同一身份返回多个候选，未猜测关联",
+      "n": 17
+    }
+  ],
+  "metrics": [
+    {
+      "job_id": 1,
+      "stage": "arxiv",
+      "source": "pipeline",
+      "requests": 0,
+      "successes": 0,
+      "errors": 0,
+      "limited": 0,
+      "elapsed": 0.0,
+      "max_elapsed": 0.0,
+      "cache_hits": 0,
+      "local_hits": 0,
+      "received": 0,
+      "resolved": 0,
+      "updated": 1792859694.3736389,
+      "steps": 713,
+      "step_seconds": 2037.8761435279448
+    },
+    {
+      "job_id": 1,
+      "stage": "crossref",
+      "source": "crossref",
+      "requests": 280,
+      "successes": 280,
+      "errors": 0,
+      "limited": 0,
+      "elapsed": 254.84426225095376,
+      "max_elapsed": 2.2061633330013137,
+      "cache_hits": 1,
+      "local_hits": 0,
+      "received": 0,
+      "resolved": 0,
+      "updated": 1792857922.4925928,
+      "steps": 0,
+      "step_seconds": 0.0
+    },
+    {
+      "job_id": 1,
+      "stage": "crossref",
+      "source": "pipeline",
+      "requests": 0,
+      "successes": 0,
+      "errors": 0,
+      "limited": 0,
+      "elapsed": 0.0,
+      "max_elapsed": 0.0,
+      "cache_hits": 0,
+      "local_hits": 0,
+      "received": 0,
+      "resolved": 0,
+      "updated": 1792857923.358169,
+      "steps": 281,
+      "step_seconds": 333.5112902100227
+    },
+    {
+      "job_id": 1,
+      "stage": "arxiv",
+      "source": "arxiv",
+      "requests": 127,
+      "successes": 127,
+      "errors": 0,
+      "limited": 0,
+      "elapsed": 179.6292679949329,
+      "max_elapsed": 17.30746887499845,
+      "cache_hits": 0,
+      "local_hits": 0,
+      "received": 0,
+      "resolved": 0,
+      "updated": 1792858099.9694028,
+      "steps": 0,
+      "step_seconds": 0.0
+    },
+    {
+      "job_id": 1,
+      "stage": "references",
+      "source": "pipeline",
+      "requests": 0,
+      "successes": 0,
+      "errors": 0,
+      "limited": 0,
+      "elapsed": 0.0,
+      "max_elapsed": 0.0,
+      "cache_hits": 0,
+      "local_hits": 0,
+      "received": 0,
+      "resolved": 0,
+      "updated": 1792857959.4699159,
+      "steps": 300,
+      "step_seconds": 9.17619983595796
+    },
+    {
+      "job_id": 1,
+      "stage": "titles",
+      "source": "pipeline",
+      "requests": 0,
+      "successes": 0,
+      "errors": 0,
+      "limited": 0,
+      "elapsed": 0.0,
+      "max_elapsed": 0.0,
+      "cache_hits": 0,
+      "local_hits": 0,
+      "received": 0,
+      "resolved": 0,
+      "updated": 1792859368.990638,
+      "steps": 344,
+      "step_seconds": 1310.4846980430884
+    },
+    {
+      "job_id": 1,
+      "stage": "titles",
+      "source": "openalex",
+      "requests": 199,
+      "successes": 199,
+      "errors": 0,
+      "limited": 0,
+      "elapsed": 355.25956050105015,
+      "max_elapsed": 7.359466125002655,
+      "cache_hits": 0,
+      "local_hits": 0,
+      "received": 10489,
+      "resolved": 10409,
+      "updated": 1792859225.347221,
+      "steps": 0,
+      "step_seconds": 0.0
+    },
+    {
+      "job_id": 1,
+      "stage": "titles",
+      "source": "crossref",
+      "requests": 54,
+      "successes": 24,
+      "errors": 30,
+      "limited": 0,
+      "elapsed": 53.587930170004256,
+      "max_elapsed": 1.8488772080017952,
+      "cache_hits": 0,
+      "local_hits": 0,
+      "received": 18,
+      "resolved": 17,
+      "updated": 1792859368.951253,
+      "steps": 0,
+      "step_seconds": 0.0
+    }
+  ],
+  "source_observations": [
+    {
+      "source": "openalex",
+      "requests": 10,
+      "http_status": null,
+      "observed": 1792687037.394569,
+      "blocked_until": 1792713599.394569
+    },
+    {
+      "source": "openalex_authenticated",
+      "requests": 510,
+      "http_status": 200,
+      "observed": 1792859224.8614988,
+      "blocked_until": 0.0
+    },
+    {
+      "source": "crossref",
+      "requests": 748,
+      "http_status": 200,
+      "observed": 1792859368.944656,
+      "blocked_until": 0.0
+    },
+    {
+      "source": "arxiv",
+      "requests": 132,
+      "http_status": 200,
+      "observed": 1792858111.5629492,
+      "blocked_until": 0.0
+    },
+    {
+      "source": "publisher:doi.org",
+      "requests": 1,
+      "http_status": 200,
+      "observed": 1792763203.1998022,
+      "blocked_until": 0.0
+    },
+    {
+      "source": "publisher:link.springer.com",
+      "requests": 1,
+      "http_status": 200,
+      "observed": 1792763206.531404,
+      "blocked_until": 0.0
+    }
+  ],
+  "outstanding_source_leases": [
+    {
+      "source": "arxiv",
+      "expires": 1792861711.009702
+    }
+  ],
+  "sqlite_journal_mode": "delete",
+  "sqlite_integrity_check": "ok",
+  "foreign_key_errors": 0,
+  "tasks_started_or_resumed_by_this_audit": false,
+  "external_source_requests_by_this_audit": 0,
+  "full_collection_started_by_this_audit": false,
+  "isolated_pause_reproduction": {
+    "network_requests": 0,
+    "actual_state": "failed",
+    "actual_reason": "WorkPaused",
+    "expected": "propagate WorkPaused; preserve pending"
+  },
+  "isolated_release_reproduction": {
+    "callback_release_error": "OperationalError",
+    "second_close_retries_callback": false,
+    "temporary_directory_removed": true
+  },
+  "tests": {
+    "backend_total": 190,
+    "backend_passed": 185,
+    "backend_skipped_spark": 5,
+    "frontend_passed": 40
+  },
+  "local_service_http_status": 200
+}

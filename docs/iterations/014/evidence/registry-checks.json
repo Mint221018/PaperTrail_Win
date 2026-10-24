@@ -1,0 +1,266 @@
+[
+  {
+    "source_id": "https://openalex.org/W2982399380",
+    "title": "BART: Denoising Sequence-to-Sequence Pre-training for Natural Language Generation, Translation, and Comprehension",
+    "doi": "10.18653/v1/2020.acl-main.703",
+    "source_date": "2020-01-01",
+    "source_type": "conference-paper",
+    "registry_type": "proceedings-article",
+    "registry_dates": {
+      "published": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      },
+      "published-print": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      },
+      "published-online": null,
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      }
+    },
+    "assessment": {
+      "policy": "papers-v1",
+      "source_id": "https://openalex.org/W2982399380",
+      "document_type": "conference-paper",
+      "decision": "accept",
+      "reasons": [],
+      "source_publication_date": "2020-01-01",
+      "date_precision": "unverified",
+      "date_status": "possible_year_placeholder"
+    }
+  },
+  {
+    "source_id": "https://openalex.org/W3015883388",
+    "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+    "doi": "10.18653/v1/2020.emnlp-main.550",
+    "source_date": "2020-01-01",
+    "source_type": "conference-paper",
+    "registry_type": "proceedings-article",
+    "registry_dates": {
+      "published": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      },
+      "published-print": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      },
+      "published-online": null,
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      }
+    },
+    "assessment": {
+      "policy": "papers-v1",
+      "source_id": "https://openalex.org/W3015883388",
+      "document_type": "conference-paper",
+      "decision": "accept",
+      "reasons": [],
+      "source_publication_date": "2020-01-01",
+      "date_precision": "unverified",
+      "date_status": "possible_year_placeholder"
+    }
+  },
+  {
+    "source_id": "https://openalex.org/W3004710108",
+    "title": "IoT and Cyber Security",
+    "doi": "10.4018/978-1-7998-2253-0.ch010",
+    "source_date": "2020-01-01",
+    "source_type": "book-chapter",
+    "registry_type": "book-chapter",
+    "registry_dates": {
+      "published": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      },
+      "published-print": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      },
+      "published-online": null,
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      }
+    },
+    "assessment": {
+      "policy": "papers-v1",
+      "source_id": "https://openalex.org/W3004710108",
+      "document_type": "book-chapter",
+      "decision": "review",
+      "reasons": [
+        "chapter_needs_conference_evidence"
+      ],
+      "source_publication_date": "2020-01-01",
+      "date_precision": "unverified",
+      "date_status": "possible_year_placeholder"
+    }
+  },
+  {
+    "source_id": "https://openalex.org/W2974004142",
+    "title": "Span-Based Joint Entity and Relation Extraction with Transformer Pre-Training",
+    "doi": "10.3233/faia200321",
+    "source_date": "2020-01-01",
+    "source_type": "book-chapter",
+    "registry_type": "book-chapter",
+    "registry_dates": {
+      "published": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      },
+      "published-print": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      },
+      "published-online": null,
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      }
+    },
+    "assessment": {
+      "policy": "papers-v1",
+      "source_id": "https://openalex.org/W2974004142",
+      "document_type": "book-chapter",
+      "decision": "review",
+      "reasons": [
+        "chapter_needs_conference_evidence"
+      ],
+      "source_publication_date": "2020-01-01",
+      "date_precision": "unverified",
+      "date_status": "possible_year_placeholder"
+    }
+  },
+  {
+    "source_id": "https://openalex.org/W1590218343",
+    "title": "Morphological Image Operators",
+    "doi": "10.1016/s1076-5670(20)x0005-x",
+    "source_date": "2020-01-01",
+    "source_type": "book",
+    "registry_type": "book",
+    "registry_dates": {
+      "published": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      },
+      "published-print": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      },
+      "published-online": null,
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      }
+    },
+    "assessment": {
+      "policy": "papers-v1",
+      "source_id": "https://openalex.org/W1590218343",
+      "document_type": "book",
+      "decision": "exclude",
+      "reasons": [
+        "non_paper_type"
+      ],
+      "source_publication_date": "2020-01-01",
+      "date_precision": "unverified",
+      "date_status": "unverified"
+    }
+  },
+  {
+    "source_id": "https://openalex.org/W3106228916",
+    "title": "Oracle Bone Inscriptions Recognition Based on Deep Convolutional Neural Network",
+    "doi": "10.18178/joig.8.4.114-119",
+    "source_date": "2020-01-01",
+    "source_type": "article",
+    "registry_type": "journal-article",
+    "registry_dates": {
+      "published": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      },
+      "published-print": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      },
+      "published-online": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      },
+      "issued": {
+        "date-parts": [
+          [
+            2020
+          ]
+        ]
+      }
+    },
+    "assessment": {
+      "policy": "papers-v1",
+      "source_id": "https://openalex.org/W3106228916",
+      "document_type": "article",
+      "decision": "accept",
+      "reasons": [],
+      "source_publication_date": "2020-01-01",
+      "date_precision": "unverified",
+      "date_status": "possible_year_placeholder"
+    }
+  }
+]

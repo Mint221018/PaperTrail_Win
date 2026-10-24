@@ -39,6 +39,10 @@ def fetch_record(doi, client, retry=False):
     if path.exists() and not retry and time.time() - path.stat().st_mtime < 7 * 86400:
         try:
             body = json.loads(path.read_text())
+            if not (body.get('message',{}).get('title')) and time.time()-path.stat().st_mtime>=86400:
+                body=None
+            elif hasattr(client, "metric"):
+                client.metric('crossref', cache_hits=1)
         except ValueError:
             body = None
     else:
@@ -59,7 +63,7 @@ def fetch_record(doi, client, retry=False):
     return record
 
 
-def supplement(database, paper_id, client, retry=False):
+def supplement(database, paper_id, client, retry=False, resolve_titles=True):
     """保存来源登记、摘要缺项及全部原始参考文献；仅有DOI的目标仍明确缺题名。"""
     from .ingest.bibliography import ensure_catalog
 
@@ -194,7 +198,8 @@ def supplement(database, paper_id, client, retry=False):
                     "UPDATE bibliographic_records SET resolution_status='pending' WHERE source_id=? AND title IS NULL AND resolution_status='missing_title'",
                     ("https://doi.org/" + target,),
                 )
-    resolve_targets(database, record, client, retry)
+    if resolve_titles:
+        resolve_targets(database, record, client, retry)
     return {
         "state": "complete" if references else "missing",
         "reason": (

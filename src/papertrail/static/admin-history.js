@@ -1,3 +1,4 @@
+import {deleteTaskDialog} from './data-management.js';
 /** 统一执行记录：只呈现真实接口结果，父任务的全部来源步骤可展开。 */
 import {
   h,
@@ -23,6 +24,7 @@ export const taskState = state => ({
   paused: '已暂停',
   failed: '执行失败',
   complete: '已完成',
+  cancelled: '已取消',
   completed_with_gaps: '已完成，仍有缺项'
 } [state] || state);
 export const taskTime = value => value ? new Date(value * 1000).toLocaleString('zh-CN', {
@@ -48,11 +50,14 @@ export function resultText(task) {
   const parts = [];
   if (c.added === null) parts.push('新增数量未单独留存');
   else if (c.added) parts.push('新增' + c.added + '篇');
+  if (c.published_batches) parts.push('已发布'+c.published_batches+'批');
   if (c.reused_tasks) parts.push('复用已有任务' + c.reused_tasks + '个');
   if (c.observed) parts.push('来源重新观测' + c.observed + '条');
   if (c.arxiv_files || c.published_files) parts.push('取得文件' + ((c.arxiv_files || 0) + (c.published_files || 0)) + '份');
   if (c.reused) parts.push('复用' + c.reused + '项');
   if (c.missing) parts.push('缺项' + c.missing + '项');
+  if (c.filtered) parts.push('过滤非目标记录'+c.filtered+'条');
+  if (c.needs_verification) parts.push('待核实'+c.needs_verification+'条');
   if (c.quarantined) parts.push('核心信息有误，隔离'+c.quarantined+'条');
   if (c.failed) parts.push('失败' + c.failed + '项');
   if (!parts.length && c.processed) parts.push('已处理' + c.processed + '项');
@@ -108,8 +113,10 @@ export async function taskDialog(key, refresh) {
             notify(e.message, true);
           }
         }, 'quiet') : null,
+        step.batch_total?button('查看全部批次（共'+step.batch_total+'批）',()=>batchDialog(Number(step.key.split(':')[1])),'quiet'):null,
         h('details', {}, h('summary', {}, '执行日志与存储位置'), h('p', {}, '来源：' + step.sources.join('、')),
-          ...(step.batches || []).map(batch=>h('p',{class:'storage-path'},'本地：'+batch.local_raw+'；HDFS：'+batch.batch+(batch.quarantined?'；隔离'+batch.quarantined+'条（quarantine.json）':''))),
+          ...(step.batches || []).map(batch=>h('p',{class:'storage-path'},batch.result ? '批次#'+batch.id+' · '+batch.record_count+'条输入；新增'+(batch.result.added||0)+'篇；本地：'+batch.result.local_raw+'；HDFS：'+batch.result.batch : batch.state==='prepared' ? '批次#'+batch.id+'待确认，可恢复；'+batch.record_count+'条输入' : '本地：'+(batch.local_raw||'见逐批记录')+'；HDFS：'+batch.batch)),
+          step.batch_total>100?h('p',{class:'small muted'},'此处展示最近100批；全部批次保留在数据库。'):null,
           step.archive_path ? h('p', {
             class: 'storage-path'
           }, step.archive_path) : null,
@@ -143,7 +150,7 @@ export function taskCard(task, refresh) {
     }, '最早继续：' + taskTime(task.next_run)) : null,
     h('div', {
       class: 'paper-reading-actions'
-    }, button('查看结果', () => taskDialog(task.key, refresh), 'quiet'), ...taskControls(task, refresh)));
+    }, button('查看结果', () => taskDialog(task.key, refresh), 'quiet'), ...taskControls(task, refresh),button('删除任务',()=>deleteTaskDialog(task.key,refresh),'danger')));
 }
 /** 筛选值由外层保存，轮询不会把选定日期、状态或页码重置。 */
 export async function historyPage(filters, refresh) {
@@ -178,6 +185,7 @@ export async function historyPage(filters, refresh) {
     ['active', '未完成'],
     ['complete', '已完成'],
     ['completed_with_gaps', '有缺项'],
+    ['cancelled', '已取消'],
     ['paused', '已暂停'],
     ['failed', '执行失败'],
     ['waiting_quota', '等待额度'],
@@ -241,4 +249,19 @@ export async function historyPage(filters, refresh) {
       class: 'paper-reading-actions'
     }, previous, h('span', {}, '第' + (Math.floor(data.offset / data.limit) + 1) + '页'), next)
   ];
+}
+
+/** 每页只取25批的摘要；日期完成标记与单批成功分别展示。 */
+export async function batchDialog(jobId,offset=0) {
+  try {
+    const data=await request('/api/admin/sync-batches?job='+encodeURIComponent(jobId)+'&offset='+offset+'&limit=25');
+    openDialog('逐批发布记录',h('div',{class:'stack'},
+      h('p',{},'共'+data.total+'批；当前显示'+(data.total?offset+1:0)+'至'+Math.min(offset+data.items.length,data.total)+'批。单批入库不表示整段日期已抓取完整。'),
+      ...data.items.map(item=>h('article',{class:'task-item stack'},h('strong',{},'批次#'+item.id+' · '+item.day),
+        h('p',{},item.record_count+'条输入 · '+item.page_count+'页 · '+(item.state==='published'?'已发布':'待确认，可恢复')),
+        item.result?h('p',{},resultText({state:'complete',counts:{...item.result,observed:item.result.updated,filtered:item.result.screening?.exclude,needs_verification:item.result.screening?.review,quarantined:Math.max(0,(item.result.quarantined||0)-(item.result.screening?.exclude||0)-(item.result.screening?.review||0))}})):null,
+        item.result?h('p',{class:'storage-path'},'本地：'+item.result.local_raw+'；HDFS：'+item.result.batch):null)),
+      h('div',{class:'paper-reading-actions'},offset>0?button('上一页',()=>batchDialog(jobId,Math.max(0,offset-25)),'quiet'):null,
+      offset+data.items.length<data.total?button('下一页',()=>batchDialog(jobId,offset+25),'quiet'):null)));
+  } catch(error) {notify(error.message,true);}
 }

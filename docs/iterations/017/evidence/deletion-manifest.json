@@ -1,0 +1,238 @@
+{
+  "id": "d2b7196e302f4176bbf018ec7ddea7d3",
+  "kind": "data",
+  "state": "preview",
+  "action": "scan",
+  "error": "",
+  "summary": {
+    "scope": "all",
+    "papers": 0,
+    "protected_collections": 0,
+    "allow_collections": false,
+    "files": 25,
+    "local_bytes": 1740694329,
+    "hdfs_bytes": 3626042691,
+    "retained": [
+      {
+        "path": "data/derived/dblp",
+        "reason": "未选择清理DBLP基础目录"
+      },
+      {
+        "path": "data/raw/dblp",
+        "reason": "未选择清理DBLP基础目录"
+      }
+    ],
+    "retained_total": 2,
+    "include_history": true,
+    "include_reference": false,
+    "note": "先进入回收区；永久清理后才释放文件空间。大小为逻辑字节，不等于含副本/硬链接的真实占用。",
+    "pending_pages": 1,
+    "database_bytes": 96743424
+  },
+  "files": [
+    {
+      "backend": "local",
+      "path": "data/admin",
+      "kind": "admin",
+      "bytes": 14347658,
+      "state": "pending"
+    },
+    {
+      "backend": "local",
+      "path": "data/backups",
+      "kind": "backups",
+      "bytes": 393244672,
+      "state": "pending"
+    },
+    {
+      "backend": "local",
+      "path": "data/discovery",
+      "kind": "discovery",
+      "bytes": 57920,
+      "state": "pending"
+    },
+    {
+      "backend": "local",
+      "path": "data/enrichment",
+      "kind": "enrichment",
+      "bytes": 86507589,
+      "state": "pending"
+    },
+    {
+      "backend": "local",
+      "path": "data/fulltext",
+      "kind": "fulltext",
+      "bytes": 968657662,
+      "state": "pending"
+    },
+    {
+      "backend": "local",
+      "path": "data/pilot/latest.json",
+      "kind": "pilot",
+      "bytes": 134,
+      "state": "pending"
+    },
+    {
+      "backend": "local",
+      "path": "data/pilot/20261022-4a4cb97b12",
+      "kind": "pilot",
+      "bytes": 12815583,
+      "state": "pending"
+    },
+    {
+      "backend": "local",
+      "path": "data/quality",
+      "kind": "quality",
+      "bytes": 34599,
+      "state": "pending"
+    },
+    {
+      "backend": "local",
+      "path": "data/raw/openalex-by-doi",
+      "kind": "raw",
+      "bytes": 956226,
+      "state": "pending"
+    },
+    {
+      "backend": "local",
+      "path": "data/raw/openalex",
+      "kind": "raw",
+      "bytes": 4572130,
+      "state": "pending"
+    },
+    {
+      "backend": "local",
+      "path": "data/raw/yearly",
+      "kind": "raw",
+      "bytes": 11920061,
+      "state": "pending"
+    },
+    {
+      "backend": "local",
+      "path": "data/reports",
+      "kind": "reports",
+      "bytes": 87316,
+      "state": "pending"
+    },
+    {
+      "backend": "local",
+      "path": "data/retired",
+      "kind": "retired",
+      "bytes": 247492779,
+      "state": "pending"
+    },
+    {
+      "backend": "hdfs",
+      "path": "hdfs://localhost:9000/user/tonylizt/papertrail/admin",
+      "kind": "admin",
+      "bytes": 14335952,
+      "state": "pending"
+    },
+    {
+      "backend": "hdfs",
+      "path": "hdfs://localhost:9000/user/tonylizt/papertrail/diagnostics",
+      "kind": "diagnostics",
+      "bytes": 0,
+      "state": "pending"
+    },
+    {
+      "backend": "hdfs",
+      "path": "hdfs://localhost:9000/user/tonylizt/papertrail/discovery",
+      "kind": "discovery",
+      "bytes": 134103,
+      "state": "pending"
+    },
+    {
+      "backend": "hdfs",
+      "path": "hdfs://localhost:9000/user/tonylizt/papertrail/enriched",
+      "kind": "enriched",
+      "bytes": 1125878,
+      "state": "pending"
+    },
+    {
+      "backend": "hdfs",
+      "path": "hdfs://localhost:9000/user/tonylizt/papertrail/enrichment",
+      "kind": "enrichment",
+      "bytes": 992745982,
+      "state": "pending"
+    },
+    {
+      "backend": "hdfs",
+      "path": "hdfs://localhost:9000/user/tonylizt/papertrail/iteration002",
+      "kind": "iteration002",
+      "bytes": 1520299244,
+      "state": "pending"
+    },
+    {
+      "backend": "hdfs",
+      "path": "hdfs://localhost:9000/user/tonylizt/papertrail/library",
+      "kind": "library",
+      "bytes": 199848096,
+      "state": "pending"
+    },
+    {
+      "backend": "hdfs",
+      "path": "hdfs://localhost:9000/user/tonylizt/papertrail/pilot",
+      "kind": "pilot",
+      "bytes": 875944033,
+      "state": "pending"
+    },
+    {
+      "backend": "hdfs",
+      "path": "hdfs://localhost:9000/user/tonylizt/papertrail/processed",
+      "kind": "processed",
+      "bytes": 3148683,
+      "state": "pending"
+    },
+    {
+      "backend": "hdfs",
+      "path": "hdfs://localhost:9000/user/tonylizt/papertrail/quality",
+      "kind": "quality",
+      "bytes": 1968529,
+      "state": "pending"
+    },
+    {
+      "backend": "hdfs",
+      "path": "hdfs://localhost:9000/user/tonylizt/papertrail/raw/openalex",
+      "kind": "raw",
+      "bytes": 4572130,
+      "state": "pending"
+    },
+    {
+      "backend": "hdfs",
+      "path": "hdfs://localhost:9000/user/tonylizt/papertrail/raw/yearly",
+      "kind": "raw",
+      "bytes": 11920061,
+      "state": "pending"
+    }
+  ],
+  "retained": [
+    {
+      "path": "data/derived/dblp",
+      "reason": "未选择清理DBLP基础目录"
+    },
+    {
+      "path": "data/raw/dblp",
+      "reason": "未选择清理DBLP基础目录"
+    }
+  ],
+  "retained_offset": 0,
+  "retained_total": 2,
+  "file_total": 25,
+  "offset": 0,
+  "limit": 100,
+  "events": [
+    {
+      "message": "盘点完成，等待管理员确认；尚未删除",
+      "created": 1792831389.3591979
+    },
+    {
+      "message": "用户授权清理无用试验数据：仅移入可恢复回收区，不永久清理；已放弃4个未执行预览",
+      "created": 1792831269.349362
+    },
+    {
+      "message": "已请求盘点；尚未删除文件或论文",
+      "created": 1792831269.349359
+    }
+  ]
+}

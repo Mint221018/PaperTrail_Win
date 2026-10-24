@@ -31,12 +31,13 @@ export const stageLabel = stage => ({
   crossref: 'Crossref出版登记与引用',
   dblp: 'DBLP发现',
   arxiv: 'arXiv预印本',
-  references: '参考文献书目',
+  references: '引用关系登记',
+  titles: '共享书目题名',
   published: '公开正式版',
   archive: 'HDFS归档与Spark检查',
 } [stage] || stage || '尚未开始');
 export const enrichmentStateLabel = state => ({
-  queued: '等待执行',
+  queued: '排队继续',
   pending: '等待执行',
   working: '正在处理',
   running: '正在处理',
@@ -167,11 +168,11 @@ export function enrichmentControls(state, failed = 0) {
 }
 
 function stageCounts(counts = {}, sources = []) {
-  const stages = selectedSources(sources);
+  const stages = [...selectedSources(sources), ...(counts.titles ? ['titles'] : [])];
   const countLabel = (stage, state) => {
     if (stage === 'crossref') return state === 'complete' ? '登记已保存' : enrichmentStateLabel(state);
-    if (state === 'complete') return stage === 'references' ? '题名已补齐' : '本地文件可用';
-    if (state === 'missing') return stage === 'references' ? '尚有书目缺项' : stage === 'published' ? '未发现公开PDF' : '缺少明确arXiv标识';
+    if (state === 'complete') return stage === 'titles' ? '题名处理完成' : stage === 'references' ? '关系已保存' : '本地文件可用';
+    if (state === 'missing') return ['references','titles'].includes(stage) ? '尚有书目缺项' : stage === 'published' ? '未发现公开PDF' : '缺少明确arXiv标识';
     return enrichmentStateLabel(state);
   };
   return h('ol', {
@@ -185,14 +186,39 @@ function stageCounts(counts = {}, sources = []) {
   }));
 }
 
+/** 独立书目与论文按不同分母展示；同一文献被多篇引用只计一个目标。 */
+export function bibliographyProgress(job) {
+  const b=job.bibliography;
+  if(!b)return null;
+  if(!b.unique_targets && ((job.counts?.crossref?.pending||0)+(job.counts?.references?.pending||0)>0)) return h('p',{class:'small muted'},'引用关系仍在登记，独立书目总量尚未固定；已取得的旧书目继续保留。');
+  const methods=b.methods||{};
+  return h('section',{class:'stack'},h('h3',{},'参考文献题名进度'),
+    h('p',{},'独立书目'+b.unique_targets+'条；已有题名'+b.resolved+'条；待处理'+b.pending+'条。'),
+    h('p',{class:'small muted'},'本地复用'+(methods.local||0)+'条；共享OpenAlex结果'+(methods.openalex||0)+'条；Crossref补漏'+(methods.crossref||0)+'条。'),
+    h('p',{class:'small muted'},'本次未返回'+b.not_returned+'条；精确查询404未找到'+b.not_found+'条；来源未给题名'+b.missing_title+'条；身份待核对'+(b.needs_review||0)+'条；失败待重试'+b.failed+'条；暂时失败等待重试'+(b.retrying||0)+'条。缺项不表示原文没有参考文献。'),
+    h('p',{class:'small muted'},'先保存原始引用，再全批去重、本地复用和批量查询；仅统计有可靠DOI或OpenAlex标识的书目，无标识原始引文仍保留；书目可能随核对合并，阶段完成不等于资料齐全。'));
+}
+
+export function metricsPanel(rows=[],timings=[]) {
+  return h('details',{},h('summary',{},'查看请求效率与阶段耗时'),
+    h('p',{class:'small muted'},'仅统计升级后实际观测；HTTP成功不代表字段齐全。来源额度、请求次数和论文数量不是同一单位。'),
+    ...rows.map(m=>h('article',{class:'task-item'},h('strong',{},({openalex:'OpenAlex',crossref:'Crossref',arxiv:'arXiv'}[m.source]||m.source)),
+      h('p',{},'在线请求'+m.requests+'次；HTTP成功率'+(m.success_rate==null?'尚无观测':Math.round(m.success_rate*100)+'%')+'；平均耗时'+(m.average_seconds==null?'尚无观测':m.average_seconds+'秒')+'；受限'+m.limited+'次。'),
+      h('p',{class:'small muted'},'响应缓存复用'+m.cache_hits+'次；题名查询返回记录'+m.received+'条；补回独立题名'+m.resolved+'条。'))),
+    ...timings.map(t=>h('p',{class:'small muted'},stageLabel(t.stage)+'：处理'+t.steps+'步，累计'+Number(t.seconds).toFixed(1)+'秒（并行通道耗时不可相加当作总墙钟时间）。')),
+    !rows.length?h('p',{},'尚无本轮请求观测；不会用旧累计请求数估算速度。'):null);
+}
+
 export async function enrichmentDialog(id, offset = 0) {
   const result = await call('enrichment-job?id=' + encodeURIComponent(id) + '&offset=' + offset + '&limit=50');
   const job = result.job;
   openDialog('补全任务#' + id, h('div', {
       class: 'stack'
     }, pill(enrichmentStateLabel(job.state)),
-    h('p', {}, '当前步骤：' + stageLabel(job.stage) + '；论文范围：' + job.paper_count + '篇'),
+    h('p', {}, '最近推进：' + stageLabel(job.stage) + '；论文范围：' + job.paper_count + '篇'),
     h('p', {}, job.message || '任务进度已保存。'),
+    h('p',{},'论文处理完成'+(job.finished_papers??'尚无统计')+'/'+job.paper_count+'篇；阶段处理'+job.done+'/'+job.total+'项。'),
+    bibliographyProgress(job),metricsPanel(job.metrics,job.timings),
     job.next_run ? h('p', {}, '最早可重试：' + stamp(job.next_run) + '（北京时间）') : null,
     h('div', {
       class: 'task-items'
@@ -226,15 +252,15 @@ function enrichmentJobCard(job, refresh) {
         class: 'paper-reading-actions'
       }, h('h3', {}, '补全任务#' + job.id),
       pill(enrichmentStateLabel(job.state))),
-    h('p', {}, '范围：' + job.paper_count + '篇；已处理事项：' + job.done + '/' + job.total + '；失败' + job.failed + '项，未齐全' + job.missing + '项（按步骤计）'),
+    h('p', {}, '范围：' + job.paper_count + '篇；全部步骤已处理的论文：'+(job.finished_papers??'尚无统计')+'篇；阶段事项：' + job.done + '/' + job.total + '；失败' + job.failed + '项，未齐全' + job.missing + '项（按步骤计）'),
     h('p', {}, job.message || '每个步骤独立保存进度；同一论文可以在不同步骤有不同结果。'),
     job.parent_sync_job ? h('p', {
       class: 'small muted'
     }, '由元数据更新任务#' + job.parent_sync_job + '自动创建') : null,
     h('p', {
       class: 'small muted'
-    }, '当前步骤：' + stageLabel(job.stage) + (job.next_run ? '；最早可重试：' + stamp(job.next_run) : '')),
-    stageCounts(job.counts, job.sources),
+    }, '最近推进：' + stageLabel(job.stage) + (job.next_run ? '；最早可重试：' + stamp(job.next_run) : '')),
+    stageCounts(job.counts, job.sources),bibliographyProgress(job),metricsPanel(job.metrics,job.timings),
     h('p', {
       class: 'small muted'
     }, 'HDFS归档与Spark检查：' + (job.archive_state === 'complete' ? '已完成' : job.archive_state === 'failed' ? '失败，可重试' : job.stage === 'archive' ? '正在处理' : '等待补全结果')),
@@ -323,6 +349,7 @@ export function enrichmentSourceStatus(items = []) {
         class: 'source-status-row'
       }, h('h3', {}, source.name || (source.source?.startsWith('publisher:') ? '公开正式版 · ' + source.source.slice(10) : stageLabel(source.source || source.stage))),
       h('p', {}, source.message || source.status_note || (source.http_status ? '最近请求HTTP' + source.http_status + '；累计请求' + (source.requests || 0) + '次' : enrichmentStateLabel(source.state))),
+      source.rate_limit && source.rate_interval ? h('p',{class:'small muted'},'最近响应声明：每'+source.rate_interval+'秒最多'+source.rate_limit+'个请求；本工具每来源至多1个并发响应。') : null,
       source.next_run || source.blocked_until ? h('p', {
         class: 'small muted'
       }, '最早可重试：' + stamp(source.next_run || source.blocked_until)) : null,

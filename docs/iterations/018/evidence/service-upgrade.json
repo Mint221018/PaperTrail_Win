@@ -1,0 +1,33 @@
+{
+  "private_backup": "data/backups/018-before-enrichment.db",
+  "original_business_columns_and_rows_unchanged": true,
+  "verified_original_tables": 57,
+  "papers_preserved": 11407,
+  "new_internal_title_items": 300,
+  "sync_states": [
+    [
+      1,
+      "paused"
+    ]
+  ],
+  "enrichment_states": [
+    [
+      1,
+      "paused"
+    ]
+  ],
+  "parent_run_states": [
+    [
+      1,
+      "paused"
+    ]
+  ],
+  "source_requests_during_upgrade": 0,
+  "tasks_resumed": false,
+  "foreign_key_check": [],
+  "http_status": 200,
+  "real_overview_ok": true,
+  "enrichment_total_steps": 1500,
+  "original_steps_preserved": 1200,
+  "source_requests_after_start_unchanged": true
+}

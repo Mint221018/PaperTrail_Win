@@ -1,4 +1,4 @@
-"""可恢复按日更新工作器：单页落盘、完整区间发布、连续进度及周期回查。"""
+"""可恢复更新工作器：分页落盘、有界批次发布、完整日期水位及周期回查。"""
 
 import json
 import logging
@@ -16,13 +16,21 @@ from .source_budget import OpenAlexClient, DeferredRequest
 from .scope_rules import group_filter, work_matches_group
 
 
-def page_url(group, day, cursor, authenticated=None, end=None):
-    """来源publication_date是日精度；相邻日过滤不交叠，明确保留来源日期语义。"""
+class SourceIntegrityError(ValueError):
+    """可直接展示的来源完整性问题；消息由程序生成，不含URL或凭据。"""
+
+
+def page_url(group, day, cursor, authenticated=None, end=None, type_filter=False):
+    """按来源日期字符串分页；相邻区间不交叠，不据此断言真实发表日已核实。"""
     params = {
         "filter": f"{group_filter(group)},from_publication_date:{day},to_publication_date:{end or day}",
         "per_page": 100,
         "sort": "publication_date:asc",
     }
+    if type_filter:
+        from .paper_screening import DISCOVERY_TYPES
+
+        params["filter"] += ",type:" + "|".join(DISCOVERY_TYPES)
     if authenticated is None:
         authenticated = bool(os.environ.get("OPENALEX_API_KEY"))
     if cursor.startswith("page:") or (cursor == "*" and not authenticated):
@@ -51,6 +59,7 @@ class UpdateWorker:
         from .enrichment_worker import EnrichmentWorker
 
         self.enrichment = EnrichmentWorker(self.database)
+        self.enrichment.stop_event = self.stop_event
 
     def start(self):
         """启动后台执行线程，任务记录仍保存在数据库中。"""
@@ -67,7 +76,7 @@ class UpdateWorker:
             except Exception:
                 # 错误已逐任务持久化；工作器继续服务其他计划，不输出可能带URL凭据的异常。
                 pass
-            self.stop_event.wait(2)
+            self.stop_event.wait(0.1 if self.enrichment.busy() else 0.5)
 
     def schedule(self):
         """只为管理员明确启用的计划按日排队；启动网页服务本身不自动开采。"""
@@ -77,7 +86,7 @@ class UpdateWorker:
                 "SELECT * FROM sync_plans WHERE schedule_enabled=1"
             ).fetchall():
                 if db.execute(
-                    "SELECT 1 FROM sync_jobs WHERE plan_id=? AND state!='complete'",
+                    "SELECT 1 FROM sync_jobs WHERE plan_id=? AND state NOT IN ('complete','cancelled')",
                     (plan["id"],),
                 ).fetchone():
                     continue
@@ -95,15 +104,27 @@ class UpdateWorker:
                 )
 
     def tick(self):
-        """每步最多取一页或发布一个日期区间；持久化状态就是恢复依据。"""
+        """每步最多取一页或发布一个有界批次；持久化状态就是恢复依据。"""
         from .ingest.pilot import exclusive_run
 
         lock = Path(self.database).with_suffix(".worker.lock")
         try:
             with exclusive_run(lock):
+                from . import data_lifecycle
+
+                if (
+                    data_lifecycle.blocked_check(self.database)
+                    and self.enrichment.busy()
+                ):
+                    return
+                if data_lifecycle.step(self.database):
+                    return
                 self.schedule()
                 self.step()
-                self.enrichment.step()
+                if self.enrichment.operations is not None:
+                    self.enrichment.step()
+                else:
+                    self.enrichment.dispatch()
                 from .discovery import DiscoveryWorker
 
                 DiscoveryWorker(self.database).step()
@@ -115,7 +136,7 @@ class UpdateWorker:
                 raise
 
     def step(self):
-        """从可运行任务中选一项，最多处理一页或发布一天。"""
+        """从可运行任务中选一项，旧缓存满批时先发布，再取新页。"""
         now = time.time()
         with connect(self.database) as db:
             row = db.execute(
@@ -129,10 +150,14 @@ class UpdateWorker:
             job = dict(row)
             phase = (
                 job["resume_state"]
-                if job["state"] in ("waiting_quota", "waiting_source")
+                if job["state"] in ("queued", "waiting_quota", "waiting_source")
                 else job["state"]
             )
             phase = "fetching" if phase == "queued" else phase
+            from . import sync_batches
+
+            if phase == "fetching" and sync_batches.ready(db, job):
+                phase = "processing"
             db.execute(
                 "UPDATE sync_jobs SET state=?,resume_state=?,message='',updated=? WHERE id=?",
                 (phase, phase, now, job["id"]),
@@ -142,6 +167,8 @@ class UpdateWorker:
                 self.publish(job)
             else:
                 self.fetch(job)
+        except SourceIntegrityError as error:
+            self.wait(job, "failed", str(error), 0, phase)
         except DeferredRequest as error:
             self.wait(job, error.state, str(error), error.until, phase)
         except (URLError, TimeoutError):
@@ -152,6 +179,23 @@ class UpdateWorker:
                 time.time() + 60,
                 phase,
             )
+        except RuntimeError as error:
+            if "已有数据任务" in str(error):
+                self.wait(
+                    job,
+                    "queued",
+                    "等待本地HDFS/Spark批处理队列",
+                    time.time() + 0.5,
+                    phase,
+                )
+            else:
+                self.wait(
+                    job,
+                    "failed",
+                    "本地处理失败（RuntimeError），检查日志后可继续",
+                    0,
+                    phase,
+                )
         except Exception as error:
             logging.exception("管理员更新任务%s在%s阶段失败", job["id"], phase)
             # 不推进日期；解析结构不符、发布失败等需要检查后手动继续。
@@ -166,6 +210,16 @@ class UpdateWorker:
     def wait(self, job, state, message, until, phase):
         """保存等待原因和恢复时刻，不覆盖管理员已设置的暂停。"""
         with connect(self.database) as db:
+            db.execute("BEGIN IMMEDIATE")
+            current = db.execute(
+                "SELECT day,window_attempt FROM sync_jobs WHERE id=?", (job["id"],)
+            ).fetchone()
+            if (
+                not current
+                or current["day"] != job["day"]
+                or current["window_attempt"] != job["window_attempt"]
+            ):
+                return  # 管理员已重读；旧请求的失败/等待不能覆盖新尝试。
             db.execute(
                 "UPDATE sync_jobs SET state=CASE WHEN state='paused' THEN state ELSE ? END,resume_state=?,message=?,next_run=?,updated=? WHERE id=?",
                 (state, phase, message, until, time.time(), job["id"]),
@@ -175,6 +229,23 @@ class UpdateWorker:
     def fetch(self, job):
         """读取并核对一页，响应与下一位置一同持久化。"""
         # 本页固定凭据，用户在另一页面换Key时，响应仍写回本页实际使用的预算。
+        # 旧窗口继续沿用既有游标条件；只有全新窗口才能启用来源类型过滤。
+        if (
+            job.get("screening_policy") == "papers-v1"
+            and not job.get("source_type_filter")
+            and job["cursor"] == "*"
+        ):
+            with connect(self.database) as db:
+                cached = db.execute(
+                    "SELECT 1 FROM sync_pages WHERE job_id=? AND day=? LIMIT 1",
+                    (job["id"], job["day"]),
+                ).fetchone()
+                if not cached:
+                    db.execute(
+                        "UPDATE sync_jobs SET source_type_filter=1 WHERE id=?",
+                        (job["id"],),
+                    )
+                    job["source_type_filter"] = 1
         credential = credentials.resolve(self.database, job["actor"])
         authenticated = bool(credential.key)
         client = self.client or OpenAlexClient(self.database, credential=credential)
@@ -198,16 +269,28 @@ class UpdateWorker:
                 job["cursor"],
                 authenticated,
                 job.get("window_end"),
+                bool(job.get("source_type_filter")),
             )
         )
         response["_papertrail_observed_at"] = time.time()
         works = response["results"]
         meta = response["meta"]
+        if (
+            not isinstance(works, list)
+            or len(works) > 100
+            or any(not isinstance(w, dict) for w in works)
+            or not isinstance(meta, dict)
+        ):
+            raise SourceIntegrityError("来源页结构或大小不符合约定")
         next_cursor = meta.get("next_cursor")
-        if not isinstance(meta.get("count"), int) or meta["count"] < 0:
-            raise ValueError("来源缺少总数")
+        if next_cursor is not None and (
+            not isinstance(next_cursor, str) or not next_cursor
+        ):
+            raise SourceIntegrityError("来源后续游标无效")
+        if type(meta.get("count")) is not int or meta["count"] < 0:
+            raise SourceIntegrityError("来源缺少总数")
         if not basic and next_cursor == job["cursor"]:
-            raise ValueError("游标未前进")
+            raise SourceIntegrityError("游标未前进")
         # 大月份先缩小日期区间，避免整月数据无限堆进内存。第一响应未写检查点前可安全重分区。
         # 单日不能继续按日期切分；保持游标完整读取，匿名超上限则明确要求Key。
         end = job.get("window_end") or job["day"]
@@ -230,16 +313,50 @@ class UpdateWorker:
                     "当前区间超过5000条，自动缩小至" + job["day"] + "至" + end,
                 )
             return
+        with connect(self.database) as db:
+            current = db.execute(
+                "SELECT day,window_attempt FROM sync_jobs WHERE id=?", (job["id"],)
+            ).fetchone()
+            if (
+                current["day"] != job["day"]
+                or current["window_attempt"] != job["window_attempt"]
+            ):
+                return  # 已在网络请求期间重读，丢弃旧响应，不改新的游标。
+            expected = job.get("window_expected")
+            if expected is None:
+                first = db.execute(
+                    "SELECT response FROM sync_pages WHERE job_id=? AND day=? ORDER BY rowid LIMIT 1",
+                    (job["id"], job["day"]),
+                ).fetchone()
+                expected = (
+                    json.loads(first[0])["meta"]["count"] if first else meta["count"]
+                )
+        if meta["count"] != expected:
+            raise SourceIntegrityError(
+                "来源总数在分页期间变化，请重读当前区间以核对完整性"
+            )
         for work in works:
             if (
                 not isinstance(work.get("id"), str)
                 or not isinstance(work.get("publication_date"), str)
                 or not job["day"] <= work["publication_date"] <= end
             ):
-                raise ValueError("来源返回身份或日期不符")
+                raise SourceIntegrityError("来源返回身份或日期不符")
             if not work_matches_group(work, job["group_id"]):
-                raise ValueError("来源返回范围不符")
+                raise SourceIntegrityError("来源返回范围不符")
+        if len({w["id"] for w in works}) != len(works):
+            raise SourceIntegrityError("同页重复来源身份，不能据此推进分页")
         with connect(self.database) as db:
+            # 把尝试编号核对与缓存/游标写入放进同一写事务，阻止重读在两者之间穿插。
+            db.execute("BEGIN IMMEDIATE")
+            current = db.execute(
+                "SELECT day,window_attempt FROM sync_jobs WHERE id=?", (job["id"],)
+            ).fetchone()
+            if (
+                current["day"] != job["day"]
+                or current["window_attempt"] != job["window_attempt"]
+            ):
+                return
             inserted = db.execute(
                 "INSERT OR IGNORE INTO sync_pages VALUES(?,?,?,?)",
                 (
@@ -249,6 +366,8 @@ class UpdateWorker:
                     json.dumps(response, ensure_ascii=False),
                 ),
             ).rowcount
+            if not inserted:
+                raise SourceIntegrityError("来源游标回到了已有页，拒绝重复抓取")
             # 每条来源ID建唯一索引；避免第N页反复反序列化前N页造成平方级开销。
             # 旧版断点只在第一次恢复时补索引。
             previous_count = db.execute(
@@ -288,20 +407,32 @@ class UpdateWorker:
                 next_cursor = (
                     "page:" + str(number + 1) if count < meta["count"] else None
                 )
+            if count > meta["count"]:
+                raise SourceIntegrityError("已读取唯一记录超过来源总数")
             done = not next_cursor or count == meta["count"]
             if inserted and previous_count and works and count == previous_count:
-                raise ValueError("新页没有新增来源身份，分页不稳定，需重读当日")
+                raise SourceIntegrityError(
+                    "新页没有新增来源身份，分页不稳定，需重读当日"
+                )
             if done and count != meta["count"]:
-                raise ValueError("分页总数不一致，区间尚未完整")
+                raise SourceIntegrityError("分页总数不一致，区间尚未完整")
             if not works and not done:
-                raise ValueError("空页仍返回后续游标")
-            phase = "processing" if done else "fetching"
+                raise SourceIntegrityError("空页仍返回后续游标")
+            from . import sync_batches
+
+            phase = (
+                "processing"
+                if done or sync_batches.pending_count(db, job) >= job["batch_pages"]
+                else "fetching"
+            )
             db.execute(
-                "UPDATE sync_jobs SET cursor=?,state=CASE WHEN state='paused' THEN state ELSE ? END,resume_state=?,pages=pages+?,fetched=fetched+?,updated=? WHERE id=?",
+                "UPDATE sync_jobs SET cursor=?,state=CASE WHEN state='paused' THEN state ELSE ? END,resume_state=?,fetch_complete=?,window_expected=?,pages=pages+?,fetched=fetched+?,updated=? WHERE id=?",
                 (
                     next_cursor or job["cursor"],
                     phase,
                     phase,
+                    int(done),
+                    expected,
                     inserted,
                     len(works) * inserted,
                     time.time(),
@@ -318,40 +449,16 @@ class UpdateWorker:
                 )
 
     def publish(self, job):
-        """发布完整日期区间，再登记成功范围并推进连续完成日期。"""
+        """固定批次先入库；全部页和批次都确认后才标记完整日期范围。"""
+        from . import sync_batches
+
         with connect(self.database) as db:
-            pages = [
-                json.loads(r[0])
-                for r in db.execute(
-                    "SELECT response FROM sync_pages WHERE job_id=? AND day=? ORDER BY rowid",
-                    (job["id"], job["day"]),
-                )
-            ]
-        if not pages:
-            raise ValueError("缺少完整采集页")
+            batch, pages = sync_batches.prepare(db, job)
         # 独立处理后一次事务发布；审核层与用户集合不随来源重新采集而覆盖。
         result = self.publisher(self.database, job, pages)
         with connect(self.database) as db:
+            aggregate = sync_batches.commit(db, job, batch, result)
             end = job.get("window_end") or job["day"]
-            covered = date.fromisoformat(job["day"])
-            while covered.isoformat() <= end:
-                db.execute(
-                    "INSERT OR REPLACE INTO sync_days VALUES(?,?,?,'published',?,?)",
-                    (
-                        job["plan_id"],
-                        covered.isoformat(),
-                        job["id"],
-                        result["batch"],
-                        json.dumps(
-                            {"batch": result["batch"], "partition_start": job["day"]}
-                        ),
-                    ),
-                )
-                covered += timedelta(days=1)
-            db.execute(
-                "INSERT OR REPLACE INTO admin_sync_results VALUES(?,?,?)",
-                (job["id"], job["day"], json.dumps(result, ensure_ascii=False)),
-            )
             # 来源页保存一次，后续三个阶段复用同一输入。日期发布与全文完成分开计量。
             from . import enrichment_store
 
@@ -366,6 +473,10 @@ class UpdateWorker:
 
             ids = list(
                 {pid for work in works if (pid := identity_for_source(db, work["id"]))}
+            )
+            db.executemany(
+                "INSERT OR IGNORE INTO paper_memberships VALUES(?,?,?)",
+                [(job["plan_id"], pid, job["id"]) for pid in ids],
             )
             if selected and ids:
                 supplement = enrichment_store.enqueue_missing(
@@ -384,16 +495,53 @@ class UpdateWorker:
                         else "所选补全已有有效结果，本次直接复用"
                     ),
                 )
+            current = dict(
+                db.execute(
+                    "SELECT * FROM sync_jobs WHERE id=?", (job["id"],)
+                ).fetchone()
+            )
+            pending = sync_batches.pending_count(db, current)
+            final = current["fetch_complete"] and not pending
+            repository.event(
+                db,
+                job["id"],
+                f"批次#{batch['id']}已发布：{batch['record_count']}条输入，新增{result.get('added',0)}篇；日期窗口{'已完整处理' if final else '尚未完成'}",
+            )
+            if not final:
+                phase = "processing" if sync_batches.ready(db, current) else "fetching"
+                db.execute(
+                    "UPDATE sync_jobs SET state=CASE WHEN state='paused' THEN state ELSE ? END,resume_state=?,message='批次已入库；当前日期窗口尚未完整',updated=? WHERE id=?",
+                    (phase, phase, time.time(), job["id"]),
+                )
+                return
+            covered = date.fromisoformat(job["day"])
+            while covered.isoformat() <= end:
+                db.execute(
+                    "INSERT OR REPLACE INTO sync_days VALUES(?,?,?,'published',?,?)",
+                    (
+                        job["plan_id"],
+                        covered.isoformat(),
+                        job["id"],
+                        aggregate["batch"],
+                        json.dumps(
+                            {
+                                "batch": aggregate["batch"],
+                                "batch_count": aggregate["batch_count"],
+                                "partition_start": job["day"],
+                            }
+                        ),
+                    ),
+                )
+                covered += timedelta(days=1)
             repository.advance(db, job["plan_id"])
             next_day = (date.fromisoformat(end) + timedelta(days=1)).isoformat()
             phase = "complete" if next_day > job["end_day"] else "fetching"
             db.execute(
-                "UPDATE sync_jobs SET day=?,cursor='*',resume_state='fetching',state=CASE WHEN state='paused' AND ?!='complete' THEN state ELSE ? END,published=published+?,message=?,updated=? WHERE id=?",
+                "UPDATE sync_jobs SET day=?,cursor='*',publish_rowid=0,fetch_complete=0,window_expected=NULL,resume_state='fetching',state=CASE WHEN state='paused' AND ?!='complete' THEN state ELSE ? END,message=?,updated=? WHERE id=?",
                 (
                     next_day if phase != "complete" else job["day"],
                     phase,
                     phase,
-                    result["papers"],
                     "本次范围已处理并发布；不代表上游绝无迟到或缺失",
                     time.time(),
                     job["id"],
@@ -414,7 +562,7 @@ class UpdateWorker:
             )
             if phase == "complete":
                 finish_history(db, job)
-            # 规范原始批次已经保存在本地与HDFS；查询库仅保留尚未发布的恢复页面，避免无限膨胀。
+            # 当前窗口的页保留到全部批次确认，用于完整性核对和崩溃恢复；完成后移出查询库。
             if job["partition_mode"] == "month":
                 db.execute(
                     "DELETE FROM sync_pages WHERE job_id=? AND day=?",
@@ -427,5 +575,10 @@ class UpdateWorker:
             repository.event(
                 db,
                 job["id"],
-                job["day"] + "至" + end + "已发布：" + str(result["papers"]) + "篇",
+                job["day"]
+                + "至"
+                + end
+                + "全部批次已确认，新增"
+                + str(aggregate["added"])
+                + "篇",
             )

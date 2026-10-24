@@ -100,9 +100,9 @@ def process(
             )
             .withColumn(
                 "date_precision",
-                F.when(F.col("publication_date").isNotNull(), F.lit("day")).otherwise(
-                    F.lit("year")
-                ),
+                F.when(F.col("date_precision") == "unverified", F.lit("unverified"))
+                .when(F.col("publication_date").isNotNull(), F.lit("day"))
+                .otherwise(F.lit("year")),
             )
             .withColumn(
                 "date_pending",

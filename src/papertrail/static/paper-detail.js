@@ -162,6 +162,7 @@ export async function showPaperDialog(paper) {
     h('p', {
       class: 'small muted'
     }, [paper.year, paper.venue, authors].filter(Boolean).join(' · ')),
+    h('p',{class:'small muted'},dateQualityCaption(detail.date_quality)),
     h('h3', {}, '摘要'), h('p', {}, paper.abstract || '摘要暂缺，来源尚未提供或仍待补全。'),
     h('h3', {}, '论文原文'), h('p', {
       class: 'reading-note'
@@ -232,4 +233,10 @@ function crossrefPanel(data, id) {
   }, 'quiet');
   more.hidden = shown >= data.total;
   return h('section', {}, h('h3', {}, 'Crossref原始参考文献'), count, list, more);
+}
+
+/** 来源的ISO日期不等于日精度已验证；年份可用时仍正常显示年份。 */
+export function dateQualityCaption(value={}) {
+  const raw=value.source_date || value.source_publication_date;
+  return (raw?'来源记录日期：'+raw+'；':'') + (value.date_status==='possible_year_placeholder'?'该日期可能只表示年份，具体月日待核实。':'具体发表月日尚未独立核实。');
 }

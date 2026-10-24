@@ -1,0 +1,18 @@
+{
+  "original_tables_unchanged": true,
+  "verified_original_tables": 43,
+  "private_backup": "data/backups/016-before-data-management.db",
+  "task_state": "paused",
+  "pages": 51,
+  "cumulative_fetched": 5100,
+  "published": 0,
+  "cached_pages": 1,
+  "cached_records": 100,
+  "papers": 0,
+  "queued_lifecycle_operations": 0,
+  "foreign_key_check": [],
+  "accounts_credentials_budgets_preserved": true,
+  "http_status": 200,
+  "data_management_static_status": 200,
+  "no_production_deletion_jobs": true
+}

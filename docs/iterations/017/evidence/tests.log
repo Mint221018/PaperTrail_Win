@@ -1,0 +1,24 @@
+test_big_month_splits_before_checkpoint_not_before_missing_data (test_library_setup.LibraryTests.test_big_month_splits_before_checkpoint_not_before_missing_data) ... ok
+test_empty_library_year_scope_repeated_submit_and_no_implicit_update (test_library_setup.LibraryTests.test_empty_library_year_scope_repeated_submit_and_no_implicit_update) ... ok
+test_history_rotation_only_moves_on_success (test_library_setup.LibraryTests.test_history_rotation_only_moves_on_success) ... ok
+test_invalid_core_is_archived_but_never_enqueued_as_a_valid_paper (test_library_setup.LibraryTests.test_invalid_core_is_archived_but_never_enqueued_as_a_valid_paper) ... ok
+test_later_target_import_resolves_previous_reference_by_alias (test_library_setup.LibraryTests.test_later_target_import_resolves_previous_reference_by_alias) ... ok
+test_new_database_keeps_only_accounts_and_key_settings_not_papers_or_plans (test_library_setup.LibraryTests.test_new_database_keeps_only_accounts_and_key_settings_not_papers_or_plans) ... ok
+test_publish_failure_pause_resume_keeps_raw_and_no_false_coverage (test_library_setup.LibraryTests.test_publish_failure_pause_resume_keeps_raw_and_no_false_coverage) ... ERROR:root:管理员更新任务1在processing阶段失败
+Traceback (most recent call last):
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/admin_tasks.py", line 158, in step
+    self.publish(job)
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/admin_tasks.py", line 432, in publish
+    result = self.publisher(self.database, job, pages)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/tonylizt/Projects/PaperTrail/tests/test_library_setup.py", line 206, in fail
+    raise ValueError("测试处理失败")
+ValueError: 测试处理失败
+ok
+test_quarantine_manifest_replays_without_hiding_bad_core_records (test_library_setup.LibraryTests.test_quarantine_manifest_replays_without_hiding_bad_core_records) ... ok
+test_two_partitions_quota_process_restart_and_daily_handoff (test_library_setup.LibraryTests.test_two_partitions_quota_process_restart_and_daily_handoff) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.546s
+
+OK

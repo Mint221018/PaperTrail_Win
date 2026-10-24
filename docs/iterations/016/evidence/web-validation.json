@@ -1,0 +1,13 @@
+{
+  "isolation_port": 8878,
+  "task_delete_kept_papers": 2,
+  "whole_delete_papers": 0,
+  "restore_papers": 2,
+  "pdf_files_restored": 2,
+  "collection_scope_auto_switch_verified": true,
+  "ui_permanent_purge_not_invoked": true,
+  "foreign_key_check": [],
+  "test_root_removed": true,
+  "test_hdfs_prefix_removed": true,
+  "test_server_stopped": true
+}

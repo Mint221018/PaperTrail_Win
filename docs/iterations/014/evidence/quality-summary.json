@@ -1,0 +1,34 @@
+{
+  "sample_size": 80,
+  "sampling": "按文献类型确定性分层；不是随机总体准确率",
+  "by_type": {
+    "article": 30,
+    "conference-paper": 30,
+    "book-chapter": 10,
+    "book": 5,
+    "review": 5
+  },
+  "decisions": {
+    "accept": 64,
+    "review": 11,
+    "exclude": 5
+  },
+  "reasons": {
+    "missing_authors": 1,
+    "chapter_needs_conference_evidence": 10,
+    "non_paper_type": 5
+  },
+  "date_status": {
+    "possible_year_placeholder": 75,
+    "unverified": 5
+  },
+  "registry_checks": 6,
+  "discovery_probe": {
+    "status": "ok",
+    "total": 128024,
+    "returned": 1,
+    "query": "https://api.openalex.org/works?filter=primary_topic.field.id%3A17%2Cfrom_publication_date%3A2020-01-01%2Cto_publication_date%3A2020-01-01%2Ctype%3Aarticle%7Cconference-paper%7Creview%7Cpreprint%7Cbook-chapter&per_page=1&sort=publication_date%3Aasc&cursor=%2A"
+  },
+  "task_preserved": true,
+  "production_papers": 0
+}

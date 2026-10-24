@@ -1,0 +1,20 @@
+{
+  "batch": "hdfs://localhost:9000/user/tonylizt/papertrail/_validation/015-eb5f9940b271458d9171f733408c3010/ingest/openalex/admin-425c8fd2096ffcb9cac4",
+  "batch_count": 2,
+  "papers": 10,
+  "added": 10,
+  "updated": 0,
+  "quarantined": 2,
+  "screening": {
+    "accept": 10,
+    "exclude": 0,
+    "review": 2,
+    "date_unverified": 10
+  },
+  "test_note": "仅12条真实缓存的隔离重放；测试日期标记不代表上游当天已采齐",
+  "external_requests": 0,
+  "cached_page_replays": 4,
+  "cross_batch_reference_resolved": true,
+  "receipt_replay_without_spark": true,
+  "batch_limit_for_validation": "2页，每页3条；生产默认10页，每页最多100条"
+}

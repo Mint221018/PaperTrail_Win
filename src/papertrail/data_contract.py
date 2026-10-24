@@ -13,7 +13,7 @@ def batch_root(project, source, batch, legacy_group):
     return legacy if legacy.exists() else Path(project) / "data/ingest" / source / batch
 
 
-def write_batch(raw, records, responses, quarantined=None):
+def write_batch(raw, records, responses, quarantined=None, quality=None):
     """完整校验后写来源批次；相同内容重放复用，损坏或同名不同内容拒绝继续。
 
     manifest最后原子写入，既有v0批次只核对不升级，避免改变历史HDFS指纹。
@@ -32,7 +32,13 @@ def write_batch(raw, records, responses, quarantined=None):
             raise ValueError("同名批次原始响应不一致，拒绝覆盖")
         for name, digest in manifest.get("files", {}).items():
             if (
-                name not in ("records.jsonl", "responses.json", "quarantine.json")
+                name
+                not in (
+                    "records.jsonl",
+                    "responses.json",
+                    "quarantine.json",
+                    "quality.json",
+                )
                 or hashlib.sha256((raw / name).read_bytes()).hexdigest() != digest
             ):
                 raise ValueError("来源批次文件校验失败")
@@ -41,6 +47,11 @@ def write_batch(raw, records, responses, quarantined=None):
             and json.loads((raw / "quarantine.json").read_text()) != quarantined
         ):
             raise ValueError("同名批次隔离记录不一致，拒绝覆盖")
+        if (
+            quality is not None
+            and json.loads((raw / "quality.json").read_text()) != quality
+        ):
+            raise ValueError("同名批次质量判定不一致，拒绝覆盖")
         return manifest
     raw.mkdir(parents=True, exist_ok=True)
     (raw / "responses.json").write_text(
@@ -57,6 +68,9 @@ def write_batch(raw, records, responses, quarantined=None):
     if quarantined is not None:
         write_json(raw / "quarantine.json", quarantined)
         files.append("quarantine.json")
+    if quality is not None:
+        write_json(raw / "quality.json", quality)
+        files.append("quality.json")
     manifest = {
         "input_records": len(records) + len(quarantined or []),
         "quarantined": len(quarantined or []),

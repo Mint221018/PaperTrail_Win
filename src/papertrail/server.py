@@ -58,6 +58,7 @@ def make_handler(
                         "admin.js",
                         "admin-center.js",
                         "admin-history.js",
+                        "data-management.js",
                         "enrichment-panel.js",
                         "discovery-panel.js",
                         "account.js",
@@ -107,6 +108,23 @@ def make_handler(
                         and not user
                     ):
                         raise auth.AccessError()
+                    from .data_lifecycle import blocked
+
+                    if route.path in (
+                        "/api/papers",
+                        "/api/paper-details",
+                        "/api/paper-file",
+                        "/api/paper-references",
+                        "/api/paper-crossref-references",
+                        "/api/trends",
+                        "/api/collection-items",
+                    ) and blocked(database):
+                        return self.reply(
+                            503,
+                            {
+                                "error": "论文数据正在整理，请在数据管理页完成或恢复操作后查看"
+                            },
+                        )
                     if route.path == "/api/paper-file":
                         paper_id = query.get("id", [""])[0]
                         kind = query.get("kind", ["arxiv"])[0]
@@ -304,6 +322,9 @@ def make_handler(
                         result = admin_service.post(database, user, self.path, data)
                         database.commit()
                         return self.reply(200, result)
+                    from .data_lifecycle import require_idle
+
+                    require_idle(database)
                     if self.path == "/api/collections":
                         name = data.get("name", "")
                         if (

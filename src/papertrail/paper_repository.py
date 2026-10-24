@@ -91,6 +91,9 @@ def merge_source(db, raw, preferred_id=None):
 
     返回身份、是否新增、实际字段修改数与来源格式问题；人工有效修订仍由corrections层覆盖。
     """
+    from .data_lifecycle import require_idle
+
+    require_idle(db)
     record = SourceRecord.from_mapping(raw)
     initialize(db)
     identity = find_identity(db, record, preferred_id)

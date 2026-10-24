@@ -1,0 +1,10 @@
+{
+  "unchanged": true,
+  "state": "paused",
+  "fetched": 4700,
+  "papers": 0,
+  "cache_unchanged": true,
+  "policy": "papers-v1",
+  "current_cursor_filter_changed": false,
+  "backup": "data/backups/014-before-quality.db"
+}

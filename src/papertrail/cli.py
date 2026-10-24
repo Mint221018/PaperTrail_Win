@@ -72,8 +72,26 @@ def main():
     )
     fresh.add_argument("--database", default="data/app/papertrail.db")
     fresh.add_argument("--retain-accounts-from")
+    screen = commands.add_parser(
+        "inspect-cache", help="限量检查缓存论文质量，不抓取外网或修改任务"
+    )
+    screen.add_argument("--database", default="data/app/papertrail.db")
+    screen.add_argument("--job", type=int, required=True)
+    screen.add_argument("--limit", type=int, default=80)
+    screen.add_argument("--report", required=True)
     args = parser.parse_args()
-    if args.command == "new-library":
+    if args.command == "inspect-cache":
+        from .screening_audit import audit_cached
+        from .io import write_json
+
+        result = audit_cached(args.database, args.job, args.limit)
+        write_json(Path(args.report), result)
+        print(
+            json.dumps(
+                {k: v for k, v in result.items() if k != "items"}, ensure_ascii=False
+            )
+        )
+    elif args.command == "new-library":
         from .library_setup import new_database
 
         print(

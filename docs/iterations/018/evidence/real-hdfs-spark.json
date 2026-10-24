@@ -1,0 +1,12 @@
+{
+  "synthetic_papers": 2,
+  "raw_reference_edges": 3,
+  "spark_canonical_edges": 2,
+  "alias_collapsed": true,
+  "real_hdfs_spark_verified": true,
+  "external_requests": 0,
+  "production_tasks_resumed": false,
+  "isolated_local_removed": true,
+  "isolated_hdfs_removed": true,
+  "production_papers_and_task_states_unchanged": true
+}

@@ -1,0 +1,39 @@
+Starting namenodes on [localhost]
+Starting datanodes
+Starting secondary namenodes [localhost]
+2026-10-24 13:05:50,253 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-24 13:06:18,524 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-24 13:06:19,094 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-24 13:06:19,583 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-24 13:06:20,092 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-24 13:06:20,554 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-24 13:06:21,777 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/10/24 13:06:23 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/10/24 13:06:24 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[Stage 14:=============================>                            (4 + 2) / 8][Stage 14:===========================================>              (6 + 2) / 8][Stage 14:==================================================>       (7 + 1) / 8]                                                                                2026-10-24 13:06:31,921 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-24 13:06:32,441 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-24 13:06:32,906 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-24 13:06:33,393 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-24 13:06:33,859 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-24 13:06:34,990 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+[Stage 14:====================================>                     (5 + 2) / 8]                                                                                ERROR:root:管理员更新任务1在processing阶段失败
+Traceback (most recent call last):
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/admin_tasks.py", line 150, in step
+    (phase, phase, now, job["id"]),
+    ^^^^^^^^^^^^^^^^^
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/admin_tasks.py", line 376, in publish
+    int(done),
+        ^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+RuntimeError: 隔离故障：论文已提交，队列尚未确认
+{"real_cached_records": 12, "papers": 10, "filtered": 0, "review": 2, "batches": 2, "external_requests": 0, "reference_resolved": true, "receipt_replay_verified": true}
+{"production_unchanged": true, "production_task_state": "paused", "production_cumulative_fetched": 5100, "production_current_cached_pages": 1, "production_papers": 0, "local_validation_removed": true, "hdfs_validation_removed": true}

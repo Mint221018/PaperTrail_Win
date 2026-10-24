@@ -73,6 +73,26 @@ def archive_job(database, identity):
                         if book:
                             ref.update(dict(book))
                     references.append(ref)
+            aliases = [
+                dict(a)
+                for a in db.execute(
+                    """SELECT DISTINCT a.alias,a.target_key FROM reference_aliases a JOIN paper_references r
+                ON r.target_source_id=a.alias JOIN enrichment_papers e ON e.paper_id=r.source_paper_id WHERE e.job_id=?""",
+                    (identity,),
+                )
+            ]
+            write_rows(root / "reference-aliases.jsonl", aliases)
+            targets = [
+                dict(t)
+                for t in db.execute(
+                    """SELECT DISTINCT t.target_key,t.doi,t.openalex_id,t.state,t.method,t.reason,t.errors,t.next_run,t.updated
+                FROM reference_targets t JOIN reference_tasks x ON x.target_key=t.target_key WHERE x.job_id=?""",
+                    (identity,),
+                )
+            ]
+            write_rows(root / "reference-targets.jsonl", targets)
+            write_rows(root / "request-metrics.jsonl", job.get("metrics", []))
+
             for filename, table in (
                 ("crossref.jsonl", "crossref_records"),
                 ("crossref-references.jsonl", "crossref_references"),
@@ -181,6 +201,9 @@ def archive_job(database, identity):
             "documents.jsonl",
             "crossref.jsonl",
             "crossref-references.jsonl",
+            "reference-aliases.jsonl",
+            "reference-targets.jsonl",
+            "request-metrics.jsonl",
         ):
             digest.update((root / name).read_bytes())
         content = digest.hexdigest()
@@ -217,6 +240,30 @@ def archive_job(database, identity):
             counts = [
                 r.asDict() for r in records.groupBy("stage", "state").count().collect()
             ]
+            # 真正批量关联别名并去重引用边：DOI与OpenAlex指向同一文献时只计一条关系。
+            from pyspark.sql.functions import col, coalesce, countDistinct
+
+            edges = spark.read.schema(
+                "source_paper_id string,target_source_id string,target_paper_id string,title string"
+            ).json(destination + "/references.jsonl")
+            alias = spark.read.schema("alias string,target_key string").json(
+                destination + "/reference-aliases.jsonl"
+            )
+            joined = edges.join(
+                alias, edges.target_source_id == alias["alias"], "left"
+            ).withColumn(
+                "canonical_target", coalesce(col("target_key"), col("target_source_id"))
+            )
+            unique = joined.dropDuplicates(["source_paper_id", "canonical_target"])
+            unique.write.mode("overwrite").parquet(
+                destination + "/processed/references"
+            )
+            unique.groupBy("canonical_target").agg(
+                countDistinct("source_paper_id").alias("citing_papers")
+            ).write.mode("overwrite").parquet(
+                destination + "/processed/reference-reuse"
+            )
+            unique_edges = unique.count()
             texts = 0
             if (root / "texts").exists():
                 text = spark.read.text(
@@ -229,6 +276,7 @@ def archive_job(database, identity):
                 **manifest,
                 "counts": counts,
                 "texts": texts,
+                "canonical_reference_edges": unique_edges,
                 "verified": True,
             }
             output = project_root() / "data/enrichment/reports"

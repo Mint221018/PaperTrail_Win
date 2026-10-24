@@ -52,7 +52,7 @@ def enqueue(db, actor, data):
     ):
         raise ValueError("请选择可用DBLP快照，或明确选择在线检索")
     existing = db.execute(
-        "SELECT * FROM discovery_jobs WHERE actor IS ? AND query=? AND limit_count=? AND sources=? AND mode=? AND snapshot=? AND state!='complete'",
+        "SELECT * FROM discovery_jobs WHERE actor IS ? AND query=? AND limit_count=? AND sources=? AND mode=? AND snapshot=? AND state NOT IN ('complete','cancelled')",
         (actor, query, limit, json.dumps(selected), mode, snapshot),
     ).fetchone()
     if existing:
@@ -72,7 +72,7 @@ def control(db, identity, action):
     if action not in ("pause", "resume"):
         raise ValueError("未知操作")
     changed = db.execute(
-        "UPDATE discovery_jobs SET state=CASE WHEN ?='paused' THEN 'paused' ELSE resume_state END,next_run=0,updated=? WHERE id=? AND state!='complete'",
+        "UPDATE discovery_jobs SET state=CASE WHEN ?='paused' THEN 'paused' ELSE resume_state END,next_run=0,updated=? WHERE id=? AND state NOT IN ('complete','cancelled')",
         ("paused" if action == "pause" else "queued", time.time(), int(identity)),
     ).rowcount
     if not changed:

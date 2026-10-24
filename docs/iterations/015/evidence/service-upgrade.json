@@ -1,0 +1,13 @@
+{
+  "preserved": true,
+  "state": "paused",
+  "cumulative_fetched": 5100,
+  "current_cached_records": 100,
+  "current_cached_pages": 1,
+  "papers": 0,
+  "batch_pages": 10,
+  "query_plan": [
+    "SEARCH sync_pages USING INDEX idx_sync_pages_window (job_id=? AND day=? AND rowid>?)"
+  ],
+  "backup": "data/backups/015-before-batches.db"
+}

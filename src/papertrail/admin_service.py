@@ -35,7 +35,10 @@ def overview(db, user=None):
 
         plan["baseline_ready"] = baseline_ready(plan)
     jobs = [
-        dict(r) for r in db.execute("SELECT * FROM sync_jobs ORDER BY id DESC LIMIT 50")
+        dict(r)
+        for r in db.execute(
+            "SELECT * FROM sync_jobs WHERE NOT EXISTS(SELECT 1 FROM deleted_tasks d WHERE d.kind='sync' AND d.task_id=sync_jobs.id) ORDER BY id DESC LIMIT 50"
+        )
     ]
     for job in jobs:
         latest = db.execute(
@@ -169,6 +172,46 @@ def get(db, user, path, query):
     if path == "/api/feedback":
         return feedback_rows(db, user)
     require_admin(user)
+    if path == "/api/admin/data":
+        from .data_lifecycle import overview as data_overview
+
+        return data_overview(db, query)
+    if path == "/api/admin/data-detail":
+        from .data_lifecycle import detail
+
+        return detail(
+            db,
+            query.get("id", [""])[0],
+            query.get("offset", ["0"])[0],
+            query.get("limit", ["50"])[0],
+            query.get("retained_offset", ["0"])[0],
+        )
+    if path == "/api/admin/task-delete-preview":
+        from .task_management import preview
+
+        return preview(db, query.get("key", [""])[0])
+    if path == "/api/admin/data-papers":
+        from .search import PaperSearchService
+
+        return PaperSearchService().search(db, {k: v[0] for k, v in query.items()})
+    if path == "/api/admin/sync-batches":
+        from .sync_batches import history
+
+        return history(
+            db,
+            query.get("job", ["0"])[0],
+            query.get("offset", ["0"])[0],
+            query.get("limit", ["25"])[0],
+        )
+    if path == "/api/admin/screening-audit":
+        from .screening_audit import audit_cached
+
+        database = db.execute("PRAGMA database_list").fetchone()[2]
+        return audit_cached(
+            database,
+            int(query.get("job", ["0"])[0]),
+            min(80, int(query.get("limit", ["80"])[0])),
+        )
     if path == "/api/admin/history":
         from .admin_history import page
 
@@ -240,8 +283,36 @@ def get(db, user, path, query):
 def post(db, user, path, data):
     """分派受控管理写操作，事务及身份由HTTP边界建立。"""
     if path == "/api/feedback":
+        from .data_lifecycle import require_idle
+
+        require_idle(db)
         return repository.feedback(db, user, data)
     require_admin(user)
+    from . import data_lifecycle
+
+    if path == "/api/admin/data-preview":
+        return data_lifecycle.create_preview(db, user["id"], data)
+    if path == "/api/admin/data-action":
+        return data_lifecycle.request_action(
+            db,
+            user["id"],
+            data.get("id"),
+            data.get("action"),
+            data.get("confirmation", ""),
+        )
+    if path == "/api/admin/task-delete":
+        from .task_management import request_delete
+
+        if not data.get("preview_hash"):
+            raise ValueError("请先查看任务删除预览")
+        return request_delete(
+            db,
+            user["id"],
+            data.get("key", ""),
+            data.get("confirmation", ""),
+            data["preview_hash"],
+        )
+    data_lifecycle.require_idle(db)
     if path == "/api/admin/establish":
         from .library_setup import establish
 
@@ -250,7 +321,7 @@ def post(db, user, path, data):
         if not data.get("start") or not data.get("end"):
             raise ValueError("请明确选择历史日期")
         existing = db.execute(
-            "SELECT id FROM sync_jobs WHERE plan_id=? AND state!='complete'",
+            "SELECT id FROM sync_jobs WHERE plan_id=? AND state NOT IN ('complete','cancelled')",
             (int(data["plan_id"]),),
         ).fetchone()
         job = repository.enqueue(

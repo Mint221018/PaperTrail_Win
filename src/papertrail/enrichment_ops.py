@@ -17,6 +17,7 @@ from .managed_sources import ManagedSources
 from .runtime import project_root
 from .source_budget import DeferredRequest
 from .store import connect
+from .work_control import WorkPaused
 
 OPENALEX_ID = re.compile(r"https://openalex\.org/W\d+")
 ARXIV_PATH = re.compile(r"/(?:abs|pdf)/(\d{4}\.\d{4,5})(?:v\d+)?(?:\.pdf)?/?$")
@@ -96,9 +97,13 @@ class EnrichmentOperations:
     client可注入具备get和open方法的离线来源，以验证限流及失败恢复。
     """
 
-    def __init__(self, database, actor, client=None):
+    def __init__(self, database, actor, client=None, job_id=None, cancel_check=None):
         self.database, self.actor = database, actor
-        self.client = client or ManagedSources(database, actor)
+        self.job_id = job_id
+        self.cancel_check = cancel_check or (lambda: None)
+        self.client = client or ManagedSources(
+            database, actor, job_id=job_id, cancel_check=self.cancel_check
+        )
         self.root = project_root()
         self.cache = self.root / "data/enrichment/cache"
         self.jobs = self.root / "data/enrichment/jobs"
@@ -138,6 +143,8 @@ class EnrichmentOperations:
             try:
                 cached = json.loads(path.read_text())["response"]
                 if isinstance(cached, dict) and isinstance(cached.get("results"), list):
+                    if hasattr(self.client, "metric"):
+                        self.client.metric("openalex", cache_hits=1)
                     return cached
             except (ValueError, KeyError, TypeError):
                 # 损坏的派生缓存可重新取得；不让“重试”永远读取同一份坏JSON。
@@ -230,8 +237,10 @@ class EnrichmentOperations:
         if stage not in ("crossref", "arxiv", "references", "published"):
             raise ValueError("不支持的论文补全步骤")
         try:
+            self.cancel_check()
+            self.client.stage = stage
             return getattr(self, "_" + stage)(paper_id, work, retry)
-        except DeferredRequest:
+        except (DeferredRequest, WorkPaused):
             raise
         except HTTPError as error:
             code = error.code
@@ -252,7 +261,13 @@ class EnrichmentOperations:
     def _crossref(self, paper_id, work, retry):
         from .crossref import supplement
 
-        return supplement(self.database, paper_id, self.client, retry)
+        return supplement(
+            self.database,
+            paper_id,
+            self.client,
+            retry,
+            resolve_titles=self.job_id is None,
+        )
 
     def _arxiv(self, paper_id, work, retry):
         paper = self._paper(paper_id)
@@ -384,6 +399,16 @@ class EnrichmentOperations:
                     (value,),
                 ).fetchone()
             ]
+        if self.job_id is not None:
+            # 后台只登记关系；所有论文共享的题名阶段在元数据阶段结束后集中批量处理。
+            return {
+                "state": "complete",
+                "reason": "引用关系已保存，题名交由共享书目队列补全",
+                "details": {
+                    "reference_count": len(ids),
+                    "pending_titles": len(pending),
+                },
+            }
         for offset in range(0, len(pending), 100):
             group = pending[offset : offset + 100]
             query = {

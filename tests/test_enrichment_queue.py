@@ -57,7 +57,7 @@ class QueueTests(unittest.TestCase):
     def test_300_scope_checkpoints_failure_retry_and_archive(self):
         job = self.create()
         self.assertEqual(job["paper_count"], 300)
-        self.assertEqual(job["total"], 900)
+        self.assertEqual(job["total"], 1200)
         self.assertEqual(self.create()["id"], job["id"])
         calls = []
         failed = self.ids[8]
@@ -122,10 +122,16 @@ class QueueTests(unittest.TestCase):
         ops = Operations()
         worker = EnrichmentWorker(self.path, ops, lambda *a: {"path": "fixture"})
         worker.step()
-        self.assertEqual(self.job()["state"], "waiting_quota")
+        self.assertEqual(self.job()["state"], "working")
         self.assertEqual(self.job()["done"], 0)
+        # 书目来源等待不再阻塞独立的下载通道。
+        with connect(self.path) as db:
+            db.execute(
+                "UPDATE enrichment_items SET next_run=? WHERE stage IN ('arxiv','published')",
+                (time.time() + 3600,),
+            )
         self.assertFalse(worker.step())
-        self.assertEqual(calls, ["arxiv"])
+        self.assertEqual(calls, ["references"])
         with connect(self.path) as db:
             db.execute("UPDATE enrichment_jobs SET next_run=0")
             db.execute("UPDATE enrichment_items SET next_run=0")
@@ -138,7 +144,7 @@ class QueueTests(unittest.TestCase):
         worker = EnrichmentWorker(self.path, ops, lambda *a: {"path": "fixture"})
         while worker.step():
             pass
-        self.assertEqual(calls, ["arxiv", "arxiv", "references", "published"])
+        self.assertEqual(calls, ["references", "references", "arxiv", "published"])
         self.assertEqual(self.job()["state"], "complete")
 
     def test_archive_failure_can_retry_without_running_success_items(self):
@@ -298,14 +304,11 @@ class QueueTests(unittest.TestCase):
         worker = EnrichmentWorker(
             self.path, Operations(), lambda *args: {"path": "fixture"}
         )
-        worker.step()
-        self.assertEqual(self.job()["state"], "working")
-        for _ in range(3):
+        for _ in range(9):
             worker.step()
-        self.assertEqual(self.job()["done"], 3)
-        self.assertNotIn((blocked, "references"), seen)
-        # 来源恢复前不重请求；另外一篇的三个阶段已经独立完成。
-        worker.step()
+        self.assertIn((blocked, "references"), seen)
+        self.assertTrue(all((pid, "references") in seen for pid in self.ids[:2]))
+        self.assertEqual(self.job()["done"], 7)
         self.assertEqual(self.job()["state"], "waiting_source")
         for _ in range(2):
             with connect(self.path) as db:

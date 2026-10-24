@@ -57,7 +57,10 @@ def roots(db):
             for r in db.execute("SELECT * FROM " + table)
             if (kind, r["id"]) not in attached
         )
-    return values
+    deleted = {
+        (r[0], r[1]) for r in db.execute("SELECT kind,task_id FROM deleted_tasks")
+    }
+    return [(kind, row) for kind, row in values if (kind, row["id"]) not in deleted]
 
 
 def summary(db, kind, row):
@@ -85,6 +88,9 @@ def summary(db, kind, row):
         "processed": 0,
         "reused_tasks": 0,
         "quarantined": 0,
+        "published_batches": 0,
+        "filtered": 0,
+        "needs_verification": 0,
     }
     sources = set(json.loads(row["sources"])) if kind == "run" else set()
     failed = False
@@ -116,10 +122,18 @@ def summary(db, kind, row):
                 counts["observed"] += task["published"]
             for report in reports:
                 data = json.loads(report[0])
+                counts["published_batches"] += data.get("batch_count", 1)
                 if counts["added"] is not None:
                     counts["added"] += data.get("added", 0)
                 counts["observed"] += data.get("updated", 0)
-                counts["quarantined"] += data.get("quarantined", 0)
+                quality = data.get("screening") or {}
+                counts["filtered"] += quality.get("exclude", 0)
+                counts["needs_verification"] += quality.get("review", 0)
+                counts["quarantined"] += (
+                    data.get("quarantined", 0)
+                    - quality.get("exclude", 0)
+                    - quality.get("review", 0)
+                )
             sources.update(json.loads(task["sources_json"]))
             failed |= task["state"] == "failed"
         elif child_kind == "discovery":
@@ -220,23 +234,36 @@ def summary(db, kind, row):
                 + row["day"]
                 + "至"
                 + (row.get("window_end") or row["day"])
-                + "；已读取"
+                + "；累计读取（含重读）"
                 + str(row["fetched"])
-                + "条，已发布"
+                + "条，入库处理"
                 + str(row["published"])
-                + "条"
+                + "条；当前窗口已核对"
+                + str(
+                    db.execute(
+                        "SELECT count(*) FROM sync_seen WHERE job_id=? AND day=?",
+                        (row["id"], row["day"]),
+                    ).fetchone()[0]
+                )
+                + "条；已发布"
+                + str(counts["published_batches"])
+                + "批"
             )
             if kind == "sync"
             else ""
         ),
     }
     result["controls"] = (
-        (["retry_failed"] if result["has_failed"] else [])
-        if state in runs.TERMINAL
+        []
+        if state == "cancelled"
         else (
-            ["resume"]
-            if state in ("paused", "needs_auth")
-            else ["retry_failed"] if state == "failed" else ["pause"]
+            (["retry_failed"] if result["has_failed"] else [])
+            if state in runs.TERMINAL
+            else (
+                ["resume"]
+                if state in ("paused", "needs_auth")
+                else ["retry_failed"] if state == "failed" else ["pause"]
+            )
         )
     )
     return result
@@ -285,6 +312,7 @@ def page(db, query):
         "active",
         "complete",
         "completed_with_gaps",
+        "cancelled",
         "failed",
         "paused",
         "waiting_quota",
@@ -363,6 +391,23 @@ def detail(db, key):
                     (child_id,),
                 )
             ]
+            recent = list(
+                db.execute(
+                    "SELECT id,day,state,page_count,record_count,report,created,completed FROM sync_publish_batches WHERE job_id=? ORDER BY id DESC LIMIT 100",
+                    (child_id,),
+                )
+            )
+            if recent:
+                child["batches"] = [
+                    {
+                        **dict(row),
+                        "result": json.loads(row["report"]) if row["report"] else None,
+                    }
+                    for row in recent
+                ]
+            child["batch_total"] = db.execute(
+                "SELECT count(*) FROM sync_publish_batches WHERE job_id=?", (child_id,)
+            ).fetchone()[0]
             child["events"] = [
                 dict(r)
                 for r in db.execute(

@@ -1,0 +1,15 @@
+{
+  "sample_records": 80,
+  "screening": {
+    "accept": 64,
+    "exclude": 5,
+    "review": 11,
+    "date_unverified": 64
+  },
+  "independent_papers": 64,
+  "quality_records": 64,
+  "spark": "3.5.8",
+  "date_precision": "unverified",
+  "no_full_source_date_coverage_claim": true,
+  "external_requests": 0
+}

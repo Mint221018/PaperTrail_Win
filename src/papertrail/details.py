@@ -127,7 +127,7 @@ def paper_details(database, paper_id, document_root=None):
     crossref = reference_page(database, paper_id)
     enrichment_status = []
     if "enrichment_items" in tables:
-        for stage in ("crossref", "arxiv", "references", "published"):
+        for stage in ("crossref", "references", "titles", "arxiv", "published"):
             status = database.execute(
                 "SELECT stage,state,reason FROM enrichment_items WHERE paper_id=? AND stage=? ORDER BY updated DESC,job_id DESC LIMIT 1",
                 (paper_id, stage),
@@ -135,7 +135,20 @@ def paper_details(database, paper_id, document_root=None):
             if status:
                 enrichment_status.append(dict(status))
     from .paper_model import Paper
+
+    screening = (
+        database.execute(
+            "SELECT * FROM paper_screening WHERE paper_id=?", (paper_id,)
+        ).fetchone()
+        if "paper_screening" in tables
+        else None
+    )
     return {
+        "date_quality": (
+            dict(screening)
+            if screening
+            else {"date_precision": "unverified", "date_status": "unverified"}
+        ),
         "data_quality": Paper.load(database, paper_id).summary(),
         "enrichment_status": enrichment_status,
         "crossref": crossref,
