@@ -35,6 +35,14 @@ def text(value):
     return value.strip() if isinstance(value, str) and value.strip() else None
 
 
+class PaperIdentityConflict(ValueError):
+    """受控身份冲突；候选身份只用于隔离记录，不表示这些论文应该合并。"""
+
+    def __init__(self, message, *, paper_ids=()):
+        super().__init__(message)
+        self.paper_ids = tuple(sorted(set(paper_ids)))
+
+
 @dataclass(frozen=True)
 class SourceRecord:
     """一次可重放来源观测。核心身份/题名/年份/来源/时间缺失时拒绝正式入库。
@@ -76,6 +84,12 @@ class SourceRecord:
             if key not in ("year", "authors")
         }
         values.update(title=title, year=year)
+        from .text import abstract_issue, clean_abstract
+
+        issue = abstract_issue(values.get("abstract"), title)
+        if issue not in (None, "missing"):
+            issues.append("abstract_" + issue)
+        values["abstract"] = clean_abstract(values.get("abstract"), title)
         values["doi"] = doi_key(raw.get("doi"))
         if raw.get("doi") and not values["doi"]:
             issues.append("invalid_doi")
@@ -98,6 +112,11 @@ class SourceRecord:
             except (TypeError, ValueError):
                 values["publication_date"] = None
                 issues.append("invalid_publication_date")
+        from .publication_dates import describe
+
+        date_info = describe(year, values.get("publication_date"))
+        values["publication_date_precision"] = date_info["date_precision"]
+        values["publication_date_value"] = date_info["publication_date"]
         count = raw.get("cited_by_count")
         values["cited_by_count"] = count if type(count) is int and count >= 0 else None
         if count is not None and values["cited_by_count"] is None:
@@ -113,8 +132,23 @@ class SourceRecord:
         payload = {
             k: v
             for k, v in self.raw.items()
-            if k not in ("batch_id", "collected_at", "citation_observed_at")
+            if k
+            not in (
+                "batch_id",
+                "collected_at",
+                "citation_observed_at",
+                "abstract_observed_at",
+            )
         }
+        # 补充来源的观测时刻也不是内容变化；XML指纹、来源与文本本身仍参与内容校验。
+        if isinstance(payload.get("abstract_evidence"), str):
+            try:
+                evidence = json.loads(payload["abstract_evidence"])
+                if isinstance(evidence, dict):
+                    evidence.pop("observed_at", None)
+                    payload["abstract_evidence"] = evidence
+            except ValueError:
+                pass
         return hashlib.sha256(
             json.dumps(
                 payload, sort_keys=True, ensure_ascii=False, separators=(",", ":")
@@ -152,7 +186,9 @@ class Paper:
         ).fetchone()
         if not row:
             return None
-        paper = cls.from_row(row)
+        from .publication_dates import annotate
+
+        paper = cls.from_row(annotate(db, dict(row)))
         tables = {
             r[0]
             for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")
@@ -202,6 +238,18 @@ class Paper:
             authors = []
         values["authors"] = authors if isinstance(authors, list) else []
         fields = {key: values.get(key) for key in BIBLIO_FIELDS}
+        from .publication_dates import describe
+
+        info = values.get("date_quality") or describe(
+            values.get("year"), values.get("publication_date")
+        )
+        fields.update(
+            publication_date=info["publication_date"],
+            publication_date_precision=info["date_precision"],
+            source_publication_date=values.get(
+                "source_publication_date", values.get("publication_date")
+            ),
+        )
         missing = tuple(
             k
             for k in ("authors", "abstract", "venue", "doi", "topic")

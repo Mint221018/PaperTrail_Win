@@ -1,0 +1,91 @@
+{
+  "snapshot_time": "2026-10-25T15:34:24.121297+08:00",
+  "scope": "papers table; read-only consistent snapshot; running ingestion not interrupted",
+  "main_library": {
+    "papers": 25839,
+    "abstract_nonblank": 18385,
+    "bibliography_template_candidates": 524,
+    "candidate_percent_all": 2.028,
+    "candidate_percent_nonblank": 2.85
+  },
+  "original_sample_300": {
+    "papers": 300,
+    "abstract_nonblank": 270,
+    "bibliography_template_candidates": 15,
+    "candidate_percent_all": 5.0,
+    "candidate_percent_nonblank": 5.556
+  },
+  "acl_doi_subset": {
+    "papers": 3218,
+    "abstract_nonblank": 3215,
+    "bibliography_template_candidates": 524,
+    "candidate_percent_all": 16.283,
+    "candidate_percent_nonblank": 16.299
+  },
+  "rule": {
+    "regex": "^(.+?)\\.\\s+((?:Proceedings of|Findings of|Transactions of|In Proceedings of)\\b.+)\\.\\s+((?:19|20)\\d{2})\\.?\\s*$",
+    "purpose": "Bibliographic author/publication/year templates only, not comprehensive abstract validation",
+    "classification": "high confidence candidates, not an exhaustively human-labelled error rate",
+    "loose_pattern_matches": 527,
+    "false_positive_example_excluded": "ordinary narrative Findings of this paper ... does not match full bibliography template"
+  },
+  "sample_candidates_by_topic": {
+    "Topic Modeling": 10,
+    "Domain Adaptation and Few-Shot Learning": 1,
+    "Multimodal Machine Learning Applications": 4
+  },
+  "sample_original_sha256": "8c06347ebce9689696fa9b82184a14bfc557f13d328d9eecf2e4dd1deb1acc63",
+  "provenance": [
+    {
+      "paper_id": "f9c498c8ea218433894c9c7f7309a160a2523a1acc74bc567dbc9f39e228a75b",
+      "title": "BLOOM+1: Adding Language Support to BLOOM for Zero-Shot Prompting",
+      "source_id": "https://openalex.org/W4385570226",
+      "field_source": "openalex",
+      "raw_response": "data/ingest/openalex/admin-aae904f543c6fef75929/raw/responses.json",
+      "inverted_index_nonempty": true,
+      "raw_reconstruction_matches_database": true,
+      "abstract_sha256": "f7164b570e3a6910efa3f05e43c70b89d14f0d4440235a596d288e656d06623e",
+      "official_page": "https://aclanthology.org/2023.acl-long.653/"
+    },
+    {
+      "paper_id": "8b0533387deafcde86f93cc732c7c40d15ab3a60cefb5fa3d593445350541bfe",
+      "title": "A Survey for Efficient Open Domain Question Answering",
+      "source_id": "https://openalex.org/W4385572334",
+      "field_source": "openalex",
+      "raw_response": "data/ingest/openalex/admin-23219865797e4d02a897/raw/responses.json",
+      "inverted_index_nonempty": true,
+      "raw_reconstruction_matches_database": true,
+      "abstract_sha256": "db47fb23e4c8eee37942e3602014130e3992896a7e0df25cdb19fcc28da9066e",
+      "official_page": "https://aclanthology.org/2023.acl-long.808/"
+    },
+    {
+      "paper_id": "6b28f1922ba1fd0124dc65287e261aabca3bff663c125d317147cf2ed5d87826",
+      "title": "Training Trajectories of Language Models Across Scales",
+      "source_id": "https://openalex.org/W4385570738",
+      "field_source": "openalex",
+      "raw_response": "data/ingest/openalex/admin-8679fa91217a7fe0994a/raw/responses.json",
+      "inverted_index_nonempty": true,
+      "raw_reconstruction_matches_database": true,
+      "abstract_sha256": "cf938880e04080b27e26751771f11cc2d638434f706786bf2defd1dac47c66c1",
+      "official_page": "https://aclanthology.org/2023.acl-long.767/"
+    }
+  ],
+  "source_problem_confirmed_for_user_examples": true,
+  "other_bibliographic_form_example": {
+    "paper_id": "811fd8479f77376e1a4976f272db43e1e2c54d4269ecd00b8d9f729858bbfc1a",
+    "title": "On the Hardness and Necessity of Supervised Concept Drift Detection",
+    "note": "a different citation format, outside the main template count; demonstrates this rule is incomplete"
+  },
+  "limitations": [
+    "No claim that unflagged abstracts are all valid.",
+    "No extrapolation of the stratified 300-paper sample to the population.",
+    "No general OpenAlex error probability estimate.",
+    "Current API responses were not available through web tool; provenance checked against stored responses."
+  ],
+  "production_write": false,
+  "sample_rewritten": false,
+  "tasks_paused_or_resumed": false,
+  "web_reads": "3 official ACL article pages; attempted 2 OpenAlex API URLs were not accessible via web tool; no project client quota used",
+  "private_findings": "data/research/024/main-library-abstract-findings.jsonl",
+  "sample_exclusions": "data/research/024/sample-300-abstract-exclusions.jsonl"
+}

@@ -142,6 +142,7 @@ def commit(db, job, batch, result):
         "added": 0,
         "updated": 0,
         "quarantined": 0,
+        "identity_conflicts": 0,
         "screening": {"accept": 0, "exclude": 0, "review": 0, "date_unverified": 0},
     }
     previous = db.execute(
@@ -154,12 +155,12 @@ def commit(db, job, batch, result):
         aggregate.update(
             {
                 key: saved.get(key, 0)
-                for key in ("batch_count", "papers", "added", "updated", "quarantined")
+                for key in ("batch_count", "papers", "added", "updated", "quarantined", "identity_conflicts")
             }
         )
         aggregate["screening"].update(saved.get("screening") or {})
     aggregate["batch_count"] += 1
-    for key in ("papers", "added", "updated", "quarantined"):
+    for key in ("papers", "added", "updated", "quarantined", "identity_conflicts"):
         aggregate[key] += result.get(key, 0)
     for key in aggregate["screening"]:
         aggregate["screening"][key] += (result.get("screening") or {}).get(key, 0)

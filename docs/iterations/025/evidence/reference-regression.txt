@@ -1,0 +1,19 @@
+test_429_keeps_targets_pending_without_consuming_error_budget (test_reference_queue.ReferenceTests.test_429_keeps_targets_pending_without_consuming_error_budget) ... ok
+test_ambiguous_doi_response_does_not_guess_a_title (test_reference_queue.ReferenceTests.test_ambiguous_doi_response_does_not_guess_a_title) ... ok
+test_blocked_download_does_not_stop_metadata_lane (test_reference_queue.ReferenceTests.test_blocked_download_does_not_stop_metadata_lane) ... ok
+test_crossref_404_is_distinct_from_batch_unreturned (test_reference_queue.ReferenceTests.test_crossref_404_is_distinct_from_batch_unreturned) ... ok
+test_local_paper_title_requires_no_network (test_reference_queue.ReferenceTests.test_local_paper_title_requires_no_network) ... ok
+test_network_failure_remains_retryable_then_failed_not_missing (test_reference_queue.ReferenceTests.test_network_failure_remains_retryable_then_failed_not_missing) ... ok
+test_openalex_batch_precedes_crossref_fallback (test_reference_queue.ReferenceTests.test_openalex_batch_precedes_crossref_fallback) ... ok
+test_pause_stops_before_request_and_releases_target_lease (test_reference_queue.ReferenceTests.test_pause_stops_before_request_and_releases_target_lease) ... ok
+test_paused_migration_preserves_old_stages_and_adds_internal_title_steps (test_reference_queue.ReferenceTests.test_paused_migration_preserves_old_stages_and_adds_internal_title_steps) ... ok
+test_pending_maintenance_waits_for_running_item_lease (test_reference_queue.ReferenceTests.test_pending_maintenance_waits_for_running_item_lease) ... ok
+test_reference_only_does_not_use_unselected_crossref_and_negative_is_cached (test_reference_queue.ReferenceTests.test_reference_only_does_not_use_unselected_crossref_and_negative_is_cached) ... ok
+test_same_reference_across_papers_is_requested_once_and_aliases_merge (test_reference_queue.ReferenceTests.test_same_reference_across_papers_is_requested_once_and_aliases_merge) ... ok
+test_server_declared_rate_and_one_inflight_response (test_reference_queue.ReferenceTests.test_server_declared_rate_and_one_inflight_response) ... ok
+test_shared_205_targets_are_bounded_batches_and_restart_reuses_first_batch (test_reference_queue.ReferenceTests.test_shared_205_targets_are_bounded_batches_and_restart_reuses_first_batch) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.634s
+
+OK

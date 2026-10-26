@@ -11,7 +11,10 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 
 from ..io import write_json
+from .artifact_lock import artifact_lock
 from ..source_budget import DeferredRequest
+from ..work_control import WorkPaused
+import sqlite3
 
 ATOM = {"a": "http://www.w3.org/2005/Atom"}
 
@@ -37,7 +40,7 @@ def resolve_versions(assets, directory, client):
                 if match and match[1] in group:
                     versions[match[1]] = {"version": match[2], "version_date": entry.findtext("a:updated", None, ATOM),
                                            "version_source": "arxiv_atom"}
-        except DeferredRequest:
+        except (DeferredRequest, WorkPaused, sqlite3.OperationalError):
             # 管理队列必须保存来源要求的等待，不能降级为unknown后继续请求PDF。
             raise
         except Exception as error:
@@ -150,43 +153,44 @@ def acquire(assets, directory, cache, client):
         result = {**asset, **version, "pdf_url": "https://arxiv.org/pdf/" + identity,
                   "version": version.get("version"), "observed_at": datetime.now(timezone.utc).isoformat(),
                   "batch_directory": str(directory.resolve())}
-        try:
-            previous = json.loads(record_path.read_text()) if record_path.exists() else {}
-            if asset["source_record_id"] in prior:
-                previous = dict(prior[asset["source_record_id"]], batch_directory=str(directory.resolve()))
-            # 未固定版本的URL可能更新，不能无限复用旧文件；固定vN才跨批次复用。
-            reusable = ((version.get("version") or previous.get("batch_directory") == str(directory.resolve())) and previous.get("status") == "complete" and pdf.exists()
-                        and text.exists() and fingerprint(pdf) == previous.get("sha256")
-                        and fingerprint(text) == previous.get("text_sha256"))
-            if reusable:
-                result.update({key: previous[key] for key in ("sha256", "text_sha256", "bytes", "pages", "text_characters", "observed_at")})
-                result.update(status="complete", cache_hit=True)
-            else:
-                size = download_pdf(result["pdf_url"], pdf, client)
-                task = subprocess.run([sys.executable, "-m", "papertrail.ingest.pdf_text", str(pdf), str(text)],
-                                      capture_output=True, text=True, timeout=90)
-                if task.returncode:
-                    raise ValueError("PDF解析失败：" + task.stderr[-160:])
-                parsed = json.loads(task.stdout)
-                if parsed["text_characters"] < 100:
-                    raise ValueError("PDF缺少可提取文本，待OCR处理")
-                result.update(status="complete", cache_hit=False, bytes=size, sha256=fingerprint(pdf),
-                              text_sha256=fingerprint(text), **parsed)
-            result.update(pdf_path=str(pdf), text_path=str(text))
-        except DeferredRequest:
-            # 由持久任务恢复当前论文；不把限流写成单篇永久下载失败。
-            raise
-        except HTTPError as error:
-            result.update(status="unavailable" if error.code in (404, 410) else "failed", reason="http_" + str(error.code))
-        except Exception as error:
-            text.with_suffix(".txt.partial").unlink(missing_ok=True)
-            result.update(status="failed", reason=type(error).__name__, detail=str(error)[:240])
-        write_json(record_path, result)
-        results.append(result)
-        # 逐篇落盘，中断后可查到进度；失败不会被空文件伪装为全文。
-        write_json(directory / "progress.json", {"finished": index, "target": len(assets),
-                   "complete": sum(row["status"] == "complete" for row in results), "last": result})
-        print(f"fulltext {index}/{len(assets)}: {result['status']} {identity}", flush=True)
+        with artifact_lock(cache, identity):
+            try:
+                previous = json.loads(record_path.read_text()) if record_path.exists() else {}
+                if asset["source_record_id"] in prior:
+                    previous = dict(prior[asset["source_record_id"]], batch_directory=str(directory.resolve()))
+                # 未固定版本的URL可能更新，不能无限复用旧文件；固定vN才跨批次复用。
+                reusable = ((version.get("version") or previous.get("batch_directory") == str(directory.resolve())) and previous.get("status") == "complete" and pdf.exists()
+                            and text.exists() and fingerprint(pdf) == previous.get("sha256")
+                            and fingerprint(text) == previous.get("text_sha256"))
+                if reusable:
+                    result.update({key: previous[key] for key in ("sha256", "text_sha256", "bytes", "pages", "text_characters", "observed_at")})
+                    result.update(status="complete", cache_hit=True)
+                else:
+                    size = download_pdf(result["pdf_url"], pdf, client)
+                    task = subprocess.run([sys.executable, "-m", "papertrail.ingest.pdf_text", str(pdf), str(text)],
+                                          capture_output=True, text=True, timeout=90)
+                    if task.returncode:
+                        raise ValueError("PDF解析失败：" + task.stderr[-160:])
+                    parsed = json.loads(task.stdout)
+                    if parsed["text_characters"] < 100:
+                        raise ValueError("PDF缺少可提取文本，待OCR处理")
+                    result.update(status="complete", cache_hit=False, bytes=size, sha256=fingerprint(pdf),
+                                  text_sha256=fingerprint(text), **parsed)
+                result.update(pdf_path=str(pdf), text_path=str(text))
+            except (DeferredRequest, WorkPaused, sqlite3.OperationalError):
+                # 由持久任务恢复当前论文；不把限流写成单篇永久下载失败。
+                raise
+            except HTTPError as error:
+                result.update(status="unavailable" if error.code in (404, 410) else "failed", reason="http_" + str(error.code))
+            except Exception as error:
+                text.with_suffix(".txt.partial").unlink(missing_ok=True)
+                result.update(status="failed", reason=type(error).__name__, detail=str(error)[:240])
+            write_json(record_path, result)
+            results.append(result)
+            # 逐篇落盘，中断后可查到进度；失败不会被空文件伪装为全文。
+            write_json(directory / "progress.json", {"finished": index, "target": len(assets),
+                       "complete": sum(row["status"] == "complete" for row in results), "last": result})
+            print(f"fulltext {index}/{len(assets)}: {result['status']} {identity}", flush=True)
     temporary = directory / "records.jsonl.partial"
     with temporary.open("w") as stream:
         for row in results:

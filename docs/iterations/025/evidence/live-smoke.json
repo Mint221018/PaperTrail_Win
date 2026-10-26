@@ -1,0 +1,43 @@
+{
+  "scenario": "three reported papers; one official ACL metadata collection request, followed by cache-only restart replay",
+  "papers": [
+    {
+      "source_id": "https://openalex.org/W4385570226",
+      "title": "BLOOM+1: Adding Language Support to BLOOM for Zero-Shot Prompting",
+      "status": "recovered",
+      "original_characters": 373,
+      "recovered_characters": 1358,
+      "abstract_sha256": "b4d7863404ebf877ff3f26c9a8d27ad8a1f61b43aee1015fd96050f09768e851",
+      "abstract_source": "acl_anthology",
+      "identity_check": "anthology_id_title_and_doi",
+      "metadata_sha256": "4a02e87cb81ec2cc192c6a3e3739246ebd3cfca696abb456e06dc9d2ee214ef6"
+    },
+    {
+      "source_id": "https://openalex.org/W4385572334",
+      "title": "A Survey for Efficient Open Domain Question Answering",
+      "status": "recovered",
+      "original_characters": 208,
+      "recovered_characters": 1015,
+      "abstract_sha256": "8ea068eb5318d4a551fa27b477fb167ffeee0a5bf96d7eca7c35c6cea07a0e76",
+      "abstract_source": "acl_anthology",
+      "identity_check": "anthology_id_title_and_doi",
+      "metadata_sha256": "4a02e87cb81ec2cc192c6a3e3739246ebd3cfca696abb456e06dc9d2ee214ef6"
+    },
+    {
+      "source_id": "https://openalex.org/W4385570738",
+      "title": "Training Trajectories of Language Models Across Scales",
+      "status": "recovered",
+      "original_characters": 247,
+      "recovered_characters": 1296,
+      "abstract_sha256": "c16eeae613ac4e0b7067ffbb56f57692659b87919c864f4b5abba3102c2fb4ef",
+      "abstract_source": "acl_anthology",
+      "identity_check": "anthology_id_title_and_doi",
+      "metadata_sha256": "4a02e87cb81ec2cc192c6a3e3739246ebd3cfca696abb456e06dc9d2ee214ef6"
+    }
+  ],
+  "network_requests": 1,
+  "project_openalex_requests": 0,
+  "database_write": false,
+  "production_service_restarted": false,
+  "temporary_directory_cleaned": true
+}

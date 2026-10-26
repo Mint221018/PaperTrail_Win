@@ -54,7 +54,7 @@ def overview(db, user=None):
     ]
     database = db.execute("PRAGMA database_list").fetchone()[2]
     credential = credentials.resolve(database, user["id"] if user else None)
-    budget = quota_view(budget_row(db, credential), credential=credential)
+    budget = quota_view(budget_row(db, credential, create=False), credential=credential)
     library = db.execute(
         "SELECT value FROM metadata WHERE key='library_report'"
     ).fetchone()

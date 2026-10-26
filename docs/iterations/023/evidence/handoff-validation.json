@@ -1,0 +1,19 @@
+{
+  "checked_at": "2026-10-25T06:34:00.477865+00:00",
+  "unique_papers": 300,
+  "with_abstract": 270,
+  "without_abstract": 30,
+  "reference_rows": 13315,
+  "internal_sample_edges": 14,
+  "all_dates_year_precision": true,
+  "archive_integrity": "ok",
+  "file_hashes": "match manifest",
+  "local_links_checked": 9,
+  "fts5_memory_probe": "passed",
+  "algorithm_training_run": false,
+  "live_source_requests": 0,
+  "production_write": false,
+  "business_code_changed": false,
+  "full_test_suite_run": false,
+  "reason": "Documentation and isolated read-only sample handoff only; no production algorithm changes."
+}

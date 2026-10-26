@@ -1,0 +1,11 @@
+{
+  "backend_tests": 271,
+  "frontend_tests": 43,
+  "real_cached_rows": 3,
+  "normal_published": 2,
+  "identity_conflicts_isolated": 1,
+  "production_database_modified": false,
+  "production_tasks_resumed": false,
+  "papertrail_service_restarted": false,
+  "test_data_removed": true
+}

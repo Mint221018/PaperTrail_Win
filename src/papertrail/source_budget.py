@@ -9,7 +9,7 @@ from email.utils import parsedate_to_datetime
 from zoneinfo import ZoneInfo
 from urllib.error import HTTPError
 from urllib.request import Request, build_opener, HTTPRedirectHandler
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs
 
 from .store import connect
 from . import credentials
@@ -46,14 +46,54 @@ def retry_at(value, now):
             return now + 60
 
 
-def budget_row(db, credential):
+def budget_row(db, credential, create=True):
     """同一真实凭据共用预算；只有内部使用摘要，不向页面返回凭据标识。"""
-    db.execute(
-        "INSERT OR IGNORE INTO source_budgets(source) VALUES(?)", (credential.scope,)
-    )
-    return db.execute(
+    if create:
+        db.execute(
+            "INSERT OR IGNORE INTO source_budgets(source) VALUES(?)",
+            (credential.scope,),
+        )
+    row = db.execute(
         "SELECT * FROM source_budgets WHERE source=?", (credential.scope,)
     ).fetchone()
+    # 概览没有观测时返回未知值，不为每次GET创建预算行或争用写槽。
+    return (
+        row
+        if row is not None
+        else {
+            "source": credential.scope,
+            "remaining": None,
+            "reset_at": None,
+            "blocked_until": 0,
+            "requests": 0,
+            "observed": None,
+            "message": "",
+            "next_request": 0,
+            "http_status": None,
+            "wait_state": "waiting_quota",
+        }
+    )
+
+
+def request_interval(url, authenticated):
+    """带Key的精确身份批查上限5次/秒；其他操作仍按1秒，日预算不在此重置。
+
+    只接受单个DOI/OpenAlex筛选条件，不能误将语义搜索或复杂查询按更快速率执行。
+    """
+    parsed = urlsplit(url)
+    query = parse_qs(parsed.query)
+    filters = query.get("filter", [])
+    batch = (
+        parsed.path.rstrip("/") == "/works"
+        and len(filters) == 1
+        and filters[0].startswith(("openalex:", "doi:"))
+        and "|" in filters[0]
+        and "," not in filters[0]
+        and not any(
+            k in query for k in ("search", "search.semantic", "semantic_search")
+        )
+    )
+    return 0.2 if authenticated and batch else 1.0
 
 
 class OpenAlexClient:
@@ -94,7 +134,10 @@ class OpenAlexClient:
                 )
             db.execute(
                 "UPDATE source_budgets SET next_request=?,requests=requests+1 WHERE source=?",
-                (now + 1, self.credential.scope),
+                (
+                    now + request_interval(url, bool(self.credential.key)),
+                    self.credential.scope,
+                ),
             )
         headers = {"User-Agent": "PaperTrail/0.5 academic-research"}
         key = self.credential.key

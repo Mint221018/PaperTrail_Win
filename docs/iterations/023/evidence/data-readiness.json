@@ -1,0 +1,87 @@
+{
+  "observed_at": "2026-10-25T06:27:15.973307+00:00",
+  "production_summary": {
+    "papers": 11407,
+    "abstracts": 9300,
+    "year_counts": {
+      "2023": 11407
+    },
+    "reference_edges": 473354,
+    "internal_reference_edges": 4759,
+    "date_precision": {
+      "year": 11389,
+      "month": 13,
+      "day": 5
+    },
+    "citation_counts": 11407,
+    "papers_with_reference_rows": 10147,
+    "asset_states": {
+      "complete": 73,
+      "failed": 9,
+      "needs_review": 1
+    }
+  },
+  "sample": {
+    "schema_version": "papertrail-algolab-input-v1",
+    "created_at": "2026-10-25T06:27:15.973307+00:00",
+    "snapshot_id": "8c06347ebce9689696fa9b82184a14bfc557f13d328d9eecf2e4dd1deb1acc63",
+    "selection": {
+      "seed": 42,
+      "method": "6 largest source topics, 50 papers each, aim 45 with abstract and 5 without; deterministic hash ordering",
+      "scope": "2023 current local library only; stratified experiment sample, not population/time representative"
+    },
+    "counts": {
+      "papers": 300,
+      "with_abstract": 270,
+      "reference_edges": 13315,
+      "reference_edges_inside_sample": 14,
+      "papers_with_reference_rows": 261
+    },
+    "topic_counts": {
+      "Topic Modeling": 50,
+      "Advanced Neural Network Applications": 50,
+      "Domain Adaptation and Few-Shot Learning": 50,
+      "Blockchain Technology Applications and Security": 50,
+      "Cryptography and Data Security": 50,
+      "Multimodal Machine Learning Applications": 50
+    },
+    "date_precision": {
+      "year": 300
+    },
+    "files": {
+      "papers.jsonl": {
+        "sha256": "8c06347ebce9689696fa9b82184a14bfc557f13d328d9eecf2e4dd1deb1acc63",
+        "bytes": 518766
+      },
+      "references.jsonl": {
+        "sha256": "093b8f79d0c97e456dc7933777ee1d829f326cbae3a376dfdd2d1af3837f0ffd",
+        "bytes": 3646410
+      }
+    },
+    "production_write": false,
+    "live_source_requests": 0,
+    "contains_accounts_keys_or_pdf": false,
+    "limitations": [
+      "No 2026 frontier or monthly-growth inference from this sample.",
+      "Missing reference rows do not prove an empty bibliography.",
+      "Reference targets outside the 300 nodes remain outside sample."
+    ]
+  },
+  "bundle": "data/research/023/sample-300.zip",
+  "bundle_bytes": 285859,
+  "environment_probe": {
+    "sqlite_version": "3.53.4",
+    "scope": "in-memory FTS5 create/insert/bm25 query only; not a retrieval quality evaluation"
+  },
+  "sampling_audit": {
+    "read_transaction": "SQLite URI mode=ro; BEGIN; audited effective_papers TEMP view; ROLLBACK",
+    "topic_selection": "count descending, topic ascending; top 6",
+    "row_order": "sha256((\"23:42:\" + paper_id).encode()).hexdigest() ascending",
+    "per_topic": "first 45 with nonblank abstract, first 5 without; fill shortfall from unselected ordered candidates",
+    "export_date_interpretation": "papertrail.publication_dates.annotate; use publication_date_precision",
+    "reference_selection": "all stored outgoing paper_references rows for the 300 paper_id values; ordered by source_paper_id,target_source_id",
+    "external_targets": "retain original identifiers and target_paper_id if known; target_in_sample checks exported paper_id set",
+    "metadata_scope": "title/abstract/date/source/venue/DOI/citation fields only; no accounts, credentials, collections or PDF files",
+    "source_account_access": "none; reads existing metadata only"
+  }
+}

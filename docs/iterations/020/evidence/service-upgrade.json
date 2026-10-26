@@ -1,0 +1,42 @@
+{
+  "backup": "data/backups/020-before-reliability.db",
+  "papers": 11407,
+  "old_business_tables": 63,
+  "tests_before_upgrade": "213 backend (including Spark), 41 frontend passed",
+  "automatic_data_migration": false,
+  "task_repairs": false,
+  "prior_service_running": false,
+  "old_business_rows_unchanged": true,
+  "changed_tables": [],
+  "journal_mode": "wal",
+  "integrity": "ok",
+  "foreign_key_errors": 0,
+  "states": {
+    "sync_jobs": [
+      [
+        1,
+        "paused"
+      ]
+    ],
+    "enrichment_jobs": [
+      [
+        1,
+        "paused"
+      ]
+    ],
+    "admin_runs": [
+      [
+        1,
+        "paused"
+      ]
+    ]
+  },
+  "http_status": 200,
+  "display_date_precision": {
+    "year": 11389,
+    "month": 13,
+    "day": 5
+  },
+  "full_collection_started": false,
+  "source_requests_added": 0
+}

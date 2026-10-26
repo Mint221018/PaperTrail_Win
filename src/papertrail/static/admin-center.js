@@ -233,7 +233,7 @@ export async function inspectCachedQuality(jobId) {
       h('p',{},'通过'+(data.decisions.accept||0)+'条 · 过滤'+(data.decisions.exclude||0)+'条 · 待核实'+(data.decisions.review||0)+'条'),
       h('div',{class:'screening-results'},...data.items.map(item=>h('details',{},h('summary',{},names[item.decision]+'：'+(item.title||'缺少题名')),
         h('p',{},item.reason_text||'通过基础元数据检查，尚不能据此证明内容质量。'),
-        h('p',{class:'small muted'},'来源类型：'+(item.document_type||'未知')+'；来源日期：'+(item.source_publication_date||'未知')+'，具体发表月日未核实。'),
+        h('p',{class:'small muted'},'来源类型：'+(item.document_type||'未知')+'；发表时间：'+(item.date_projection?.display_date||String(item.source_publication_date||'未知').slice(0,4))+'；'+(item.date_precision==='year'?'仅有年份精度。':'按来源可用精度展示。')),
         externalLink('查看来源记录',item.source_id))))));
   } catch(error) {notify(error.message,true);}
 }

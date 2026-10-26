@@ -1,0 +1,29 @@
+2026-10-25 21:31:33,452 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-25 21:31:33,967 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-25 21:31:34,450 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-25 21:31:34,947 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-25 21:31:35,427 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-25 21:31:36,995 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/10/25 21:31:38 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/10/25 21:31:40 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[Stage 0:>                                                          (0 + 2) / 2]                                                                                26/10/25 21:31:42 WARN BlockManager: Block rdd_16_0 already exists on this machine; not re-adding it
+[Stage 15:=======>                                                  (1 + 2) / 8]                                                                                ERROR:root:管理员更新任务1论文身份核对失败
+Traceback (most recent call last):
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/admin_tasks.py", line 168, in step
+    self.publish(job)
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/admin_tasks.py", line 463, in publish
+    result = self.publisher(self.database, job, pages)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/admin_publish.py", line 235, in publish_day
+    merged = merge_source(
+             ^^^^^^^^^^^^^
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/paper_repository.py", line 141, in merge_source
+    raise PaperIdentityConflict("相同标识的题名明显冲突，原始批次保留待核对")
+papertrail.paper_model.PaperIdentityConflict: 相同标识的题名明显冲突，原始批次保留待核对
+2026-10-25 21:31:46,611 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-25 21:31:47,112 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-25 21:31:48,126 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+127.0.0.1 - - [25/Oct/2026 21:31:48] "GET /api/papers?limit=10 HTTP/1.1" 200 -
+{"status": "passed", "replayed_papers": 4, "conflicts_after_fix": [], "http_visible_papers": 4, "hdfs_test_path_removed": true, "production_job_unchanged": true}

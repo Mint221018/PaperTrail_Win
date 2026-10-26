@@ -1,0 +1,13 @@
+{
+  "backend_tests": 264,
+  "seconds": 44.852,
+  "result": "passed",
+  "source_requests": 0,
+  "real_cached_papers_replayed": 4,
+  "cached_batch_readonly_identity_checks": 944,
+  "production_database_modified": false,
+  "production_tasks_resumed": false,
+  "service_restarted": false,
+  "local_test_data_cleaned": true,
+  "hdfs_test_data_cleaned": true
+}

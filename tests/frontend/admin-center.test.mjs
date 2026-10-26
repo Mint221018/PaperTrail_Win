@@ -64,7 +64,7 @@ test('空库直接提供全部计算机范围和起始年份，提交一次即�
 
 test('日期可靠性提示不把来源元旦日期当成已核实日',async()=>{
   const {dateQualityCaption}=await import('../../src/papertrail/static/paper-detail.js');
-  assert.match(dateQualityCaption({source_date:'2020-01-01',date_status:'possible_year_placeholder'}),/可能只表示年份/);
+  assert.match(dateQualityCaption({source_date:'2020-01-01',date_status:'possible_year_placeholder'}),/仅有年份精度/);
   assert.match(dateQualityCaption({}),/尚未独立核实/);
 });
 
@@ -82,4 +82,40 @@ test('逐批记录按25条翻页，展示真实新增与归档位置',async()=>{
     await all.find(n=>n.tag==='button'&&n.children.some(c=>c.text==='下一页')).listeners.click();
     assert.match(calls[1],/job=7&offset=25&limit=25/);
   } finally {globalThis.fetch=previous;}
+});
+
+
+test('发表日期按年份月份及明确元旦日期显示，不给年份补月日',async()=>{
+  const {dateQualityCaption}=await import('../../src/papertrail/static/paper-detail.js');
+  const year=dateQualityCaption({date_precision:'year',display_date:'2023年',source_date:'2023-01-01'});
+  assert.match(year,/2023年/); assert.doesNotMatch(year,/01-01|1月1日/);
+  assert.match(dateQualityCaption({date_precision:'month',display_date:'2023年6月'}),/具体日期未提供/);
+  assert.match(dateQualityCaption({date_precision:'day',display_date:'2023年1月1日'}),/2023年1月1日/);
+});
+
+test('身份冲突独立解释，不把正常发布记成失败',()=>{
+  const text=resultText({state:'complete',counts:{added:3,identity_conflicts:1}});
+  assert.match(text,/新增3篇/);assert.match(text,/身份冲突1条，已隔离待核对/);
+  assert.doesNotMatch(text,/失败/);
+});
+test('批次内可核对冲突两版题名，外部内容只作为文本展示',async()=>{
+  dom();let content;
+  const dialog={replaceChildren(...nodes){content=nodes;},showModal(){},close(){}};
+  globalThis.document.getElementById=()=>dialog;
+  const {batchDialog}=await import('../../src/papertrail/static/admin-history.js');
+  const previous=globalThis.fetch;
+  globalThis.fetch=async()=>({ok:true,json:async()=>({total:1,offset:0,limit:25,items:[{
+    id:1,day:'2023-01-01',record_count:3,page_count:1,state:'published',
+    result:{added:2,updated:0,quarantined:1,identity_conflicts:1,screening:{accept:2,exclude:0,review:1},
+      identity_reviews:[{incoming_title:'<script>not executed</script>',source_id:'https://openalex.org/W1',
+        incoming_doi:'10.1000/conflict',reason:'相同DOI题名不同',existing_papers:[{title:'库中另一篇论文',source_record_id:'https://openalex.org/W2'}]}]
+    }
+  }]})});
+  try{
+    await batchDialog(1);
+    const all=content.flatMap(elements),text=all.filter(n=>n.tag==='#text').map(n=>n.text).join(' ');
+    assert.match(text,/身份冲突1条/);assert.match(text,/库中另一篇论文/);
+    assert.match(text,/<script>not executed<\/script>/);assert.equal(all.some(n=>n.tag==='script'),false);
+    assert.equal(all.find(n=>n.tag==='details').attributes.open,undefined);
+  }finally{globalThis.fetch=previous;}
 });

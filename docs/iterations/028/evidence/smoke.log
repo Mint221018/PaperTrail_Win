@@ -1,0 +1,16 @@
+Starting namenodes on [localhost]
+Starting datanodes
+Starting secondary namenodes [localhost]
+2026-10-26 09:55:53,756 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-26 09:56:22,325 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-26 09:56:22,951 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-26 09:56:23,482 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-26 09:56:24,055 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-26 09:56:24,589 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-10-26 09:56:26,250 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/10/26 09:56:27 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/10/26 09:56:29 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[Stage 0:>                                                          (0 + 2) / 2]                                                                                [Stage 14:==================================================>       (7 + 1) / 8]                                                                                127.0.0.1 - - [26/Oct/2026 09:56:34] "GET /api/papers?limit=10 HTTP/1.1" 200 -
+{"status": "passed", "published_papers": 2, "isolated_conflicts": 1, "receipt_reused_after_crash": true, "production_job_unchanged": true, "hdfs_test_data_removed": true}

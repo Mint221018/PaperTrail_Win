@@ -1,0 +1,14 @@
+{
+  "papers": 5,
+  "with_abstract": 2,
+  "bad_bibliography_filtered": 3,
+  "real_findings_sentence_preserved": true,
+  "recovered_abstract_preserved": true,
+  "recovered_source_origin": "acl_anthology",
+  "spark_version": "3.5.8",
+  "hdfs_input_and_parquet_output": true,
+  "production_database_write": false,
+  "local_database": "temporary directory only",
+  "hdfs_temporary_data_removed": true,
+  "local_temporary_data_removed": true
+}

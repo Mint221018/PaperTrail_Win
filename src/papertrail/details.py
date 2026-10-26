@@ -136,23 +136,15 @@ def paper_details(database, paper_id, document_root=None):
                 enrichment_status.append(dict(status))
     from .paper_model import Paper
 
-    screening = (
-        database.execute(
-            "SELECT * FROM paper_screening WHERE paper_id=?", (paper_id,)
-        ).fetchone()
-        if "paper_screening" in tables
-        else None
-    )
+    from .publication_dates import annotate
+
+    displayed = annotate(database, effective_paper(database, dict(row)))
     return {
-        "date_quality": (
-            dict(screening)
-            if screening
-            else {"date_precision": "unverified", "date_status": "unverified"}
-        ),
+        "date_quality": displayed["date_quality"],
         "data_quality": Paper.load(database, paper_id).summary(),
         "enrichment_status": enrichment_status,
         "crossref": crossref,
-        "paper": effective_paper(database, dict(row)),
+        "paper": displayed,
         "fulltext": fulltext,
         "publication": publication,
         "references": references["items"],

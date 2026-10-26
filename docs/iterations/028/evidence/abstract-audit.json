@@ -1,0 +1,25 @@
+{
+  "snapshot_unix": 1792979347.54785,
+  "papers": 53506,
+  "stored_nonempty_abstract": 31786,
+  "stored_nonempty_rate": 0.594064217097148,
+  "stored_missing_abstract": 21720,
+  "missing_latest_openalex_reason": {
+    "source_missing": 21472,
+    "quality_rejected_bibliographic_text": 246,
+    "placeholder": 2
+  },
+  "all_latest_openalex_status": {
+    "provided|none": 31234,
+    "missing|missing": 21475,
+    "rejected|bibliographic_text": 787,
+    "legacy_no_status|none": 5,
+    "rejected|bibliographic_citation": 1,
+    "rejected|malformed_index": 2,
+    "missing|placeholder": 2
+  },
+  "rule_coverage": {
+    "abstract-v2": 53501
+  },
+  "method": "latest OpenAlex observation per current paper, ordered last_seen then content_hash; legacy not inferred missing"
+}

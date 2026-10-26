@@ -70,8 +70,8 @@ class ScreeningTests(unittest.TestCase):
         before = copy.deepcopy(w)
         result = assess(w, 0)
         self.assertEqual(result["decision"], "accept")
-        self.assertEqual(result["date_precision"], "unverified")
-        self.assertEqual(result["date_status"], "possible_year_placeholder")
+        self.assertEqual(result["date_precision"], "year")
+        self.assertEqual(result["date_status"], "year_only")
         self.assertEqual(w, before)
 
     def test_query_type_filter_is_opt_in_to_keep_existing_cursor_compatible(self):

@@ -48,3 +48,8 @@ dist/
 
 # 本轮验收日志为受控文档证据
 !docs/iterations/**/evidence/tests.log
+
+# Small reviewed test evidence referenced by iteration documents
+!docs/iterations/**/evidence/*-tests.log
+!docs/iterations/**/evidence/recovery-smoke.log
+!docs/iterations/**/evidence/smoke.log

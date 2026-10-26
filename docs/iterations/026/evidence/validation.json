@@ -1,0 +1,20 @@
+{
+  "backend_tests": 257,
+  "result": "passed",
+  "final_process_exit_code": 0,
+  "live_source_requests": 0,
+  "production_database_modified": false,
+  "service_restarted": false,
+  "tasks_resumed": false,
+  "default_acl_abstract_lookup": false,
+  "test_data": "TemporaryDirectory自动清理",
+  "coverage": [
+    "网页批次冻结",
+    "命令行OpenAlex采集",
+    "试点采集",
+    "缓存DOI补全",
+    "Crossref摘要核验",
+    "分页总数变化及重读",
+    "Spark本地小样本"
+  ]
+}

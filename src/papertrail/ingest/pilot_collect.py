@@ -37,6 +37,7 @@ def collect(config, directory, cutoff, client):
     """
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
+    # 与正式收录一致：摘要本地核验，不额外请求ACL。
     rows, assets, seen = [], [], set()
     groups = []
     for group in config["groups"]:

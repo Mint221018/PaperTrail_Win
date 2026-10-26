@@ -16,14 +16,16 @@ def enrich_dois(batch,output,per_year=10):
     """按每年规范化DOI字典序选择独立验证样本；非总体随机样本，不计算全领域覆盖率。"""
     batch,output=Path(batch),Path(output); output.mkdir(parents=True,exist_ok=True)
     candidates={year:{} for year in range(2020,2027)}
-    for line in (batch/"records.jsonl").open():
-        row=json.loads(line); doi=row.get("doi"); year=row["year"]
-        if doi and year in candidates:
-            values=candidates[year]
-            if doi not in values and (len(values)<per_year or doi<max(values)):
-                values[doi]=row["source_record_id"]
-                if len(values)>per_year: del values[max(values)]
+    with (batch/"records.jsonl").open(encoding="utf-8") as stream:
+        for line in stream:
+            row=json.loads(line); doi=row.get("doi"); year=row["year"]
+            if doi and year in candidates:
+                values=candidates[year]
+                if doi not in values and (len(values)<per_year or doi<max(values)):
+                    values[doi]=row["source_record_id"]
+                    if len(values)>per_year: del values[max(values)]
     summary={"status":"running","sample_rule":"每年DOI字典序前N，链路验证用途","per_year":per_year,"attempted":0,"matched":0,"not_found":0,"failed":0,"cache_hits":0}
+    # DOI补全只访问OpenAlex；摘要异常不再触发ACL二次请求。
     rows=[]; cache=output/"responses"; cache.mkdir(exist_ok=True)
     key=os.environ.get("OPENALEX_API_KEY","")
     for year,values in candidates.items():

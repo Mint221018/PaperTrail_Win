@@ -1,0 +1,32 @@
+{
+  "frontend_tests_passed": 41,
+  "default_view_shows_one_reference_list": true,
+  "source_evidence_collapsed_by_default": true,
+  "crossref_raw_entries_visible_after_expanding": true,
+  "raw_entry_without_doi_preserved": true,
+  "production_static_asset_updated": true,
+  "server_restart_needed": false,
+  "production_data_mutated_by_this_change": false,
+  "capture_started_by_this_change": false,
+  "isolated_server_stopped": true,
+  "isolated_data_removed": true,
+  "papers": 11407,
+  "sync_states": [
+    [
+      1,
+      "paused"
+    ]
+  ],
+  "enrichment_states": [
+    [
+      1,
+      "paused"
+    ]
+  ],
+  "parent_states": [
+    [
+      1,
+      "paused"
+    ]
+  ]
+}

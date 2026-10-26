@@ -90,6 +90,7 @@ def publish_day(database, job, pages):
                 screened[check["decision"]] += 1
                 screened["date_unverified"] += int(check["decision"] == "accept")
         else:
+            # 缺失/异常摘要保留原因，不联机访问ACL，以免拖住整批元数据发布。
             for work in works.values():
                 try:
                     if strict:
@@ -204,6 +205,8 @@ def publish_day(database, job, pages):
             papers = [dict(r) for r in source.execute("SELECT * FROM papers")]
         projected = {r["source_record_id"]: r for r in papers}
         with connect(database) as db:
+            # 每条保存点必须嵌套在同一批事务，不能因RELEASE提前提交，破坏重试原子性。
+            db.execute("BEGIN IMMEDIATE")
             # 发布和引文关联均按来源ID定位；避免目录扩大后每条关系扫描整张论文表。
             db.execute(
                 "CREATE INDEX IF NOT EXISTS idx_papers_source_record ON papers(source_record_id)"
@@ -224,14 +227,15 @@ def publish_day(database, job, pages):
                 "CREATE TABLE IF NOT EXISTS paper_publications(paper_id TEXT PRIMARY KEY REFERENCES papers(paper_id),record_json TEXT NOT NULL)"
             )
             added_ids, observed_ids = set(), set()
+            identity_reviews = []
             # Spark可将两个来源ID归为一篇论文，但每个来源的观测和别名都必须入账。
             # 不能只遍历去重后的展示行，否则第二个ID的引用将无法定位。
             for normalized in records:
-                from .paper_repository import merge_source
+                from .publication_reviews import merge_publication_record
 
                 source_id = normalized["source_record_id"]
                 paper = projected.get(source_id, normalized)
-                merged = merge_source(
+                merged, review = merge_publication_record(
                     db,
                     {
                         **paper,
@@ -239,6 +243,13 @@ def publish_day(database, job, pages):
                         "venue": paper.get("venue") or normalized.get("venue"),
                     },
                 )
+                if review:
+                    identity_reviews.append(review)
+                    if strict:
+                        screened["accept"] -= 1
+                        screened["date_unverified"] -= 1
+                        screened["review"] += 1
+                    continue
                 identity = merged["paper_id"]
                 if strict:
                     from .paper_screening import remember
@@ -273,10 +284,14 @@ def publish_day(database, job, pages):
                 "added": added,
                 "updated": updated,
                 "report": report,
-                "quarantined": len(quarantined),
+                "quarantined": len(quarantined) + len(identity_reviews),
+                "identity_conflicts": len(identity_reviews),
+                "identity_reviews": identity_reviews,
                 "screening": screened if strict else None,
                 "screening_policy": "papers-v1" if strict else "legacy",
-                "excluded_source_ids": [item["source_id"] for item in quarantined],
+                # 冲突条目不得因命中旧DOI被排入引用/全文补全或用户论文集合。
+                "excluded_source_ids": [item["source_id"] for item in quarantined]
+                + [item["source_id"] for item in identity_reviews],
                 "local_raw": str(raw.relative_to(project_root())),
             }
             # 发布回执与论文同一事务提交。进程恰好在提交后、更新队列前退出时，重启复用回执，

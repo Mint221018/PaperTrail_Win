@@ -58,6 +58,7 @@ export function resultText(task) {
   if (c.missing) parts.push('缺项' + c.missing + '项');
   if (c.filtered) parts.push('过滤非目标记录'+c.filtered+'条');
   if (c.needs_verification) parts.push('待核实'+c.needs_verification+'条');
+  if (c.identity_conflicts) parts.push('身份冲突'+c.identity_conflicts+'条，已隔离待核对');
   if (c.quarantined) parts.push('核心信息有误，隔离'+c.quarantined+'条');
   if (c.failed) parts.push('失败' + c.failed + '项');
   if (!parts.length && c.processed) parts.push('已处理' + c.processed + '项');
@@ -259,7 +260,13 @@ export async function batchDialog(jobId,offset=0) {
       h('p',{},'共'+data.total+'批；当前显示'+(data.total?offset+1:0)+'至'+Math.min(offset+data.items.length,data.total)+'批。单批入库不表示整段日期已抓取完整。'),
       ...data.items.map(item=>h('article',{class:'task-item stack'},h('strong',{},'批次#'+item.id+' · '+item.day),
         h('p',{},item.record_count+'条输入 · '+item.page_count+'页 · '+(item.state==='published'?'已发布':'待确认，可恢复')),
-        item.result?h('p',{},resultText({state:'complete',counts:{...item.result,observed:item.result.updated,filtered:item.result.screening?.exclude,needs_verification:item.result.screening?.review,quarantined:Math.max(0,(item.result.quarantined||0)-(item.result.screening?.exclude||0)-(item.result.screening?.review||0))}})):null,
+        item.result?h('p',{},resultText({state:'complete',counts:{...item.result,observed:item.result.updated,filtered:item.result.screening?.exclude,needs_verification:Math.max(0,(item.result.screening?.review||0)-(item.result.identity_conflicts||0)),quarantined:Math.max(0,(item.result.quarantined||0)-(item.result.screening?.exclude||0)-Math.max(item.result.screening?.review||0,item.result.identity_conflicts||0))}})):null,
+        item.result?.identity_reviews?.length ? h('details',{},h('summary',{},'查看身份冲突（'+item.result.identity_reviews.length+'条）'),
+          ...item.result.identity_reviews.map(review=>h('article',{class:'task-item stack'},
+            h('strong',{},review.incoming_title),h('p',{},'来源标识：'+review.source_id),
+            h('p',{},'DOI：'+(review.incoming_doi||'未提供')),h('p',{},review.reason),
+            ...(review.existing_papers||[]).map(paper=>h('p',{},'库中记录：'+paper.title+'；来源标识：'+paper.source_record_id)),
+            h('p',{class:'small muted'},'该条未自动合并，也未进入后续补全；原始依据保存在本批次。')))) : null,
         item.result?h('p',{class:'storage-path'},'本地：'+item.result.local_raw+'；HDFS：'+item.result.batch):null)),
       h('div',{class:'paper-reading-actions'},offset>0?button('上一页',()=>batchDialog(jobId,Math.max(0,offset-25)),'quiet'):null,
       offset+data.items.length<data.total?button('下一页',()=>batchDialog(jobId,offset+25),'quiet'):null)));

@@ -2,7 +2,7 @@
 
 import time
 
-from .store import connect
+from .store import connect, write_retry
 
 
 def initialize(db):
@@ -45,7 +45,8 @@ def note(database, job_id=0, stage="", source="", **values):
     values = {k: max(0, float(v)) for k, v in values.items() if k in allowed}
     if not values:
         return
-    with connect(database) as db:
+
+    def save(db):
         db.execute(
             "INSERT OR IGNORE INTO enrichment_metrics(job_id,stage,source,updated) VALUES(?,?,?,?)",
             (job_id or 0, stage or "", source, time.time()),
@@ -64,6 +65,8 @@ def note(database, job_id=0, stage="", source="", **values):
                 source,
             ),
         )
+
+    write_retry(database, save)
 
 
 def summary(db, job_id=None):

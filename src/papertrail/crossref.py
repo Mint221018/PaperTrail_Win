@@ -39,10 +39,13 @@ def fetch_record(doi, client, retry=False):
     if path.exists() and not retry and time.time() - path.stat().st_mtime < 7 * 86400:
         try:
             body = json.loads(path.read_text())
-            if not (body.get('message',{}).get('title')) and time.time()-path.stat().st_mtime>=86400:
-                body=None
+            if (
+                not (body.get("message", {}).get("title"))
+                and time.time() - path.stat().st_mtime >= 86400
+            ):
+                body = None
             elif hasattr(client, "metric"):
-                client.metric('crossref', cache_hits=1)
+                client.metric("crossref", cache_hits=1)
         except ValueError:
             body = None
     else:
@@ -103,6 +106,32 @@ def supplement(database, paper_id, client, retry=False, resolve_titles=True):
     references = record.get("reference")
     if references is not None and not isinstance(references, list):
         raise ValueError("Crossref引文格式不符")
+    # JATS转文字与质量核验在写事务之外；缺失摘要不额外访问ACL。
+    from .text import ABSTRACT_RULE_VERSION, abstract_issue, clean_abstract
+
+    parser = PlainText()
+    parser.feed(record.get("abstract") or "")
+    original_abstract = " ".join(parser.parts).strip() or None
+    abstract_title = titles[0] if titles else paper["title"]
+    issue = abstract_issue(original_abstract, abstract_title)
+    abstract_fields = {
+        "title": abstract_title,
+        "doi": doi,
+        "abstract": clean_abstract(original_abstract, abstract_title),
+        "abstract_original": (
+            original_abstract if issue not in (None, "missing") else None
+        ),
+        "abstract_status": (
+            "provided"
+            if issue is None
+            else "missing" if issue in ("missing", "placeholder") else "rejected"
+        ),
+        "abstract_reason": issue,
+        "abstract_rule_version": ABSTRACT_RULE_VERSION,
+        "abstract_source": "crossref" if issue is None else None,
+        "abstract_source_id": "https://doi.org/" + doi if issue is None else None,
+        "abstract_observed_at": observed if issue is None else None,
+    }
     with connect(database) as db:
         initialize(db)
         ensure_catalog(db)
@@ -112,8 +141,6 @@ def supplement(database, paper_id, client, retry=False, resolve_titles=True):
         )
         from .paper_repository import merge_source
 
-        parser = PlainText()
-        parser.feed(record.get("abstract") or "")
         merge_source(
             db,
             {
@@ -137,7 +164,7 @@ def supplement(database, paper_id, client, retry=False, resolve_titles=True):
                 ),
                 "doi": doi,
                 "authors": [],
-                "abstract": " ".join(parser.parts).strip() or None,
+                **abstract_fields,
             },
             preferred_id=paper_id,
         )

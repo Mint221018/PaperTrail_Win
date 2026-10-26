@@ -1,0 +1,30 @@
+{
+  "origins": [
+    {
+      "paper_id": "8f7aaebd448d66ea16312c88396431ee48671a216b899a8a406e589236763fc6",
+      "field": "doi",
+      "source": "openalex",
+      "source_id": "https://openalex.org/W3158515052",
+      "content_hash": "b1e82fb6e8fda06b586d17e6828bee591a3f9824a11fe076a07b6ed5efe42a44",
+      "observed_at": "2026-10-25T14:01:14.207355+00:00"
+    },
+    {
+      "paper_id": "8f7aaebd448d66ea16312c88396431ee48671a216b899a8a406e589236763fc6",
+      "field": "title",
+      "source": "openalex",
+      "source_id": "https://openalex.org/W3158515052",
+      "content_hash": "b1e82fb6e8fda06b586d17e6828bee591a3f9824a11fe076a07b6ed5efe42a44",
+      "observed_at": "2026-10-25T14:01:14.207355+00:00"
+    }
+  ],
+  "observations": [
+    {
+      "source": "openalex",
+      "source_id": "https://openalex.org/W3158515052",
+      "batch": "admin-68aac8ea2c8799a724cf",
+      "first_seen": "2026-10-25T14:01:14.207355+00:00",
+      "title": "Partition Rank and Algebraic Circuit Lower Bounds",
+      "doi": "https://doi.org/10.4230/lipics.ccc.2023.28"
+    }
+  ]
+}

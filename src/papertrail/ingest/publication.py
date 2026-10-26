@@ -7,6 +7,7 @@ import socket
 import subprocess
 import sys
 import time
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 from html.parser import HTMLParser
@@ -15,8 +16,11 @@ from urllib.parse import urlsplit, urljoin
 from urllib.request import HTTPRedirectHandler, build_opener
 
 from ..io import write_json
+from .artifact_lock import artifact_lock
 from ..store import connect
 from ..source_budget import DeferredRequest
+from ..work_control import WorkPaused
+import sqlite3
 from .fulltext import fingerprint
 from .http import SourceClient
 
@@ -77,8 +81,20 @@ def validate_public_url(url):
 
 
 class PublicRedirect(HTTPRedirectHandler):
+    """每次跳转先核对公网地址，再由调用方领取目标来源的限速与并发槽。"""
+
+    def __init__(self, on_redirect=None):
+        self.on_redirect = on_redirect
+
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        validate_public_url(newurl)
+        try:
+            validate_public_url(newurl)
+            if self.on_redirect is not None:
+                self.on_redirect(newurl)
+        except Exception:
+            # urllib尚未关闭上一跳；拒绝跳转/排队/暂停也必须释放该响应连接。
+            fp.close()
+            raise
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
@@ -116,12 +132,25 @@ def fetch_public_pdf(url, destination, client, max_bytes=100 * 1024 * 1024):
 
 
 def title_matches(title, text):
-    """用首页题名词核对下载对象，过滤明显错链；不是论文版本的内容鉴定。"""
-    tokens = {word for word in re.findall(r"[a-z0-9]+", (title or "").lower()) if len(word) > 2}
-    if not tokens:
+    """核对元数据题名或PDF首页，支持Unicode；相似度不是独立论文身份依据。
+
+    标识/DOI仍由调用方核对。统一全半角和大小写，容许排版空白/换行；
+    不转写语言、不以题名相似自动合并不同来源身份。
+    """
+    if not isinstance(title, str) or not isinstance(text, str):
         return False
-    first_page = text.split("\f", 1)[0].lower()
-    return sum(token in first_page for token in tokens) / len(tokens) >= 0.6
+    name = unicodedata.normalize("NFKC", title).casefold()
+    first_page = unicodedata.normalize("NFKC", text.split("\f", 1)[0]).casefold()
+    compact = lambda value: "".join(character for character in value if character.isalnum())
+    name_key, page_key = compact(name), compact(first_page)
+    if not name_key:
+        return False
+    # 完全一致的非拉丁题名必须通过；较长题名可跨PDF换行，短词不能任意命中正文。
+    if name_key == page_key or (len(name_key) >= 10 and name_key in page_key):
+        return True
+    # 保留原有英文词覆盖规则，并让阿拉伯文/西里尔文等Unicode单词参与核对。
+    tokens = {word for word in re.findall(r"[^\W_]+", name) if len(word) > 2}
+    return bool(tokens) and sum(token in first_page for token in tokens) / len(tokens) >= 0.6
 
 
 
@@ -180,7 +209,7 @@ def discover_public_candidates(record, work, client):
                     found.append({**landing, "url": url, "discovered_from": landing["url"],
                                   "discovery_evidence": "OA正式页面公开学术元数据"})
                     seen.add(url)
-        except DeferredRequest:
+        except (DeferredRequest, WorkPaused, sqlite3.OperationalError):
             raise
         except HTTPError as error:
             attempts.append({"url": landing["url"], "reason": "http_" + str(error.code)})
@@ -233,33 +262,34 @@ def enrich_publications(database_path, works, client=None, cache="data/fulltext/
         for candidate in record["pdf_candidates"]:
             key = hashlib.sha256(candidate["url"].encode()).hexdigest()
             pdf, text, metadata = cache/(key+".pdf"), cache/(key+".txt"), cache/(key+".json")
-            try:
-                old = json.loads(metadata.read_text()) if metadata.exists() else {}
-                if old.get("download_status") == "complete" and pdf.exists() and text.exists() and fingerprint(pdf) == old.get("sha256"):
-                    for field in ("download_status", "pdf_path", "text_path", "sha256", "bytes", "pages", "source_pdf_url", "license", "version", "identity_check"):
-                        record[field] = old.get(field)
-                else:
-                    size = fetch_public_pdf(candidate["url"], pdf, client)
-                    task = subprocess.run([sys.executable, "-m", "papertrail.ingest.pdf_text", str(pdf), str(text)], capture_output=True, text=True, timeout=90)
-                    if task.returncode:
-                        raise ValueError("公开PDF解析失败")
-                    parsed = json.loads(task.stdout)
-                    with text.open() as stream:
-                        matched = title_matches(work.get("title"), stream.read(150000))
-                    record.update(download_status="complete" if matched else "needs_review", pdf_path=str(pdf), text_path=str(text),
-                                  sha256=fingerprint(pdf), bytes=size, pages=parsed["pages"], source_pdf_url=candidate["url"],
-                                  license=candidate["license"], version="publishedVersion", identity_check="title_matched" if matched else "title_mismatch")
-                    write_json(metadata, record)
-                if record["download_status"] == "complete":
-                    break
-            except DeferredRequest:
-                raise
-            except HTTPError as error:
-                attempts.append({"url": candidate["url"], "reason": "http_"+str(error.code)})
-                error.close()
-            except Exception as error:
-                text.with_suffix(".txt.partial").unlink(missing_ok=True)
-                attempts.append({"url": candidate["url"], "reason": type(error).__name__, "detail": str(error)[:160]})
+            with artifact_lock(cache, key):
+                try:
+                    old = json.loads(metadata.read_text()) if metadata.exists() else {}
+                    if old.get("download_status") == "complete" and pdf.exists() and text.exists() and fingerprint(pdf) == old.get("sha256"):
+                        for field in ("download_status", "pdf_path", "text_path", "sha256", "bytes", "pages", "source_pdf_url", "license", "version", "identity_check"):
+                            record[field] = old.get(field)
+                    else:
+                        size = fetch_public_pdf(candidate["url"], pdf, client)
+                        task = subprocess.run([sys.executable, "-m", "papertrail.ingest.pdf_text", str(pdf), str(text)], capture_output=True, text=True, timeout=90)
+                        if task.returncode:
+                            raise ValueError("公开PDF解析失败")
+                        parsed = json.loads(task.stdout)
+                        with text.open() as stream:
+                            matched = title_matches(work.get("title"), stream.read(150000))
+                        record.update(download_status="complete" if matched else "needs_review", pdf_path=str(pdf), text_path=str(text),
+                                      sha256=fingerprint(pdf), bytes=size, pages=parsed["pages"], source_pdf_url=candidate["url"],
+                                      license=candidate["license"], version="publishedVersion", identity_check="title_matched" if matched else "title_mismatch")
+                        write_json(metadata, record)
+                    if record["download_status"] == "complete":
+                        break
+                except (DeferredRequest, WorkPaused, sqlite3.OperationalError):
+                    raise
+                except HTTPError as error:
+                    attempts.append({"url": candidate["url"], "reason": "http_"+str(error.code)})
+                    error.close()
+                except Exception as error:
+                    text.with_suffix(".txt.partial").unlink(missing_ok=True)
+                    attempts.append({"url": candidate["url"], "reason": type(error).__name__, "detail": str(error)[:160]})
         if attempts and record["download_status"] not in ("complete", "needs_review"):
             record["download_status"] = "unavailable"
         record["attempts"] = attempts

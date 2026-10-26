@@ -36,7 +36,7 @@ def run_pipeline(input_path, output_path, report_path, cutoff):
         # 三值逻辑中null不等于False；未知的有效性判定也必须进入隔离区。
         invalid_condition = F.coalesce(invalid_condition, F.lit(True))
         rejected = raw.filter(invalid_condition)
-        valid = raw.filter(~invalid_condition).drop("_corrupt_record").withColumn("abstract", usable_abstract(F.col("abstract")))
+        valid = raw.filter(~invalid_condition).drop("_corrupt_record").withColumn("abstract", usable_abstract(F.col("abstract"), F.col("title")))
         valid_count = valid.count()
         cleaned = (valid.withColumn("title", F.trim(F.regexp_replace("title", r"\s+", " ")))
             .withColumn("doi", F.lower(F.regexp_replace(F.trim("doi"), r"(?i)^https?://(dx\.)?doi\.org/|^doi:\s*", ""))))

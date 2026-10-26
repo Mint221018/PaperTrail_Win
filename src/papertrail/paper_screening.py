@@ -112,9 +112,15 @@ def assess(work, group_id, registry=None):
             raise ValueError("年份不一致")
     except (ValueError, TypeError):
         return finish("review", "invalid_date_or_year")
-    if parsed.month == 1 and parsed.day == 1:
-        # 仅凭01-01无法知道真实精度，保留原值和疑点，不猜测补成别的日期。
-        result["date_status"] = "possible_year_placeholder"
+    from .publication_dates import describe
+
+    # ISO检索日期不代表月日真实可知；元旦没有显式精度时只采用年份。
+    date_info = describe(year, day)
+    result.update(
+        date_precision=date_info["date_precision"],
+        date_status=date_info["date_status"],
+        date_projection=date_info,
+    )
     if not any(
         isinstance(a, dict)
         and isinstance(a.get("author"), dict)

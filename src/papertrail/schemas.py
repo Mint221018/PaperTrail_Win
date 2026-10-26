@@ -12,6 +12,12 @@ def source_schema():
             ("publication_date", T.StringType()), ("document_type", T.StringType()),
             ("doi", T.StringType()), ("authors", T.ArrayType(T.StringType())),
             ("venue", T.StringType()), ("abstract", T.StringType()),
+            # 附加来源质量字段只进入原始记录/Parquet，不要求改现有业务表。
+            *[(name, T.StringType()) for name in (
+                "abstract_original", "abstract_status", "abstract_reason", "abstract_rule_version",
+                "abstract_source", "abstract_source_id", "abstract_observed_at", "abstract_evidence",
+                "abstract_recovery_reason",
+            )],
             ("references", T.ArrayType(T.StringType())), ("cited_by_count", T.LongType()),
             ("topic", T.StringType()), ("source_updated_at", T.StringType()),
             ("venue_source_id", T.StringType()), ("topic_id", T.StringType()),

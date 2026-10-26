@@ -1,0 +1,39 @@
+{
+  "backup": "data/backups/022-before-speed.db",
+  "backup_permissions": "0o600",
+  "prior_service_running": false,
+  "http_status": 200,
+  "business_tables_compared": 63,
+  "changed_tables": [],
+  "new_tables": [],
+  "papers": 11407,
+  "states": {
+    "sync_jobs": [
+      [
+        1,
+        "paused"
+      ]
+    ],
+    "enrichment_jobs": [
+      [
+        1,
+        "paused"
+      ]
+    ],
+    "admin_runs": [
+      [
+        1,
+        "paused"
+      ]
+    ]
+  },
+  "integrity": "ok",
+  "foreign_key_errors": 0,
+  "full_collection_started": false,
+  "source_requests_added": 0,
+  "settings": {
+    "download_slots": 2,
+    "reference_openalex_batches": 2,
+    "authenticated_exact_batch_interval_seconds": 0.2
+  }
+}

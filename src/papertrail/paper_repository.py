@@ -3,7 +3,7 @@
 import hashlib
 import json
 
-from .paper_model import SourceRecord, doi_key, PaperVersion
+from .paper_model import SourceRecord, doi_key, PaperVersion, PaperIdentityConflict
 
 
 def initialize(db):
@@ -72,7 +72,7 @@ def find_identity(db, record, preferred_id=None):
     if preferred_id:
         candidates.add(preferred_id)
     if len(candidates) > 1:
-        raise ValueError("论文来源与DOI指向不同身份，需核对后继续")
+        raise PaperIdentityConflict("论文来源与DOI指向不同身份，需核对后继续", paper_ids=candidates)
     return (
         next(iter(candidates))
         if candidates
@@ -83,6 +83,39 @@ def find_identity(db, record, preferred_id=None):
                 else "source:" + record.source_id
             ).encode()
         ).hexdigest()
+    )
+
+
+def _abstract_evidence_record(record):
+    """恢复摘要单独留ACL来源观测，避免将替代文本误记为OpenAlex提供。"""
+    raw = record.raw
+    if (
+        raw.get("abstract_status") != "recovered"
+        or raw.get("abstract_source") != "acl_anthology"
+    ):
+        return None
+    from .abstracts import acl_identity
+
+    identity = acl_identity(record.values.get("doi"))
+    if (
+        not identity
+        or raw.get("abstract_source_id")
+        != "https://aclanthology.org/" + identity["anthology_id"] + "/"
+    ):
+        return None
+    return SourceRecord.from_mapping(
+        {
+            "source": "acl_anthology",
+            "source_record_id": raw["abstract_source_id"],
+            "batch_id": record.batch,
+            "collected_at": record.observed_at,
+            "title": record.values["title"],
+            "year": record.values["year"],
+            "doi": record.values["doi"],
+            "authors": [],
+            "abstract": record.values["abstract"],
+            "abstract_evidence": raw.get("abstract_evidence"),
+        }
     )
 
 
@@ -105,12 +138,16 @@ def merge_source(db, raw, preferred_id=None):
         from .ingest.publication import title_matches
 
         if not title_matches(current["title"], record.values["title"]):
-            raise ValueError("相同标识的题名明显冲突，原始批次保留待核对")
+            raise PaperIdentityConflict("相同标识的题名明显冲突，原始批次保留待核对", paper_ids=[identity])
     columns = {r[1] for r in db.execute("PRAGMA table_info(papers)")}
     values = dict(record.values)
+    abstract_record = _abstract_evidence_record(record)
     changed = 0
     if previous:
         for key, incoming in values.items():
+            field_record = (
+                abstract_record if key == "abstract" and abstract_record else record
+            )
             if key not in columns or incoming is None or incoming == []:
                 continue
             old = current.get(key)
@@ -128,8 +165,8 @@ def merge_source(db, raw, preferred_id=None):
                 or old == []
                 or (
                     origin
-                    and origin["source_id"] == record.source_id
-                    and record.observed_at > origin["observed_at"]
+                    and origin["source_id"] == field_record.source_id
+                    and field_record.observed_at > origin["observed_at"]
                     and key != "doi"
                 )
             )
@@ -143,20 +180,25 @@ def merge_source(db, raw, preferred_id=None):
                         (
                             identity,
                             key,
-                            record.source,
-                            record.source_id,
-                            record.content_hash,
-                            record.observed_at,
+                            field_record.source,
+                            field_record.source_id,
+                            field_record.content_hash,
+                            field_record.observed_at,
                         ),
                     )
                 elif (
                     origin
-                    and origin["source_id"] == record.source_id
-                    and record.observed_at > origin["observed_at"]
+                    and origin["source_id"] == field_record.source_id
+                    and field_record.observed_at > origin["observed_at"]
                 ):
                     db.execute(
                         "UPDATE paper_field_origins SET observed_at=?,content_hash=? WHERE paper_id=? AND field=?",
-                        (record.observed_at, record.content_hash, identity, key),
+                        (
+                            field_record.observed_at,
+                            field_record.content_hash,
+                            identity,
+                            key,
+                        ),
                     )
                 continue
             if not replace:
@@ -165,8 +207,8 @@ def merge_source(db, raw, preferred_id=None):
                     (
                         identity,
                         key,
-                        record.source_id,
-                        record.content_hash,
+                        field_record.source_id,
+                        field_record.content_hash,
                         json.dumps(old, ensure_ascii=False),
                         json.dumps(incoming, ensure_ascii=False),
                         "跨来源或标识变化，保留当前值待核对",
@@ -191,8 +233,8 @@ def merge_source(db, raw, preferred_id=None):
                     key,
                     json.dumps(old, ensure_ascii=False),
                     json.dumps(incoming, ensure_ascii=False),
-                    record.source_id,
-                    record.observed_at,
+                    field_record.source_id,
+                    field_record.observed_at,
                 ),
             )
             db.execute(
@@ -200,10 +242,10 @@ def merge_source(db, raw, preferred_id=None):
                 (
                     identity,
                     key,
-                    record.source,
-                    record.source_id,
-                    record.content_hash,
-                    record.observed_at,
+                    field_record.source,
+                    field_record.source_id,
+                    field_record.content_hash,
+                    field_record.observed_at,
                 ),
             )
             changed += 1
@@ -220,16 +262,19 @@ def merge_source(db, raw, preferred_id=None):
             list(selected.values()),
         )
         for key, value in values.items():
+            field_record = (
+                abstract_record if key == "abstract" and abstract_record else record
+            )
             if key in columns and value is not None and value != []:
                 db.execute(
                     "INSERT INTO paper_field_origins VALUES(?,?,?,?,?,?)",
                     (
                         identity,
                         key,
-                        record.source,
-                        record.source_id,
-                        record.content_hash,
-                        record.observed_at,
+                        field_record.source,
+                        field_record.source_id,
+                        field_record.content_hash,
+                        field_record.observed_at,
                     ),
                 )
         changed = len(selected) - 2
@@ -250,21 +295,22 @@ def merge_source(db, raw, preferred_id=None):
         "UPDATE paper_references SET target_paper_id=? WHERE target_source_id=? AND target_paper_id IS NULL",
         [(identity, alias) for alias in aliases],
     )
-    db.execute(
-        """INSERT INTO paper_observations VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(source,source_id,content_hash)
-      DO UPDATE SET last_seen=max(last_seen,excluded.last_seen)""",
-        (
-            record.source,
-            record.source_id,
-            record.content_hash,
-            identity,
-            record.batch,
-            record.observed_at,
-            record.observed_at,
-            json.dumps(record.raw, ensure_ascii=False),
-            json.dumps(record.issues),
-        ),
-    )
+    for observation in [record] + ([abstract_record] if abstract_record else []):
+        db.execute(
+            """INSERT INTO paper_observations VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(source,source_id,content_hash)
+          DO UPDATE SET last_seen=max(last_seen,excluded.last_seen)""",
+            (
+                observation.source,
+                observation.source_id,
+                observation.content_hash,
+                identity,
+                observation.batch,
+                observation.observed_at,
+                observation.observed_at,
+                json.dumps(observation.raw, ensure_ascii=False),
+                json.dumps(observation.issues),
+            ),
+        )
     return {
         "paper_id": identity,
         "added": not bool(previous),

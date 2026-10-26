@@ -4,6 +4,7 @@ import json
 import os
 import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 from datetime import datetime, timezone
 from urllib.error import HTTPError
@@ -262,19 +263,28 @@ def _batch_response(client, url):
     return body
 
 
-def run_batch(database, job, client, check=lambda: None):
-    """一次最多一个批量请求或一个Crossref补漏，返回后队列公平轮转并保存检查点。"""
+def _claim_batch(database, job, openalex_only=False, identifier_kind=None):
+    """原子领取互不重叠的目标；备用批次只领取OpenAlex，不抢先执行Crossref。"""
     allow_oa = "references" in json.loads(job["sources_json"])
     allow_cr = "crossref" in json.loads(job["sources_json"])
     token = uuid.uuid4().hex
+    by_doi = False
     with connect(database) as db:
         db.execute("BEGIN IMMEDIATE")
         _reap(db)
         rows = db.execute(
             """SELECT DISTINCT t.* FROM reference_targets t JOIN reference_tasks x ON x.target_key=t.target_key
             WHERE x.job_id=? AND t.state='pending' AND t.next_run<=? AND (t.lease='' OR t.lease_until<=?)
-            ORDER BY t.oa_checked,t.updated,t.target_key LIMIT 100""",
-            (job["id"], time.time(), time.time()),
+            AND (?=0 OR t.oa_checked=0)
+            AND (? IS NULL OR CASE WHEN t.openalex_id IS NULL THEN 'doi' ELSE 'openalex' END=?) ORDER BY t.oa_checked,t.updated,t.target_key LIMIT 100""",
+            (
+                job["id"],
+                time.time(),
+                time.time(),
+                int(openalex_only),
+                identifier_kind,
+                identifier_kind,
+            ),
         ).fetchall()
         rows = [dict(r) for r in rows]
         if not rows:
@@ -289,35 +299,130 @@ def run_batch(database, job, client, check=lambda: None):
                 if not r["oa_checked"] and (not bool(r["openalex_id"])) == by_doi
             ][: 50 if by_doi else 100]
         else:
+            if openalex_only:
+                return None
+            # OpenAlex待查目标即使在短排队或被占用，也不能让Crossref抢先逐条查询。
+            if (
+                allow_oa
+                and db.execute(
+                    """SELECT 1 FROM reference_targets t JOIN reference_tasks x
+                ON x.target_key=t.target_key WHERE x.job_id=? AND t.state='pending' AND t.oa_checked=0 LIMIT 1""",
+                    (job["id"],),
+                ).fetchone()
+            ):
+                return None
             rows = rows[:1]
         db.executemany(
             "UPDATE reference_targets SET lease=?,lease_pid=?,lease_until=? WHERE target_key=?",
             [(token, os.getpid(), time.time() + 600, r["target_key"]) for r in rows],
         )
+    return token, rows, use_oa, by_doi
+
+
+def _fetch_batch(client, claim, check):
+    """只有网络/缓存读取并行；不在网络等待期间持有SQLite事务。"""
+    try:
+        check()
+        _, rows, _, by_doi = claim
+        values = [
+            (
+                "https://doi.org/" + r["doi"]
+                if by_doi
+                else r["openalex_id"].rsplit("/", 1)[1]
+            )
+            for r in rows
+        ]
+        return _batch_response(
+            client,
+            "https://api.openalex.org/works?"
+            + urlencode(
+                {
+                    "filter": ("doi:" if by_doi else "openalex:") + "|".join(values),
+                    "per_page": 100,
+                    "select": "id,title,publication_year,authorships,doi,primary_location",
+                }
+            ),
+        )
+    except Exception as error:
+        # 每批错误仍单独保存；一个失败不丢掉另一批已成功的结果。
+        return error
+
+
+def run_batch(database, job, client, check=lambda: None, parallelism=2):
+    """本地复用后最多两批OpenAlex并行，顺序落库；全部优先查询后才逐条Crossref补漏。
+
+    每批最多100个OpenAlex ID或50个DOI；不引入无界任务，也不并发调用Crossref。
+    parallelism=1用于可控对照与恢复验证，生产默认2。
+    """
+    if parallelism not in (1, 2):
+        raise ValueError("书目并行度只能为1或2")
+    first = _claim_batch(database, job)
+    if first is None:
+        return
+    claims = [first]
+    if first[2] and parallelism == 2:
+        # 不同时查询DOI和OpenAlex两种身份：先让一类结果建立别名，再复用另一类目标。
+        try:
+            second = _claim_batch(
+                database,
+                job,
+                openalex_only=True,
+                identifier_kind="doi" if first[3] else "openalex",
+            )
+        except Exception:
+            # 第二批领取失败时还没有网络请求，立即归还第一批，避免无故等待租约超时。
+            with connect(database) as db:
+                db.execute(
+                    "UPDATE reference_targets SET lease='',lease_until=0 WHERE lease=?",
+                    (first[0],),
+                )
+            raise
+        if second is not None:
+            claims.append(second)
+    if first[2]:
+        if len(claims) == 2:
+            with ThreadPoolExecutor(
+                max_workers=2, thread_name_prefix="papertrail-oa-batch"
+            ) as pool:
+                futures = [
+                    pool.submit(_fetch_batch, client, claim, check) for claim in claims
+                ]
+                outcomes = [future.result() for future in futures]
+        else:
+            outcomes = [_fetch_batch(client, first, check)]
+    else:
+        outcomes = [None]
+    controls = []
+    failures = []
+    # 两批都完成各自保存/释放后再向外传播暂停或等待，避免遗留另一批租约。
+    for claim, outcome in zip(claims, outcomes):
+        try:
+            _apply_batch(database, job, client, claim, outcome, check)
+        except (WorkPaused, DeferredRequest) as error:
+            controls.append(error)
+        except Exception as error:
+            # 入库异常同样不能跳过另一批已成功响应的保存与租约释放。
+            failures.append(error)
+    if failures:
+        raise failures[0]
+    paused = next((e for e in controls if isinstance(e, WorkPaused)), None)
+    if paused is not None:
+        raise paused
+    if controls:
+        raise max(controls, key=lambda e: e.until)
+
+
+def _apply_batch(database, job, client, claim, outcome, check):
+    """顺序应用结果并逐批提交；暂停/限流也释放每一批占用。"""
+    token, rows, use_oa, by_doi = claim
+    allow_cr = "crossref" in json.loads(job["sources_json"])
     source = "openalex" if use_oa else "crossref"
     try:
         check()
         if use_oa:
-            values = [
-                (
-                    "https://doi.org/" + r["doi"]
-                    if by_doi
-                    else r["openalex_id"].rsplit("/", 1)[1]
-                )
-                for r in rows
-            ]
-            body = _batch_response(
-                client,
-                "https://api.openalex.org/works?"
-                + urlencode(
-                    {
-                        "filter": ("doi:" if by_doi else "openalex:")
-                        + "|".join(values),
-                        "per_page": 100,
-                        "select": "id,title,publication_year,authorships,doi,primary_location",
-                    }
-                ),
-            )
+            if isinstance(outcome, BaseException):
+                raise outcome
+            body = outcome
             found = {}
             for w in body["results"]:
                 found.setdefault(w.get("id"), []).append(w)
@@ -325,7 +430,21 @@ def run_batch(database, job, client, check=lambda: None):
                     found.setdefault("https://doi.org/" + _doi(w["doi"]), []).append(w)
             resolved = 0
             with connect(database) as db:
+                db.execute("BEGIN IMMEDIATE")
                 for row in rows:
+                    # 前一批可能已合并此条的DOI/OpenAlex别名；已解决目标不能被后批空响应降级。
+                    alias = db.execute(
+                        "SELECT target_key FROM reference_aliases WHERE alias=?",
+                        (row["openalex_id"] or "https://doi.org/" + row["doi"],),
+                    ).fetchone()
+                    if alias:
+                        current = db.execute(
+                            "SELECT state FROM reference_targets WHERE target_key=?",
+                            (alias[0],),
+                        ).fetchone()
+                        if current and current[0] in ("resolved", "needs_review"):
+                            continue
+                        row = {**row, "target_key": alias[0]}
                     candidates = found.get(
                         (
                             "https://doi.org/" + row["doi"]

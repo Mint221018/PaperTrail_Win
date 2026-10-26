@@ -78,8 +78,12 @@ class PaperSearchService:
             "reason": "按所示目录版本规范化全名匹配；仅代表场所推荐级别，单篇资格未核验。",
         }
 
-    def enrich_paper(self, paper):
+    def enrich_paper(self, paper, database=None):
         """给记录附加展示信号；未知引用量保持null，未分析不等于不热门。"""
+        if database is not None:
+            from .publication_dates import annotate
+
+            paper = annotate(database, paper)
         count = paper.get("cited_by_count")
         observed = paper.get("citation_observed_at")
         citation = {
@@ -197,9 +201,11 @@ class PaperSearchService:
             + " ORDER BY year DESC,paper_id LIMIT ? OFFSET ?",
             [*args, limit, offset],
         ).fetchall()
+        from .publication_dates import annotate
+
         return {
             "total": total,
-            "items": [self.enrich_paper(dict(row)) for row in rows],
+            "items": [self.enrich_paper(annotate(database, dict(row))) for row in rows],
             "offset": offset,
             "limit": limit,
             "facets": self.facets(database),

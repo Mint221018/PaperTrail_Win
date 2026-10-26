@@ -1,0 +1,12 @@
+test_outer_rollback_does_not_leave_accepted_rows_committed (test_publication_reviews_028.PublicationReviewTests.test_outer_rollback_does_not_leave_accepted_rows_committed) ... ok
+test_same_doi_different_titles_isolated_without_alias_or_overwrite (test_publication_reviews_028.PublicationReviewTests.test_same_doi_different_titles_isolated_without_alias_or_overwrite) ... ok
+test_savepoint_requires_explicit_outer_transaction (test_publication_reviews_028.PublicationReviewTests.test_savepoint_requires_explicit_outer_transaction) ... ok
+test_savepoint_rolls_back_partial_row_side_effects (test_publication_reviews_028.PublicationReviewTests.test_savepoint_rolls_back_partial_row_side_effects) ... ok
+test_two_identity_candidates_are_recorded_without_merging (test_publication_reviews_028.PublicationReviewTests.test_two_identity_candidates_are_recorded_without_merging) ... ok
+test_unknown_failure_aborts_batch_instead_of_becoming_a_review (test_publication_reviews_028.PublicationReviewTests.test_unknown_failure_aborts_batch_instead_of_becoming_a_review) ... ok
+test_valid_records_continue_after_identity_conflict (test_publication_reviews_028.PublicationReviewTests.test_valid_records_continue_after_identity_conflict) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.049s
+
+OK

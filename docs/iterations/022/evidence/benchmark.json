@@ -1,0 +1,94 @@
+{
+  "method": "isolated SQLite and controlled 0.25-second fake HTTP/operation latency; no live source requests",
+  "limitations": "Does not measure source rate limits, PDF parsing, database scale or HDFS/Spark throughput.",
+  "download_four_distinct_papers": {
+    "serial": [
+      {
+        "seconds": 1.0602,
+        "completed": 4,
+        "unique_papers": 4,
+        "peak": 1
+      },
+      {
+        "seconds": 1.0593,
+        "completed": 4,
+        "unique_papers": 4,
+        "peak": 1
+      },
+      {
+        "seconds": 1.0606,
+        "completed": 4,
+        "unique_papers": 4,
+        "peak": 1
+      }
+    ],
+    "parallel": [
+      {
+        "seconds": 0.534,
+        "completed": 4,
+        "unique_papers": 4,
+        "peak": 2
+      },
+      {
+        "seconds": 0.5361,
+        "completed": 4,
+        "unique_papers": 4,
+        "peak": 2
+      },
+      {
+        "seconds": 0.5396,
+        "completed": 4,
+        "unique_papers": 4,
+        "peak": 2
+      }
+    ],
+    "serial_median_seconds": 1.0602,
+    "parallel_median_seconds": 0.5361,
+    "elapsed_reduction_percent": 49.4
+  },
+  "reference_two_batches_200_targets": {
+    "serial": [
+      {
+        "seconds": 0.5314,
+        "requests": 2,
+        "resolved": 200,
+        "peak": 1
+      },
+      {
+        "seconds": 0.5312,
+        "requests": 2,
+        "resolved": 200,
+        "peak": 1
+      },
+      {
+        "seconds": 0.5321,
+        "requests": 2,
+        "resolved": 200,
+        "peak": 1
+      }
+    ],
+    "parallel": [
+      {
+        "seconds": 0.2792,
+        "requests": 2,
+        "resolved": 200,
+        "peak": 2
+      },
+      {
+        "seconds": 0.28,
+        "requests": 2,
+        "resolved": 200,
+        "peak": 2
+      },
+      {
+        "seconds": 0.2785,
+        "requests": 2,
+        "resolved": 200,
+        "peak": 2
+      }
+    ],
+    "serial_median_seconds": 0.5314,
+    "parallel_median_seconds": 0.2792,
+    "elapsed_reduction_percent": 47.5
+  }
+}

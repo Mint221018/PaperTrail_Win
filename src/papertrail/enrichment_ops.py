@@ -18,6 +18,7 @@ from .runtime import project_root
 from .source_budget import DeferredRequest
 from .store import connect
 from .work_control import WorkPaused
+import sqlite3
 
 OPENALEX_ID = re.compile(r"https://openalex\.org/W\d+")
 ARXIV_PATH = re.compile(r"/(?:abs|pdf)/(\d{4}\.\d{4,5})(?:v\d+)?(?:\.pdf)?/?$")
@@ -240,7 +241,7 @@ class EnrichmentOperations:
             self.cancel_check()
             self.client.stage = stage
             return getattr(self, "_" + stage)(paper_id, work, retry)
-        except (DeferredRequest, WorkPaused):
+        except (DeferredRequest, WorkPaused, sqlite3.OperationalError):
             raise
         except HTTPError as error:
             code = error.code

@@ -1,0 +1,21 @@
+{
+  "production_http": 200,
+  "papers": 11407,
+  "sample_date_value": "2023-01-01",
+  "sample_date_precision": "day",
+  "sample_raw_source_date": "2023-01-01",
+  "detail_date_precision": "day",
+  "real_admin_overview_read_only": true,
+  "source_request_counts_unchanged": true,
+  "all_existing_tasks_paused": true,
+  "test_ui_closed": true,
+  "three_synthetic_papers_removed": true,
+  "temporary_ui_directory_removed": true,
+  "backend_total": 213,
+  "backend_full_passed": 213,
+  "final_backend_passed": 208,
+  "final_backend_skipped_spark": 5,
+  "frontend_passed": 41,
+  "production_date_migration": false,
+  "production_failure_requeue": false
+}

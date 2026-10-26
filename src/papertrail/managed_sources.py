@@ -6,6 +6,10 @@ import os
 import re
 import uuid
 import math
+import logging
+import sqlite3
+
+from . import request_leases
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, build_opener
@@ -58,11 +62,13 @@ class TrackedResponse:
 
     def close(self):
         if self.done is not None:
-            callback, self.done = self.done, None
+            # 释放失败时保留回调供下一次close重试；成功后才消费，避免丢失占用回收。
+            callback = self.done
             try:
                 self.response.close()
             finally:
                 callback()
+                self.done = None
 
 
 class ManagedSources:
@@ -87,15 +93,15 @@ class ManagedSources:
         self.database, self.actor = database, actor
         self.job_id, self.stage = job_id, stage
         self.cancel_check = cancel_check or (lambda: None)
-        self.opener = opener or build_opener(PublicRedirect())
+        self.opener = opener
         self.clock, self.sleeper = clock, sleeper
         with connect(database) as db:
             initialize(db)
 
     def get(self, url):
-        """固定当前任务账户的Key快照，不读取其他用户的Key或复用匿名封锁。"""
+        """固定请求凭据，至多等待一次短本地间隔；来源故障/额度等待交还持久队列。"""
         self.cancel_check()
-        return OpenAlexClient(
+        client = OpenAlexClient(
             self.database,
             credential=credentials.resolve(self.database, self.actor),
             clock=self.clock,
@@ -107,7 +113,18 @@ class ManagedSources:
                 limited=int(status == 429),
                 elapsed=elapsed,
             ),
-        ).get(url)
+        )
+        for attempt in range(3):
+            self.cancel_check()
+            try:
+                return client.get(url)
+            except DeferredRequest as error:
+                delay = error.until - self.clock()
+                # 两批并发共用同一凭据起始间隔。只短等本地排队，不睡到额度恢复。
+                if attempt == 2 or error.state != "queued" or not 0 < delay <= 1.05:
+                    raise
+                self.sleeper(delay)
+        raise AssertionError("bounded OpenAlex attempts exhausted")
 
     def json(self, url):
         """兼容旧书目适配器；新后台仍通过get走账户级额度管理。"""
@@ -117,9 +134,16 @@ class ManagedSources:
             return json.load(response)
 
     def metric(self, source, **values):
-        enrichment_metrics.note(
-            self.database, self.job_id, self.stage, source, **values
-        )
+        try:
+            enrichment_metrics.note(
+                self.database, self.job_id, self.stage, source, **values
+            )
+        except sqlite3.OperationalError as error:
+            from .store import locked
+
+            if not locked(error):
+                raise
+            logging.warning("补全运行指标暂未写入（本地竞争），业务结果仍保留")
 
     def _headers(self, source, headers):
         """读取实际响应声明；Crossref允许速率可变，缺头则沿用保守1秒默认。"""
@@ -163,7 +187,15 @@ class ManagedSources:
             row = db.execute(
                 "SELECT * FROM source_leases WHERE source=?", (source,)
             ).fetchone()
-            alive = bool(row and row["expires"] > self.clock())
+            local_active = bool(
+                row
+                and row["pid"] == os.getpid()
+                and request_leases.contains(self.database, row["token"])
+            )
+            alive = bool(row and (local_active or row["expires"] > self.clock()))
+            # 当前进程活着但已不再持有响应，是释放写库失败留下的孤立占用。
+            if row and row["pid"] == os.getpid() and not local_active:
+                alive = False
             if alive:
                 try:
                     os.kill(row["pid"], 0)
@@ -179,13 +211,27 @@ class ManagedSources:
                 "INSERT OR REPLACE INTO source_leases VALUES(?,?,?,?)",
                 (source, token, os.getpid(), self.clock() + 3600),
             )
+            # 登记放在提交前，同进程另一线程不能在提交后、登记前误回收。
+            request_leases.add(self.database, token)
         return token
 
     def _release(self, source, token):
-        with connect(self.database) as db:
-            db.execute(
-                "DELETE FROM source_leases WHERE source=? AND token=?", (source, token)
+        from .store import write_retry, locked
+
+        request_leases.remove(self.database, token)
+        try:
+            write_retry(
+                self.database,
+                lambda db: db.execute(
+                    "DELETE FROM source_leases WHERE source=? AND token=?",
+                    (source, token),
+                ),
             )
+        except sqlite3.OperationalError as error:
+            if not locked(error):
+                raise
+            # 响应已关闭。持久回收暂忙不使下载失败；下一次领取会清除此孤立令牌。
+            logging.warning("来源占用回收等待本地数据库；下一次领取自动核对")
 
     def _reserve(self, source, interval):
         # 不在数据库事务内睡眠，其他任务仍可保存自己的进度和管理员操作。
@@ -221,9 +267,7 @@ class ManagedSources:
                     return
             delay = until - self.clock()
             if delay > interval + 0.01:
-                raise DeferredRequest(
-                    "按来源限速排队，稍后自动继续", until, "queued"
-                )
+                raise DeferredRequest("按来源限速排队，稍后自动继续", until, "queued")
             self.sleeper(max(0, delay))
         raise DeferredRequest(
             "来源访问排队中，稍后自动继续", self.clock() + interval, "queued"
@@ -246,50 +290,64 @@ class ManagedSources:
         attempts保留旧下载器接口兼容性；此处不内部反复重试，来源恢复后由持久队列重试。
         """
         self.cancel_check()
-        target = urlsplit(url)
-        if target.hostname == "api.openalex.org":
-            raise ValueError("OpenAlex请求必须使用账户额度客户端")
         validate_public_url(url)
-        arxiv = target.hostname in ("arxiv.org", "export.arxiv.org")
-        source = (
-            "arxiv"
-            if arxiv
-            else (
-                "dblp"
-                if target.hostname in ("dblp.org", "dblp.uni-trier.de")
+        arxiv = urlsplit(url).hostname in ("arxiv.org", "export.arxiv.org")
+        leases = {}
+        source = None
+
+        def acquire(target_url):
+            nonlocal source
+            target = urlsplit(target_url)
+            if target.hostname == "api.openalex.org":
+                raise ValueError("OpenAlex请求必须使用账户额度客户端")
+            if arxiv and target.hostname not in ("arxiv.org", "export.arxiv.org"):
+                raise ValueError("arXiv跳转到非预期来源，拒绝关联")
+            source = (
+                "arxiv"
+                if target.hostname in ("arxiv.org", "export.arxiv.org")
                 else (
-                    "crossref"
-                    if target.hostname == "api.crossref.org"
-                    else "publisher:" + target.hostname
+                    "dblp"
+                    if target.hostname in ("dblp.org", "dblp.uni-trier.de")
+                    else (
+                        "crossref"
+                        if target.hostname == "api.crossref.org"
+                        else "publisher:" + target.hostname
+                    )
                 )
             )
-        )
-        self._reserve(source, 3.1 if arxiv else 2.0 if source == "dblp" else 1.0)
-        self.cancel_check()
-        token = self._lease(source)
-        started = time.perf_counter()
-        with connect(self.database) as db:
-            db.execute(
-                "UPDATE source_access SET requests=requests+1 WHERE source=?", (source,)
+            if source in leases:
+                return
+            self._reserve(
+                source, 3.1 if source == "arxiv" else 2.0 if source == "dblp" else 1.0
             )
+            self.cancel_check()
+            leases[source] = self._lease(source)
+            with connect(self.database) as db:
+                db.execute(
+                    "UPDATE source_access SET requests=requests+1 WHERE source=?",
+                    (source,),
+                )
+
+        def release():
+            # 保守持有整条跳转链，直至正文关闭；不同入口不能绕过终点的单来源限制。
+            for held_source, token in list(leases.items()):
+                self._release(held_source, token)
+                del leases[held_source]
+
+        started = time.perf_counter()
+        response = None
         try:
-            response = self.opener.open(
+            acquire(url)
+            # 每次open创建跳转回调，避免两个下载线程共享可变的当前来源/令牌。
+            opener = self.opener or build_opener(PublicRedirect(acquire))
+            response = opener.open(
                 Request(
                     url, headers={"User-Agent": "PaperTrail/0.9 academic-research"}
                 ),
                 timeout=timeout,
             )
-            try:
-                # 默认opener在每次跳转前检查；终点再核对，避免替换opener时丢失边界。
-                validate_public_url(response.url)
-                if arxiv and urlsplit(response.url).hostname not in (
-                    "arxiv.org",
-                    "export.arxiv.org",
-                ):
-                    raise ValueError("arXiv跳转到非预期来源，拒绝关联")
-            except Exception:
-                response.close()
-                raise
+            validate_public_url(response.url)
+            acquire(response.url)
             with connect(self.database) as db:
                 db.execute(
                     "UPDATE source_access SET blocked_until=0,message='',http_status=?,observed=? WHERE source=?",
@@ -298,7 +356,7 @@ class ManagedSources:
             self._headers(source, response.headers)
 
             def done():
-                self._release(source, token)
+                release()
                 self.metric(
                     source,
                     requests=1,
@@ -308,7 +366,7 @@ class ManagedSources:
 
             return TrackedResponse(response, done)
         except HTTPError as error:
-            self._release(source, token)
+            release()
             self._headers(source, error.headers)
             self.metric(
                 source,
@@ -338,12 +396,14 @@ class ManagedSources:
             # 404/410是单篇不可用；401/403不通过换代理或模拟登录绕过。
             raise
         except (URLError, TimeoutError, OSError):
-            self._release(source, token)
+            release()
             self.metric(
                 source, requests=1, errors=1, elapsed=time.perf_counter() - started
             )
             self._defer(source, "来源网络连接失败，一分钟后自动重试", self.clock() + 60)
 
         except Exception:
-            self._release(source, token)
+            if response is not None:
+                response.close()
+            release()
             raise

@@ -91,6 +91,7 @@ def summary(db, kind, row):
         "published_batches": 0,
         "filtered": 0,
         "needs_verification": 0,
+        "identity_conflicts": 0,
     }
     sources = set(json.loads(row["sources"])) if kind == "run" else set()
     failed = False
@@ -128,11 +129,13 @@ def summary(db, kind, row):
                 counts["observed"] += data.get("updated", 0)
                 quality = data.get("screening") or {}
                 counts["filtered"] += quality.get("exclude", 0)
-                counts["needs_verification"] += quality.get("review", 0)
-                counts["quarantined"] += (
-                    data.get("quarantined", 0)
+                conflicts = data.get("identity_conflicts", 0)
+                counts["identity_conflicts"] += conflicts
+                counts["needs_verification"] += max(0, quality.get("review", 0) - conflicts)
+                counts["quarantined"] += max(
+                    0, data.get("quarantined", 0)
                     - quality.get("exclude", 0)
-                    - quality.get("review", 0)
+                    - max(quality.get("review", 0), conflicts)
                 )
             sources.update(json.loads(task["sources_json"]))
             failed |= task["state"] == "failed"

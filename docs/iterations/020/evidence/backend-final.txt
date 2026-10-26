@@ -1,0 +1,317 @@
+test_429_missing_balance_does_not_reuse_old_daily_zero (test_admin.BudgetTests.test_429_missing_balance_does_not_reuse_old_daily_zero) ... ok
+test_429_without_zero_balance_is_not_claimed_as_daily_exhaustion (test_admin.BudgetTests.test_429_without_zero_balance_is_not_claimed_as_daily_exhaustion) ... ok
+test_429_zero_balance_waits_for_daily_reset_and_old_observation_expires (test_admin.BudgetTests.test_429_zero_balance_waits_for_daily_reset_and_old_observation_expires) ... ok
+test_long_retry_after_is_preserved_and_auth_failure_requires_action (test_admin.BudgetTests.test_long_retry_after_is_preserved_and_auth_failure_requires_action) ... ok
+test_quota_headers_persist_and_no_request_before_reset (test_admin.BudgetTests.test_quota_headers_persist_and_no_request_before_reset) ... ok
+test_admin_access_is_server_enforced_registration_cannot_assign_role_and_collections_are_private (test_admin.PermissionTests.test_admin_access_is_server_enforced_registration_cannot_assign_role_and_collections_are_private) ... 127.0.0.1 - - [25/Oct/2026 12:03:46] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "GET /api/admin/overview HTTP/1.1" 403 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "POST /api/admin/discovery HTTP/1.1" 403 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "POST /api/admin/discovery-control HTTP/1.1" 403 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "POST /api/admin/actions HTTP/1.1" 403 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "POST /api/admin/preferences HTTP/1.1" 403 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "POST /api/admin/history-control HTTP/1.1" 403 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "POST /api/admin/backfill HTTP/1.1" 403 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "POST /api/admin/establish HTTP/1.1" 403 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "POST /api/admin/data-preview HTTP/1.1" 403 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "POST /api/admin/data-action HTTP/1.1" 403 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "POST /api/admin/task-delete HTTP/1.1" 403 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "GET /api/admin/history HTTP/1.1" 403 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "GET /api/admin/history-detail?key=sync:1 HTTP/1.1" 403 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "GET /api/admin/screening-audit?job=1 HTTP/1.1" 403 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "GET /api/admin/sync-batches?job=1 HTTP/1.1" 403 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "GET /api/admin/data HTTP/1.1" 403 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "GET /api/admin/data-detail?id=x HTTP/1.1" 403 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "GET /api/admin/data-papers HTTP/1.1" 403 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "GET /api/admin/task-delete-preview?key=sync:1 HTTP/1.1" 403 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "POST /api/register HTTP/1.1" 201 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "POST /api/collections HTTP/1.1" 201 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "GET /api/collections HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "GET /api/collection-items?id=1 HTTP/1.1" 404 -
+ok
+test_admin_overview_and_data_management_reads_are_accessible (test_admin.PermissionTests.test_admin_overview_and_data_management_reads_are_accessible) ... 127.0.0.1 - - [25/Oct/2026 12:03:46] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "GET /api/admin/overview HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "GET /api/admin/data HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "GET /api/admin/data-papers?limit=20 HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:46] "GET /api/admin/task-delete-preview?key=sync:1 HTTP/1.1" 200 -
+ok
+test_anonymous_cannot_read_collections_or_write_jobs_and_cross_origin_is_rejected (test_admin.PermissionTests.test_anonymous_cannot_read_collections_or_write_jobs_and_cross_origin_is_rejected) ... 127.0.0.1 - - [25/Oct/2026 12:03:47] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:47] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:47] "GET /api/collections HTTP/1.1" 401 -
+127.0.0.1 - - [25/Oct/2026 12:03:47] "GET /api/admin/overview HTTP/1.1" 401 -
+127.0.0.1 - - [25/Oct/2026 12:03:47] "POST /api/admin/plan HTTP/1.1" 403 -
+ok
+test_cached_quality_endpoint_is_bounded_and_does_not_resume_job (test_admin.PermissionTests.test_cached_quality_endpoint_is_bounded_and_does_not_resume_job) ... 127.0.0.1 - - [25/Oct/2026 12:03:48] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:48] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:48] "GET /api/admin/screening-audit?job=1&limit=9999 HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:48] "GET /api/admin/screening-audit?job=1&limit=0 HTTP/1.1" 400 -
+ok
+test_feedback_correction_is_searchable_survives_recrawl_and_keeps_history (test_admin.PermissionTests.test_feedback_correction_is_searchable_survives_recrawl_and_keeps_history) ... 127.0.0.1 - - [25/Oct/2026 12:03:48] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:48] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:48] "POST /api/feedback HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:48] "POST /api/admin/review HTTP/1.1" 403 -
+127.0.0.1 - - [25/Oct/2026 12:03:48] "POST /api/admin/review HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:48] "GET /api/feedback HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:48] "POST /api/admin/review HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:48] "GET /api/papers?q=Corrected HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:48] "GET /api/paper-details?id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:48] "GET /api/feedback HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:48] "POST /api/admin/review HTTP/1.1" 400 -
+ok
+test_basic_paging_above_limit_waits_for_key_without_advancing (test_admin.TaskTests.test_basic_paging_above_limit_waits_for_key_without_advancing) ... ok
+test_inconsistent_pagination_is_failure_and_gap_is_not_skipped (test_admin.TaskTests.test_inconsistent_pagination_is_failure_and_gap_is_not_skipped) ... ok
+test_page_checkpoint_and_quota_restore_do_not_advance_early (test_admin.TaskTests.test_page_checkpoint_and_quota_restore_do_not_advance_early) ... ok
+test_repeated_start_pause_restart_and_late_record_recheck (test_admin.TaskTests.test_repeated_start_pause_restart_and_late_record_recheck) ... ok
+test_restart_day_resets_partial_cursor_without_deleting_library (test_admin.TaskTests.test_restart_day_resets_partial_cursor_without_deleting_library) ... ok
+test_scope_date_boundary_and_schedule_opt_in (test_admin.TaskTests.test_scope_date_boundary_and_schedule_opt_in) ... ok
+test_history_backfill_can_precede_plan_start_without_changing_start (test_admin_runs.AdminRunsTests.test_history_backfill_can_precede_plan_start_without_changing_start) ... ok
+test_history_groups_legacy_child_and_preserves_standalone_jobs (test_admin_runs.AdminRunsTests.test_history_groups_legacy_child_and_preserves_standalone_jobs) ... ok
+test_history_has_no_50_job_truncation_and_rejects_bad_filters (test_admin_runs.AdminRunsTests.test_history_has_no_50_job_truncation_and_rejects_bad_filters) ... ok
+test_one_click_automatically_covers_more_than_one_batch_and_repeat_reuses_steps (test_admin_runs.AdminRunsTests.test_one_click_automatically_covers_more_than_one_batch_and_repeat_reuses_steps) ... ok
+test_reusing_older_completed_job_keeps_its_history_and_does_not_claim_new_papers (test_admin_runs.AdminRunsTests.test_reusing_older_completed_job_keeps_its_history_and_does_not_claim_new_papers) ... ok
+test_update_reuses_paused_task_without_resuming_and_controls_propagate (test_admin_runs.AdminRunsTests.test_update_reuses_paused_task_without_resuming_and_controls_propagate) ... ok
+test_all_eleven_and_query_contract (test_admin_scope.ScopeTests.test_all_eleven_and_query_contract) ... ok
+test_primary_any_and_unknown_classifications (test_admin_scope.ScopeTests.test_primary_any_and_unknown_classifications) ... ok
+test_same_name_conflict_does_not_pick_a_rank (test_ccf.CatalogTests.test_same_name_conflict_does_not_pick_a_rank) ... ok
+test_full_name_only_and_non_latin_name_is_not_missing (test_ccf.CcfIntegrationTests.test_full_name_only_and_non_latin_name_is_not_missing) ... skipped '需启用Spark集成测试'
+test_abstract_reconstruction_does_not_invent_versions (test_collect.CollectorTests.test_abstract_reconstruction_does_not_invent_versions) ... ok
+test_anonymous_bulk_requires_key (test_collect.CollectorTests.test_anonymous_bulk_requires_key) ... ok
+test_key_is_header_only (test_collect.CollectorTests.test_key_is_header_only) ... ok
+test_placeholder_is_missing_but_real_sentence_is_preserved (test_collect.CollectorTests.test_placeholder_is_missing_but_real_sentence_is_preserved) ... ok
+test_resume_uses_cached_page_without_network_and_without_duplicates (test_collect.CollectorTests.test_resume_uses_cached_page_without_network_and_without_duplicates) ... ok
+test_key_settings_are_session_scoped_and_never_return_complete_key (test_credentials.CredentialHttpTests.test_key_settings_are_session_scoped_and_never_return_complete_key) ... 127.0.0.1 - - [25/Oct/2026 12:03:54] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:54] "POST /api/login HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:54] "GET /api/settings/openalex HTTP/1.1" 401 -
+127.0.0.1 - - [25/Oct/2026 12:03:54] "POST /api/settings/openalex HTTP/1.1" 401 -
+127.0.0.1 - - [25/Oct/2026 12:03:54] "POST /api/settings/openalex HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:54] "GET /api/settings/openalex HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:54] "POST /api/settings/openalex HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:03:54] "GET /api/settings/openalex HTTP/1.1" 200 -
+ok
+test_budgets_separate_anonymous_and_different_keys_and_preserve_same_key_limit (test_credentials.CredentialTests.test_budgets_separate_anonymous_and_different_keys_and_preserve_same_key_limit) ... ok
+test_credential_client_rejects_non_official_target_before_sending_key (test_credentials.CredentialTests.test_credential_client_rejects_non_official_target_before_sending_key) ... ok
+test_default_access_and_service_credential_are_explicit_and_user_does_not_inherit (test_credentials.CredentialTests.test_default_access_and_service_credential_are_explicit_and_user_does_not_inherit) ... ok
+test_encrypted_storage_restart_isolation_and_no_secret_in_public_metadata (test_credentials.CredentialTests.test_encrypted_storage_restart_isolation_and_no_secret_in_public_metadata) ... ok
+test_rate_limit_body_without_headers_updates_budget_and_discards_echoed_key (test_credentials.CredentialTests.test_rate_limit_body_without_headers_updates_budget_and_discards_echoed_key) ... ok
+test_scheduled_job_keeps_the_admin_who_enabled_the_plan (test_credentials.CredentialTests.test_scheduled_job_keeps_the_admin_who_enabled_the_plan) ... ok
+test_validation_checks_saved_revision_and_keeps_setting_on_network_failure (test_credentials.CredentialTests.test_validation_checks_saved_revision_and_keeps_setting_on_network_failure) ... ok
+test_worker_uses_task_owner_and_save_does_not_resume_paused_job (test_credentials.CredentialTests.test_worker_uses_task_owner_and_save_does_not_resume_paused_job) ... ok
+test_collection_reference_requires_explicit_choice (test_data_lifecycle.LifecycleTests.test_collection_reference_requires_explicit_choice) ... ok
+test_deleted_task_is_not_resumed_by_control (test_data_lifecycle.LifecycleTests.test_deleted_task_is_not_resumed_by_control) ... ok
+test_failed_file_move_keeps_metadata_and_can_rollback (test_data_lifecycle.LifecycleTests.test_failed_file_move_keeps_metadata_and_can_rollback) ... ok
+test_move_succeeded_but_ack_lost_can_restore_original_file (test_data_lifecycle.LifecycleTests.test_move_succeeded_but_ack_lost_can_restore_original_file) ... ok
+test_moved_then_lost_ack_is_idempotent (test_data_lifecycle.LifecycleTests.test_moved_then_lost_ack_is_idempotent) ... ok
+test_new_data_blocks_whole_restore_without_overwrite (test_data_lifecycle.LifecycleTests.test_new_data_blocks_whole_restore_without_overwrite) ... ok
+test_new_ingest_is_blocked_while_deleting (test_data_lifecycle.LifecycleTests.test_new_ingest_is_blocked_while_deleting) ... ok
+test_partial_delete_restores_only_selected_metadata_and_files (test_data_lifecycle.LifecycleTests.test_partial_delete_restores_only_selected_metadata_and_files) ... ok
+test_path_escape_and_symlink_are_rejected (test_data_lifecycle.LifecycleTests.test_path_escape_and_symlink_are_rejected) ... ok
+test_permanent_cleanup_removes_files_and_snapshot_not_accounts (test_data_lifecycle.LifecycleTests.test_permanent_cleanup_removes_files_and_snapshot_not_accounts) ... ok
+test_plan_removal_includes_unpublished_sqlite_pages_and_can_restore (test_data_lifecycle.LifecycleTests.test_plan_removal_includes_unpublished_sqlite_pages_and_can_restore) ... ok
+test_preview_includes_papers_added_while_inventory_was_queued (test_data_lifecycle.LifecycleTests.test_preview_includes_papers_added_while_inventory_was_queued) ... ok
+test_preview_never_deletes_and_lists_logical_sizes (test_data_lifecycle.LifecycleTests.test_preview_never_deletes_and_lists_logical_sizes) ... ok
+test_preview_state_change_requires_new_preview (test_data_lifecycle.LifecycleTests.test_preview_state_change_requires_new_preview) ... ok
+test_restore_move_ack_lost_resumes_without_overwrite (test_data_lifecycle.LifecycleTests.test_restore_move_ack_lost_resumes_without_overwrite) ... ok
+test_retry_reuses_backup_and_continues_failed_stage (test_data_lifecycle.LifecycleTests.test_retry_reuses_backup_and_continues_failed_stage) ... ok
+test_scope_delete_keeps_paper_still_owned_by_another_plan (test_data_lifecycle.LifecycleTests.test_scope_delete_keeps_paper_still_owned_by_another_plan) ... ok
+test_shared_pdf_is_preserved_and_explained (test_data_lifecycle.LifecycleTests.test_shared_pdf_is_preserved_and_explained) ... ok
+test_task_delete_and_restore_preserves_data_and_frees_active_slot (test_data_lifecycle.LifecycleTests.test_task_delete_and_restore_preserves_data_and_frees_active_slot) ... ok
+test_whole_delete_and_restore_preserves_accounts_and_stays_paused (test_data_lifecycle.LifecycleTests.test_whole_delete_and_restore_preserves_accounts_and_stays_paused) ... ok
+test_external_resources_and_corrupt_archive_are_rejected (test_dblp_ingest.DblpIngestTests.test_external_resources_and_corrupt_archive_are_rejected) ... ok
+test_missing_citation_is_not_zero_but_observed_zero_is_retained (test_dblp_ingest.DblpIngestTests.test_missing_citation_is_not_zero_but_observed_zero_is_retained) ... ok
+test_stream_entities_nested_title_and_year_precision (test_dblp_ingest.DblpIngestTests.test_stream_entities_nested_title_and_year_precision) ... ok
+test_batched_references_scope_and_cache_preserve_unresolved (test_enrichment_ops.OperationsTests.test_batched_references_scope_and_cache_preserve_unresolved) ... ok
+test_completed_item_freezes_its_pdf_instead_of_following_later_version (test_enrichment_ops.OperationsTests.test_completed_item_freezes_its_pdf_instead_of_following_later_version) ... ok
+test_corrupt_cache_refreshes_and_duplicate_references_are_not_missing (test_enrichment_ops.OperationsTests.test_corrupt_cache_refreshes_and_duplicate_references_are_not_missing) ... ok
+test_landing_uses_declared_pdf_and_rejects_conflicting_doi (test_enrichment_ops.OperationsTests.test_landing_uses_declared_pdf_and_rejects_conflicting_doi) ... ok
+test_managed_source_shared_arxiv_interval_and_durable_429 (test_enrichment_ops.OperationsTests.test_managed_source_shared_arxiv_interval_and_durable_429) ... ok
+test_missing_is_explicit_and_cannot_query_other_identity (test_enrichment_ops.OperationsTests.test_missing_is_explicit_and_cannot_query_other_identity) ... ok
+test_quota_propagates_and_partial_references_survive (test_enrichment_ops.OperationsTests.test_quota_propagates_and_partial_references_survive) ... ok
+test_300_scope_checkpoints_failure_retry_and_archive (test_enrichment_queue.QueueTests.test_300_scope_checkpoints_failure_retry_and_archive) ... ok
+test_archive_failure_can_retry_without_running_success_items (test_enrichment_queue.QueueTests.test_archive_failure_can_retry_without_running_success_items) ... ok
+test_metadata_publish_automatically_enqueues_frozen_selected_sources (test_enrichment_queue.QueueTests.test_metadata_publish_automatically_enqueues_frozen_selected_sources) ... ok
+test_quota_wait_pause_during_request_and_resume (test_enrichment_queue.QueueTests.test_quota_wait_pause_during_request_and_resume) ... ok
+test_same_input_snapshot_and_latest_public_status (test_enrichment_queue.QueueTests.test_same_input_snapshot_and_latest_public_status) ... ok
+test_selection_permissions_and_plan_changes (test_enrichment_queue.QueueTests.test_selection_permissions_and_plan_changes) ... ok
+test_waiting_one_source_does_not_block_other_papers_and_errors_are_bounded (test_enrichment_queue.QueueTests.test_waiting_one_source_does_not_block_other_papers_and_errors_are_bounded) ... ok
+test_bootstrap_rebuilds_empty_environment_without_copying_old_venv (test_environment.EnvironmentTests.test_bootstrap_rebuilds_empty_environment_without_copying_old_venv) ... ok
+test_direct_dependency_declarations_match_installation_snapshot (test_environment.EnvironmentTests.test_direct_dependency_declarations_match_installation_snapshot) ... ok
+test_launcher_uses_own_directory_and_keeps_explicit_configuration (test_environment.EnvironmentTests.test_launcher_uses_own_directory_and_keeps_explicit_configuration) ... ok
+test_missing_hdfs_is_a_diagnostic_error_instead_of_unhandled_exception (test_environment.EnvironmentTests.test_missing_hdfs_is_a_diagnostic_error_instead_of_unhandled_exception) ... ok
+test_relocated_source_serves_relative_registered_pdf_and_search (test_environment.EnvironmentTests.test_relocated_source_serves_relative_registered_pdf_and_search) ... ok
+test_big_month_splits_before_checkpoint_not_before_missing_data (test_library_setup.LibraryTests.test_big_month_splits_before_checkpoint_not_before_missing_data) ... ok
+test_empty_library_year_scope_repeated_submit_and_no_implicit_update (test_library_setup.LibraryTests.test_empty_library_year_scope_repeated_submit_and_no_implicit_update) ... ok
+test_history_rotation_only_moves_on_success (test_library_setup.LibraryTests.test_history_rotation_only_moves_on_success) ... ok
+test_invalid_core_is_archived_but_never_enqueued_as_a_valid_paper (test_library_setup.LibraryTests.test_invalid_core_is_archived_but_never_enqueued_as_a_valid_paper) ... ok
+test_later_target_import_resolves_previous_reference_by_alias (test_library_setup.LibraryTests.test_later_target_import_resolves_previous_reference_by_alias) ... ok
+test_new_database_keeps_only_accounts_and_key_settings_not_papers_or_plans (test_library_setup.LibraryTests.test_new_database_keeps_only_accounts_and_key_settings_not_papers_or_plans) ... ok
+test_publish_failure_pause_resume_keeps_raw_and_no_false_coverage (test_library_setup.LibraryTests.test_publish_failure_pause_resume_keeps_raw_and_no_false_coverage) ... ERROR:root:管理员更新任务1在processing阶段失败
+Traceback (most recent call last):
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/admin_tasks.py", line 167, in step
+    self.publish(job)
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/admin_tasks.py", line 458, in publish
+    result = self.publisher(self.database, job, pages)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/tonylizt/Projects/PaperTrail/tests/test_library_setup.py", line 206, in fail
+    raise ValueError("测试处理失败")
+ValueError: 测试处理失败
+ok
+test_quarantine_manifest_replays_without_hiding_bad_core_records (test_library_setup.LibraryTests.test_quarantine_manifest_replays_without_hiding_bad_core_records) ... ok
+test_two_partitions_quota_process_restart_and_daily_handoff (test_library_setup.LibraryTests.test_two_partitions_quota_process_restart_and_daily_handoff) ... ok
+test_link_year_precision_zero_citations_and_isolated_publish (test_multisource.MultisourceTests.test_link_year_precision_zero_citations_and_isolated_publish) ... skipped '需显式启用Spark集成测试'
+test_batch_integrity_detects_tampering_and_same_content_reuses_manifest (test_paper_contract.PaperRulesTests.test_batch_integrity_detects_tampering_and_same_content_reuses_manifest) ... ok
+test_changed_reference_input_invalidates_success_reuse (test_paper_contract.PaperRulesTests.test_changed_reference_input_invalidates_success_reuse) ... ok
+test_confirmed_alias_feeds_enrichment_without_changing_paper_identity (test_paper_contract.PaperRulesTests.test_confirmed_alias_feeds_enrichment_without_changing_paper_identity) ... ok
+test_core_required_optional_invalid_and_zero_are_separate (test_paper_contract.PaperRulesTests.test_core_required_optional_invalid_and_zero_are_separate) ... ok
+test_cross_source_conflict_does_not_replace_and_doi_identity_conflict_rolls_back (test_paper_contract.PaperRulesTests.test_cross_source_conflict_does_not_replace_and_doi_identity_conflict_rolls_back) ... ok
+test_cross_source_doi_reuses_identity_and_missing_never_overwrites (test_paper_contract.PaperRulesTests.test_cross_source_doi_reuses_identity_and_missing_never_overwrites) ... ok
+test_legacy_audit_is_repeatable_and_does_not_change_bibliography (test_paper_contract.PaperRulesTests.test_legacy_audit_is_repeatable_and_does_not_change_bibliography) ... ok
+test_missing_and_empty_references_remain_distinct (test_paper_contract.PaperRulesTests.test_missing_and_empty_references_remain_distinct) ... ok
+test_queue_reuses_each_successful_stage_and_negative_cache_expires (test_paper_contract.PaperRulesTests.test_queue_reuses_each_successful_stage_and_negative_cache_expires) ... ok
+test_same_source_new_value_has_revision_and_replay_has_no_duplicate_observation (test_paper_contract.PaperRulesTests.test_same_source_new_value_has_revision_and_replay_has_no_duplicate_observation) ... ok
+test_title_mismatch_cannot_poison_matching_doi (test_paper_contract.PaperRulesTests.test_title_mismatch_cannot_poison_matching_doi) ... ok
+test_reference_direction_text_processing_and_transaction_update_keep_collections (test_pilot.PilotSparkTests.test_reference_direction_text_processing_and_transaction_update_keep_collections) ... skipped '需显式启用Spark集成测试'
+test_hdfs_unavailable_times_out_and_preserves_cluster_protection (test_pilot.PilotTests.test_hdfs_unavailable_times_out_and_preserves_cluster_protection) ... ok
+test_hdfs_waits_for_normal_startup_without_forcing_safe_mode (test_pilot.PilotTests.test_hdfs_waits_for_normal_startup_without_forcing_safe_mode) ... ok
+test_html_is_not_published_as_pdf_and_partial_is_cleaned (test_pilot.PilotTests.test_html_is_not_published_as_pdf_and_partial_is_cleaned) ... ok
+test_pdf_surrogate_characters_do_not_abort_utf8_output (test_pilot.PilotTests.test_pdf_surrogate_characters_do_not_abort_utf8_output) ... ok
+test_replay_hash_ignores_cache_statistics_but_preserves_paper_changes (test_pilot.PilotTests.test_replay_hash_ignores_cache_statistics_but_preserves_paper_changes) ... ok
+test_same_batch_reuses_verified_files_without_network_and_stamp_is_self_identity (test_pilot.PilotTests.test_same_batch_reuses_verified_files_without_network_and_stamp_is_self_identity) ... ok
+test_source_identity_requires_arxiv_location_and_run_lock_prevents_overlap (test_pilot.PilotTests.test_source_identity_requires_arxiv_location_and_run_lock_prevents_overlap) ... ok
+test_doi_dedup_keeps_title_collisions_and_rejects_bad_dates (test_pipeline.PipelineTests.test_doi_dedup_keeps_title_collisions_and_rejects_bad_dates) ... skipped '设置RUN_SPARK_TESTS=1运行Spark集成测试'
+test_scope_rejection_counts_and_pending_review (test_quality.QualityTests.test_scope_rejection_counts_and_pending_review) ... skipped '需显式启用Spark集成测试'
+test_internal_address_and_html_login_page_cannot_become_papers (test_reading.PublisherTests.test_internal_address_and_html_login_page_cannot_become_papers) ... ok
+test_preprint_and_accepted_manuscript_are_not_labeled_published (test_reading.PublisherTests.test_preprint_and_accepted_manuscript_are_not_labeled_published) ... ok
+test_all_53_references_are_reachable_with_titles_and_missing_items_retained (test_reading.ReadingTests.test_all_53_references_are_reachable_with_titles_and_missing_items_retained) ... 127.0.0.1 - - [25/Oct/2026 12:04:07] "GET /api/paper-details?id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:04:07] "GET /api/paper-references?id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&offset=20&limit=100 HTTP/1.1" 200 -
+ok
+test_pdf_opens_inline_and_browser_range_is_correct (test_reading.ReadingTests.test_pdf_opens_inline_and_browser_range_is_correct) ... 127.0.0.1 - - [25/Oct/2026 12:04:07] "GET /api/paper-file?id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:04:07] "GET /api/paper-file?id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HTTP/1.1" 206 -
+127.0.0.1 - - [25/Oct/2026 12:04:07] "GET /api/paper-file?id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HTTP/1.1" 416 -
+ok
+test_unregistered_outside_and_modified_files_are_not_served (test_reading.ReadingTests.test_unregistered_outside_and_modified_files_are_not_served) ... 127.0.0.1 - - [25/Oct/2026 12:04:08] "GET /api/paper-file?id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HTTP/1.1" 404 -
+127.0.0.1 - - [25/Oct/2026 12:04:08] "GET /api/paper-file?id=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HTTP/1.1" 404 -
+127.0.0.1 - - [25/Oct/2026 12:04:08] "GET /api/paper-file?id=../../outside.pdf HTTP/1.1" 400 -
+ok
+test_registry_identity_corrects_conflicting_title_and_retains_audit (test_reading.RegistryTests.test_registry_identity_corrects_conflicting_title_and_retains_audit) ... registry: 1 / 1
+ok
+test_429_keeps_targets_pending_without_consuming_error_budget (test_reference_queue.ReferenceTests.test_429_keeps_targets_pending_without_consuming_error_budget) ... ok
+test_ambiguous_doi_response_does_not_guess_a_title (test_reference_queue.ReferenceTests.test_ambiguous_doi_response_does_not_guess_a_title) ... ok
+test_blocked_download_does_not_stop_metadata_lane (test_reference_queue.ReferenceTests.test_blocked_download_does_not_stop_metadata_lane) ... ok
+test_crossref_404_is_distinct_from_batch_unreturned (test_reference_queue.ReferenceTests.test_crossref_404_is_distinct_from_batch_unreturned) ... ok
+test_local_paper_title_requires_no_network (test_reference_queue.ReferenceTests.test_local_paper_title_requires_no_network) ... ok
+test_network_failure_remains_retryable_then_failed_not_missing (test_reference_queue.ReferenceTests.test_network_failure_remains_retryable_then_failed_not_missing) ... ok
+test_openalex_batch_precedes_crossref_fallback (test_reference_queue.ReferenceTests.test_openalex_batch_precedes_crossref_fallback) ... ok
+test_pause_stops_before_request_and_releases_target_lease (test_reference_queue.ReferenceTests.test_pause_stops_before_request_and_releases_target_lease) ... ok
+test_paused_migration_preserves_old_stages_and_adds_internal_title_steps (test_reference_queue.ReferenceTests.test_paused_migration_preserves_old_stages_and_adds_internal_title_steps) ... ok
+test_pending_maintenance_waits_for_running_item_lease (test_reference_queue.ReferenceTests.test_pending_maintenance_waits_for_running_item_lease) ... ok
+test_reference_only_does_not_use_unselected_crossref_and_negative_is_cached (test_reference_queue.ReferenceTests.test_reference_only_does_not_use_unselected_crossref_and_negative_is_cached) ... ok
+test_same_reference_across_papers_is_requested_once_and_aliases_merge (test_reference_queue.ReferenceTests.test_same_reference_across_papers_is_requested_once_and_aliases_merge) ... ok
+test_server_declared_rate_and_one_inflight_response (test_reference_queue.ReferenceTests.test_server_declared_rate_and_one_inflight_response) ... ok
+test_shared_205_targets_are_bounded_batches_and_restart_reuses_first_batch (test_reference_queue.ReferenceTests.test_shared_205_targets_are_bounded_batches_and_restart_reuses_first_batch) ... ok
+test_active_response_is_not_reclaimed_even_after_expiry (test_reliability_020.ReliabilityTests.test_active_response_is_not_reclaimed_even_after_expiry) ... ok
+test_close_callback_is_retryable_and_runs_once_after_success (test_reliability_020.ReliabilityTests.test_close_callback_is_retryable_and_runs_once_after_success) ... ok
+test_competing_writers_and_overview_preserve_all_updates (test_reliability_020.ReliabilityTests.test_competing_writers_and_overview_preserve_all_updates) ... ok
+test_crossref_year_and_month_are_not_padded (test_reliability_020.ReliabilityTests.test_crossref_year_and_month_are_not_padded) ... ok
+test_download_pause_at_body_read_cleans_partial_and_preserves_pending (test_reliability_020.ReliabilityTests.test_download_pause_at_body_read_cleans_partial_and_preserves_pending) ... ok
+test_download_pause_at_version_query_does_not_create_failure_record (test_reliability_020.ReliabilityTests.test_download_pause_at_version_query_does_not_create_failure_record) ... ok
+test_explicit_crossref_january_first_is_a_valid_day (test_reliability_020.ReliabilityTests.test_explicit_crossref_january_first_is_a_valid_day) ... ok
+test_first_of_month_without_explicit_precision_is_month_only (test_reliability_020.ReliabilityTests.test_first_of_month_without_explicit_precision_is_month_only) ... ok
+test_headers_write_failure_closes_socket_and_releases_source (test_reliability_020.ReliabilityTests.test_headers_write_failure_closes_socket_and_releases_source) ... ok
+test_invalid_date_or_doi_conflict_does_not_invent_precision (test_reliability_020.ReliabilityTests.test_invalid_date_or_doi_conflict_does_not_invent_precision) ... ok
+test_original_crossref_snapshot_is_not_changed_by_date_read (test_reliability_020.ReliabilityTests.test_original_crossref_snapshot_is_not_changed_by_date_read) ... ok
+test_orphan_in_current_process_is_reclaimed_without_releasing_new_owner (test_reliability_020.ReliabilityTests.test_orphan_in_current_process_is_reclaimed_without_releasing_new_owner) ... ok
+test_other_live_process_lease_is_not_reclaimed (test_reliability_020.ReliabilityTests.test_other_live_process_lease_is_not_reclaimed) ... ok
+test_overview_is_query_only_even_without_budget_observation (test_reliability_020.ReliabilityTests.test_overview_is_query_only_even_without_budget_observation) ... ok
+test_reader_does_not_block_real_writer_commit (test_reliability_020.ReliabilityTests.test_reader_does_not_block_real_writer_commit) ... ok
+test_real_write_lock_during_response_close_preserves_download_and_overview (test_reliability_020.ReliabilityTests.test_real_write_lock_during_response_close_preserves_download_and_overview) ... ok
+test_release_lock_does_not_turn_closed_pdf_into_failed_download (test_reliability_020.ReliabilityTests.test_release_lock_does_not_turn_closed_pdf_into_failed_download) ... WARNING:root:来源占用回收等待本地数据库；下一次领取自动核对
+ok
+test_search_and_details_share_date_precision_without_database_changes (test_reliability_020.ReliabilityTests.test_search_and_details_share_date_precision_without_database_changes) ... ok
+test_source_year_placeholder_is_displayed_as_year_not_january_first (test_reliability_020.ReliabilityTests.test_source_year_placeholder_is_displayed_as_year_not_january_first) ... ok
+test_unknown_year_stays_unknown (test_reliability_020.ReliabilityTests.test_unknown_year_stays_unknown) ... ok
+test_worker_db_competition_keeps_pending_and_not_network_failure (test_reliability_020.ReliabilityTests.test_worker_db_competition_keeps_pending_and_not_network_failure) ... ok
+test_worker_pause_keeps_pending_and_releases_step (test_reliability_020.ReliabilityTests.test_worker_pause_keeps_pending_and_releases_step) ... ok
+test_write_retry_rolls_back_before_retrying (test_reliability_020.ReliabilityTests.test_write_retry_rolls_back_before_retrying) ... ok
+test_bad_or_non_hdfs_configuration_does_not_silently_use_local_cluster (test_runtime.RuntimeTests.test_bad_or_non_hdfs_configuration_does_not_silently_use_local_cluster) ... ok
+test_configuration_priorities_and_nameservice_are_preserved (test_runtime.RuntimeTests.test_configuration_priorities_and_nameservice_are_preserved) ... ok
+test_default_hdfs_user_is_detected_and_home_config_is_read (test_runtime.RuntimeTests.test_default_hdfs_user_is_detected_and_home_config_is_read) ... ok
+test_discard_allows_only_current_pilot_batch_calculation_outputs (test_runtime.RuntimeTests.test_discard_allows_only_current_pilot_batch_calculation_outputs) ... ok
+test_hdfs_command_uses_explicit_installation_then_path (test_runtime.RuntimeTests.test_hdfs_command_uses_explicit_installation_then_path) ... ok
+test_hdfs_root_and_suffix_reject_ambiguous_or_escaping_paths (test_runtime.RuntimeTests.test_hdfs_root_and_suffix_reject_ambiguous_or_escaping_paths) ... ok
+test_project_boundary_is_not_a_string_prefix (test_runtime.RuntimeTests.test_project_boundary_is_not_a_string_prefix) ... ok
+test_project_location_is_independent_of_current_directory_and_can_be_overridden (test_runtime.RuntimeTests.test_project_location_is_independent_of_current_directory_and_can_be_overridden) ... ok
+test_remote_cluster_probe_does_not_start_local_services (test_runtime.RuntimeTests.test_remote_cluster_probe_does_not_start_local_services) ... ok
+test_upload_rejects_outside_project_before_any_hdfs_operation (test_runtime.RuntimeTests.test_upload_rejects_outside_project_before_any_hdfs_operation) ... ok
+test_failed_stratum_keeps_progress_without_complete_records (test_sampling.SamplingTests.test_failed_stratum_keeps_progress_without_complete_records) ... ok
+test_strata_truncate_current_year_and_reject_duplicate_queries (test_sampling.SamplingTests.test_strata_truncate_current_year_and_reject_duplicate_queries) ... ok
+test_chapter_requires_evidence_but_conference_chapters_can_be_accepted (test_screening.ScreeningTests.test_chapter_requires_evidence_but_conference_chapters_can_be_accepted) ... ok
+test_core_identity_missing_authors_or_inconsistent_year_needs_review (test_screening.ScreeningTests.test_core_identity_missing_authors_or_inconsistent_year_needs_review) ... ok
+test_corrupt_or_foreign_registry_cache_is_not_evidence (test_screening.ScreeningTests.test_corrupt_or_foreign_registry_cache_is_not_evidence) ... ok
+test_front_matter_books_retractions_and_wrong_scope_are_not_research (test_screening.ScreeningTests.test_front_matter_books_retractions_and_wrong_scope_are_not_research) ... ok
+test_january_first_is_flagged_not_automatically_claimed_wrong (test_screening.ScreeningTests.test_january_first_is_flagged_not_automatically_claimed_wrong) ... ok
+test_missing_abstract_ccf_and_doi_does_not_drop_valid_paper (test_screening.ScreeningTests.test_missing_abstract_ccf_and_doi_does_not_drop_valid_paper) ... ok
+test_offline_sampler_is_bounded_and_preserves_source_database (test_screening.ScreeningTests.test_offline_sampler_is_bounded_and_preserves_source_database) ... ok
+test_query_type_filter_is_opt_in_to_keep_existing_cursor_compatible (test_screening.ScreeningTests.test_query_type_filter_is_opt_in_to_keep_existing_cursor_compatible) ... ok
+test_filters_run_before_pagination_and_counts_cover_the_sample (test_search.SearchTests.test_filters_run_before_pagination_and_counts_cover_the_sample) ... ok
+test_invalid_filters_and_empty_results_are_explicit (test_search.SearchTests.test_invalid_filters_and_empty_results_are_explicit) ... ok
+test_unknown_states_do_not_become_unlisted_or_zero_citations (test_search.SearchTests.test_unknown_states_do_not_become_unlisted_or_zero_citations) ... ok
+test_category_filters_pagination_and_unknown_labels (test_server.WorkspaceTests.test_category_filters_pagination_and_unknown_labels) ... 127.0.0.1 - - [25/Oct/2026 12:04:10] "GET /api/papers?topic=AI&limit=10&offset=0 HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:04:10] "GET /api/papers?topic=missing HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:04:10] "GET /api/papers?ccf=D HTTP/1.1" 400 -
+127.0.0.1 - - [25/Oct/2026 12:04:10] "GET /api/papers?offset=-1 HTTP/1.1" 400 -
+ok
+test_collection_membership_is_idempotent_and_persists (test_server.WorkspaceTests.test_collection_membership_is_idempotent_and_persists) ... 127.0.0.1 - - [25/Oct/2026 12:04:11] "POST /api/collections HTTP/1.1" 201 -
+127.0.0.1 - - [25/Oct/2026 12:04:11] "POST /api/collection-items HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:04:11] "POST /api/collection-items HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:04:11] "GET /api/collection-items?id=1 HTTP/1.1" 200 -
+ok
+test_prototype_assets_use_correct_mime_and_no_directory_access (test_server.WorkspaceTests.test_prototype_assets_use_correct_mime_and_no_directory_access) ... 127.0.0.1 - - [25/Oct/2026 12:04:11] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:04:11] "GET /static/prototype-model.js HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:04:11] "GET /static/bibliography-export.js HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:04:11] "GET /static/search-presentation.js HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:04:11] "GET /legacy HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:04:11] "GET /static/../store.py HTTP/1.1" 404 -
+ok
+test_search_is_parameterized_and_percent_is_literal (test_server.WorkspaceTests.test_search_is_parameterized_and_percent_is_literal) ... 127.0.0.1 - - [25/Oct/2026 12:04:12] "GET /api/papers?q=%25 HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:04:12] "GET /api/papers?q=%27%20OR%201%3D1-- HTTP/1.1" 200 -
+127.0.0.1 - - [25/Oct/2026 12:04:12] "GET /api/papers?year=wrong HTTP/1.1" 400 -
+ok
+test_unknown_paper_and_cross_origin_are_rejected (test_server.WorkspaceTests.test_unknown_paper_and_cross_origin_are_rejected) ... 127.0.0.1 - - [25/Oct/2026 12:04:12] "POST /api/collections HTTP/1.1" 201 -
+127.0.0.1 - - [25/Oct/2026 12:04:12] "POST /api/collection-items HTTP/1.1" 400 -
+127.0.0.1 - - [25/Oct/2026 12:04:12] "POST /api/collections HTTP/1.1" 403 -
+ok
+test_citation_zero_is_observed_but_missing_negative_and_boolean_are_not (test_source_probe.SourceProbeTests.test_citation_zero_is_observed_but_missing_negative_and_boolean_are_not) ... ok
+test_gzip_xml_prefix_is_bounded_and_not_full_archive_validation (test_source_probe.SourceProbeTests.test_gzip_xml_prefix_is_bounded_and_not_full_archive_validation) ... ok
+test_html_is_not_json_data_even_with_misleading_content_type (test_source_probe.SourceProbeTests.test_html_is_not_json_data_even_with_misleading_content_type) ... ok
+test_manifest_formats_are_explicit_and_unknown_schema_is_not_empty_success (test_source_probe.SourceProbeTests.test_manifest_formats_are_explicit_and_unknown_schema_is_not_empty_success) ... ok
+test_oai_protocol_error_is_not_a_successful_record (test_source_probe.SourceProbeTests.test_oai_protocol_error_is_not_a_successful_record) ... ok
+test_api_invalid_empty_page_cannot_complete (test_sources_010.SourcesTests.test_api_invalid_empty_page_cannot_complete) ... ok
+test_api_single_hit_object_can_resume_to_next_page (test_sources_010.SourcesTests.test_api_single_hit_object_can_resume_to_next_page) ... ok
+test_crossref_originals_include_missing_doi_and_no_fake_titles (test_sources_010.SourcesTests.test_crossref_originals_include_missing_doi_and_no_fake_titles) ... ok
+test_discovery_publish_reuses_doi_and_rolls_back_identity_conflict (test_sources_010.SourcesTests.test_discovery_publish_reuses_doi_and_rolls_back_identity_conflict) ... ok
+test_doi_only_reference_is_fetched_instead_of_negatively_cached_at_insertion (test_sources_010.SourcesTests.test_doi_only_reference_is_fetched_instead_of_negatively_cached_at_insertion) ... ok
+test_snapshot_frozen_scope_pause_and_publish_retry (test_sources_010.SourcesTests.test_snapshot_frozen_scope_pause_and_publish_retry) ... ok
+test_waiting_is_not_saved_as_empty_references (test_sources_010.SourcesTests.test_waiting_is_not_saved_as_empty_references) ... ok
+test_wrong_doi_and_wrong_title_do_not_attach_references (test_sources_010.SourcesTests.test_wrong_doi_and_wrong_title_do_not_attach_references) ... ok
+test_batch_history_pagination_and_invalid_offset (test_sync_batches.BatchTests.test_batch_history_pagination_and_invalid_offset) ... ok
+test_crash_after_paper_commit_reuses_receipt_and_confirms_once (test_sync_batches.BatchTests.test_crash_after_paper_commit_reuses_receipt_and_confirms_once) ... ok
+test_empty_window_still_archives_one_batch_and_advances (test_sync_batches.BatchTests.test_empty_window_still_archives_one_batch_and_advances) ... ok
+test_frozen_quality_replay_after_upload_failure_does_not_reassess (test_sync_batches.BatchTests.test_frozen_quality_replay_after_upload_failure_does_not_reassess) ... ok
+test_legacy_processing_migration_marks_window_fully_fetched (test_sync_batches.BatchTests.test_legacy_processing_migration_marks_window_fully_fetched) ... ok
+test_old_backlog_publishes_at_most_ten_pages_without_fetching (test_sync_batches.BatchTests.test_old_backlog_publishes_at_most_ten_pages_without_fetching) ... ok
+test_oversize_page_is_not_cached_or_published (test_sync_batches.BatchTests.test_oversize_page_is_not_cached_or_published) ... ok
+test_partial_batch_searchable_before_complete_and_tail_advances_date (test_sync_batches.BatchTests.test_partial_batch_searchable_before_complete_and_tail_advances_date) ... ok
+test_pause_during_publish_keeps_confirmed_batch_and_does_not_fetch (test_sync_batches.BatchTests.test_pause_during_publish_keeps_confirmed_batch_and_does_not_fetch) ... ok
+test_quality_manifest_detects_tampering (test_sync_batches.BatchTests.test_quality_manifest_detects_tampering) ... ok
+test_quota_after_confirmed_batch_preserves_progress_and_can_resume (test_sync_batches.BatchTests.test_quota_after_confirmed_batch_preserves_progress_and_can_resume) ... ok
+test_restart_after_partial_publish_keeps_data_and_audit (test_sync_batches.BatchTests.test_restart_after_partial_publish_keeps_data_and_audit) ... ok
+test_restart_during_failed_request_keeps_new_attempt_runnable (test_sync_batches.BatchTests.test_restart_during_failed_request_keeps_new_attempt_runnable) ... ok
+test_restart_during_network_request_discards_old_response (test_sync_batches.BatchTests.test_restart_during_network_request_discards_old_response) ... ok
+test_same_doi_across_batches_only_adds_once (test_sync_batches.BatchTests.test_same_doi_across_batches_only_adds_once) ... ok
+test_source_count_change_stops_without_skipping_page_or_coverage (test_sync_batches.BatchTests.test_source_count_change_stops_without_skipping_page_or_coverage) ... ok
+
+----------------------------------------------------------------------
+Ran 213 tests in 28.242s
+
+OK (skipped=5)

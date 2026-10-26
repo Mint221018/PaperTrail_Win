@@ -53,6 +53,7 @@ def collect(output, query="machine learning", limit=100, cutoff=None, start_year
     end = date.fromisoformat(cutoff)
     if not 2020 <= start_year <= end.year or end > date.today():
         raise ValueError("采集范围需从2020年或之后开始，截止日期不能晚于今天")
+    # 摘要只按OpenAlex原值做本地质量核验；辅助站点不可达不能阻塞主采集。
     key = os.environ.get("OPENALEX_API_KEY", "")
     if not 1 <= limit <= 10000:
         raise ValueError("本轮采集上限为1—10000条")

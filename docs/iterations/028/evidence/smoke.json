@@ -1,0 +1,67 @@
+{
+  "real_cached_rows": 3,
+  "external_source_requests": 0,
+  "production_job_before": {
+    "id": 1,
+    "state": "failed",
+    "message": "论文身份核对未通过：相同标识的题名明显冲突，原始批次保留待核对",
+    "publish_rowid": 600,
+    "window_attempt": 1
+  },
+  "incoming_source_id": "https://openalex.org/W4401408291",
+  "incoming_title": "Towards Optimal Depth-Reductions for Algebraic Formulas",
+  "existing_title": "Partition Rank and Algebraic Circuit Lower Bounds",
+  "status": "passed",
+  "sync_state": "complete",
+  "published_papers": 2,
+  "isolated_conflicts": 1,
+  "original_paper_unchanged": true,
+  "conflict_alias_absent": true,
+  "conflict_enrichment_absent": true,
+  "followup_good_papers": 2,
+  "receipt_reused_after_crash": true,
+  "aggregate": {
+    "batch": "hdfs://localhost:9000/user/tonylizt/papertrail/verification/conflicts-028-d73ad0a9785545a5a7a11f8d81e8aea5/ingest/openalex/admin-919409cc9cb4e2037526",
+    "batch_count": 1,
+    "papers": 2,
+    "added": 2,
+    "updated": 0,
+    "quarantined": 1,
+    "identity_conflicts": 1,
+    "screening": {
+      "accept": 0,
+      "exclude": 0,
+      "review": 0,
+      "date_unverified": 0
+    }
+  },
+  "review": [
+    {
+      "state": "pending",
+      "source": "openalex",
+      "source_id": "https://openalex.org/W4401408291",
+      "incoming_title": "Towards Optimal Depth-Reductions for Algebraic Formulas",
+      "incoming_doi": "10.4230/lipics.ccc.2023.28",
+      "reason": "相同标识的题名明显冲突，原始批次保留待核对",
+      "existing_papers": [
+        {
+          "paper_id": "8f7aaebd448d66ea16312c88396431ee48671a216b899a8a406e589236763fc6",
+          "title": "Partition Rank and Algebraic Circuit Lower Bounds",
+          "doi": "10.4230/lipics.ccc.2023.28",
+          "source_record_id": "https://openalex.org/W3158515052"
+        }
+      ]
+    }
+  ],
+  "http_visible_papers": 3,
+  "local_test_data_removed": true,
+  "hdfs_test_data_removed": true,
+  "production_job_after": {
+    "id": 1,
+    "state": "failed",
+    "message": "论文身份核对未通过：相同标识的题名明显冲突，原始批次保留待核对",
+    "publish_rowid": 600,
+    "window_attempt": 1
+  },
+  "production_job_unchanged": true
+}

@@ -177,11 +177,19 @@ export async function showPaperDialog(paper) {
     h('p', {
       class: 'small muted'
     }, publicationMessage),
-    crossrefPanel(detail.crossref, paper.paper_id),
-    h('h3', {}, '已关联的引用关系'), progress, references, more,
-    h('p', {
-      class: 'small muted'
-    }, '书目来自来源数据，arXiv条目尽量按DOI登记信息核对；列表顺序不代表原文中的引用编号。'),
+    h('h3', {}, '参考文献'), progress, references, more,
+    // 主列表供阅读；来源原始条目默认折叠，避免被误认为另一组参考文献。
+    h('details', {
+        class: 'paper-source-evidence'
+      }, h('summary', {}, '来源与核对依据'),
+      h('p', {
+        class: 'small muted'
+      }, '上方展示整理后的参考文献。以下保留来源记录供核对，可能与上方内容重叠，不是额外的一组参考文献。'),
+      h('p', {
+        class: 'small muted'
+      }, '书目来自来源数据，arXiv条目尽量按DOI登记信息核对；列表顺序不代表原文中的引用编号。'),
+      externalLink('查看元数据来源', paper.source_record_id),
+      crossrefPanel(detail.crossref, paper.paper_id)),
     enrichment.length ? h('details', {
         class: 'paper-enrichment-status'
       }, h('summary', {}, '查看各步骤补全结果'),
@@ -190,13 +198,12 @@ export async function showPaperDialog(paper) {
       }, stageLabel(item.stage) + '：' + enrichmentStateLabel(item.state) + (item.reason ? '；' + item.reason : '')))) : null,
     h('div', {
         class: 'paper-reading-actions'
-      }, externalLink('查看元数据来源', paper.source_record_id),
-      button('反馈数据问题', () => feedbackDialog(paper), 'quiet'),
+      }, button('反馈数据问题', () => feedbackDialog(paper), 'quiet'),
       me?.user?.role === 'admin' ? button('补全这篇论文', () => singlePaperEnrichment(paper), 'quiet') : null)));
 }
 
 
-/** 来源原始引文独立呈现，保留无DOI的可读条目，并支持全部分页。 */
+/** 来源核对区内保留原始引文、无DOI条目与完整分页，不作为第二份主列表。 */
 function crossrefPanel(data, id) {
   if (data?.total == null) return null;
   const list = h('ol', {
@@ -215,7 +222,7 @@ function crossrefPanel(data, id) {
   const count = h('p', {
     class: 'small muted'
   }, 'Crossref来源共' + data.total + '条，已展示' + shown + '条；条目顺序沿用来源，不保证对应PDF编号。');
-  const more = button('显示全部Crossref参考文献', async () => {
+  const more = button('显示全部Crossref原始条目', async () => {
     more.disabled = true;
     try {
       while (shown < data.total) {
@@ -232,11 +239,17 @@ function crossrefPanel(data, id) {
     }
   }, 'quiet');
   more.hidden = shown >= data.total;
-  return h('section', {}, h('h3', {}, 'Crossref原始参考文献'), count, list, more);
+  return h('section', {}, h('h4', {}, 'Crossref原始条目'), count, list, more);
 }
 
-/** 来源的ISO日期不等于日精度已验证；年份可用时仍正常显示年份。 */
+/** 展示来源可用精度，原始检索日期仅供来源审计。 */
 export function dateQualityCaption(value={}) {
+  const precision=value.date_precision;
+  const label=value.display_date || value.publication_date;
+  if (precision==='year') return '发表时间：'+(label||'年份已知')+'；当前仅有年份精度，具体月日未提供或未核实。';
+  if (precision==='month') return '发表时间：'+label+'；来源只提供到月份，具体日期未提供。';
+  if (precision==='day') return '发表时间：'+label+'；来源已明确提供年月日。';
   const raw=value.source_date || value.source_publication_date;
-  return (raw?'来源记录日期：'+raw+'；':'') + (value.date_status==='possible_year_placeholder'?'该日期可能只表示年份，具体月日待核实。':'具体发表月日尚未独立核实。');
+  if (raw && value.date_status==='possible_year_placeholder') return '发表时间：'+String(raw).slice(0,4)+'年；当前仅有年份精度，具体月日未提供或未核实。';
+  return '发表时间精度待确认，具体月日尚未独立核实。';
 }

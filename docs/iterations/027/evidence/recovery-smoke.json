@@ -1,0 +1,99 @@
+{
+  "production_job_observed": {
+    "id": 1,
+    "state": "failed",
+    "message": "处理失败（ValueError），检查本地日志后可继续",
+    "publish_rowid": 30,
+    "window_attempt": 1
+  },
+  "production_batch": "admin-0da62330b7cef3e74750",
+  "cached_records_checked": 944,
+  "old_false_conflicts": [
+    {
+      "source_id": "https://openalex.org/W4387942321",
+      "title": "基于点云数据的三维目标检测技术研究进展",
+      "doi": "https://doi.org/10.3788/aos230745"
+    },
+    {
+      "source_id": "https://openalex.org/W4406127998",
+      "title": "تأثير منصات التواصل الاجتماعي على أجندة القائم بالاتصال في القنوات التلفزيونية الأردنية",
+      "doi": "https://doi.org/10.71220/2585-003-002-003"
+    },
+    {
+      "source_id": "https://openalex.org/W4360918582",
+      "title": "Цифровые потребности студентов российских ВУЗов",
+      "doi": "https://doi.org/10.51623/23132027_231_116"
+    },
+    {
+      "source_id": "https://openalex.org/W4387624512",
+      "title": "КІБЕРБЕЗПЕКА В СФЕРІ МОРСЬКОГО СПОЛУЧЕННЯ",
+      "doi": "https://doi.org/10.33082/td.2023.3-18.05"
+    }
+  ],
+  "conflicts_after_fix": [],
+  "real_source_requests": 0,
+  "replayed_papers": 4,
+  "old_bug_reproduced": {
+    "state": "failed",
+    "message": "论文身份核对未通过：相同标识的题名明显冲突，原始批次保留待核对",
+    "publish_rowid": 0
+  },
+  "recovered": {
+    "state": "complete",
+    "message": "本次范围已处理并发布；不代表上游绝无迟到或缺失",
+    "published": 4
+  },
+  "publication": {
+    "batch": "hdfs://localhost:9000/user/tonylizt/papertrail/verification/recovery-027-f93ec4190e884fd38fc52b056d2cd463/ingest/openalex/admin-bc40dde99efb5f343e1d",
+    "papers": 4,
+    "source_records": 4,
+    "added": 0,
+    "updated": 4,
+    "report": {
+      "input_records": 4,
+      "accepted_records": 4,
+      "rejected_records": 0,
+      "papers": 4,
+      "linked": 0,
+      "with_abstract": 2,
+      "with_citations": 4,
+      "current_year_date_pending": 0,
+      "year_counts": [
+        {
+          "year": 2023,
+          "count": 4
+        }
+      ],
+      "rank_counts": [
+        {
+          "ccf_rank": null,
+          "count": 4
+        }
+      ],
+      "cutoff": "2023-01-01",
+      "elapsed_seconds": 6.641,
+      "spark_version": "3.5.8",
+      "master": "local[2]",
+      "output": "hdfs://localhost:9000/user/tonylizt/papertrail/verification/recovery-027-f93ec4190e884fd38fc52b056d2cd463/ingest/openalex/admin-bc40dde99efb5f343e1d/processed",
+      "scope": "论文库统一采集：来源分类0"
+    },
+    "quarantined": 0,
+    "screening": null,
+    "screening_policy": "legacy",
+    "excluded_source_ids": [],
+    "local_raw": "data/ingest/openalex/admin-bc40dde99efb5f343e1d/raw"
+  },
+  "duplicate_receipt_reused": true,
+  "http_visible_papers": 4,
+  "local_temp_cleaned": true,
+  "hdfs_test_path_removed": true,
+  "production_job_after": {
+    "id": 1,
+    "state": "failed",
+    "message": "处理失败（ValueError），检查本地日志后可继续",
+    "publish_rowid": 30,
+    "window_attempt": 1
+  },
+  "production_job_unchanged": true,
+  "status": "passed"
+}

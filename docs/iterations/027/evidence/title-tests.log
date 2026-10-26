@@ -1,0 +1,38 @@
+test_actual_wrong_title_still_aborts_without_overwrite (test_titles_027.IdentityRecoveryTests.test_actual_wrong_title_still_aborts_without_overwrite) ... ok
+test_identity_failure_is_actionable_and_keeps_coverage_unconfirmed (test_titles_027.IdentityRecoveryTests.test_identity_failure_is_actionable_and_keeps_coverage_unconfirmed) ... ERROR:root:管理员更新任务1论文身份核对失败
+Traceback (most recent call last):
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/admin_tasks.py", line 168, in step
+    self.publish(job)
+  File "/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+papertrail.paper_model.PaperIdentityConflict: 相同标识的题名明显冲突，原始批次保留待核对
+ok
+test_repeated_multilingual_observations_are_idempotent (test_titles_027.IdentityRecoveryTests.test_repeated_multilingual_observations_are_idempotent) ... ok
+test_uncontrolled_valueerror_is_not_echoed_to_browser (test_titles_027.IdentityRecoveryTests.test_uncontrolled_valueerror_is_not_echoed_to_browser) ... ERROR:root:管理员更新任务1在processing阶段失败
+Traceback (most recent call last):
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/admin_tasks.py", line 168, in step
+    self.publish(job)
+  File "/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.12/3.12.15/Frameworks/Python.framework/Versions/3.12/lib/python3.12/unittest/mock.py", line 1198, in _execute_mock_call
+    raise effect
+ValueError: untrusted-secret-like-content
+ok
+test_identical_real_failure_titles_all_match (test_titles_027.MultilingualTitlesTests.test_identical_real_failure_titles_all_match) ... ok
+test_layout_normalization_and_pdf_first_page_boundary (test_titles_027.MultilingualTitlesTests.test_layout_normalization_and_pdf_first_page_boundary) ... ok
+test_wrong_titles_remain_conflicts_and_english_rule_remains (test_titles_027.MultilingualTitlesTests.test_wrong_titles_remain_conflicts_and_english_rule_remains) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.174s
+
+OK

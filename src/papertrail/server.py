@@ -247,7 +247,10 @@ def make_handler(
                             {
                                 "items": [
                                     search_service.enrich_paper(
-                                        admin_store.effective_paper(database, dict(row))
+                                        admin_store.effective_paper(
+                                            database, dict(row)
+                                        ),
+                                        database=database,
                                     )
                                     for row in rows
                                 ]
@@ -258,6 +261,19 @@ def make_handler(
                 self.reply(error.status, {"error": str(error)})
             except ValueError as error:
                 self.reply(400, {"error": str(error) or "查询参数格式错误"})
+            except sqlite3.OperationalError as error:
+                from .store import locked
+
+                self.reply(
+                    503 if locked(error) else 500,
+                    {
+                        "error": (
+                            "本地数据库正在处理其他写入，请稍后重试"
+                            if locked(error)
+                            else "本地数据库处理失败，请查看管理员记录"
+                        )
+                    },
+                )
 
         def do_POST(self):
             # 拒绝跨站表单/脚本写入本机工作台；仅接受同源JSON请求。
@@ -357,6 +373,19 @@ def make_handler(
                 self.reply(400, {"error": str(error) or "请求参数格式错误"})
             except (KeyError, TypeError):
                 self.reply(400, {"error": "请求参数格式错误"})
+            except sqlite3.OperationalError as error:
+                from .store import locked
+
+                return self.reply(
+                    503 if locked(error) else 500,
+                    {
+                        "error": (
+                            "本地数据库正在处理其他写入，请稍后重试"
+                            if locked(error)
+                            else "本地数据库处理失败，请查看管理员记录"
+                        )
+                    },
+                )
             except sqlite3.IntegrityError:
                 self.reply(400, {"error": "记录不存在或名称已被使用"})
 

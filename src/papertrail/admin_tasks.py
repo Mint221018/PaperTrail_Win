@@ -14,6 +14,7 @@ from . import admin_store as repository, credentials
 from .store import connect
 from .source_budget import OpenAlexClient, DeferredRequest
 from .scope_rules import group_filter, work_matches_group
+from .paper_model import PaperIdentityConflict
 
 
 class SourceIntegrityError(ValueError):
@@ -169,6 +170,10 @@ class UpdateWorker:
                 self.fetch(job)
         except SourceIntegrityError as error:
             self.wait(job, "failed", str(error), 0, phase)
+        except PaperIdentityConflict as error:
+            # 仅展示受控领域异常；普通ValueError仍不能原样回显，避免泄露来源请求信息。
+            logging.exception("管理员更新任务%s论文身份核对失败", job["id"])
+            self.wait(job, "failed", "论文身份核对未通过：" + str(error), 0, phase)
         except DeferredRequest as error:
             self.wait(job, error.state, str(error), error.until, phase)
         except (URLError, TimeoutError):

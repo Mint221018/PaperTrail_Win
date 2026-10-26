@@ -6,6 +6,7 @@ import os
 import threading
 import logging
 import uuid
+import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from urllib.error import URLError
 
@@ -21,7 +22,10 @@ class EnrichmentWorker:
     HTTP请求不持有数据库写事务。每项完成即提交；重启时只选pending，下载器再次校验已有文件。
     """
 
-    def __init__(self, database, operations=None, archiver=None):
+    def __init__(self, database, operations=None, archiver=None, download_slots=2):
+        if download_slots not in (1, 2):
+            raise ValueError("下载槽数只能为1或2")
+        self.download_slots = download_slots
         self.database = str(database)
         self.operations = operations
         if archiver is None:
@@ -30,14 +34,14 @@ class EnrichmentWorker:
             archiver = archive_job
         self.archiver = archiver
         self.executor = ThreadPoolExecutor(
-            max_workers=3, thread_name_prefix="papertrail-enrich"
+            max_workers=2 + download_slots, thread_name_prefix="papertrail-enrich"
         )
         self.stop_event = threading.Event()
         self.futures = {}
         self.next_lane = {}
 
     def dispatch(self):
-        """三个有界执行通道；同通道只有一项，下载或归档不占用书目通道。"""
+        """四个执行槽：书目1、下载2、归档1；来源客户端仍限制同站点访问。"""
         if self.stop_event.is_set():
             return
         for lane, future in list(self.futures.items()):
@@ -62,9 +66,13 @@ class EnrichmentWorker:
             ).fetchone()
         if not runnable:
             return
-        for lane in ("metadata", "documents", "archive"):
-            if lane not in self.futures and self.next_lane.get(lane, 0) <= time.time():
-                self.futures[lane] = self.executor.submit(self.step, None, lane)
+        slots = [("metadata", "metadata"), ("documents", "documents")]
+        if self.download_slots == 2:
+            slots.append(("documents-2", "documents"))
+        slots.append(("archive", "archive"))
+        for slot, lane in slots:
+            if slot not in self.futures and self.next_lane.get(slot, 0) <= time.time():
+                self.futures[slot] = self.executor.submit(self.step, None, lane)
 
     def busy(self):
         return any(not f.done() for f in self.futures.values()) or active_leases(
@@ -176,6 +184,30 @@ class EnrichmentWorker:
                 item,
                 True,
             )
+        except sqlite3.OperationalError as error:
+            from .store import locked
+
+            if locked(error):
+                self.wait(
+                    job,
+                    "queued",
+                    "本地数据库写入排队，进度保留后继续",
+                    time.time() + 1,
+                    item,
+                    False,
+                )
+            else:
+                with connect(self.database) as db:
+                    if item:
+                        db.execute(
+                            "UPDATE enrichment_items SET state='failed',reason='本地数据库处理失败，需检查后重试' WHERE job_id=? AND paper_id=? AND stage=?",
+                            (job["id"], item["paper_id"], stage),
+                        )
+                    else:
+                        db.execute(
+                            "UPDATE enrichment_jobs SET state=CASE WHEN state='paused' THEN state ELSE 'failed' END,archive_state='failed',message='本地数据库归档失败，需检查后重试' WHERE id=?",
+                            (job["id"],),
+                        )
         except RuntimeError as error:
             if not item and "已有数据任务" in str(error):
                 self.wait(
@@ -612,6 +644,9 @@ def next_item(db, identity, lane=None):
             else " AND 0" if lane == "archive" else ""
         )
     )
+    # 只互斥同篇的下载阶段，保护文件目录；书目/摘要元数据必须能独立推进。
+    # 部分索引只扫描少量下载租约，不让慢PDF挡住同篇的元数据补全。
+    clause += " AND (i.stage NOT IN ('arxiv','published') OR i.paper_id NOT IN (SELECT paper_id FROM enrichment_items WHERE lease!='' AND stage IN ('arxiv','published')))"
     row = db.execute(
         "SELECT i.*,p.work_json FROM enrichment_items i JOIN enrichment_papers p ON p.job_id=i.job_id AND p.paper_id=i.paper_id WHERE i.job_id=? AND i.state='pending' AND i.lease='' AND i.next_run<=? AND "
         + frontier_sql()

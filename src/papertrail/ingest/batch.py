@@ -49,6 +49,8 @@ def process(
             & (date.isNull() | (date > F.lit(cutoff)) | (F.year(date) != F.col("year")))
         )
         valid = raw.filter(~bad).drop("_corrupt_record")
+        from ..text import usable_abstract
+        valid = valid.withColumn("abstract", usable_abstract(F.col("abstract"), F.col("title")))
         clean = valid.withColumn(
             "doi",
             F.lower(
