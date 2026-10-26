@@ -53,3 +53,10 @@ dist/
 !docs/iterations/**/evidence/*-tests.log
 !docs/iterations/**/evidence/recovery-smoke.log
 !docs/iterations/**/evidence/smoke.log
+
+docs/design/**/.build-fonts/
+docs/design/**/build/
+docs/design/**/*.aux
+docs/design/**/*.toc
+docs/design/**/*.out
+docs/design/**/*.xdv

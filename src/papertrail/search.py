@@ -129,7 +129,7 @@ class PaperSearchService:
             for row in rows
         ]
 
-    def search(self, database, filters):
+    def search(self, database, filters, *, include_facets=True):
         """筛选后再分页，返回准确总数、固定排序和全样本主题导航。
 
         filters含q、year、venue、topic、ccf、offset、limit；非法枚举或页码抛ValueError。
@@ -145,8 +145,9 @@ class PaperSearchService:
 
         table = self.table(database)
         term = filters.get("q", "").strip()[:200]
-        where = ["(title LIKE ? ESCAPE '!' OR COALESCE(abstract,'') LIKE ? ESCAPE '!')"]
-        args = [pattern(term), pattern(term)]
+        # 空关键词直接浏览，避免LIKE '%%'迫使每次计数读取题名/摘要大字段。
+        where = ["(title LIKE ? ESCAPE '!' OR COALESCE(abstract,'') LIKE ? ESCAPE '!')"] if term else ["1=1"]
+        args = [pattern(term), pattern(term)] if term else []
         if filters.get("year"):
             where.append("year=?")
             args.append(int(filters["year"]))
@@ -208,7 +209,7 @@ class PaperSearchService:
             "items": [self.enrich_paper(annotate(database, dict(row))) for row in rows],
             "offset": offset,
             "limit": limit,
-            "facets": self.facets(database),
+            "facets": self.facets(database) if include_facets else [],
             "facet_scope": "published_sample",
             "ccf_edition": self.edition,
         }

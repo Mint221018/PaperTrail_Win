@@ -1,0 +1,11 @@
+test_history_backfill_can_precede_plan_start_without_changing_start (test_admin_runs.AdminRunsTests.test_history_backfill_can_precede_plan_start_without_changing_start) ... ok
+test_history_groups_legacy_child_and_preserves_standalone_jobs (test_admin_runs.AdminRunsTests.test_history_groups_legacy_child_and_preserves_standalone_jobs) ... ok
+test_history_has_no_50_job_truncation_and_rejects_bad_filters (test_admin_runs.AdminRunsTests.test_history_has_no_50_job_truncation_and_rejects_bad_filters) ... ok
+test_one_click_automatically_covers_more_than_one_batch_and_repeat_reuses_steps (test_admin_runs.AdminRunsTests.test_one_click_automatically_covers_more_than_one_batch_and_repeat_reuses_steps) ... ok
+test_reusing_older_completed_job_keeps_its_history_and_does_not_claim_new_papers (test_admin_runs.AdminRunsTests.test_reusing_older_completed_job_keeps_its_history_and_does_not_claim_new_papers) ... ok
+test_update_reuses_paused_task_without_resuming_and_controls_propagate (test_admin_runs.AdminRunsTests.test_update_reuses_paused_task_without_resuming_and_controls_propagate) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 3.777s
+
+OK

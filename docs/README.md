@@ -2,6 +2,8 @@
 
 ## 当前文档
 
+- [当前概要设计V1.1（PDF）](design/overview/papertrail-overview.pdf)：导言、系统部署设计、架构设计、模块设计、数据设计、界面设计六章；[TeX源文件](design/overview/main.tex)、[九页可编辑UML与界面图](design/overview/papertrail-overview.drawio)、[构建方法](design/overview/README.md)。正式文档统一采用宋体TeX/PDF。
+
 - [组员大数据与算法验证任务书（单人版）](iterations/023/README.md)：检索、主题/热点任务、300篇协作样本与可运行代码验收。
 
 - [运行与迁移](运行与迁移.md)：新Mac初始化、环境检查、路径配置、数据搬迁与WSL准备边界。
@@ -64,6 +66,16 @@
 | [027](iterations/027/README.md) | 多语言题名误判及批次发布恢复 | 264项后端及四篇真实HDFS/Spark、HTTP恢复通过；正式任务保留 |
 
 | [028](iterations/028/README.md) | 真实身份冲突逐条隔离、批次核对明细与摘要率审计 | 271项后端、43项前端及3条真实HDFS/Spark恢复通过；正式任务保留 |
+
+| [029](iterations/029/README.md) | 控制台性能诊断、分阶段提速与HBase适用方案 | 只读计时与方案完成，性能代码和HBase尚未实施 |
+
+| [030](iterations/030/README.md) | 控制台轻重分离、后台统计、慢查询与分页优化 | 282项后端、48项前端、80篇HTTP及真实库只读计时通过；重启加载，无新增HBase |
+
+| [031](iterations/031/README.md) | 基于已有数据的UP用户功能迭代与2025年至今验收方案 | 只读核对与计划完成，未开始新功能或采集 |
+
+| [032](iterations/032/README.md) | 宋体TeX概要设计与可编辑UML | 设计及六张图完成，编译与排版核验记录见该轮；未修改业务数据 |
+
+| [033](iterations/033/README.md) | 六章面向对象概要设计与黑白UML/界面 | 按课件及示例章节内容重写，保留宋体TeX/PDF与九页图源；编译排版核验见该轮 |
 
 每轮默认维护一份主记录，讲清目标、结果、问题与下一步；必要时再拆分材料，详细日志集中放在evidence。下一轮新建目录，保留已有结论。
 

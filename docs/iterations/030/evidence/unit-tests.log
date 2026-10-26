@@ -1,0 +1,15 @@
+test_cold_requests_do_not_wait_and_share_one_loader (test_dashboard_030.CacheTests.test_cold_requests_do_not_wait_and_share_one_loader) ... ok
+test_databases_do_not_share_statistics (test_dashboard_030.CacheTests.test_databases_do_not_share_statistics) ... ok
+test_expired_statistics_keep_previous_value_while_refreshing (test_dashboard_030.CacheTests.test_expired_statistics_keep_previous_value_while_refreshing) ... ok
+test_failure_retains_old_result_and_scrubs_exception (test_dashboard_030.CacheTests.test_failure_retains_old_result_and_scrubs_exception) ... ok
+test_loader_cannot_write_and_failure_has_retry_backoff (test_dashboard_030.CacheTests.test_loader_cannot_write_and_failure_has_retry_backoff) ... ok
+test_coverage_set_matches_reference_and_deduplicates_attempts (test_dashboard_030.DashboardTests.test_coverage_set_matches_reference_and_deduplicates_attempts) ... ok
+test_history_summarizes_only_requested_page (test_dashboard_030.DashboardTests.test_history_summarizes_only_requested_page) ... ok
+test_new_read_endpoints_still_require_admin (test_dashboard_030.DashboardTests.test_new_read_endpoints_still_require_admin) ... ok
+test_sql_filtering_matches_existing_parent_and_source_semantics (test_dashboard_030.DashboardTests.test_sql_filtering_matches_existing_parent_and_source_semantics) ... ok
+test_summary_does_not_run_heavy_statistics_or_parse_source_pages (test_dashboard_030.DashboardTests.test_summary_does_not_run_heavy_statistics_or_parse_source_pages) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.374s
+
+OK

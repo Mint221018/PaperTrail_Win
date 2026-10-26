@@ -1,9 +1,6 @@
 """管理员应用服务：HTTP只分派白名单操作，业务规则由仓储和工作器负责。"""
 
 import json
-import os
-import time
-from pathlib import Path
 
 from . import admin_store as repository, enrichment_store
 from .auth import require_admin, AccessError, current_user, create_account
@@ -23,73 +20,70 @@ def feedback_rows(db, user, admin=False):
     return {"items": [dict(r) for r in rows]}
 
 
-def overview(db, user=None):
-    """当前来源实际状态；未接通网页任务的来源明确只展示历史结果。"""
-    plans = [
-        {**dict(r), "group_name": repository.GROUPS[r["group_id"]]}
-        for r in db.execute("SELECT * FROM sync_plans")
-    ]
-    for plan in plans:
-        plan["sources"] = json.loads(plan.pop("sources_json"))
-        from .library_setup import baseline_ready
+def configuration(db, user=None, *, expanded=True):
+    """页面所需的轻量计划、真实任务状态和选择项；不遍历论文或解析整页来源响应。"""
+    from .admin_runs import preferences
+    from .admin_history import page as history_page
+    from .library_setup import baseline_ready
 
+    plans = []
+    for row in db.execute("SELECT * FROM sync_plans"):
+        plan = dict(row)
+        plan.update(group_name=repository.GROUPS[plan["group_id"]],
+                    sources=json.loads(plan.pop("sources_json")))
         plan["baseline_ready"] = baseline_ready(plan)
-    jobs = [
-        dict(r)
-        for r in db.execute(
-            "SELECT * FROM sync_jobs WHERE NOT EXISTS(SELECT 1 FROM deleted_tasks d WHERE d.kind='sync' AND d.task_id=sync_jobs.id) ORDER BY id DESC LIMIT 50"
-        )
-    ]
-    for job in jobs:
-        latest = db.execute(
-            "SELECT response FROM sync_pages WHERE job_id=? AND day=? ORDER BY rowid DESC LIMIT 1",
-            (job["id"], job["day"]),
-        ).fetchone()
-        job["day_total"] = (
-            json.loads(latest[0])["meta"].get("count") if latest else None
-        )
-    days = [
-        dict(r)
-        for r in db.execute("SELECT * FROM sync_days ORDER BY day DESC LIMIT 50")
-    ]
+        plans.append(plan)
+    jobs = [dict(row) for row in db.execute(
+        "SELECT id,state,fetched,published,day,window_end,window_expected AS day_total FROM sync_jobs "
+        "WHERE NOT EXISTS(SELECT 1 FROM deleted_tasks d WHERE d.kind='sync' AND d.task_id=sync_jobs.id) "
+        "ORDER BY id DESC LIMIT 20"
+    )]
+    active = history_page(db, {"state": ["active"], "limit": ["5"]})
+    data = {
+        "plans": plans, "jobs": jobs, "active_tasks": active,
+        "has_running": active.get("has_running", False),
+        "preferences": preferences(db, user["id"]) if user else [],
+        "paper_count": db.execute("SELECT count(*) FROM papers").fetchone()[0],
+        "pending_feedback": db.execute(
+            "SELECT count(*) FROM data_feedback WHERE state IN ('pending','verify')"
+        ).fetchone()[0],
+        "groups": repository.GROUPS, "yesterday": repository.yesterday(),
+        "service_note": "后台随本地服务运行；任务状态实时读取，覆盖率由后台单独统计",
+    }
+    if expanded:
+        from . import discovery
+        data["dblp_snapshots"] = discovery.snapshots()
+        data["discovery_jobs"] = [dict(r) for r in db.execute(
+            "SELECT * FROM discovery_jobs ORDER BY id DESC LIMIT 30"
+        )]
+    return data
+
+
+def source_settings(db, user=None):
+    """额度按当前用户实时读取；共享缓存只保存公共统计，不缓存凭据。"""
+    from .dashboard_statistics import statistics
+
+    data = configuration(db, user)
+    snapshot = statistics(db)
+    value = snapshot["value"] or {}
+    ready = snapshot["value"] is not None
+    assets = value.get("assets", {})
+    live_publications = value.get("publications", {})
     database = db.execute("PRAGMA database_list").fetchone()[2]
     credential = credentials.resolve(database, user["id"] if user else None)
     budget = quota_view(budget_row(db, credential, create=False), credential=credential)
-    library = db.execute(
-        "SELECT value FROM metadata WHERE key='library_report'"
-    ).fetchone()
+    library = db.execute("SELECT value FROM metadata WHERE key='library_report'").fetchone()
     report = json.loads(library[0]) if library else {}
-    tables = {
-        r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")
-    }
-    assets = {}
-    if "paper_assets" in tables:
-        assets = {
-            r[0]: r[1]
-            for r in db.execute(
-                "SELECT status,count(*) FROM paper_assets GROUP BY status"
-            )
-        }
+    from .runtime import project_root
     snapshots = sorted(
-        Path("data/raw/dblp").glob("*/manifest.json"),
-        key=lambda p: p.stat().st_mtime,
-        reverse=True,
+        (project_root() / "data/raw/dblp").glob("*/manifest.json"),
+        key=lambda path: path.stat().st_mtime, reverse=True
     )
     dblp = {}
     if snapshots:
         record = json.loads(snapshots[0].read_text())
-        dblp = {
-            "snapshot": record.get("batch_id"),
-            "observed": record.get("finished_at"),
-            "status": record.get("status"),
-            "bytes": record.get("identity", {}).get("bytes"),
-        }
-    live_publications = {}
-    if "paper_publications" in tables:
-        for row in db.execute("SELECT record_json FROM paper_publications"):
-            publication = json.loads(row[0])
-            status = publication.get("download_status", "not_checked")
-            live_publications[status] = live_publications.get(status, 0) + 1
+        dblp = {"snapshot": record.get("batch_id"), "observed": record.get("finished_at"),
+                "status": record.get("status"), "bytes": record.get("identity", {}).get("bytes")}
     sources = [
         {
             "name": "Crossref",
@@ -107,11 +101,10 @@ def overview(db, user=None):
             "mode": "已接入逐篇下载与断点恢复；只下载可确认身份的arXiv文件",
             "interactive": True,
             "report": {
-                "downloaded_arxiv": assets.get("complete", 0),
-                "not_collected": db.execute("SELECT count(*) FROM papers").fetchone()[0]
-                - sum(assets.values()),
-                "unavailable": assets.get("unavailable", 0),
-                "failed_batches": assets.get("failed", 0),
+                "downloaded_arxiv": (assets.get("complete", 0) if ready else None),
+                "not_collected": (value["coverage"]["papers"] - sum(assets.values())) if ready else None,
+                "unavailable": (assets.get("unavailable", 0) if ready else None),
+                "failed_batches": (assets.get("failed", 0) if ready else None),
             },
         },
         {
@@ -131,40 +124,24 @@ def overview(db, user=None):
             "mode": "已接入公开正式版获取；受来源开放和访问权限限制",
             "interactive": True,
             "report": {
-                "downloaded_published": live_publications.get("complete", 0),
-                "unavailable": live_publications.get("unavailable", 0),
-                "needs_review": live_publications.get("needs_review", 0),
-                "no_open_pdf": live_publications.get("no_open_pdf", 0),
+                "downloaded_published": (live_publications.get("complete", 0) if ready else None),
+                "unavailable": (live_publications.get("unavailable", 0) if ready else None),
+                "needs_review": (live_publications.get("needs_review", 0) if ready else None),
+                "no_open_pdf": (live_publications.get("no_open_pdf", 0) if ready else None),
             },
         },
     ]
-    from . import discovery
+    data.update(sources=sources, statistics=snapshot, enrichment={
+        "coverage": value.get("coverage"), "jobs": [],
+        "source_status": [dict(row) for row in db.execute("SELECT * FROM source_access ORDER BY source")],
+        "metrics": value.get("metrics", []),
+    })
+    return data
 
-    discovery_jobs = [
-        dict(r)
-        for r in db.execute("SELECT * FROM discovery_jobs ORDER BY id DESC LIMIT 30")
-    ]
-    from .admin_runs import preferences
-    from .admin_history import page as history_page
 
-    return {
-        "preferences": preferences(db, user["id"]) if user else [],
-        "active_tasks": history_page(db, {"state": ["active"], "limit": ["5"]}),
-        "discovery_jobs": discovery_jobs,
-        "dblp_snapshots": discovery.snapshots(),
-        "enrichment": enrichment_store.overview(db),
-        "plans": plans,
-        "jobs": jobs,
-        "days": days,
-        "sources": sources,
-        "groups": repository.GROUPS,
-        "yesterday": repository.yesterday(),
-        "pending_feedback": db.execute(
-            "SELECT count(*) FROM data_feedback WHERE state IN ('pending','verify')"
-        ).fetchone()[0],
-        "paper_count": db.execute("SELECT count(*) FROM papers").fetchone()[0],
-        "service_note": "后台随本地服务运行；关机期间不执行，服务重启后恢复未完成任务",
-    }
+def overview(db, user=None):
+    """兼容旧概览URL；完整统计已经从HTTP关键路径移到只读后台缓存。"""
+    return source_settings(db, user)
 
 
 def get(db, user, path, query):
@@ -193,7 +170,9 @@ def get(db, user, path, query):
     if path == "/api/admin/data-papers":
         from .search import PaperSearchService
 
-        return PaperSearchService().search(db, {k: v[0] for k, v in query.items()})
+        return PaperSearchService().search(
+            db, {k: v[0] for k, v in query.items()}, include_facets=False
+        )
     if path == "/api/admin/sync-batches":
         from .sync_batches import history
 
@@ -220,6 +199,15 @@ def get(db, user, path, query):
         from .admin_history import detail
 
         return detail(db, query.get("key", [""])[0])
+    if path == "/api/admin/summary":
+        return configuration(db, user, expanded=False)
+    if path == "/api/admin/configuration":
+        return configuration(db, user)
+    if path == "/api/admin/sources":
+        return source_settings(db, user)
+    if path == "/api/admin/statistics":
+        from .dashboard_statistics import statistics
+        return statistics(db)
     if path == "/api/admin/overview":
         return overview(db, user)
     if path == "/api/admin/enrichment-job":

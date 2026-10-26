@@ -1,0 +1,136 @@
+{
+  "snapshot_unix": 1792990787.4133718,
+  "database_file_bytes": 5016522752,
+  "mode": "read-only; each profile bounded at 4 seconds using SQLite progress handler; no cache eviction or load generation",
+  "counts": {
+    "papers": 125669,
+    "paper_publications": 125669,
+    "paper_references": 2402534,
+    "bibliographic_records": 21069,
+    "enrichment_items": 1504,
+    "enrichment_jobs": 2,
+    "sync_pages": 10,
+    "sync_publish_batches": 179
+  },
+  "measurements": [
+    {
+      "label": "count_papers",
+      "seconds": 0.0886,
+      "status": "ok"
+    },
+    {
+      "label": "count_paper_publications",
+      "seconds": 0.2056,
+      "status": "ok"
+    },
+    {
+      "label": "count_paper_references",
+      "seconds": 3.3886,
+      "status": "ok"
+    },
+    {
+      "label": "count_bibliographic_records",
+      "seconds": 0.0199,
+      "status": "ok"
+    },
+    {
+      "label": "count_enrichment_items",
+      "seconds": 0.0029,
+      "status": "ok"
+    },
+    {
+      "label": "count_enrichment_jobs",
+      "seconds": 0.0001,
+      "status": "ok"
+    },
+    {
+      "label": "count_sync_pages",
+      "seconds": 0.0,
+      "status": "ok"
+    },
+    {
+      "label": "count_sync_publish_batches",
+      "seconds": 0.0001,
+      "status": "ok"
+    },
+    {
+      "label": "coverage_unattempted_arxiv_correlated",
+      "seconds": 4.0,
+      "status": "timeout"
+    },
+    {
+      "label": "coverage_reference_title_join",
+      "seconds": 1.6714,
+      "status": "ok",
+      "value": 242560
+    },
+    {
+      "label": "publication_all_json_parse",
+      "seconds": 1.8145,
+      "status": "ok",
+      "value": 125669
+    },
+    {
+      "label": "history_active_first_five",
+      "seconds": 0.0068,
+      "status": "ok"
+    },
+    {
+      "label": "enrichment_full_overview",
+      "seconds": 4.0033,
+      "status": "timeout"
+    },
+    {
+      "label": "admin_full_overview",
+      "seconds": 4.016,
+      "status": "timeout"
+    }
+  ],
+  "unattempted_query_plan": [
+    {
+      "id": 3,
+      "parent": 0,
+      "notused": 209,
+      "detail": "SCAN p USING COVERING INDEX sqlite_autoindex_papers_1"
+    },
+    {
+      "id": 6,
+      "parent": 0,
+      "notused": 0,
+      "detail": "CORRELATED SCALAR SUBQUERY 1"
+    },
+    {
+      "id": 10,
+      "parent": 6,
+      "notused": 216,
+      "detail": "SCAN i"
+    },
+    {
+      "id": 25,
+      "parent": 0,
+      "notused": 0,
+      "detail": "CORRELATED SCALAR SUBQUERY 2"
+    },
+    {
+      "id": 29,
+      "parent": 25,
+      "notused": 39,
+      "detail": "SEARCH a USING COVERING INDEX sqlite_autoindex_paper_assets_1 (paper_id=?)"
+    }
+  ],
+  "enrichment_items_indexes": [
+    {
+      "name": "sqlite_autoindex_enrichment_items_1",
+      "sql": null
+    },
+    {
+      "name": "enrichment_active_leases",
+      "sql": "CREATE INDEX enrichment_active_leases ON enrichment_items(lease_until) WHERE lease!=''"
+    },
+    {
+      "name": "enrichment_frontier",
+      "sql": "CREATE INDEX enrichment_frontier ON enrichment_items(job_id,state,stage,next_run)"
+    }
+  ],
+  "commit": "617c94b"
+}

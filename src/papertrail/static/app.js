@@ -507,7 +507,10 @@ async function render() {
     const user=me.user;
     if (token !== renderSequence) return;
     updateAccountNavigation(user);
-    if(user || !me.authentication_required) await refreshCollections(); else state.collections=[];
+    // 管理页面不使用个人论文集，不让其列表请求阻塞控制台首屏。
+    if (!path.startsWith('admin')) {
+      if(user || !me.authentication_required) await refreshCollections(); else state.collections=[];
+    }
     if (token !== renderSequence) return;
     let page;
     if (path === 'account') page = await accountPage(user,()=>{ location.hash=user?'explore':'account'; render(); });

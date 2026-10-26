@@ -332,32 +332,17 @@ def page(db, query):
             dates[key] = datetime.combine(day, datetime.min.time(), zone).timestamp()
     if len(dates) == 2 and dates["start"] > dates["end"]:
         raise ValueError("开始日期不能晚于结束日期")
-    values = []
-    for category, row in roots(db):
-        if dates.get("start", 0) > row["created"] or (
-            "end" in dates and row["created"] >= dates["end"] + 86400
-        ):
-            continue
-        actual = history_type(category, row)
-        if kind and actual != kind:
-            continue
-        item = summary(db, category, row)
-        if source and source not in item["sources"]:
-            continue
-        if state and (
-            item["state"] in runs.TERMINAL
-            if state == "active"
-            else item["state"] != state
-        ):
-            continue
-        values.append(item)
-    values.sort(key=lambda item: (item["created"], item["key"]), reverse=True)
-    return {
-        "items": values[offset : offset + limit],
-        "total": len(values),
-        "offset": offset,
-        "limit": limit,
-    }
+    from .history_queries import candidates
+
+    rows, total, running = candidates(
+        db, kind=kind, state=state, source=source, dates=dates, offset=offset, limit=limit
+    )
+    tables = {"run": "admin_runs", "sync": "sync_jobs", "enrichment": "enrichment_jobs", "discovery": "discovery_jobs"}
+    items = []
+    for category, identity in rows:
+        row = db.execute("SELECT * FROM " + tables[category] + " WHERE id=?", (identity,)).fetchone()
+        items.append(summary(db, category, dict(row)))
+    return {"items": items, "total": total, "offset": offset, "limit": limit, "has_running": running}
 
 
 def detail(db, key):

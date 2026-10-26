@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "fixture_papers": 80,
+  "cold_statistics_http_seconds": 0.0011410840002099576,
+  "summary_while_statistics_blocked_seconds": 0.0021710420000999875,
+  "statistics_unknown_not_zero": true,
+  "unauthenticated_blocked": true,
+  "list_page_size": 20,
+  "coverage_after_delete": 79,
+  "coverage_after_restore": 80,
+  "production_database_modified": false,
+  "tasks_started": false,
+  "temporary_data_removed": true
+}

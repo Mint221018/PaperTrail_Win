@@ -1,0 +1,829 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" version="32.6.1" type="device">
+  <diagram id="page1" name="01 单机部署">
+    <mxGraphModel dx="1380" dy="1160" grid="0" page="1" pageWidth="1380" pageHeight="1160" background="#ffffff" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" style="" value="" />
+        <mxCell id="1" parent="0" style="" value="" />
+        <mxCell id="title" value="&lt;b&gt;当前Mac部署与进程边界&lt;/b&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;shape=text;strokeColor=none;fillColor=none;fontSize=30;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="20" width="1300" height="55" />
+        </mxCell>
+        <mxCell id="subtitle" value="部署图。HDFS与Spark为本机部署验证；未来WSL只预留路径与依赖边界，本轮不宣称多机或WSL验收。" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;shape=text;strokeColor=none;fillColor=none;fontSize=20;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="80" width="1300" height="55" />
+        </mxCell>
+        <mxCell id="external" value="外部数据服务&lt;br&gt;HTTPS／各来源额度" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="500" y="155" width="360" height="100" />
+        </mxCell>
+        <mxCell id="browser" value="«device»浏览器&lt;br&gt;页面、账号会话、PDF阅读" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="370" width="330" height="120" />
+        </mxCell>
+        <mxCell id="python" value="«executionEnvironment»Python服务&lt;br&gt;HTTP请求线程、持久任务调度&lt;br&gt;有界下载通道、只读统计线程" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="465" y="370" width="440" height="150" />
+        </mxCell>
+        <mxCell id="jvm" value="«executionEnvironment»Spark JVM&lt;br&gt;PySpark批处理进程&lt;br&gt;按任务使用，不由每次点击启动" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1000" y="410" width="330" height="150" />
+        </mxCell>
+        <mxCell id="sql" value="«artifact»本地SQLite/WAL&lt;br&gt;论文投影、用户、任务与审核&lt;br&gt;集合历史为下一轮增量" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="800" width="400" height="150" />
+        </mxCell>
+        <mxCell id="local" value="«artifact»本地数据目录&lt;br&gt;PDF、文本、账号凭据主密钥&lt;br&gt;受控相对路径与权限" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="510" y="800" width="380" height="150" />
+        </mxCell>
+        <mxCell id="hdfs" value="«executionEnvironment»本机HDFS&lt;br&gt;NameNode与DataNode&lt;br&gt;原始批次、Parquet与分析产物" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="970" y="800" width="360" height="150" />
+        </mxCell>
+        <mxCell id="e1" value="127.0.0.1 HTTP" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="browser" target="python" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e2" value="受控请求" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="python" target="external" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e3" value="提交批任务" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="python" target="jvm" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="repo" value="存储访问（Python内模块）&lt;br&gt;仓储与受控资产登记" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="465" y="650" width="440" height="75" />
+        </mxCell>
+        <mxCell id="e4" value="调用" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="python" target="repo" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e5" value="短事务" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="repo" target="sql" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e6" value="登记与校验" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="repo" target="local" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e7" value="批量读写" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="jvm" target="hdfs" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="note" value="SQLite放在本机文件系统；HDFS地址由配置解析。迁移重建.venv，数据库与凭据主密钥配套备份，PDF位置保留相对结构。" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;shape=text;strokeColor=none;fillColor=none;fontSize=20;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="1030" width="1290" height="80" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page2" name="02 分层架构">
+    <mxGraphModel dx="1380" dy="1280" grid="0" page="1" pageWidth="1380" pageHeight="1280" background="#ffffff" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" style="" value="" />
+        <mxCell id="1" parent="0" style="" value="" />
+        <mxCell id="title" value="&lt;b&gt;系统分层与数据职责&lt;/b&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;shape=text;strokeColor=none;fillColor=none;fontSize=30;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="20" width="1300" height="55" />
+        </mxCell>
+        <mxCell id="subtitle" value="架构方式：模块化单体。实现状态通过文字标注；各层不是独立微服务。" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;shape=text;strokeColor=none;fillColor=none;fontSize=20;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="80" width="1300" height="55" />
+        </mxCell>
+        <mxCell id="web" value="«boundary»Web界面&lt;br&gt;用户研究空间／管理员控制台" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="165" width="340" height="110" />
+        </mxCell>
+        <mxCell id="api" value="«boundary»HTTP与权限边界&lt;br&gt;参数校验、账号隔离、静态资源" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="480" y="165" width="500" height="110" />
+        </mxCell>
+        <mxCell id="ext" value="外部来源&lt;br&gt;OpenAlex／DBLP等" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1070" y="165" width="270" height="110" />
+        </mxCell>
+        <mxCell id="app" value="&lt;b&gt;应用服务层&lt;/b&gt;&lt;br&gt;&lt;br&gt;检索与详情［实现］　　论文集基础［部分］&lt;br&gt;数据任务与审核［实现］　　历史与分析编排［计划］" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="380" width="1300" height="165" />
+        </mxCell>
+        <mxCell id="domain" value="&lt;b&gt;领域规则层&lt;/b&gt;&lt;br&gt;&lt;br&gt;论文身份、来源核验、摘要质量［实现］&lt;br&gt;集合提交、关系证据、分析发布［设计目标］" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="650" width="740" height="145" />
+        </mxCell>
+        <mxCell id="batch" value="&lt;b&gt;有界后台任务与PySpark&lt;/b&gt;&lt;br&gt;&lt;br&gt;批量清洗与引用整理［实现］&lt;br&gt;文本特征、主题与热点［计划］" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="890" y="650" width="450" height="145" />
+        </mxCell>
+        <mxCell id="sql" value="«repository»SQLite&lt;br&gt;账号、队列与审核&lt;br&gt;论文查询投影／集合历史" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="980" width="390" height="150" />
+        </mxCell>
+        <mxCell id="files" value="受控本地文件&lt;br&gt;PDF、文本及临时输入&lt;br&gt;数据库只登记路径与指纹" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="500" y="980" width="380" height="150" />
+        </mxCell>
+        <mxCell id="hdfs" value="HDFS与Parquet&lt;br&gt;原始批次、清洗输出&lt;br&gt;固定分析输入与产物" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="950" y="980" width="390" height="150" />
+        </mxCell>
+        <mxCell id="e1" value="请求／响应" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="web" target="api" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e2" value="调用服务" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="api" target="app" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e3" value="受控适配" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="ext" target="app" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e4" value="应用规则" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="app" target="domain" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e5" value="派发／发布回执" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="app" target="batch" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e6" value="事务读写" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="domain" target="sql" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e7" value="登记与校验" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="domain" target="files" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e8" value="批量读写" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="batch" target="hdfs" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="note" value="查询请求读取已发布数据；不在一次点击中启动Spark或重新扫描全部原始JSON。HBase不在本轮架构中。" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;shape=text;strokeColor=none;fillColor=none;fontSize=20;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="1180" width="1300" height="65" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page3" name="03 设计类与接口">
+    <mxGraphModel dx="1380" dy="1250" grid="0" page="1" pageWidth="1380" pageHeight="1250" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;b&gt;论文集模块的设计类与接口&lt;/b&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;shape=text;fillColor=none;strokeColor=none;fontSize=31;align=left;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="20" width="1300" height="55" />
+        </mxCell>
+        <mxCell id="sub" value="目标设计。类分为边界、控制、实体和仓储接口；虚线为依赖，空心三角为接口实现。" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;shape=text;fillColor=none;strokeColor=none;fontSize=21;align=left;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="82" width="1300" height="55" />
+        </mxCell>
+        <mxCell id="controller" value="&lt;div style=&quot;padding:7px&quot;&gt;&lt;b&gt;«boundary»&lt;br&gt;CollectionController&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:8px&quot;&gt;- session：会话上下文&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:8px&quot;&gt;+ save(request)&lt;br&gt;+ restore(request)&lt;/div&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;fontSize=21;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="500" y="160" width="360" height="185" />
+        </mxCell>
+        <mxCell id="service" value="&lt;div style=&quot;padding:7px&quot;&gt;&lt;b&gt;«control»&lt;br&gt;CollectionService&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:8px&quot;&gt;- repository：ICollectionRepository&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:8px&quot;&gt;+ save(owner, revision, token)&lt;br&gt;+ restore(owner, commitId, token)&lt;/div&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;fontSize=21;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="500" y="445" width="360" height="210" />
+        </mxCell>
+        <mxCell id="repo" value="&lt;div style=&quot;padding:7px&quot;&gt;&lt;b&gt;«interface»&lt;br&gt;ICollectionRepository&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:8px&quot;&gt;事务与持久化契约&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:8px&quot;&gt;+ loadOwned(owner, id)&lt;br&gt;+ saveCommit(snapshot, token)&lt;/div&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;fontSize=21;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="995" y="445" width="350" height="210" />
+        </mxCell>
+        <mxCell id="workspace" value="&lt;div style=&quot;padding:7px&quot;&gt;&lt;b&gt;«entity»&lt;br&gt;Workspace&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:8px&quot;&gt;- revision：工作区修订号&lt;br&gt;- items：集合条目&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:8px&quot;&gt;+ add(paper, version)&lt;br&gt;+ freeze()：SnapshotItem[]&lt;/div&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;fontSize=21;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="845" width="360" height="235" />
+        </mxCell>
+        <mxCell id="commit" value="&lt;div style=&quot;padding:7px&quot;&gt;&lt;b&gt;«entity»&lt;br&gt;CollectionCommit&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:8px&quot;&gt;- id／parentId／snapshot&lt;br&gt;- message／createdAt&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:8px&quot;&gt;+ compare(other)：Diff&lt;br&gt;+ exportBibliography()&lt;/div&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;fontSize=21;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="500" y="845" width="360" height="235" />
+        </mxCell>
+        <mxCell id="sqlite" value="&lt;div style=&quot;padding:7px&quot;&gt;&lt;b&gt;«repository»&lt;br&gt;SqliteCollectionRepository&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:8px&quot;&gt;- connection：SQLite连接&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:8px&quot;&gt;+ loadOwned(owner, id)&lt;br&gt;+ saveCommit(snapshot, token)&lt;/div&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;fontSize=21;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="995" y="845" width="350" height="235" />
+        </mxCell>
+        <mxCell id="edge1" value="委托用例" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=nowrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;fontSize=19;endArrow=open;dashed=1;" source="controller" target="service" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge2" value="使用契约" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=nowrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;fontSize=19;endArrow=open;dashed=1;" source="service" target="repo" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge3" value="读取与冻结" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=nowrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;fontSize=19;endArrow=open;dashed=1;" source="service" target="workspace" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge4" value="生成提交" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=nowrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;fontSize=19;endArrow=open;dashed=1;" source="service" target="commit" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge5" value="实现" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=nowrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;fontSize=19;endArrow=open;dashed=1;endArrow=block;endFill=0;" source="sqlite" target="repo" edge="1" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="note" value="保存事务由服务/仓储协作完成：校验修订→固定快照→写提交→更新head；事务内不请求来源或复制PDF。" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;shape=text;fillColor=none;strokeColor=none;fontSize=21;align=left;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="1140" width="1300" height="65" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page4" name="04 保存提交时序">
+    <mxGraphModel dx="1500" dy="1170" grid="0" page="1" pageWidth="1500" pageHeight="1170" background="#ffffff" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" style="" value="" />
+        <mxCell id="1" parent="0" style="" value="" />
+        <mxCell id="title" value="&lt;b&gt;保存一次论文集提交&lt;/b&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;shape=text;strokeColor=none;fillColor=none;fontSize=30;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="20" width="1300" height="55" />
+        </mxCell>
+        <mxCell id="subtitle" value="设计时序图。所有权、工作区修订与幂等校验在同一短事务中处理；事务内不访问外部来源或复制PDF。" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;shape=text;strokeColor=none;fillColor=none;fontSize=20;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="80" width="1300" height="55" />
+        </mxCell>
+        <mxCell id="l0" value="用户" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="160" width="240" height="75" />
+        </mxCell>
+        <mxCell id="s0" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="154" y="240" width="2" height="2" />
+        </mxCell>
+        <mxCell id="t0" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="154" y="1020" width="2" height="2" />
+        </mxCell>
+        <mxCell id="e1" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;dashed=1;" edge="1" source="s0" target="t0" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="l1" value="Web界面" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="330" y="160" width="240" height="75" />
+        </mxCell>
+        <mxCell id="s1" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="449" y="240" width="2" height="2" />
+        </mxCell>
+        <mxCell id="t1" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="449" y="1020" width="2" height="2" />
+        </mxCell>
+        <mxCell id="e2" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;dashed=1;" edge="1" source="s1" target="t1" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="l2" value="论文集服务" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="625" y="160" width="240" height="75" />
+        </mxCell>
+        <mxCell id="s2" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="744" y="240" width="2" height="2" />
+        </mxCell>
+        <mxCell id="t2" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="744" y="1020" width="2" height="2" />
+        </mxCell>
+        <mxCell id="e3" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;dashed=1;" edge="1" source="s2" target="t2" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="l3" value="集合仓储" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="920" y="160" width="240" height="75" />
+        </mxCell>
+        <mxCell id="s3" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1039" y="240" width="2" height="2" />
+        </mxCell>
+        <mxCell id="t3" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1039" y="1020" width="2" height="2" />
+        </mxCell>
+        <mxCell id="e4" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;dashed=1;" edge="1" source="s3" target="t3" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="l4" value="SQLite" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1215" y="160" width="240" height="75" />
+        </mxCell>
+        <mxCell id="s4" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1334" y="240" width="2" height="2" />
+        </mxCell>
+        <mxCell id="t4" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1334" y="1020" width="2" height="2" />
+        </mxCell>
+        <mxCell id="e5" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;dashed=1;" edge="1" source="s4" target="t4" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="m0a" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="154" y="300" width="2" height="2" />
+        </mxCell>
+        <mxCell id="m0b" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="449" y="300" width="2" height="2" />
+        </mxCell>
+        <mxCell id="e6" value="1 保存说明与当前工作区" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="m0a" target="m0b" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="m1a" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="449" y="360" width="2" height="2" />
+        </mxCell>
+        <mxCell id="m1b" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="744" y="360" width="2" height="2" />
+        </mxCell>
+        <mxCell id="e7" value="2 save&lt;br&gt;(expectedRevision, token)" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="m1a" target="m1b" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="m2a" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="744" y="420" width="2" height="2" />
+        </mxCell>
+        <mxCell id="m2b" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1039" y="420" width="2" height="2" />
+        </mxCell>
+        <mxCell id="e8" value="3 验证所有者&lt;br&gt;并提交保存请求" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="m2a" target="m2b" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="m3a" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1039" y="480" width="2" height="2" />
+        </mxCell>
+        <mxCell id="m3b" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1334" y="480" width="2" height="2" />
+        </mxCell>
+        <mxCell id="e9" value="4 BEGIN IMMEDIATE&lt;br&gt;检查幂等键" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="m3a" target="m3b" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="m4a" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1334" y="540" width="2" height="2" />
+        </mxCell>
+        <mxCell id="m4b" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1039" y="540" width="2" height="2" />
+        </mxCell>
+        <mxCell id="e10" value="5 当前修订&lt;br&gt;与有效书目依据" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;dashed=1;" edge="1" source="m4a" target="m4b" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="m5a" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1039" y="600" width="2" height="2" />
+        </mxCell>
+        <mxCell id="m5b" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1334" y="600" width="2" height="2" />
+        </mxCell>
+        <mxCell id="e11" value="6 校验修订&lt;br&gt;写入提交和快照条目" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="m5a" target="m5b" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="m6a" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1039" y="660" width="2" height="2" />
+        </mxCell>
+        <mxCell id="m6b" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1334" y="660" width="2" height="2" />
+        </mxCell>
+        <mxCell id="e12" value="7 更新head&lt;br&gt;与工作区修订" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="m6a" target="m6b" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="m7a" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1039" y="720" width="2" height="2" />
+        </mxCell>
+        <mxCell id="m7b" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1334" y="720" width="2" height="2" />
+        </mxCell>
+        <mxCell id="e13" value="8 COMMIT" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="m7a" target="m7b" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="m8a" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1039" y="780" width="2" height="2" />
+        </mxCell>
+        <mxCell id="m8b" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="744" y="780" width="2" height="2" />
+        </mxCell>
+        <mxCell id="e14" value="9 返回commitId" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;dashed=1;" edge="1" source="m8a" target="m8b" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="m9a" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="744" y="840" width="2" height="2" />
+        </mxCell>
+        <mxCell id="m9b" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="449" y="840" width="2" height="2" />
+        </mxCell>
+        <mxCell id="e15" value="10 保存成功与差异摘要" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;dashed=1;" edge="1" source="m9a" target="m9b" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="m10a" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="449" y="900" width="2" height="2" />
+        </mxCell>
+        <mxCell id="m10b" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="154" y="900" width="2" height="2" />
+        </mxCell>
+        <mxCell id="e16" value="11 展示新的历史记录" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;dashed=1;" edge="1" source="m10a" target="m10b" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="note" value="校验失败：回滚并返回越权或并发冲突。重复token：直接返回原成功提交。恢复K1：读取K1快照后按本流程生成K3，K1/K2保留。" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;shape=text;strokeColor=none;fillColor=none;fontSize=20;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="1050" width="1420" height="85" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page5" name="05 数据与分析发布">
+    <mxGraphModel dx="1380" dy="1220" grid="0" page="1" pageWidth="1380" pageHeight="1220" background="#ffffff" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" style="" value="" />
+        <mxCell id="1" parent="0" style="" value="" />
+        <mxCell id="title" value="&lt;b&gt;从来源批次到可查询分析结果&lt;/b&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;shape=text;strokeColor=none;fillColor=none;fontSize=30;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="20" width="1300" height="55" />
+        </mxCell>
+        <mxCell id="subtitle" value="活动视图。来源页、清洗批次、公共论文与分析发布分别留痕；分析为独立可恢复任务。" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;shape=text;strokeColor=none;fillColor=none;fontSize=20;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="80" width="1300" height="55" />
+        </mxCell>
+        <mxCell id="task" value="管理员配置任务&lt;br&gt;范围、时间、来源与补全项" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="175" width="350" height="110" />
+        </mxCell>
+        <mxCell id="fetch" value="受控分页采集&lt;br&gt;额度等待与检查点" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="500" y="175" width="350" height="110" />
+        </mxCell>
+        <mxCell id="raw" value="冻结原始批次&lt;br&gt;JSONL、响应与校验清单" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="965" y="175" width="350" height="110" />
+        </mxCell>
+        <mxCell id="clean" value="HDFS → PySpark&lt;br&gt;清洗、身份候选、引用边" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="965" y="445" width="350" height="110" />
+        </mxCell>
+        <mxCell id="idcheck" value="逐条身份核对&lt;br&gt;与已有论文及别名比对" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="500" y="445" width="350" height="110" />
+        </mxCell>
+        <mxCell id="review" value="冲突条目隔离&lt;br&gt;保存两版依据；不建错误关联" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="445" width="350" height="110" />
+        </mxCell>
+        <mxCell id="publish" value="事务发布正常论文与回执&lt;br&gt;同时保存隔离清单与数量" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="500" y="730" width="350" height="120" />
+        </mxCell>
+        <mxCell id="analysis" value="独立分析任务［计划］&lt;br&gt;固定快照 → Spark特征/主题&lt;br&gt;结果校验 → 分析发布" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="965" y="990" width="350" height="150" />
+        </mxCell>
+        <mxCell id="query" value="Web读取已发布结果&lt;br&gt;检索、领域探索与个人研究" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="500" y="1030" width="350" height="110" />
+        </mxCell>
+        <mxCell id="e1" value="排队" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="task" target="fetch" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e2" value="页面先落盘" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="fetch" target="raw" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e3" value="批量处理" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="raw" target="clean" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e4" value="标准记录" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="clean" target="idcheck" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e5" value="冲突" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="idcheck" target="review" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e6" value="正常条目" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="idcheck" target="publish" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e7" value="当前查询投影" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="publish" target="query" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e8" value="按需排队" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="publish" target="analysis" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e9" value="校验后切换版本" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=open;" edge="1" source="analysis" target="query" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="note" value="回执和检查点防止重试重复累计；分析失败保留上次可用发布。未知摘要与未关联引文保持缺失状态。" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;shape=text;strokeColor=none;fillColor=none;fontSize=20;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="1160" width="1300" height="50" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page6" name="06 论文身份与版本">
+    <mxGraphModel dx="1380" dy="1130" grid="0" page="1" pageWidth="1380" pageHeight="1130" background="#ffffff" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" style="" value="" />
+        <mxCell id="1" parent="0" style="" value="" />
+        <mxCell id="title" value="&lt;b&gt;论文身份 来源修订与内容版本&lt;/b&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;shape=text;strokeColor=none;fillColor=none;fontSize=30;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="20" width="1300" height="55" />
+        </mxCell>
+        <mxCell id="subtitle" value="目标领域类图。统一身份沿用现有基础；完整书目版本、元数据修订与关系证据将在对应迭代细化。" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;shape=text;strokeColor=none;fillColor=none;fontSize=20;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="80" width="1300" height="55" />
+        </mxCell>
+        <mxCell id="paper" value="&lt;div style=&quot;text-align:center;padding:7px&quot;&gt;&lt;b&gt;论文Paper&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:9px&quot;&gt;paperId：稳定身份&lt;br&gt;规范标识与来源别名&lt;br&gt;不属于某一个用户集合&lt;/div&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="490" y="470" width="350" height="175" />
+        </mxCell>
+        <mxCell id="obs" value="&lt;div style=&quot;text-align:center;padding:7px&quot;&gt;&lt;b&gt;来源观测SourceObservation&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:9px&quot;&gt;sourceId／observedAt／hash&lt;br&gt;保存来源原始事实&lt;br&gt;缺失与冲突原因&lt;/div&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="490" y="160" width="350" height="175" />
+        </mxCell>
+        <mxCell id="version" value="&lt;div style=&quot;text-align:center;padding:7px&quot;&gt;&lt;b&gt;论文版本PaperVersion&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:9px&quot;&gt;versionId／版本种类&lt;br&gt;作者版本号可未知&lt;br&gt;书目版本或文件版本&lt;/div&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="470" width="350" height="175" />
+        </mxCell>
+        <mxCell id="revision" value="&lt;div style=&quot;text-align:center;padding:7px&quot;&gt;&lt;b&gt;书目修订MetadataRevision&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:9px&quot;&gt;revisionId／paperId&lt;br&gt;当时有效书目信息&lt;br&gt;来源与审核依据&lt;/div&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="945" y="470" width="350" height="175" />
+        </mxCell>
+        <mxCell id="asset" value="&lt;div style=&quot;text-align:center;padding:7px&quot;&gt;&lt;b&gt;文件资产FileAsset&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:9px&quot;&gt;文件指纹／受控路径&lt;br&gt;PDF或提取文本&lt;br&gt;可用、缺失、已回收&lt;/div&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="800" width="350" height="175" />
+        </mxCell>
+        <mxCell id="relation" value="&lt;div style=&quot;text-align:center;padding:7px&quot;&gt;&lt;b&gt;论文关系PaperRelation&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:9px&quot;&gt;sourcePaperId／targetPaperId&lt;br&gt;引用、相似或语义关系&lt;br&gt;禁止自关联与无证据推断&lt;/div&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="490" y="800" width="350" height="175" />
+        </mxCell>
+        <mxCell id="evidence" value="&lt;div style=&quot;text-align:center;padding:7px&quot;&gt;&lt;b&gt;关系修订与证据&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:9px&quot;&gt;relationRevisionId&lt;br&gt;versionId与证据位置&lt;br&gt;生成方式与校验记录&lt;/div&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="945" y="800" width="350" height="175" />
+        </mxCell>
+        <mxCell id="e1" value="被观测" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;" edge="1" source="paper" target="obs" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e1m0" value="1" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e1">
+          <mxGeometry as="geometry" x="-0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e1m1" value="0..*" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e1">
+          <mxGeometry as="geometry" x="0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" value="具有" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;" edge="1" source="paper" target="version" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e2m0" value="1" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e2">
+          <mxGeometry as="geometry" x="-0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2m1" value="1..*" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e2">
+          <mxGeometry as="geometry" x="0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="形成修订" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;" edge="1" source="paper" target="revision" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e3m0" value="1" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e3">
+          <mxGeometry as="geometry" x="-0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3m1" value="1..*" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e3">
+          <mxGeometry as="geometry" x="0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="登记文件" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;" edge="1" source="version" target="asset" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e4m0" value="1" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e4">
+          <mxGeometry as="geometry" x="-0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4m1" value="0..*" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e4">
+          <mxGeometry as="geometry" x="0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" value="留存依据" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;" edge="1" source="relation" target="evidence" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e6m0" value="1" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e6">
+          <mxGeometry as="geometry" x="-0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6m1" value="1..*" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e6">
+          <mxGeometry as="geometry" x="0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="note" value="关系的主体、客体各为一篇论文；引用目标版本未知时只定位论文。元数据修正不表示作者发布了新版本。" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;shape=text;strokeColor=none;fillColor=none;fontSize=20;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="1020" width="1300" height="65" />
+        </mxCell>
+        <mxCell id="relation-assoc" value="主体与客体分别引用论文" style="html=1;whiteSpace=nowrap;fontFamily=Songti SC;fontSize=18;fontColor=#000000;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;endArrow=none;" edge="1" source="paper" target="relation" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page7" name="07 论文集与历史">
+    <mxGraphModel dx="1380" dy="1180" grid="0" page="1" pageWidth="1380" pageHeight="1180" background="#ffffff" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" style="" value="" />
+        <mxCell id="1" parent="0" style="" value="" />
+        <mxCell id="title" value="&lt;b&gt;用户 工作区与不可变提交&lt;/b&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;shape=text;strokeColor=none;fillColor=none;fontSize=30;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="20" width="1300" height="55" />
+        </mxCell>
+        <mxCell id="subtitle" value="目标领域类图。◆表示生命周期组合；普通连线表示引用。工作区条目可变，快照条目不可改写。" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;shape=text;strokeColor=none;fillColor=none;fontSize=20;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="80" width="1300" height="55" />
+        </mxCell>
+        <mxCell id="user" value="&lt;div style=&quot;text-align:center;padding:7px&quot;&gt;&lt;b&gt;用户User&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:9px&quot;&gt;userId／身份与权限&lt;/div&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="170" width="300" height="125" />
+        </mxCell>
+        <mxCell id="collection" value="&lt;div style=&quot;text-align:center;padding:7px&quot;&gt;&lt;b&gt;个人论文集Collection&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:9px&quot;&gt;collectionId／ownerId&lt;br&gt;研究问题／范围条件&lt;br&gt;headCommitId&lt;/div&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="500" y="170" width="350" height="175" />
+        </mxCell>
+        <mxCell id="workspace" value="&lt;div style=&quot;text-align:center;padding:7px&quot;&gt;&lt;b&gt;当前工作区Workspace&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:9px&quot;&gt;workspaceRevision&lt;br&gt;未保存变化&lt;br&gt;当前条目&lt;/div&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1000" y="170" width="340" height="175" />
+        </mxCell>
+        <mxCell id="analysis" value="&lt;div style=&quot;text-align:center;padding:7px&quot;&gt;&lt;b&gt;分析发布AnalysisRelease&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:9px&quot;&gt;输入快照／算法参数&lt;br&gt;数据截止时间／评价&lt;br&gt;只指向完整可用产物&lt;/div&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="490" width="340" height="175" />
+        </mxCell>
+        <mxCell id="commit" value="&lt;div style=&quot;text-align:center;padding:7px&quot;&gt;&lt;b&gt;集合提交CollectionCommit&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:9px&quot;&gt;commitId／parentCommitId&lt;br&gt;说明／时间／幂等键&lt;br&gt;固定条目与分析依据&lt;/div&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="500" y="490" width="350" height="175" />
+        </mxCell>
+        <mxCell id="item" value="&lt;div style=&quot;text-align:center;padding:7px&quot;&gt;&lt;b&gt;集合条目CollectionItem&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:9px&quot;&gt;paperId／selectedVersionId&lt;br&gt;加入状态／处理理由&lt;br&gt;可选系统集合来源&lt;/div&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1000" y="490" width="340" height="175" />
+        </mxCell>
+        <mxCell id="system" value="&lt;div style=&quot;text-align:center;padding:7px&quot;&gt;&lt;b&gt;系统集合发布&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:9px&quot;&gt;systemReleaseId／主题&lt;br&gt;组成论文／analysisReleaseId&lt;br&gt;用户加入后独立维护&lt;/div&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="850" width="340" height="175" />
+        </mxCell>
+        <mxCell id="snapshot" value="&lt;div style=&quot;text-align:center;padding:7px&quot;&gt;&lt;b&gt;快照条目SnapshotItem&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:9px&quot;&gt;paperId／selectedVersionId&lt;br&gt;metadataRevisionId&lt;br&gt;保存时状态及说明&lt;/div&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="500" y="850" width="350" height="175" />
+        </mxCell>
+        <mxCell id="paperver" value="&lt;div style=&quot;text-align:center;padding:7px&quot;&gt;&lt;b&gt;论文版本PaperVersion&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;text-align:left;border-top:1px solid #000000;padding:9px&quot;&gt;引用图2的版本对象&lt;br&gt;所选版本必须属于该论文&lt;br&gt;书目修订由条目另行引用&lt;/div&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;verticalAlign=top;spacing=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1000" y="850" width="340" height="175" />
+        </mxCell>
+        <mxCell id="e1" value="拥有" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;" edge="1" source="user" target="collection" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e1m0" value="1" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e1">
+          <mxGeometry as="geometry" x="-0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e1m1" value="0..*" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e1">
+          <mxGeometry as="geometry" x="0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" value="编辑" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=diamond;endArrow=none;" edge="1" source="collection" target="workspace" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e2m0" value="1" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e2">
+          <mxGeometry as="geometry" x="-0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2m1" value="1" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e2">
+          <mxGeometry as="geometry" x="0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="包含" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=diamond;endArrow=none;" edge="1" source="workspace" target="item" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e3m0" value="1" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e3">
+          <mxGeometry as="geometry" x="-0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3m1" value="0..*" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e3">
+          <mxGeometry as="geometry" x="0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="保存" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=diamond;endArrow=none;" edge="1" source="collection" target="commit" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e4m0" value="1" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e4">
+          <mxGeometry as="geometry" x="-0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4m1" value="1..*" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e4">
+          <mxGeometry as="geometry" x="0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="固定" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=diamond;endArrow=none;" edge="1" source="commit" target="snapshot" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e5m0" value="1" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e5">
+          <mxGeometry as="geometry" x="-0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5m1" value="0..*" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e5">
+          <mxGeometry as="geometry" x="0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" value="选择" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;" edge="1" source="item" target="paperver" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e6m0" value="0..*" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e6">
+          <mxGeometry as="geometry" x="-0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6m1" value="1" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e6">
+          <mxGeometry as="geometry" x="0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="保存时选择" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;" edge="1" source="snapshot" target="paperver" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e7m0" value="0..*" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e7">
+          <mxGeometry as="geometry" x="-0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7m1" value="1" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e7">
+          <mxGeometry as="geometry" x="0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="发布集合" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;fontSize=18;edgeStyle=orthogonalEdgeStyle;rounded=0;strokeWidth=1.5;strokeColor=#000000;labelBackgroundColor=#ffffff;startArrow=none;endArrow=none;" edge="1" source="analysis" target="system" parent="1">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="e8m0" value="1" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e8">
+          <mxGeometry as="geometry" x="-0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8m1" value="0..*" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=nowrap;edgeLabel;resizable=0;fontSize=18;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="e8">
+          <mxGeometry as="geometry" x="0.8" y="-17" relative="1">
+            <mxPoint as="offset" x="0" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="note" value="恢复旧提交会生成新提交；系统集合更新不自动改写个人工作区。图中未绘制所有可选分析引用，避免连线遮挡。" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=21;whiteSpace=wrap;rounded=0;strokeWidth=1.5;strokeColor=#000000;fillColor=#ffffff;shape=text;strokeColor=none;fillColor=none;fontSize=20;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="1080" width="1300" height="65" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page8" name="08 用户界面设计">
+    <mxGraphModel dx="1380" dy="1250" grid="0" page="1" pageWidth="1380" pageHeight="1250" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;b&gt;用户空间的关键页面示意&lt;/b&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;shape=text;fillColor=none;strokeColor=none;fontSize=31;align=left;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="20" width="1300" height="55" />
+        </mxCell>
+        <mxCell id="sub" value="仅说明信息布局和操作；主题、数量与论文均为占位，不表示真实分析结果。账号入口位于右上角。" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;shape=text;fillColor=none;strokeColor=none;fontSize=21;align=left;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="82" width="1300" height="55" />
+        </mxCell>
+        <mxCell id="homeouter" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="155" width="1300" height="460" />
+        </mxCell>
+        <mxCell id="homebrand" value="&lt;b&gt;文海问津PaperTrail&lt;/b&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;shape=text;fillColor=none;strokeColor=none;fontSize=26;align=left;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="55" y="167" width="650" height="42" />
+        </mxCell>
+        <mxCell id="homeavatar" value="○ 未登录／用户名" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;rounded=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1080" y="165" width="230" height="46" />
+        </mxCell>
+        <mxCell id="homenav" value="选题探索&lt;br&gt;&lt;br&gt;论文检索&lt;br&gt;&lt;br&gt;我的论文集&lt;br&gt;&lt;br&gt;研究追踪" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;shape=text;fillColor=none;strokeColor=none;fontSize=23;align=left;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="55" y="233" width="200" height="335" />
+        </mxCell>
+        <mxCell id="hometitle" value="&lt;b&gt;选题探索&lt;/b&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;shape=text;fillColor=none;strokeColor=none;fontSize=27;align=left;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="290" y="229" width="950" height="45" />
+        </mxCell>
+        <mxCell id="homeselected" value="当前：选题探索" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;shape=text;fillColor=none;strokeColor=none;fontSize=18;align=left;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="55" y="555" width="200" height="40" />
+        </mxCell>
+        <mxCell id="range" value="数据截至：日期／范围　　主题分析：发布版本" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="290" y="285" width="980" height="45" />
+        </mxCell>
+        <mxCell id="topic1" value="主题一&lt;br&gt;趋势及证据&lt;br&gt;代表论文／查看系统论文集" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="290" y="350" width="460" height="145" />
+        </mxCell>
+        <mxCell id="topic2" value="主题二&lt;br&gt;趋势及证据&lt;br&gt;代表论文／查看系统论文集" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="790" y="350" width="480" height="145" />
+        </mxCell>
+        <mxCell id="start" value="输入研究问题／关键词　　［探索方向］" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="290" y="525" width="980" height="48" />
+        </mxCell>
+        <mxCell id="searchouter" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="680" width="1300" height="460" />
+        </mxCell>
+        <mxCell id="searchbrand" value="&lt;b&gt;文海问津PaperTrail&lt;/b&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;shape=text;fillColor=none;strokeColor=none;fontSize=26;align=left;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="55" y="692" width="650" height="42" />
+        </mxCell>
+        <mxCell id="searchavatar" value="○ 未登录／用户名" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;rounded=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1080" y="690" width="230" height="46" />
+        </mxCell>
+        <mxCell id="searchnav" value="选题探索&lt;br&gt;&lt;br&gt;论文检索&lt;br&gt;&lt;br&gt;我的论文集&lt;br&gt;&lt;br&gt;研究追踪" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;shape=text;fillColor=none;strokeColor=none;fontSize=23;align=left;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="55" y="758" width="200" height="335" />
+        </mxCell>
+        <mxCell id="searchtitle" value="&lt;b&gt;论文检索&lt;/b&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;shape=text;fillColor=none;strokeColor=none;fontSize=27;align=left;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="290" y="754" width="950" height="45" />
+        </mxCell>
+        <mxCell id="searchselected" value="当前：论文检索" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;shape=text;fillColor=none;strokeColor=none;fontSize=18;align=left;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="55" y="1080" width="200" height="40" />
+        </mxCell>
+        <mxCell id="query" value="关键词或研究问题　　　　　　　　　［检索］" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="290" y="810" width="980" height="45" />
+        </mxCell>
+        <mxCell id="filters" value="分类　年份　CCF类别　来源　有无摘要　排序" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="290" y="870" width="980" height="45" />
+        </mxCell>
+        <mxCell id="paper1" value="论文题名／作者／年份&lt;br&gt;分类｜热点或待分析｜被引次数｜CCF未匹配&lt;br&gt;［查看详情］［加入论文集］" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="290" y="935" width="980" height="150" />
+        </mxCell>
+        <mxCell id="note" value="从系统主题进入检索时保留筛选条件；热点有数据依据，未知状态明确显示，不能以占位卡片冒充分析。" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;shape=text;fillColor=none;strokeColor=none;fontSize=21;align=left;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="1175" width="1300" height="50" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page9" name="09 集合与管理界面设计">
+    <mxGraphModel dx="1380" dy="1250" grid="0" page="1" pageWidth="1380" pageHeight="1250" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;b&gt;个人论文集与管理员工作台示意&lt;/b&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;shape=text;fillColor=none;strokeColor=none;fontSize=31;align=left;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="20" width="1300" height="55" />
+        </mxCell>
+        <mxCell id="sub" value="个人研究与公共数据维护分开。左侧管理员入口仅对管理员显示；低频参数收进高级配置。" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;shape=text;fillColor=none;strokeColor=none;fontSize=21;align=left;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="82" width="1300" height="55" />
+        </mxCell>
+        <mxCell id="collectionouter" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="155" width="1300" height="460" />
+        </mxCell>
+        <mxCell id="collectionbrand" value="&lt;b&gt;文海问津PaperTrail&lt;/b&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;shape=text;fillColor=none;strokeColor=none;fontSize=26;align=left;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="55" y="167" width="650" height="42" />
+        </mxCell>
+        <mxCell id="collectionavatar" value="○ 未登录／用户名" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;rounded=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1080" y="165" width="230" height="46" />
+        </mxCell>
+        <mxCell id="collectionnav" value="选题探索&lt;br&gt;&lt;br&gt;论文检索&lt;br&gt;&lt;br&gt;我的论文集&lt;br&gt;&lt;br&gt;研究追踪" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;shape=text;fillColor=none;strokeColor=none;fontSize=23;align=left;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="55" y="233" width="200" height="335" />
+        </mxCell>
+        <mxCell id="collectiontitle" value="&lt;b&gt;我的论文集／当前集合&lt;/b&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;shape=text;fillColor=none;strokeColor=none;fontSize=27;align=left;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="290" y="229" width="950" height="45" />
+        </mxCell>
+        <mxCell id="collectionselected" value="当前：我的论文集" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;shape=text;fillColor=none;strokeColor=none;fontSize=18;align=left;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="55" y="555" width="200" height="40" />
+        </mxCell>
+        <mxCell id="problem" value="研究问题／范围　　　　　　　　［导入论文］" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="290" y="285" width="980" height="45" />
+        </mxCell>
+        <mxCell id="workspace" value="当前工作区：论文、选定版本、加入状态&lt;br&gt;未保存变化：新增／移出／版本变化&lt;br&gt;［保存提交］［比较历史］［恢复为新提交］［导出］" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="290" y="350" width="980" height="145" />
+        </mxCell>
+        <mxCell id="history" value="历史：K1 → K2 → K3　　时间／说明／变更摘要" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="290" y="525" width="980" height="48" />
+        </mxCell>
+        <mxCell id="adminouter" value="" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="680" width="1300" height="460" />
+        </mxCell>
+        <mxCell id="adminbrand" value="&lt;b&gt;文海问津PaperTrail&lt;/b&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;shape=text;fillColor=none;strokeColor=none;fontSize=26;align=left;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="55" y="692" width="650" height="42" />
+        </mxCell>
+        <mxCell id="adminavatar" value="○ 未登录／用户名" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;rounded=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1080" y="690" width="230" height="46" />
+        </mxCell>
+        <mxCell id="adminnav" value="选题探索&lt;br&gt;&lt;br&gt;论文检索&lt;br&gt;&lt;br&gt;我的论文集&lt;br&gt;&lt;br&gt;研究追踪&lt;br&gt;&lt;br&gt;&lt;b&gt;管理员&lt;/b&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;shape=text;fillColor=none;strokeColor=none;fontSize=23;align=left;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="55" y="758" width="200" height="335" />
+        </mxCell>
+        <mxCell id="admintitle" value="&lt;b&gt;数据更新&lt;/b&gt;" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;shape=text;fillColor=none;strokeColor=none;fontSize=27;align=left;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="290" y="754" width="950" height="45" />
+        </mxCell>
+        <mxCell id="adminselected" value="当前：管理员" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;shape=text;fillColor=none;strokeColor=none;fontSize=18;align=left;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="55" y="1080" width="200" height="40" />
+        </mxCell>
+        <mxCell id="actions" value="［首次建库］　［每日更新］　［补齐资料］" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="290" y="810" width="980" height="55" />
+        </mxCell>
+        <mxCell id="config" value="范围／开始年份／截止日期／来源与补全项&lt;br&gt;执行前预览：已覆盖区间、跳过项和预计范围" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="290" y="885" width="980" height="85" />
+        </mxCell>
+        <mxCell id="progress" value="运行任务：来源／阶段／进度／等待原因&lt;br&gt;［暂停／继续］［查看历史与结果］［管理已入库数据］" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="290" y="995" width="980" height="85" />
+        </mxCell>
+        <mxCell id="note" value="删除任务与删除数据为独立操作；确认前说明原始批次、PDF、共享引用和历史快照的实际影响。" style="html=1;fontFamily=Songti SC;fontColor=#000000;fontSize=23;whiteSpace=wrap;strokeColor=#000000;strokeWidth=1.5;fillColor=#ffffff;rounded=0;shape=text;fillColor=none;strokeColor=none;fontSize=21;align=left;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="1175" width="1300" height="50" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

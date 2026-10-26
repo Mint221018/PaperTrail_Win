@@ -1,0 +1,108 @@
+{
+  "snapshot_unix": 1792992918.3042161,
+  "mode": "read-only real-library function-level timings, 25 warm calls, not browser or load-test P95; no index applied to production",
+  "paper_count": 125669,
+  "core_cold_seconds": 0.11054837499978021,
+  "core_warm_median_seconds": 0.004477458000110346,
+  "core_warm_p95_seconds": 0.006925666000370256,
+  "core_samples_seconds": [
+    0.005169916999875568,
+    0.00469341699999859,
+    0.006925666000370256,
+    0.0067417079999358975,
+    0.006810374999986379,
+    0.009947292000106245,
+    0.00473866700031067,
+    0.005249916999673587,
+    0.004563957999835111,
+    0.004702249999809283,
+    0.004477458000110346,
+    0.005116750000070169,
+    0.004516125000009197,
+    0.004161750000093889,
+    0.004192750000129308,
+    0.004104167000150483,
+    0.004246333000082814,
+    0.0040035830002125294,
+    0.004054500000165717,
+    0.004226542000196787,
+    0.004002583999863418,
+    0.003962582999974984,
+    0.003916374999789696,
+    0.004107416999886482,
+    0.00405058399974223
+  ],
+  "attempted_set_query_seconds": 0.009954250000191678,
+  "attempted_count": 301,
+  "attempted_plan": [
+    {
+      "id": 2,
+      "parent": 0,
+      "notused": 0,
+      "detail": "CO-ROUTINE tried"
+    },
+    {
+      "id": 4,
+      "parent": 2,
+      "notused": 0,
+      "detail": "MERGE (UNION)"
+    },
+    {
+      "id": 6,
+      "parent": 4,
+      "notused": 0,
+      "detail": "LEFT"
+    },
+    {
+      "id": 9,
+      "parent": 6,
+      "notused": 216,
+      "detail": "SCAN enrichment_items"
+    },
+    {
+      "id": 19,
+      "parent": 6,
+      "notused": 0,
+      "detail": "USE TEMP B-TREE FOR ORDER BY"
+    },
+    {
+      "id": 28,
+      "parent": 4,
+      "notused": 0,
+      "detail": "RIGHT"
+    },
+    {
+      "id": 31,
+      "parent": 28,
+      "notused": 210,
+      "detail": "SCAN paper_assets USING COVERING INDEX sqlite_autoindex_paper_assets_1"
+    },
+    {
+      "id": 72,
+      "parent": 0,
+      "notused": 219,
+      "detail": "SCAN tried"
+    },
+    {
+      "id": 75,
+      "parent": 0,
+      "notused": 44,
+      "detail": "SEARCH p USING COVERING INDEX sqlite_autoindex_papers_1 (paper_id=?)"
+    }
+  ],
+  "statistics_initial_response_seconds": 0.0002720419997785939,
+  "statistics_cold_value": null,
+  "statistics_build_seconds": 8.90252720799981,
+  "statistics_warm_response_seconds": 0.00012074999995093094,
+  "coverage": {
+    "papers": 125669,
+    "abstracts": 77595,
+    "reference_papers": 88247,
+    "reference_titles": 242560,
+    "arxiv_downloaded": 73,
+    "published_downloaded": 74,
+    "unattempted_arxiv": 125368
+  },
+  "production_database_modified": false,
+  "tasks_resumed": false
+}

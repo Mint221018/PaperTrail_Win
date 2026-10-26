@@ -1,0 +1,135 @@
+{
+  "date": "2026-10-26",
+  "scope": "documentation only; no production data or task changes",
+  "pdf_pages": 16,
+  "diagram_pages": [
+    4,
+    6,
+    8,
+    9,
+    10,
+    14
+  ],
+  "fonts": {
+    "/IHAIZV+STSongti-SC-Bold": {
+      "embedded": true
+    },
+    "/BZIVMZ+STSongti-SC-Regular": {
+      "embedded": true
+    }
+  },
+  "page_text_lengths": [
+    330,
+    257,
+    813,
+    215,
+    1050,
+    234,
+    961,
+    218,
+    284,
+    244,
+    790,
+    806,
+    952,
+    343,
+    853,
+    878
+  ],
+  "drawio_pages": [
+    "01 分层架构",
+    "02 论文身份与版本",
+    "03 论文集与历史",
+    "04 保存提交时序",
+    "05 数据与分析发布",
+    "06 单机部署"
+  ],
+  "images": {
+    "architecture.drawio.png": {
+      "size": [
+        2015,
+        1894
+      ],
+      "embedded_drawio": true
+    },
+    "collection-domain.drawio.png": {
+      "size": [
+        2017,
+        1744
+      ],
+      "embedded_drawio": true
+    },
+    "commit-sequence.drawio.png": {
+      "size": [
+        2190,
+        1729
+      ],
+      "embedded_drawio": true
+    },
+    "data-flow.drawio.png": {
+      "size": [
+        2009,
+        1841
+      ],
+      "embedded_drawio": true
+    },
+    "deployment.drawio.png": {
+      "size": [
+        2006,
+        1691
+      ],
+      "embedded_drawio": true
+    },
+    "paper-domain.drawio.png": {
+      "size": [
+        2016,
+        1654
+      ],
+      "embedded_drawio": true
+    }
+  },
+  "tex_layout_errors": {
+    "Overfull": 0,
+    "Underfull": 0,
+    "Missing character": 0,
+    "Undefined control sequence": 0
+  },
+  "terminal_compile": "Tectonic 0.17.0: success",
+  "desktop_compile": "compile_latex_document: success (final source)",
+  "visual_review": {
+    "method": "Poppler110dpi render and manual inspection of all16pages",
+    "pages_reviewed": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "result": "no clipped text, split paragraphs around figures, table overflow or obstructed primary connectors"
+  },
+  "shell_syntax": "bash -n: success",
+  "git_whitespace": "git diff --check: success",
+  "hashes": {
+    "docs/design/overview/main.tex": "0d203f5545d837f8c3212ba81240a15ef01b0a60519e402e4f07d092c970002f",
+    "docs/design/overview/build.sh": "b349a5dcccb4033f28f4f8089c6de8546df17cadf1652bf19115652c2d766460",
+    "docs/design/overview/papertrail-overview.pdf": "78c1647c72ce1f4db5647a5e817f6d8b037d962453b2e836bf9660d195c33db7",
+    "docs/design/overview/papertrail-overview.drawio": "70b29d9fedac4b77ac332adfa76cd24879c57f4e987def8b4e52c024aae27f5b",
+    "docs/design/overview/images/architecture.drawio.png": "fec34fe557ec245e06b08ba6bf9e808e34400e3a1e5ae24f57df896e2c967740",
+    "docs/design/overview/images/collection-domain.drawio.png": "51ce2f3bfddab04001806c6a8a26389a2d3fb2e2ef416a439d3e2e7559982c31",
+    "docs/design/overview/images/commit-sequence.drawio.png": "f32b7647151af3c87efcb0e1c1f4241ac5942574e352859a06c3fe658ed79640",
+    "docs/design/overview/images/data-flow.drawio.png": "08979d33593237134a11c70097dda1e50bb8dd2238843995f13f838a1cc09e7d",
+    "docs/design/overview/images/deployment.drawio.png": "c988d7087b3aea5fefd3b1498cae0763e13569c84ed392fac8e7cc4100bf5327",
+    "docs/design/overview/images/paper-domain.drawio.png": "4e0bee6c36e8acd511b6acdf5c05642805920fd28dd04d1c2436c3c3b9b3c43c"
+  }
+}

@@ -160,6 +160,7 @@ export async function historyPage(filters, refresh) {
     limit: '15'
   });
   const data = await request('/api/admin/history?' + query);
+  Object.defineProperty(filters,'has_running',{value:Boolean(data.has_running),configurable:true,writable:true,enumerable:false});
   const select = (name, values) => h('select', {
     'aria-label': ({
       kind: '任务类型',

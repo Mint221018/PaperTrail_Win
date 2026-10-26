@@ -1,0 +1,187 @@
+{
+  "date": "2026-10-26",
+  "version": "1.1",
+  "scope": "documentation only; no production database, code, service or ingestion task changes",
+  "chapters": [
+    "导言",
+    "系统部署设计",
+    "架构设计",
+    "模块设计",
+    "数据设计",
+    "界面设计"
+  ],
+  "pages": 21,
+  "fonts": {
+    "/IHAIZV+STSongti-SC-Bold": {
+      "embedded": true
+    },
+    "/BZIVMZ+STSongti-SC-Regular": {
+      "embedded": true
+    }
+  },
+  "diagram_pages_in_pdf": [
+    4,
+    6,
+    9,
+    10,
+    11,
+    13,
+    14,
+    19,
+    20
+  ],
+  "drawio_pages": [
+    "01 单机部署",
+    "02 分层架构",
+    "03 设计类与接口",
+    "04 保存提交时序",
+    "05 数据与分析发布",
+    "06 论文身份与版本",
+    "07 论文集与历史",
+    "08 用户界面设计",
+    "09 集合与管理界面设计"
+  ],
+  "images": {
+    "architecture.drawio.png": {
+      "pixels": [
+        2015,
+        1894
+      ],
+      "grayscale_rgb_equal": true,
+      "embedded_drawio": true
+    },
+    "collection-domain.drawio.png": {
+      "pixels": [
+        2017,
+        1744
+      ],
+      "grayscale_rgb_equal": true,
+      "embedded_drawio": true
+    },
+    "commit-sequence.drawio.png": {
+      "pixels": [
+        2190,
+        1729
+      ],
+      "grayscale_rgb_equal": true,
+      "embedded_drawio": true
+    },
+    "data-flow.drawio.png": {
+      "pixels": [
+        2009,
+        1841
+      ],
+      "grayscale_rgb_equal": true,
+      "embedded_drawio": true
+    },
+    "deployment.drawio.png": {
+      "pixels": [
+        2006,
+        1691
+      ],
+      "grayscale_rgb_equal": true,
+      "embedded_drawio": true
+    },
+    "design-classes.drawio.png": {
+      "pixels": [
+        2025,
+        1834
+      ],
+      "grayscale_rgb_equal": true,
+      "embedded_drawio": true
+    },
+    "paper-domain.drawio.png": {
+      "pixels": [
+        2016,
+        1654
+      ],
+      "grayscale_rgb_equal": true,
+      "embedded_drawio": true
+    },
+    "ui-admin.drawio.png": {
+      "pixels": [
+        2010,
+        1864
+      ],
+      "grayscale_rgb_equal": true,
+      "embedded_drawio": true
+    },
+    "ui-user.drawio.png": {
+      "pixels": [
+        2010,
+        1864
+      ],
+      "grayscale_rgb_equal": true,
+      "embedded_drawio": true
+    }
+  },
+  "layout_errors": {
+    "Overfull": 0,
+    "Underfull": 0,
+    "Missing character": 0,
+    "Undefined control sequence": 0
+  },
+  "nonfatal_fontspec_note": "TTC reports no requested CJK OpenType script tag; final PDF embeds STSongti SC regular/bold and reports no missing glyphs",
+  "compile": {
+    "terminal": "Tectonic0.17.0: success",
+    "desktop": "compile_latex_document: success"
+  },
+  "visual_review": {
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21
+    ],
+    "method": "Poppler105dpi allpages plus final page19 at115dpi after layout refinement",
+    "result": "no clipping, overlap, table overflow, split paragraphs around illustrations or unreadable missing glyphs"
+  },
+  "checks": [
+    "nativeXML IDs/endpoints/geometry",
+    "ninePNGembeddedXML",
+    "RGB channels equal for every diagram pixel",
+    "bash -n",
+    "git diff --check"
+  ],
+  "references": {
+    "4-概要设计.pdf": {
+      "sha256": "2a1b21ef5ae47cfb897a808865f933bcaf8985fa25c6892f5a75cbfea897b8f7"
+    },
+    "概要设计文档2024211379组.docx": {
+      "read_at_task_start": true,
+      "final_path_available": false
+    }
+  },
+  "outputs": {
+    "docs/design/overview/main.tex": "29ea8a43ed42fef6009c004ab470b4f19ed149a66f1af96a420b29ea021fc32b",
+    "docs/design/overview/build.sh": "b349a5dcccb4033f28f4f8089c6de8546df17cadf1652bf19115652c2d766460",
+    "docs/design/overview/papertrail-overview.pdf": "225e35a614ccae332e7f039fa689d0c4b2a83f55dd71cde1aa352b4f0196e8a3",
+    "docs/design/overview/papertrail-overview.drawio": "b9c46ee68cac845efe5622d1fea0dd0ae59c47e684f8a330f339122ba60dc5e3",
+    "docs/design/overview/images/architecture.drawio.png": "342c26676681d0bf69e70acf2f556a0d8f33a8b42d170abedb48481047185abd",
+    "docs/design/overview/images/collection-domain.drawio.png": "92bbd371eb4acf31dcf3edd90920cabac897a3552f6a4d92966e0499d4f8368d",
+    "docs/design/overview/images/commit-sequence.drawio.png": "9b9ada2b2389873cb866429c1eb0961f894026a53c480b5068855052c49beb6a",
+    "docs/design/overview/images/data-flow.drawio.png": "6d1bf941a53a78e4617fd9356d4dcc3c80b705f7991e778724b1b3e0b7ec7686",
+    "docs/design/overview/images/deployment.drawio.png": "d30a6a49e26040324ce5fd2f4aeca5041a1faba9c11235af19d5c9eec371878d",
+    "docs/design/overview/images/design-classes.drawio.png": "e991edbadc327d68af0cafc51dad2fb7fb1b636a1577ac65406822163200845a",
+    "docs/design/overview/images/paper-domain.drawio.png": "8c0ffdcea323c91c5b26e427e565fc2c34875f04effc73896b168d226766dd10",
+    "docs/design/overview/images/ui-admin.drawio.png": "d0a8faa52f183da441e1d189ec591740ee0a3370be81284c3698add44cbb6547",
+    "docs/design/overview/images/ui-user.drawio.png": "297b4befcdd132dc66762f34d66f75ba1dd847b88b3b386289459ff10637493c"
+  }
+}

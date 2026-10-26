@@ -1,0 +1,12 @@
+{
+  "backend_tests": 282,
+  "frontend_tests": 48,
+  "http_fixture_papers": 80,
+  "production_database_modified": false,
+  "production_index_applied": false,
+  "production_tasks_resumed": false,
+  "service_restarted": false,
+  "new_dependencies": [],
+  "hbase_added": false,
+  "test_data_removed": true
+}

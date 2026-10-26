@@ -35,6 +35,8 @@ def initialize(db):
         CREATE TABLE IF NOT EXISTS enrichment_inputs(
           paper_id TEXT PRIMARY KEY REFERENCES papers(paper_id),source_id TEXT NOT NULL,observed REAL NOT NULL,work_json TEXT NOT NULL);
     """)
+    # 以论文为入口查询其阶段状态，不能只依赖job_id开头的任务主键。
+    db.execute("CREATE INDEX IF NOT EXISTS enrichment_paper_stage ON enrichment_items(paper_id,stage,state)")
     columns = {r[1] for r in db.execute("PRAGMA table_info(enrichment_items)")}
     for name, definition in {
         "next_run": "REAL NOT NULL DEFAULT 0",
@@ -486,8 +488,8 @@ def detail(db, identity, offset=0, limit=3000):
     }
 
 
-def overview(db):
-    """当前数据库覆盖与最近任务；未检查与检查后无法取得分开统计。"""
+def coverage_metrics(db, publications=None):
+    """只读覆盖统计，按当前论文去重；可复用已汇总的正式版状态。"""
     tables = {
         r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")
     }
@@ -519,19 +521,26 @@ def overview(db):
         )
     else:
         coverage["unattempted_arxiv"] = coverage["papers"]
-    if "paper_publications" in tables:
+    if publications is not None:
+        coverage["published_downloaded"] = publications.get("complete", 0)
+    elif "paper_publications" in tables:
         coverage["published_downloaded"] = db.execute(
             "SELECT count(*) FROM paper_publications WHERE json_extract(record_json,'$.download_status')='complete'"
         ).fetchone()[0]
-    coverage["unattempted_arxiv"] = db.execute(
-        """SELECT count(*) FROM papers p WHERE NOT EXISTS
-      (SELECT 1 FROM enrichment_items i WHERE i.paper_id=p.paper_id AND i.stage='arxiv' AND i.state!='pending')"""
-        + (
-            " AND NOT EXISTS (SELECT 1 FROM paper_assets a WHERE a.paper_id=p.paper_id)"
-            if "paper_assets" in tables
-            else ""
-        )
+    # 先构造已尝试集合，仅扫描一次步骤表；避免每篇论文相关子查询全表扫描。
+    attempted = "SELECT paper_id FROM enrichment_items WHERE stage='arxiv' AND state!='pending'"
+    if "paper_assets" in tables:
+        attempted += " UNION SELECT paper_id FROM paper_assets"
+    coverage["unattempted_arxiv"] = coverage["papers"] - db.execute(
+        "SELECT count(*) FROM papers p JOIN (" + attempted + ") tried ON tried.paper_id=p.paper_id"
     ).fetchone()[0]
+    return coverage
+
+
+def overview(db):
+    """兼容旧的完整补全接口；新控制台通过独立后台统计接口读取覆盖率。"""
+    tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    coverage = coverage_metrics(db)
     status = (
         [dict(r) for r in db.execute("SELECT * FROM source_access ORDER BY source")]
         if "source_access" in tables

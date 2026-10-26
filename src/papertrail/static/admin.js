@@ -125,6 +125,13 @@ export function updateWindow(plan, target) {
   };
 }
 
+export const pollingDelay = running => running ? 5000 : 30000;
+export const statisticsCaption = snapshot => {
+  if (!snapshot.observed_at) return snapshot.error || '统计正在后台计算，尚无结果；不表示数量为零。';
+  return '统计截至：'+stamp(snapshot.observed_at)+(snapshot.refreshing?'；正在后台更新':'')+
+    (snapshot.error?'；'+snapshot.error:'')+'。任务状态与覆盖率统计分别更新。';
+};
+
 export async function adminPage(path, user) {
   if (!user) return h('section', {
     class: 'panel'
@@ -152,8 +159,8 @@ export async function adminPage(path, user) {
   page.addEventListener('toggle', event => {
     if (event.target.tagName === 'DETAILS' && event.target.open) dirty = true;
   }, true);
-  const refresh = async () => {
-    const data = await call('overview');
+  let pending = null, sequence = 0, hasRunning = false, sourceStatisticsAt = null;
+  const pageHeader = () => {
     const nav = h('nav', {
       class: 'tabs',
       'aria-label': '管理导航'
@@ -168,7 +175,7 @@ export async function adminPage(path, user) {
       href: '#' + key,
       class: path === key ? 'active' : ''
     }, label)));
-    const children = [h('div', {
+    return [h('div', {
       class: 'page-heading'
     }, h('div', {}, h('h1', {}, ({
       admin: '管理概览',
@@ -177,7 +184,32 @@ export async function adminPage(path, user) {
       'admin/data': '数据管理',
       'admin/sources': '数据源设置',
       'admin/reviews': '数据审核'
-    })[path] || '管理员'), h('p', {}, data.service_note)), button('刷新状态', safe(refresh), 'quiet')), nav];
+    })[path] || '管理员'), h('p', {}, '任务状态实时读取；覆盖率由后台更新')), button('刷新状态', safe(refresh), 'quiet')), nav];
+  };
+  const loadStatistics = async (slot, version) => {
+    if (version !== sequence || !page.isConnected || document.hidden) return;
+    try {
+      const snapshot = await call('statistics');
+      if (version !== sequence || !page.isConnected) return;
+      const value = snapshot.value;
+      slot.replaceChildren(h('p',{class:'small muted'}, statisticsCaption(snapshot)),
+        ...(value ? [coveragePanel(value.coverage), metricsPanel(value.metrics)] : []));
+      if (path === 'admin/sources' && snapshot.observed_at && snapshot.observed_at !== sourceStatisticsAt && !dirty) {
+        sourceStatisticsAt = snapshot.observed_at;
+        void refresh().catch(()=>{});
+      }
+      if (snapshot.refreshing || !value) setTimeout(()=>loadStatistics(slot,version),2000);
+    } catch (error) {
+      if(version===sequence)slot.replaceChildren(h('p',{class:'notice'},'统计暂未取得；页面操作仍可使用。'));
+    }
+  };
+  const load = async () => {
+    const version = ++sequence;
+    const endpoint = {admin:'summary','admin/updates':'configuration','admin/sources':'sources'}[path];
+    const data = endpoint ? await call(endpoint) : {};
+    hasRunning = Boolean(data.has_running);
+    const statisticsSlot = h('section',{class:'panel','aria-live':'polite'},h('p',{},'覆盖率统计正在后台准备，页面操作可正常使用。'));
+    const children = pageHeader();
     if (path === 'admin') {
       children.push(h('div', {
           class: 'grid3'
@@ -193,7 +225,7 @@ export async function adminPage(path, user) {
         h('div', {
           class: 'notice'
         }, '各来源独立记录进度；完成到某天表示既定范围已处理，不代表所有论文都有摘要或全文。'),
-        coveragePanel(data.enrichment?.coverage),
+        statisticsSlot,
         ...data.plans.map(p => h('section', {
           class: 'panel'
         }, h('h3', {}, p.group_name + ' · OpenAlex'), h('p', {}, '连续发布至：' + textDay(p.completed_day)))),
@@ -202,6 +234,7 @@ export async function adminPage(path, user) {
       children.push(...updateCenter(data, refresh));
     } else if (path === 'admin/history') {
       children.push(...await historyPage(historyFilters, refresh));
+      hasRunning = Boolean(historyFilters.has_running);
     } else if (path === 'admin/data') {
       children.push(...await dataManagement(refresh,dataFilters));
     } else if (path === 'admin/sources') {
@@ -238,8 +271,8 @@ export async function adminPage(path, user) {
             other_doi_records: '其他DOI记录',
             needs_review: '待核对候选',
             title_differences_this_run: '本次题名差异'
-          })[k] || k), h('dd', {}, v)))) : null)),
-        enrichmentSourceStatus(data.enrichment?.source_status || data.enrichment?.sources),metricsPanel(data.enrichment?.metrics),
+          })[k] || k), h('dd', {}, v ?? '统计中')))) : null)),
+        enrichmentSourceStatus(data.enrichment?.source_status || data.enrichment?.sources), statisticsSlot,
         h('p', {
           class: 'muted'
         }, '历史数量来自当前库保存的采集报告；未记录的状态保持未知，不能当作零失败。'),
@@ -262,11 +295,20 @@ export async function adminPage(path, user) {
     }
     page.replaceChildren(...children.filter(Boolean));
     dirty = false;
+    if (path === 'admin' || path === 'admin/sources') void loadStatistics(statisticsSlot, version);
   };
-  await refresh();
+  // 多次刷新共用同一请求；后台统计返回不应覆盖另一轮页面的数据。
+  const refresh = () => {
+    if (!pending) pending = load().finally(()=>{pending=null;});
+    return pending;
+  };
+  page.replaceChildren(...pageHeader(), h('p',{role:'status'},'正在加载当前页面…'));
+  void refresh().catch(error=>{
+    page.replaceChildren(...pageHeader(),h('p',{class:'notice'},'页面加载失败：'+error.message));
+  }).finally(()=>poll());
   const poll = () => setTimeout(async () => {
     if (!page.isConnected || (location.hash.slice(1).split('?')[0] || 'admin') !== path) return;
-    if (!dirty && !document.getElementById('dialog').open) {
+    if (!document.hidden && !dirty && !document.getElementById('dialog').open) {
       try {
         await refresh();
       } catch (e) {
@@ -274,7 +316,6 @@ export async function adminPage(path, user) {
       }
     }
     poll();
-  }, 10000);
-  poll();
+  }, document.hidden ? 30000 : pollingDelay(hasRunning));
   return page;
 }

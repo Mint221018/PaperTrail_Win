@@ -1,0 +1,33 @@
+{
+  "date": "2026-10-26",
+  "mode": "read-only observation, not a frozen development snapshot",
+  "papers": 125669,
+  "years": [
+    {
+      "year": 2023,
+      "papers": 125669,
+      "nonempty_abstracts": 77595
+    }
+  ],
+  "reference_edges": 2402534,
+  "linked_reference_edges": 22819,
+  "arxiv_assets": {
+    "complete": 73,
+    "failed": 9,
+    "needs_review": 1
+  },
+  "collections": 2,
+  "ingest_job": {
+    "id": 1,
+    "state": "paused",
+    "day": "2023-02-11",
+    "window_end": "2023-02-15",
+    "start_day": "2023-01-01",
+    "end_day": "2026-10-23",
+    "fetched": 175912,
+    "published": 152457
+  },
+  "tasks_resumed": false,
+  "production_data_modified": false,
+  "feature_code_changed": false
+}
