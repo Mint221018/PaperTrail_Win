@@ -1,0 +1,12 @@
+{
+  "source": "existing public paper projection, opened mode=ro/query_only",
+  "paper_sample": 105,
+  "version_records": 5,
+  "workspace_total": 105,
+  "selected_version_checked": true,
+  "result": "passed",
+  "copied_private_accounts": false,
+  "source_writes": false,
+  "external_requests": 0,
+  "pdf_reading_tested": false
+}

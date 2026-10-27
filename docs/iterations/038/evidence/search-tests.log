@@ -1,0 +1,16 @@
+test_filters_run_before_pagination_and_counts_cover_the_sample (test_search.SearchTests.test_filters_run_before_pagination_and_counts_cover_the_sample) ... ok
+test_invalid_filters_and_empty_results_are_explicit (test_search.SearchTests.test_invalid_filters_and_empty_results_are_explicit) ... ok
+test_unknown_states_do_not_become_unlisted_or_zero_citations (test_search.SearchTests.test_unknown_states_do_not_become_unlisted_or_zero_citations) ... ok
+test_citations_unknown_is_after_measured_zero_and_legacy_schema_works (test_search_038.SearchIncrementTests.test_citations_unknown_is_after_measured_zero_and_legacy_schema_works) ... ok
+test_doi_variants_are_exact_not_title_guesses (test_search_038.SearchIncrementTests.test_doi_variants_are_exact_not_title_guesses) ... ok
+test_keywords_must_all_match_and_title_relevance_beats_recency (test_search_038.SearchIncrementTests.test_keywords_must_all_match_and_title_relevance_beats_recency) ... ok
+test_phrase_order_literal_wildcards_and_explicit_fields (test_search_038.SearchIncrementTests.test_phrase_order_literal_wildcards_and_explicit_fields) ... ok
+test_ranked_pagination_filters_before_limiting (test_search_038.SearchIncrementTests.test_ranked_pagination_filters_before_limiting) ... ok
+test_reviewed_values_affect_search_and_ranking (test_search_038.SearchIncrementTests.test_reviewed_values_affect_search_and_ranking) ... ok
+test_untrusted_conditions_rejected_or_literal (test_search_038.SearchIncrementTests.test_untrusted_conditions_rejected_or_literal) ... ok
+test_year_range_includes_both_ends_and_options_come_from_database (test_search_038.SearchIncrementTests.test_year_range_includes_both_ends_and_options_come_from_database) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.089s
+
+OK

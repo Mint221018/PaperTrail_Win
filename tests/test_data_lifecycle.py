@@ -38,9 +38,7 @@ class LifecycleTests(unittest.TestCase):
             auth.initialize(db)
             repo.initialize(db)
             init_assets(db)
-            self.actor = auth.create_account(
-                db, "admin", "test-only-password", "admin"
-            )["id"]
+            self.actor = auth.create_account(db, "admin", "test-only-password", "admin")["id"]
             plan = repo.create_plan(db, 0, "2020-01-01")
             self.job = repo.enqueue(
                 db, plan["id"], self.actor, start="2020-01-01", end="2020-01-01"
@@ -102,18 +100,14 @@ class LifecycleTests(unittest.TestCase):
 
     def preview(self, **params):
         with connect(self.path) as db:
-            identity = life.create_preview(db, self.actor, {"scope": "all", **params})[
-                "id"
-            ]
+            identity = life.create_preview(db, self.actor, {"scope": "all", **params})["id"]
         self.advance(identity, "preview")
         return identity
 
     def row(self, identity):
         with connect(self.path) as db:
             return dict(
-                db.execute(
-                    "SELECT * FROM lifecycle_jobs WHERE id=?", (identity,)
-                ).fetchone()
+                db.execute("SELECT * FROM lifecycle_jobs WHERE id=?", (identity,)).fetchone()
             )
 
     def advance(self, identity, target):
@@ -139,9 +133,7 @@ class LifecycleTests(unittest.TestCase):
         self.assertTrue((self.root / "data/fulltext/p0.pdf").exists())
         with connect(self.path) as db:
             report = life.detail(db, identity)
-            self.assertEqual(
-                (report["summary"]["papers"], report["file_total"]), (2, 1)
-            )
+            self.assertEqual((report["summary"]["papers"], report["file_total"]), (2, 1))
             self.assertGreater(report["summary"]["local_bytes"], 0)
 
     def test_preview_includes_papers_added_while_inventory_was_queued(self):
@@ -159,17 +151,13 @@ class LifecycleTests(unittest.TestCase):
         self.assertEqual(self.count("sync_jobs"), 0)
         self.assertEqual(self.count("accounts"), 1)
         self.assertFalse((self.root / "data/fulltext").exists())
-        self.assertTrue(
-            storage.local_path(self.row(identity)["backup_path"], trash=True).exists()
-        )
+        self.assertTrue(storage.local_path(self.row(identity)["backup_path"], trash=True).exists())
         self.action(identity, "restore")
         self.advance(identity, "restored")
         self.assertEqual(self.count("papers"), 2)
         self.assertTrue((self.root / "data/fulltext/p0.pdf").exists())
         with connect(self.path) as db:
-            self.assertEqual(
-                db.execute("SELECT state FROM sync_jobs").fetchone()[0], "paused"
-            )
+            self.assertEqual(db.execute("SELECT state FROM sync_jobs").fetchone()[0], "paused")
             self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])
 
     def test_permanent_cleanup_removes_files_and_snapshot_not_accounts(self):
@@ -180,9 +168,7 @@ class LifecycleTests(unittest.TestCase):
             self.action(identity, "purge", "yes")
         self.action(identity, "purge", "永久清理")
         self.advance(identity, "purged")
-        self.assertFalse(
-            storage.local_path(self.row(identity)["backup_path"], trash=True).exists()
-        )
+        self.assertFalse(storage.local_path(self.row(identity)["backup_path"], trash=True).exists())
         self.assertEqual(self.count("accounts"), 1)
         with self.assertRaises(ValueError):
             self.action(identity, "restore")
@@ -240,9 +226,7 @@ class LifecycleTests(unittest.TestCase):
         identity = self.preview()
         self.action(identity, "confirm", "删除数据")
         life.step(self.path)
-        with patch(
-            "papertrail.managed_storage.move", side_effect=RuntimeError("可控文件故障")
-        ):
+        with patch("papertrail.managed_storage.move", side_effect=RuntimeError("可控文件故障")):
             life.step(self.path)
         self.assertEqual(self.row(identity)["state"], "failed")
         self.assertEqual(self.count("papers"), 2)
@@ -255,9 +239,7 @@ class LifecycleTests(unittest.TestCase):
         self.action(identity, "confirm", "删除数据")
         life.step(self.path)
         backup = self.row(identity)["backup_path"]
-        with patch(
-            "papertrail.managed_storage.move", side_effect=RuntimeError("可控文件故障")
-        ):
+        with patch("papertrail.managed_storage.move", side_effect=RuntimeError("可控文件故障")):
             life.step(self.path)
         self.action(identity, "retry")
         self.advance(identity, "trashed")
@@ -268,9 +250,7 @@ class LifecycleTests(unittest.TestCase):
         self.action(identity, "confirm", "删除数据")
         self.advance(identity, "trashed")
         with connect(self.path) as db:
-            merge_source(
-                db, normalize(work(3, "2020-01-01"), "new", "2026-10-24T00:00:00Z")
-            )
+            merge_source(db, normalize(work(3, "2020-01-01"), "new", "2026-10-24T00:00:00Z"))
         with self.assertRaisesRegex(ValueError, "新数据"):
             self.action(identity, "restore")
         self.assertEqual(self.count("papers"), 1)
@@ -290,51 +270,39 @@ class LifecycleTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "数据管理"):
                 repo.enqueue(db, 1, self.actor)
             with self.assertRaisesRegex(ValueError, "数据管理"):
-                merge_source(
-                    db, normalize(work(3, "2020-01-01"), "new", "2026-10-24T00:00:00Z")
-                )
+                merge_source(db, normalize(work(3, "2020-01-01"), "new", "2026-10-24T00:00:00Z"))
 
     def test_task_delete_and_restore_preserves_data_and_frees_active_slot(self):
         with connect(self.path) as db:
-            identity = task_management.request_delete(
-                db, self.actor, "sync:1", "删除任务"
-            )["id"]
+            identity = task_management.request_delete(db, self.actor, "sync:1", "删除任务")["id"]
         self.advance(identity, "trashed")
         self.assertEqual(self.count("papers"), 2)
         self.assertTrue((self.root / "data/fulltext/p0.pdf").exists())
         with connect(self.path) as db:
-            self.assertEqual(
-                db.execute("SELECT state FROM sync_jobs").fetchone()[0], "cancelled"
-            )
+            self.assertEqual(db.execute("SELECT state FROM sync_jobs").fetchone()[0], "cancelled")
             self.assertEqual(task_history(db, {})["total"], 0)
         self.action(identity, "restore")
         self.advance(identity, "restored")
         with connect(self.path) as db:
-            self.assertEqual(
-                db.execute("SELECT state FROM sync_jobs").fetchone()[0], "paused"
-            )
+            self.assertEqual(db.execute("SELECT state FROM sync_jobs").fetchone()[0], "paused")
 
     def test_deleted_task_is_not_resumed_by_control(self):
         with connect(self.path) as db:
-            identity = task_management.request_delete(
-                db, self.actor, "sync:1", "删除任务"
-            )["id"]
+            identity = task_management.request_delete(db, self.actor, "sync:1", "删除任务")["id"]
         self.advance(identity, "trashed")
         with connect(self.path) as db:
             with self.assertRaises(ValueError):
                 repo.control(db, 1, "resume")
-            renewed = repo.enqueue(
-                db, 1, self.actor, start="2020-01-01", end="2020-01-01"
-            )
+            renewed = repo.enqueue(db, 1, self.actor, start="2020-01-01", end="2020-01-01")
             self.assertNotEqual(renewed["id"], 1)
         self.action(identity, "restore")
         life.step(self.path)
         self.assertEqual(self.row(identity)["state"], "failed")
         with connect(self.path) as db:
             self.assertEqual(
-                db.execute(
-                    "SELECT state FROM sync_jobs WHERE id=?", (renewed["id"],)
-                ).fetchone()[0],
+                db.execute("SELECT state FROM sync_jobs WHERE id=?", (renewed["id"],)).fetchone()[
+                    0
+                ],
                 "queued",
             )
 
@@ -376,9 +344,7 @@ class LifecycleTests(unittest.TestCase):
         self.advance(identity, "restored")
         with connect(self.path) as db:
             self.assertEqual(
-                db.execute(
-                    "SELECT count(*) FROM paper_memberships WHERE plan_id=1"
-                ).fetchone()[0],
+                db.execute("SELECT count(*) FROM paper_memberships WHERE plan_id=1").fetchone()[0],
                 2,
             )
 
@@ -429,9 +395,7 @@ class LifecycleTests(unittest.TestCase):
                     1,
                     "2020-01-01",
                     "*",
-                    json.dumps(
-                        {"results": [work(3, "2020-01-01")], "meta": {"count": 1}}
-                    ),
+                    json.dumps({"results": [work(3, "2020-01-01")], "meta": {"count": 1}}),
                 ),
             )
         identity = self.preview(scope="plan", plan_id=1)
@@ -441,3 +405,148 @@ class LifecycleTests(unittest.TestCase):
         self.action(identity, "restore")
         self.advance(identity, "restored")
         self.assertEqual(self.count("sync_pages"), 1)
+
+
+class CollectionWorkspaceLifecycleTests(unittest.TestCase):
+    setUp = LifecycleTests.setUp
+    tearDown = LifecycleTests.tearDown
+    local_inventory = LifecycleTests.local_inventory
+    preview = LifecycleTests.preview
+    row = LifecycleTests.row
+    advance = LifecycleTests.advance
+    action = LifecycleTests.action
+    count = LifecycleTests.count
+
+    """新增工作区后复用既有文件回收与恢复场景，并核对整理属性。"""
+
+    def test_workspace_settings_survive_public_data_recovery(self):
+        from papertrail.collection_repository import initialize
+        from papertrail.collection_service import CollectionService
+
+        with connect(self.path) as db:
+            initialize(db)
+            service = CollectionService(db, {"id": self.actor})
+            c = service.create({"name": "研究集", "question": "保留研究问题", "scope": "开发数据"})[
+                "collection"
+            ]
+            c = service.add({"collection_id": c["id"], "paper_id": self.ids[0]})["collection"]
+            c = service.change_entry(
+                {
+                    "collection_id": c["id"],
+                    "paper_id": self.ids[0],
+                    "expected_revision": c["revision"],
+                    "status": "included",
+                    "reason": "组会讨论",
+                    "selected_version": None,
+                }
+            )["collection"]
+            before = c["revision"]
+        identity = self.preview(allow_collections=True)
+        self.action(identity, "confirm", "删除数据")
+        self.advance(identity, "trashed")
+        self.assertEqual(self.count("collection_entry_settings"), 0)
+        with connect(self.path) as db:
+            row = db.execute("SELECT * FROM collection_workspaces").fetchone()
+            self.assertEqual(row["question"], "保留研究问题")
+        self.action(identity, "restore")
+        self.advance(identity, "restored")
+        with connect(self.path) as db:
+            result = CollectionService(db, {"id": self.actor}).workspace(c["id"])
+            self.assertEqual(result["items"][0]["entry_reason"], "组会讨论")
+            self.assertEqual(result["items"][0]["entry_status"], "included")
+            self.assertGreater(result["collection"]["revision"], before)
+
+    def test_committed_history_survives_whole_library_delete_and_restore(self):
+        from papertrail.collection_repository import initialize
+        from papertrail.collection_service import CollectionService
+        from papertrail.collection_history_service import CollectionHistoryService
+
+        with connect(self.path) as db:
+            initialize(db)
+            service = CollectionService(db, {"id": self.actor})
+            c = service.create({"name": "历史保留测试"})["collection"]
+            c = service.add({"collection_id": c["id"], "paper_id": self.ids[0]})["collection"]
+            saved = CollectionHistoryService(db, {"id": self.actor}).save(
+                dict(
+                    collection_id=c["id"],
+                    expected_revision=c["revision"],
+                    message="回收前固定",
+                    request_token="retention-save-1",
+                )
+            )["commit"]
+        identity = self.preview(allow_collections=True)
+        self.assertEqual(json.loads(self.row(identity)["summary"])["history_entries"], 1)
+        self.action(identity, "confirm", "删除数据")
+        self.advance(identity, "trashed")
+        self.assertEqual(self.count("papers"), 0)
+        with connect(self.path) as db:
+            history = CollectionHistoryService(db, {"id": self.actor})
+            snapshot = history.snapshot(c["id"], saved["id"])
+            self.assertEqual(snapshot["total"], 1)
+            self.assertEqual(snapshot["missing_count"], 1)
+            self.assertTrue(snapshot["items"][0]["title"])
+        self.action(identity, "restore")
+        self.advance(identity, "restored")
+        with connect(self.path) as db:
+            snapshot = CollectionHistoryService(db, {"id": self.actor}).snapshot(
+                c["id"], saved["id"]
+            )
+            self.assertEqual(snapshot["missing_count"], 0)
+            self.assertEqual(
+                CollectionHistoryService(db, {"id": self.actor}).list(c["id"])["total"], 1
+            )
+
+    def test_inactive_branch_draft_survives_public_delete_and_recovery(self):
+        from papertrail.collection_repository import initialize
+        from papertrail.collection_service import CollectionService
+        from papertrail.collection_history_service import CollectionHistoryService
+        from papertrail.collection_branch_service import CollectionBranchService
+
+        with connect(self.path) as db:
+            initialize(db)
+            cservice = CollectionService(db, {"id": self.actor})
+            c = cservice.create(dict(name="分支数据回收测试"))["collection"]
+            c = cservice.add(dict(collection_id=c["id"], paper_id=self.ids[0]))["collection"]
+            saved = CollectionHistoryService(db, {"id": self.actor}).save(
+                dict(
+                    collection_id=c["id"],
+                    expected_revision=c["revision"],
+                    request_token="branch-retention-save",
+                    message="共同起点",
+                )
+            )["commit"]
+            bid = CollectionBranchService(db, {"id": self.actor}).create(
+                dict(
+                    collection_id=c["id"],
+                    expected_revision=c["revision"],
+                    request_token="branch-retention-create",
+                    name="未活动方向",
+                    commit_id=saved["id"],
+                    checkout=False,
+                )
+            )["branch_id"]
+        identity = self.preview(allow_collections=True)
+        self.assertEqual(json.loads(self.row(identity)["summary"])["branch_draft_entries"], 1)
+        self.action(identity, "confirm", "删除数据")
+        self.advance(identity, "trashed")
+        self.assertEqual(self.count("collection_branch_items"), 1)
+        with connect(self.path) as db:
+            service = CollectionBranchService(db, {"id": self.actor})
+            branch = next(b for b in service.list(c["id"])["items"] if b["id"] == bid)
+            self.assertEqual(branch["missing_count"], 1)
+        self.action(identity, "restore")
+        self.advance(identity, "restored")
+        with connect(self.path) as db:
+            service = CollectionBranchService(db, {"id": self.actor})
+            current = CollectionService(db, {"id": self.actor}).owned(c["id"])
+            service.switch(
+                dict(
+                    collection_id=c["id"],
+                    expected_revision=current["revision"],
+                    request_token="branch-retention-switch",
+                    branch_id=bid,
+                )
+            )
+            self.assertEqual(
+                CollectionService(db, {"id": self.actor}).workspace(c["id"])["total"], 1
+            )

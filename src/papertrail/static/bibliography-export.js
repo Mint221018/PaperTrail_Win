@@ -17,9 +17,9 @@ const bibText = value => String(value ?? '').replace(/[\\{}%&#_$~^]/g, char => (
 export function buildBibliography(collection, format) {
   const marker = collection.demo ? '演示数据（虚构论文）' : '真实采集记录';
   if (format === 'csv') {
-    const columns = ['论文集', '范围', '工作区或快照', '数据性质', '论文标识', '题名', '年份', '发表场所', '作者', 'DOI', '来源链接', '选定内容版本'];
+    const columns = ['论文集', '范围', '工作区或快照', '数据性质', '论文标识', '题名', '年份', '发表场所', '作者', 'DOI', '来源链接', '选定内容版本', '备注'];
     const rows = collection.items.map(p => [collection.name, collection.scope, collection.snapshot, marker,
-      p.paper_id, p.title, p.year, p.venue, p.authors, p.doi, p.source_record_id, p.version]);
+      p.paper_id, p.title, p.year, p.venue, p.authors, p.doi, p.source_record_id, p.version, p.entry_reason]);
     return {content: '\ufeff' + [columns, ...rows].map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n',
       mime: 'text/csv;charset=utf-8', extension: 'csv'};
   }
@@ -31,7 +31,7 @@ export function buildBibliography(collection, format) {
       const fields = {title: p.title,
         author: Array.isArray(authors) ? authors.map(bibText).join(' and ') : '',
         year: /^\d{4}$/.test(String(p.year)) ? p.year : '', doi: p.doi, url: p.source_record_id,
-        note: [marker, collection.snapshot, p.venue, p.version && '选定内容版本' + p.version].filter(Boolean).join('；')};
+        note: [marker, collection.snapshot, p.venue, p.version && '选定内容版本' + p.version, p.entry_reason && '备注：'+p.entry_reason].filter(Boolean).join('；')};
       return '@misc{PaperTrail' + (index + 1) + ',\n' + Object.entries(fields).filter(([, value]) => value !== undefined && value !== '')
         .map(([key, value]) => '  ' + key + ' = {' + (key === 'author' ? value : bibText(value)) + '}').join(',\n') + '\n}';
     });

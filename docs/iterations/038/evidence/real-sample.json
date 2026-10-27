@@ -1,0 +1,13 @@
+{
+  "sample_papers": 24,
+  "production_read_only": true,
+  "production_modified": false,
+  "network_requests": 0,
+  "pdf_read": false,
+  "checks": {
+    "browse_total_correct": true,
+    "multiword_title_found": true,
+    "doi_exact_checked": true
+  },
+  "notes": "LIMIT24公开元数据的隔离兼容验证，不是全库排序质量或性能评估。"
+}

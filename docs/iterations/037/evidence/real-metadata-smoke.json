@@ -1,0 +1,15 @@
+{
+  "sample_papers": 12,
+  "source_read_only": true,
+  "production_modified": false,
+  "network_requests": 0,
+  "pdf_read": false,
+  "mode": "merge",
+  "protected_stage": 3,
+  "merge_stage": 4,
+  "parents": 2,
+  "restored_members": 12,
+  "independent_notes_preserved": true,
+  "retry_same_result": true,
+  "repeated_merge": "up_to_date"
+}

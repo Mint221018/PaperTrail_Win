@@ -115,11 +115,9 @@ class PaperSearchService:
 
     def facets(self, database):
         """返回已发布全样本的来源主题及篇数；不称为全网或本次筛选后的分布。"""
-        rows = database.execute(
-            "SELECT topic,count(*) AS n FROM "
-            + self.table(database)
-            + " GROUP BY topic ORDER BY n DESC,topic"
-        ).fetchall()
+        from .search_repository import PaperSearchRepository
+
+        rows = PaperSearchRepository(database).topic_counts()
         return [
             {
                 "value": row["topic"] or "__missing__",
@@ -130,30 +128,21 @@ class PaperSearchService:
         ]
 
     def search(self, database, filters, *, include_facets=True):
-        """筛选后再分页，返回准确总数、固定排序和全样本主题导航。
+        """真实词面检索：全部关键词匹配后排序/分页，兼容旧year条件。
 
-        filters含q、year、venue、topic、ccf、offset、limit；非法枚举或页码抛ValueError。
-        SQL值均参数绑定，CCF条件由已知场所集合生成，不把浏览器参数拼为SQL。
+        使用管理员审核后的有效书目。field选择题名/摘要/作者/DOI；sort可为
+        relevance/newest/cited。年份范围含两端，仅按年份精度，不虚构月日。
         """
+        from .search_query import SearchQuery, pattern
+        from .publication_dates import annotate
+        from .search_repository import PaperSearchRepository
 
-        def pattern(text):
-            return (
-                "%"
-                + text.replace("!", "!!").replace("%", "!%").replace("_", "!_")
-                + "%"
-            )
-
-        table = self.table(database)
-        term = filters.get("q", "").strip()[:200]
-        # 空关键词直接浏览，避免LIKE '%%'迫使每次计数读取题名/摘要大字段。
-        where = ["(title LIKE ? ESCAPE '!' OR COALESCE(abstract,'') LIKE ? ESCAPE '!')"] if term else ["1=1"]
-        args = [pattern(term), pattern(term)] if term else []
-        if filters.get("year"):
-            where.append("year=?")
-            args.append(int(filters["year"]))
+        query = SearchQuery.parse(filters)
+        repository = PaperSearchRepository(database)
+        where, args = query.conditions()
         if filters.get("venue"):
             where.append("COALESCE(venue,'') LIKE ? ESCAPE '!'")
-            args.append(pattern(filters["venue"].strip()[:200]))
+            args.append(pattern(str(filters["venue"]).strip()[:200]))
         if filters.get("topic"):
             if filters["topic"] == "__missing__":
                 where.append("COALESCE(topic,'')=''")
@@ -164,52 +153,36 @@ class PaperSearchService:
         if grade not in ("", "A", "B", "C", "unconfirmed"):
             raise ValueError("CCF条件无效")
         if grade:
-            venues = [
-                row[0]
-                for row in database.execute(
-                    "SELECT DISTINCT COALESCE(venue,'') FROM " + table
-                )
-            ]
+            venues = repository.venues()
             selected = [
-                venue
-                for venue in venues
+                v
+                for v in venues
                 if (
-                    self.ccf(venue)["rank"] == grade
+                    self.ccf(v)["rank"] == grade
                     if grade != "unconfirmed"
-                    else self.ccf(venue)["rank"] is None
+                    else self.ccf(v)["rank"] is None
                 )
             ]
-            where.append(
-                "COALESCE(venue,'') IN (" + ",".join("?" for _ in selected) + ")"
-                if selected
-                else "0=1"
-            )
-            args.extend(selected)
-        limit, offset = int(filters.get("limit", "100")), int(
-            filters.get("offset", "0")
+            # 单个JSON参数避免大库数千场所超过SQLite的绑定参数上限。
+            where.append("COALESCE(venue,'') IN (SELECT value FROM json_each(?))")
+            args.append(json.dumps(selected, ensure_ascii=False))
+        total, rows = repository.page(query, where, args)
+        items = []
+        for row in rows:
+            paper = self.enrich_paper(annotate(database, dict(row)))
+            paper["search_match"] = query.evidence(paper)
+            items.append(paper)
+        years = repository.years() if include_facets else []
+        return dict(
+            total=total,
+            items=items,
+            offset=query.offset,
+            limit=query.limit,
+            facets=self.facets(database) if include_facets else [],
+            facet_scope="published_sample",
+            ccf_edition=self.edition,
+            available_years=years,
+            sort=query.sort,
+            query_mode="doi" if query.doi else "keywords" if query.term else "browse",
+            search_method="词面匹配；多个词须全部出现，双引号表示连续短语。相关性按完整题名、题名片段及词命中字段排序，不代表论文质量或语义理解。",
         )
-        if not 1 <= limit <= 100 or offset < 0:
-            raise ValueError("分页参数无效")
-        conditions = " AND ".join(where)
-        total = database.execute(
-            "SELECT count(*) FROM " + table + " WHERE " + conditions, args
-        ).fetchone()[0]
-        rows = database.execute(
-            "SELECT * FROM "
-            + table
-            + " WHERE "
-            + conditions
-            + " ORDER BY year DESC,paper_id LIMIT ? OFFSET ?",
-            [*args, limit, offset],
-        ).fetchall()
-        from .publication_dates import annotate
-
-        return {
-            "total": total,
-            "items": [self.enrich_paper(annotate(database, dict(row))) for row in rows],
-            "offset": offset,
-            "limit": limit,
-            "facets": self.facets(database) if include_facets else [],
-            "facet_scope": "published_sample",
-            "ccf_edition": self.edition,
-        }

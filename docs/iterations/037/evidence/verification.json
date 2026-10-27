@@ -1,0 +1,34 @@
+{
+  "date": "2026-10-27",
+  "backend_tests": 336,
+  "frontend_tests": 70,
+  "pdf_pages": 23,
+  "pdf_fonts": [
+    "STSongti-SC-Regular",
+    "STSongti-SC-Bold"
+  ],
+  "layout_warnings": 0,
+  "missing_glyphs": 0,
+  "known_fontspec_script_warning": true,
+  "reviewed_pdf": "all-page contact sheets and detailed branch/model/storage pages",
+  "production_migrated": false,
+  "production_service_restarted": false,
+  "full_ingestion_started": false,
+  "isolated_http_stopped": true,
+  "temporary_data_cleanup": "Only evidence retained; temporary directory and own TeX build output removed after archive.",
+  "sha256": {
+    "src/papertrail/collection_branch_repository.py": "c87d8c63316218b58448d9de9b14d09e7b141d3784194435ad6899c483638580",
+    "src/papertrail/collection_branch_service.py": "9551bb50694151e563394c6c20c4305c84de712314f200f22cd5d0cde5476566",
+    "src/papertrail/collection_merge.py": "d0141b3a89f226de18783cb7f4a44dddb629e94758a688f23d6287ae12990e09",
+    "src/papertrail/collection_history_repository.py": "8d4c95176656e1fcccba3c2deb3fae5d9834f0fe24e398eb48f93244d075321d",
+    "src/papertrail/collection_history_service.py": "b5a50d0dcdd4ab7e242dfaaa4e17ae7aa15196e0dd1928915fa752ea11194125",
+    "src/papertrail/static/collection-branches.js": "6b472ab9cc73fdd13613fabc1e7e3862b7f0b970370b751eb9afad62bd8e587f",
+    "src/papertrail/static/collection-history.js": "3075489017b96e20d7f752389331b4f4f8ae3af28cd7c826ef2288799158d61a",
+    "src/papertrail/static/theme.css": "b9c664e456776d85647af715842d12bfef2bdf17fd835dbea61d7607b2e5e537",
+    "tests/test_collection_branches_037.py": "79e1f6e4d76f62631c0c8e559ee58a544d3c51a044f7db6670238c15f977986f",
+    "tests/frontend/collection-branches.test.mjs": "2d01896a4b45b13758a28a110adbf3d1d7e28b6060a58994bc11530802025cf0",
+    "docs/design/overview/main.tex": "c8f00c10c586622809d8bc3551810bb07000d7752d9353eb7b552f80d9c35d22",
+    "docs/design/overview/papertrail-overview.drawio": "388eaee09c9bcfecc9e9c8bf172506e2b929af6cf928cc74a466f70c7a4d61b7",
+    "docs/design/overview/papertrail-overview.pdf": "ff63852da43901a9c58b4801d069e88588913abb4ab45fdb449846bb431d2fcd"
+  }
+}

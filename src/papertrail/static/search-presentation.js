@@ -21,7 +21,7 @@ export function paperBadges(paper) {
   if (citation.state === 'confirmed_high' && citation.batch_id) {
     badges.push({text: '高引用', kind: 'citation', reason: citation.reason || '查看比较范围与截止时间'});
   } else if (citation.count !== null && citation.count !== undefined) {
-    badges.push({text: '引用' + citation.count + '次', kind: 'gray', reason: citation.reason || '引用量须结合来源与统计时间理解'});
+    badges.push({text: '被引' + citation.count + '次', kind: 'gray', reason: citation.reason || '引用量须结合来源与统计时间理解'});
   } else badges.push({text: '引用数据待补充', kind: 'gray', reason: citation.reason || '未提供引用统计，不代表0引用'});
   const labels = {not_matched: 'CCF未匹配', missing_venue: 'CCF缺少场所', ambiguous: 'CCF匹配待确认',
     unsupported_name: 'CCF匹配待确认', not_checked: 'CCF待匹配'};

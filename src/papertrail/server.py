@@ -12,18 +12,23 @@ from . import auth, admin_store, admin_service, key_service
 from .search import PaperSearchService
 from .details import paper_details, paper_references
 from .local_documents import registered_pdf, byte_range
+from .collection_service import CollectionService, CollectionConflict
+from .collection_repository import migrate as migrate_collections
+from .collection_history_service import CollectionHistoryService
+from .collection_branch_service import CollectionBranchService
 
 
-def make_handler(
-    database_path, catalog_path=None, document_root=None, enforce_auth=True
-):
+def make_handler(database_path, catalog_path=None, document_root=None, enforce_auth=True):
     # 测试兼容旧的匿名单用户夹具；正常serve始终启用身份隔离。
     with connect(database_path) as db:
         auth.initialize(db)
         admin_store.initialize(db)
+    migration_backup = migrate_collections(database_path)
     search_service = PaperSearchService(catalog_path)
 
     class Handler(BaseHTTPRequestHandler):
+        collection_migration_backup = migration_backup
+
         def reply(self, status, value, cookie=None):
             payload = json.dumps(value, ensure_ascii=False).encode("utf-8")
             self.send_response(status)
@@ -63,6 +68,10 @@ def make_handler(
                         "discovery-panel.js",
                         "account.js",
                         "key-settings.js",
+                        "collection-workspace.js",
+                        "collection-history.js",
+                        "collection-branches.js",
+                        "search-controls.js",
                     )
                 },
                 "/static/theme.css": ("theme.css", "text/css; charset=utf-8"),
@@ -80,9 +89,7 @@ def make_handler(
                 return
             try:
                 with connect(database_path) as database:
-                    user = auth.current_user(
-                        database, self.headers.get("Cookie"), required=False
-                    )
+                    user = auth.current_user(database, self.headers.get("Cookie"), required=False)
                     if route.path == "/api/me":
                         return self.reply(
                             200, {"user": user, "authentication_required": enforce_auth}
@@ -90,21 +97,23 @@ def make_handler(
                     if route.path == "/api/settings/openalex":
                         if not user:
                             raise auth.AccessError()
-                        return self.reply(
-                            200, key_service.settings(database_path, user)
-                        )
-                    if (
-                        route.path.startswith("/api/admin/")
-                        or route.path == "/api/feedback"
-                    ):
+                        return self.reply(200, key_service.settings(database_path, user))
+                    if route.path.startswith("/api/admin/") or route.path == "/api/feedback":
                         if not user:
                             raise auth.AccessError()
-                        return self.reply(
-                            200, admin_service.get(database, user, route.path, query)
-                        )
+                        return self.reply(200, admin_service.get(database, user, route.path, query))
                     if (
                         enforce_auth
-                        and route.path in ("/api/collections", "/api/collection-items")
+                        and (
+                            route.path
+                            in (
+                                "/api/collections",
+                                "/api/collection-items",
+                                "/api/collection-workspace",
+                            )
+                            or route.path.startswith("/api/collection-history")
+                            or route.path.startswith("/api/collection-branches")
+                        )
                         and not user
                     ):
                         raise auth.AccessError()
@@ -118,23 +127,18 @@ def make_handler(
                         "/api/paper-crossref-references",
                         "/api/trends",
                         "/api/collection-items",
+                        "/api/collection-workspace",
                     ) and blocked(database):
                         return self.reply(
                             503,
-                            {
-                                "error": "论文数据正在整理，请在数据管理页完成或恢复操作后查看"
-                            },
+                            {"error": "论文数据正在整理，请在数据管理页完成或恢复操作后查看"},
                         )
                     if route.path == "/api/paper-file":
                         paper_id = query.get("id", [""])[0]
                         kind = query.get("kind", ["arxiv"])[0]
-                        file = registered_pdf(
-                            database, paper_id, kind, root=document_root
-                        )
+                        file = registered_pdf(database, paper_id, kind, root=document_root)
                         if file is None:
-                            return self.reply(
-                                404, {"error": "本地PDF不存在、未就绪或校验失败"}
-                            )
+                            return self.reply(404, {"error": "本地PDF不存在、未就绪或校验失败"})
                         path, digest = file
                         size = path.stat().st_size
                         try:
@@ -149,11 +153,7 @@ def make_handler(
                         self.send_header("Content-Type", "application/pdf")
                         self.send_header(
                             "Content-Disposition",
-                            'inline; filename="paper-'
-                            + paper_id[:12]
-                            + "-"
-                            + kind
-                            + '.pdf"',
+                            'inline; filename="paper-' + paper_id[:12] + "-" + kind + '.pdf"',
                         )
                         self.send_header("Content-Length", str(end - start + 1))
                         self.send_header("Accept-Ranges", "bytes")
@@ -162,9 +162,7 @@ def make_handler(
                         self.send_header("X-Content-Type-Options", "nosniff")
                         self.send_header("X-Frame-Options", "SAMEORIGIN")
                         if self.headers.get("Range"):
-                            self.send_header(
-                                "Content-Range", f"bytes {start}-{end}/{size}"
-                            )
+                            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
                         self.end_headers()
                         try:
                             with path.open("rb") as stream:
@@ -202,12 +200,12 @@ def make_handler(
                             ),
                         )
                     if route.path == "/api/papers":
+                        # 总数、当前页和分类读取同一快照，避免采集发布时本页统计自相矛盾。
+                        database.execute("BEGIN")
                         filters = {key: values[0] for key, values in query.items()}
                         return self.reply(200, search_service.search(database, filters))
                     if route.path == "/api/paper-details":
-                        result = paper_details(
-                            database, query.get("id", [""])[0], document_root
-                        )
+                        result = paper_details(database, query.get("id", [""])[0], document_root)
                         return (
                             self.reply(200, result)
                             if result
@@ -217,46 +215,83 @@ def make_handler(
                         row = database.execute(
                             "SELECT value FROM metadata WHERE key='report'"
                         ).fetchone()
-                        return self.reply(
-                            200, json.loads(row[0]) if row else {"trends": []}
-                        )
-                    if route.path == "/api/collections":
-                        rows = database.execute(
-                            """
-                            SELECT c.*,count(i.paper_id) AS paper_count FROM collections c
-                            LEFT JOIN collection_items i ON c.id=i.collection_id
-                            """
-                            + (" WHERE c.owner_id=?" if enforce_auth else "")
-                            + " GROUP BY c.id ORDER BY c.id",
-                            (user["id"],) if enforce_auth else (),
-                        ).fetchall()
-                        return self.reply(200, {"items": [dict(row) for row in rows]})
-                    if route.path == "/api/collection-items":
-                        collection_id = int(query.get("id", ["0"])[0])
-                        if enforce_auth:
-                            auth.own_collection(database, collection_id, user)
-                        rows = database.execute(
-                            """
-                            SELECT p.*,i.added_at FROM collection_items i
-                            JOIN papers p ON p.paper_id=i.paper_id WHERE i.collection_id=? ORDER BY i.added_at DESC
-                        """,
-                            (collection_id,),
-                        ).fetchall()
-                        return self.reply(
-                            200,
-                            {
-                                "items": [
-                                    search_service.enrich_paper(
-                                        admin_store.effective_paper(
-                                            database, dict(row)
-                                        ),
-                                        database=database,
-                                    )
-                                    for row in rows
-                                ]
-                            },
-                        )
+                        return self.reply(200, json.loads(row[0]) if row else {"trends": []})
+                    if route.path.startswith("/api/collection-branches"):
+                        database.execute("BEGIN")
+                        branches = CollectionBranchService(database, user, enforce_auth)
+                        identity = query.get("id", [None])[0]
+                        if route.path == "/api/collection-branches":
+                            result = branches.list(identity)
+                        elif route.path == "/api/collection-branches/delete-preview":
+                            result = branches.delete_preview(identity, query.get("branch", [None])[0])
+                        elif route.path == "/api/collection-branches/preview":
+                            result = branches.preview(
+                                identity,
+                                query.get("source", [None])[0],
+                                query.get("offset", [0])[0],
+                                query.get("limit", [20])[0],
+                            )
+                        else:
+                            return self.reply(404, {"error": "接口不存在"})
+                        return self.reply(200, result)
+                    if route.path.startswith("/api/collection-history"):
+                        database.execute("BEGIN")
+                        history = CollectionHistoryService(database, user, enforce_auth)
+                        identity = query.get("id", [None])[0]
+                        offset, limit = query.get("offset", [0])[0], query.get("limit", [20])[0]
+                        commit_id = query.get("commit", [None])[0]
+                        if route.path == "/api/collection-history":
+                            result = history.list(identity, offset, limit)
+                        elif route.path == "/api/collection-history/snapshot":
+                            if query.get("all", ["0"])[0] not in ("0", "1"):
+                                raise ValueError("导出范围参数无效")
+                            result = history.snapshot(
+                                identity,
+                                commit_id,
+                                offset,
+                                limit,
+                                query.get("all", ["0"])[0] == "1",
+                            )
+                        elif route.path == "/api/collection-history/compare":
+                            result = history.compare(
+                                identity, commit_id, query.get("to", ["current"])[0], offset, limit
+                            )
+                        elif route.path == "/api/collection-history/restore-preview":
+                            result = history.restore_preview(identity, commit_id)
+                        else:
+                            return self.reply(404, {"error": "接口不存在"})
+                        # 历史书目是固定数据，绝不能再叠加当前审核修订或检索投影。
+                        return self.reply(200, result)
+                    if route.path in (
+                        "/api/collections",
+                        "/api/collection-items",
+                        "/api/collection-workspace",
+                    ):
+                        # 一个读取事务固定页头修订、成员和版本依据，避免响应混入两个时刻。
+                        database.execute("BEGIN")
+                        service = CollectionService(database, user, enforce_auth)
+                        if route.path == "/api/collections":
+                            result = service.list()
+                        elif route.path == "/api/collection-workspace":
+                            result = service.workspace(
+                                query.get("id", [None])[0],
+                                query.get("offset", [0])[0],
+                                query.get("limit", [20])[0],
+                                query.get("expected_revision", [None])[0],
+                            )
+                        else:
+                            result = service.all_items(query.get("id", [None])[0])
+                        if "items" in result and route.path != "/api/collections":
+                            result["items"] = [
+                                search_service.enrich_paper(
+                                    admin_store.effective_paper(database, row), database=database
+                                )
+                                for row in result["items"]
+                            ]
+                        return self.reply(200, result)
                 self.reply(404, {"error": "接口不存在"})
+            except CollectionConflict as error:
+                self.reply(409, {"error": str(error), "code": "workspace_conflict"})
             except auth.AccessError as error:
                 self.reply(error.status, {"error": str(error)})
             except ValueError as error:
@@ -284,8 +319,14 @@ def make_handler(
                 return self.reply(415, {"error": "请使用JSON请求"})
             try:
                 length = int(self.headers.get("Content-Length", "0"))
-                if not 0 < length <= 40000:
-                    raise ValueError
+                maximum = (
+                    4 * 1024 * 1024
+                    if self.path
+                    in ("/api/collection-branches/check", "/api/collection-branches/merge")
+                    else 40000
+                )
+                if not 0 < length <= maximum:
+                    raise ValueError("请求内容超出允许大小，请缩短自定义内容后重试")
                 data = json.loads(self.rfile.read(length))
                 if not isinstance(data, dict):
                     raise ValueError
@@ -313,9 +354,7 @@ def make_handler(
                     )
                     if self.path == "/api/logout":
                         if user:
-                            database.execute(
-                                "DELETE FROM sessions WHERE user_id=?", (user["id"],)
-                            )
+                            database.execute("DELETE FROM sessions WHERE user_id=?", (user["id"],))
                         database.commit()
                         return self.reply(
                             200,
@@ -325,13 +364,8 @@ def make_handler(
                     if self.path == "/api/settings/openalex":
                         if not user:
                             raise auth.AccessError()
-                        return self.reply(
-                            200, key_service.change(database_path, user, data)
-                        )
-                    if (
-                        self.path.startswith("/api/admin/")
-                        or self.path == "/api/feedback"
-                    ):
+                        return self.reply(200, key_service.change(database_path, user, data))
+                    if self.path.startswith("/api/admin/") or self.path == "/api/feedback":
                         if not user:
                             raise auth.AccessError()
                         database.execute("BEGIN IMMEDIATE")
@@ -341,32 +375,65 @@ def make_handler(
                     from .data_lifecycle import require_idle
 
                     require_idle(database)
-                    if self.path == "/api/collections":
-                        name = data.get("name", "")
-                        if (
-                            not isinstance(name, str)
-                            or not 1 <= len(name.strip()) <= 100
-                        ):
-                            raise ValueError
-                        cursor = database.execute(
-                            "INSERT INTO collections(name,created_at,owner_id) VALUES(?,?,?)",
-                            (name.strip(), now, user["id"] if user else None),
-                        )
-                        database.commit()
-                        return self.reply(201, {"id": cursor.lastrowid})
-                    if self.path == "/api/collection-items":
-                        collection_id = int(data["collection_id"])
-                        if enforce_auth:
-                            auth.own_collection(database, collection_id, user)
-                        paper_id = str(data["paper_id"])
-                        # 从已入库论文中建立引用；不接受浏览器伪造整条论文元数据。
+                    if self.path in (
+                        "/api/collection-branches/create",
+                        "/api/collection-branches/switch",
+                        "/api/collection-branches/delete",
+                        "/api/collection-branches/check",
+                        "/api/collection-branches/merge",
+                    ):
                         database.execute(
-                            "INSERT OR IGNORE INTO collection_items VALUES(?,?,?)",
-                            (collection_id, paper_id, now),
+                            "BEGIN" if self.path.endswith("/check") else "BEGIN IMMEDIATE"
+                        )
+                        require_idle(database)
+                        branches = CollectionBranchService(database, user, enforce_auth)
+                        method = {
+                            "/api/collection-branches/create": "create",
+                            "/api/collection-branches/switch": "switch",
+                            "/api/collection-branches/delete": "delete",
+                            "/api/collection-branches/check": "check",
+                            "/api/collection-branches/merge": "merge",
+                        }[self.path]
+                        result = getattr(branches, method)(data)
+                        database.commit()
+                        return self.reply(200, result)
+                    if self.path in (
+                        "/api/collection-history/save",
+                        "/api/collection-history/restore",
+                    ):
+                        database.execute("BEGIN IMMEDIATE")
+                        require_idle(database)
+                        history = CollectionHistoryService(database, user, enforce_auth)
+                        result = (
+                            history.save(data)
+                            if self.path.endswith("/save")
+                            else history.restore(data)
                         )
                         database.commit()
-                        return self.reply(200, {"saved": True})
+                        return self.reply(200, result)
+                    if self.path in (
+                        "/api/collections",
+                        "/api/collection-items",
+                        "/api/collection-workspace",
+                        "/api/collection-entry",
+                    ):
+                        # 先取得写槽，再核对权限和修订；整个事务只访问本地结构化数据。
+                        database.execute("BEGIN IMMEDIATE")
+                        require_idle(database)
+                        service = CollectionService(database, user, enforce_auth)
+                        if self.path == "/api/collections":
+                            result, status = service.create(data), 201
+                        elif self.path == "/api/collection-items":
+                            result, status = service.add(data), 200
+                        elif self.path == "/api/collection-workspace":
+                            result, status = service.edit(data), 200
+                        else:
+                            result, status = service.change_entry(data), 200
+                        database.commit()
+                        return self.reply(status, result)
                 self.reply(404, {"error": "接口不存在"})
+            except CollectionConflict as error:
+                self.reply(409, {"error": str(error), "code": "workspace_conflict"})
             except auth.AccessError as error:
                 self.reply(error.status, {"error": str(error)})
             except ValueError as error:
@@ -397,6 +464,8 @@ def serve(database_path, port=8765):
 
     credential = auth.bootstrap(database_path)
     handler = make_handler(database_path, enforce_auth=True)
+    if handler.collection_migration_backup:
+        print("集合结构升级前备份：" + handler.collection_migration_backup, flush=True)
     worker = UpdateWorker(database_path)
     server = ThreadingHTTPServer(("127.0.0.1", port), handler)
     worker.start()

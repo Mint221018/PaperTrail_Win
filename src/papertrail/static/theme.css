@@ -114,3 +114,28 @@ dialog{border:1px solid var(--line);border-radius:12px;width:min(600px,calc(100v
 .screening-results{max-height:55vh;overflow:auto}.screening-results details{padding:12px 0;border-top:1px solid var(--line)}
 
 button.danger{background:#9b3c32;color:#fff;border-color:#9b3c32;}
+
+/* 工作区保存错误保留输入，提示与普通说明清楚区分。 */
+.error-text{color:#8d362b;white-space:pre-wrap}.paper-links{flex-wrap:wrap}
+
+/* 集合名称较长时工具栏换行，避免返回/导出按钮超出可见区域。 */
+.collection-page .page-heading{flex-wrap:wrap}
+.collection-page .page-heading>div{min-width:0;max-width:100%}
+.collection-page .page-heading h1{overflow-wrap:anywhere}
+
+/* 历史列表、详情与比较共用简单文本布局，长题名/摘要可换行。 */
+.history-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.history-entry{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}
+.history-entry p{white-space:pre-wrap}.history-entry summary{cursor:pointer}
+
+/* 分支操作保持紧凑；冲突值明确并列，窄屏改为纵向阅读。 */
+.branch-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:16px 0}
+.branch-toolbar p{margin:4px 0 0}.branch-checkbox{display:flex!important;align-items:center;gap:8px}.branch-checkbox input{width:auto!important}
+.merge-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:13px;margin-bottom:12px}
+.merge-values>div{border:1px solid var(--line);padding:10px;overflow-wrap:anywhere}.merge-values p{white-space:pre-wrap;margin:6px 0 0}
+@media(max-width:650px){.merge-values{grid-template-columns:1fr}.branch-toolbar{align-items:stretch}}
+
+.branch-merge label{display:grid;gap:6px}.branch-merge textarea,.branch-merge select{width:100%}
+
+/* 常用检索直接显示，低频条件折叠；带筛选链接自动展开，避免隐藏生效的条件。 */
+.search-advanced{margin-top:14px}.search-advanced summary,.search-filters summary{cursor:pointer}

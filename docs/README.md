@@ -2,7 +2,7 @@
 
 ## 当前文档
 
-- [当前概要设计V1.1（PDF）](design/overview/papertrail-overview.pdf)：导言、系统部署设计、架构设计、模块设计、数据设计、界面设计六章；[TeX源文件](design/overview/main.tex)、[九页可编辑UML与界面图](design/overview/papertrail-overview.drawio)、[构建方法](design/overview/README.md)。正式文档统一采用宋体TeX/PDF。
+- [当前概要设计V1.6（PDF）](design/overview/papertrail-overview.pdf)：导言、系统部署设计、架构设计、模块设计、数据设计、界面设计六章；[TeX源文件](design/overview/main.tex)、[九页可编辑UML与界面图](design/overview/papertrail-overview.drawio)、[构建方法](design/overview/README.md)。正式文档统一采用宋体TeX/PDF。
 
 - [组员大数据与算法验证任务书（单人版）](iterations/023/README.md)：检索、主题/热点任务、300篇协作样本与可运行代码验收。
 
@@ -76,6 +76,11 @@
 | [032](iterations/032/README.md) | 宋体TeX概要设计与可编辑UML | 设计及六张图完成，编译与排版核验记录见该轮；未修改业务数据 |
 
 | [033](iterations/033/README.md) | 六章面向对象概要设计与黑白UML/界面 | 按课件及示例章节内容重写，保留宋体TeX/PDF与九页图源；编译排版核验见该轮 |
+| [034](iterations/034/README.md) | 个人论文集服务端工作区、条目整理与版本选择 | 持久化、权限、并发、迁移及回收恢复隔离验证完成；历史提交留至下一轮 |
+| [035](iterations/035/README.md) | 论文集返回、成员规则与文件版本提示 | 加入即成员、备注可选；无文件版本不显示空选择框 |
+| [036](iterations/036/README.md) | 论文集固定历史、比较、安全恢复和历史导出 | 当前整理自动保存，阶段历史显式保存；恢复保留原历史及未保存整理 |
+| [037](iterations/037/README.md) | 研究分支、独立整理、冲突核对及三方合并 | 从阶段建分支；切换保留整理；确认后快进或记录两个父阶段 |
+| [038](iterations/038/README.md) | 主线保护、分支删除与真实检索第一版 | 删除前核对范围；多词、DOI、作者、年份范围与排序；明确热点时间口径 |
 
 每轮默认维护一份主记录，讲清目标、结果、问题与下一步；必要时再拆分材料，详细日志集中放在evidence。下一轮新建目录，保留已有结论。
 

@@ -1,0 +1,61 @@
+{
+  "iteration": "035",
+  "date": "2026-10-26",
+  "backend": {
+    "tests": 298,
+    "result": "passed",
+    "command": "PYTHONPYCACHEPREFIX=<临时目录> bash scripts/test.sh"
+  },
+  "frontend": {
+    "tests": 56,
+    "result": "passed",
+    "command": "node --test tests/frontend/*.test.mjs"
+  },
+  "browser": {
+    "sample_papers": 2,
+    "environment": "isolated synthetic fixture",
+    "verified": [
+      "empty optional note saves",
+      "missing file has explanation and no empty select",
+      "v2 and note persist after reload",
+      "back button returns to collection list",
+      "viewport width=scroll width=1280 after toolbar change"
+    ],
+    "download_test": false
+  },
+  "production": {
+    "inspection": "read-only, exact paper title, bounded PK queries",
+    "changes": false,
+    "restart": false,
+    "ingestion_started": false
+  },
+  "design": {
+    "version": "1.3",
+    "pdf_pages": 21,
+    "fonts": [
+      "STSongti-SC-Regular",
+      "STSongti-SC-Bold"
+    ],
+    "visual_check": "21 pages rendered; contact sheets and changed collection domain page inspected",
+    "layout_or_missing_glyph_warnings": 0,
+    "fontspec_warning": "日志有Font Songti does not contain requested Script警告；最终仅嵌入宋体Regular/Bold，渲染未见缺字。"
+  },
+  "cleanup": {
+    "fixture_server_stopped": true,
+    "temporary_data_deleted": true
+  },
+  "sha256": {
+    "src/papertrail/collection_repository.py": "660c7a8c84dbdf7f1fc5e858a911c30528f98590bf3853986910927750bd134f",
+    "src/papertrail/collection_service.py": "fe0d5a8851437121f17b82dbe2180783de49ac6e68e0f8347511fe4536af9f1c",
+    "src/papertrail/static/collection-workspace.js": "01a07a67b81db698e62fc6e15800a1642c8687d04891f01bfa34de7675fb66a8",
+    "src/papertrail/static/app.js": "6f9e14c5d6aeff879fb356034aaa805a4d315f950b6b2846ef44088a4f1b55f1",
+    "src/papertrail/static/theme.css": "021ab270c8ae32a650fb8a039e8265512815c8ee26c6e268445d55fdb14a5118",
+    "tests/test_collections_034.py": "f1c95040b54ee97c9b81b755251920db7f924b67159468ab9c64ce990452d764",
+    "tests/frontend/collection-workspace.test.mjs": "c85eec208e59b439ddb8286bd3c85066841c413567a0d01de881c87c06b8d694",
+    "docs/design/overview/main.tex": "d3ce965eb2c95374b652808ad1da7065537b3f0abdfe284e2b0db12f7db52a85",
+    "docs/design/overview/papertrail-overview.drawio": "250118a6a665f78b487b40920ce9b095d93e72049198d5bd1a5dd7131198a828",
+    "docs/design/overview/papertrail-overview.pdf": "10b658e332dbe0d65f5df452cb06fd14079d43f963304aa222d5a6cf5d27659c",
+    "docs/design/overview/images/collection-domain.drawio.png": "e010b07533c1c021d9fae018ad5fffdaf605e5f741e388e8f4da5f4404b9b83b",
+    "docs/design/overview/images/ui-admin.drawio.png": "1ddc2ccc5f8f0984cad80b316a141da2c139a701ec38a3668656b6c075d8e8d9"
+  }
+}

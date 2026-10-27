@@ -1,0 +1,106 @@
+{
+  "iteration": "036",
+  "date": "2026-10-26",
+  "backend": {
+    "tests": 313,
+    "result": "passed",
+    "command": "bash scripts/test.sh",
+    "includes_existing_local_spark_smoke": true
+  },
+  "frontend": {
+    "tests": 64,
+    "result": "passed",
+    "command": "node --test tests/frontend/*.test.mjs"
+  },
+  "browser": {
+    "environment": "isolated synthetic fixture",
+    "source_papers": 3,
+    "initial_collection_papers": 2,
+    "commits": [
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "verified": [
+      "save K1",
+      "note modification and remove one member",
+      "compare 1 removed and 1 modified",
+      "restore preview warns automatic protection",
+      "restore creates K2 protection and K3 restoration",
+      "K2 retains note",
+      "reload retains all history",
+      "specified K2 export dialog uses 1 historical item",
+      "workspace status compares K3 and shows no changes"
+    ],
+    "download_file_verified_in_browser": false
+  },
+  "real_metadata": {
+    "sample_papers": 12,
+    "source_read_only": true,
+    "production_modified": false,
+    "network_requests": 0,
+    "diff": {
+      "added": 0,
+      "removed": 1,
+      "modified": 1
+    },
+    "history_numbers": [
+      3,
+      2,
+      1
+    ],
+    "restored_papers": 12,
+    "pdf_read": false
+  },
+  "design": {
+    "version": "1.4",
+    "pdf_pages": 21,
+    "fonts": [
+      "STSongti-SC-Regular",
+      "STSongti-SC-Bold"
+    ],
+    "visual_check": "All pages rendered and contact sheets inspected; detailed check pages9/16",
+    "layout_or_missing_glyph_warnings": 0,
+    "fontspec_warning": "Songti requested Script support warning; embedded Songti fonts and rendered glyphs checked"
+  },
+  "production": {
+    "migrated": false,
+    "restarted": false,
+    "ingestion_started": false,
+    "inspection": "read-only LIMIT12 public metadata, isolated copy tested"
+  },
+  "cleanup": {
+    "fixture_process_stopped": true,
+    "temporary_databases_and_render_files_deleted": true
+  },
+  "sha256": {
+    "src/papertrail/collection_history_repository.py": "53713b662411f4b188bef5c2f2394d1a05ea78a0f3a37bce7a8b7c096d3c45b8",
+    "src/papertrail/collection_history_service.py": "713d77eda90186a001ab4168d92e3093c25b852d2c45f1c90331608d4589a27a",
+    "src/papertrail/collection_repository.py": "068cbcfa7a9d7039fc934be8ab74f7caf587b6ba22afccc9931468917ab6e485",
+    "src/papertrail/server.py": "19835c8a2d8063508c9aeeb964b8aa2c7288ed8707f95a7ac4fd7a7157e53f5e",
+    "src/papertrail/data_retention.py": "77dc99171d652a621d7285a7b89ab9d38538a9529c805d304210c86ba21093d7",
+    "src/papertrail/data_lifecycle.py": "d040683e416939ef0aaff701954b2c2e50d5544e1bc822772b89a7b03ef022ed",
+    "src/papertrail/static/collection-history.js": "152f7e6e8aeffd0811e43c73cafd22d7759bf4c11190d5cced633642db11075f",
+    "src/papertrail/static/collection-workspace.js": "3c743f7c55c2f70277d2c4f03a4a6ec78a6411f123e057c9af760a08914e0c6b",
+    "src/papertrail/static/api.js": "14f71cf1d6ebd54e21e84e1d0b8eaa788511b9514e7c16ba56f6e6e394a69f4a",
+    "src/papertrail/static/app.js": "0bcc4b0e563aec440ce1fee7bf8e591ea5b689ca6f1a1d3709d80d1dff100e6d",
+    "src/papertrail/static/bibliography-export.js": "027e03bde9041c5ffc3feaec0cd0e79e8be6fd36ee7b0abde26c5f2e8288346e",
+    "src/papertrail/static/theme.css": "12c33b4cad8bfbc1f8f6c0efdd29c9242e1260972cb4bc3fbee882d8cfaf6521",
+    "src/papertrail/static/data-management.js": "86ca4e39d986fa6678cc88f5b866212c3d76a3139e1d86abcefcec3f232743f3",
+    "tests/test_collection_history_036.py": "22209c3dc29534a7f95f10f756317b1c936a227550e6c72a1d9a96e72d3e54ad",
+    "tests/frontend/collection-history.test.mjs": "86ccf0dd10072c37e39a7e692641e705e8f61fa7f486f3594b7a0b33dbce3fc8",
+    "tests/test_data_lifecycle.py": "2dbab3292a27aeb93b74c5c6c62ab5d9e2babf8e6a545330b04caf8ae29b4d06",
+    "docs/design/overview/main.tex": "3e8b362904f4ff92c6b96f8169a3a1017982430f616bf8cb273a292e765d9e59",
+    "docs/design/overview/papertrail-overview.drawio": "efc849799254b9e9b237015fbd21f0795a2c06c3895ff875e174857c67f6a3f6",
+    "docs/design/overview/papertrail-overview.pdf": "12746ae2fe747af58753cdf36c50374616a62cf457220200e8eee885d82837bb"
+  }
+}

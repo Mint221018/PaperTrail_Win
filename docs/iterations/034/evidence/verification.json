@@ -1,0 +1,99 @@
+{
+  "date": "2026-10-26",
+  "iteration": "034",
+  "baseline_commit": "016c81d",
+  "backend_tests": 296,
+  "frontend_tests": 53,
+  "backend_result": "OK",
+  "frontend_result": "pass53/fail0",
+  "real_sample": {
+    "source": "existing public paper projection, opened mode=ro/query_only",
+    "paper_sample": 105,
+    "version_records": 5,
+    "workspace_total": 105,
+    "selected_version_checked": true,
+    "result": "passed",
+    "copied_private_accounts": false,
+    "source_writes": false,
+    "external_requests": 0,
+    "pdf_reading_tested": false
+  },
+  "browser_sample": {
+    "synthetic": true,
+    "papers_before": 25,
+    "papers_after_remove": 25,
+    "members_after_remove": 1,
+    "revision_after_reload": 5,
+    "question_persisted": true,
+    "scope_persisted": true,
+    "status_persisted": true,
+    "reason_persisted": true,
+    "version_persisted": "v2",
+    "api_requests_to_external_sources": 0,
+    "worker_started": false,
+    "viewport": "in-app narrow viewport",
+    "steps": [
+      "login fixture account",
+      "create research question and scope",
+      "search and add2papers",
+      "select registered v2 and reason",
+      "reload",
+      "remove1membership",
+      "edit question and reload"
+    ],
+    "not_tested": "PDF reading, full-scale data, multi-browser deployment"
+  },
+  "production": {
+    "sql_writes": false,
+    "migrated": false,
+    "restarted": false,
+    "ingestion_started": false
+  },
+  "document": {
+    "version": "1.2",
+    "pages": 21,
+    "chapters": [
+      "导言",
+      "系统部署设计",
+      "架构设计",
+      "模块设计",
+      "数据设计",
+      "界面设计"
+    ],
+    "fonts_embedded": [
+      "/BZIVMZ+STSongti-SC-Regular",
+      "/IHAIZV+STSongti-SC-Bold"
+    ],
+    "diagrams": 9,
+    "layout_errors": {
+      "Overfull": 0,
+      "Underfull": 0,
+      "Missing character": 0,
+      "Undefined control sequence": 0
+    },
+    "terminal_compile": "success",
+    "desktop_compile": "success",
+    "visual_review": "all21pages rendered at90dpi, final page3 at100dpi and reviewed"
+  },
+  "checks": [
+    "git diff --check",
+    "JS syntax",
+    "migration backup permissions/rollback/free-space failure",
+    "service owner/revision/version checks",
+    "data recycle/restore of entry settings"
+  ],
+  "limits": [
+    "history commits/diff/restore not implemented",
+    "version selection refers to registered files, not complete author-version history",
+    "specific selected historical PDF viewing not added",
+    "browser synthetic narrow-viewport test; not full-scale or cross-browser validation"
+  ],
+  "hashes": {
+    "docs/design/overview/main.tex": "affcd17e6a1431c8a5fb9b10988b4221bd19925e8562ded5f9590bb3e462ad36",
+    "docs/design/overview/papertrail-overview.pdf": "16ee20a59fa784bf166eb35413a26fc17877803c7e72492ddbdbf738878c5fd7",
+    "src/papertrail/collection_repository.py": "c28a434d8bbe07a747f92609b54cf629dc0b3bbb22f9d9904c2dacb3d06fc020",
+    "src/papertrail/collection_service.py": "df27e07cab3a9a78725870e0cd8fd99703d041d2684fe136d37331c595742266",
+    "src/papertrail/static/collection-workspace.js": "f88d4d2d309c318f3537d39921867aaafbbc98c893f56b20670e22a7c2206d44",
+    "src/papertrail/server.py": "7a9e6bed1603ef08e4ac1e6395845b2aac2f7b04965eaabd6f5431b0cf892342"
+  }
+}

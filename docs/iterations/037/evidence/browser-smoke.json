@@ -1,0 +1,31 @@
+{
+  "date": "2026-10-27",
+  "fixture": "isolated synthetic records",
+  "production_modified": false,
+  "synthetic_papers": 3,
+  "initial_members": 2,
+  "branches": 3,
+  "stages": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "merge": {
+    "stage": 4,
+    "first_parent": 3,
+    "second_parent": 2,
+    "base": 1,
+    "protected_current": 3
+  },
+  "checks": {
+    "new_branch_from_saved_stage": true,
+    "unsaved_main_survives_roundtrip": true,
+    "custom_conflict_resolution_persisted": true,
+    "final_preview_before_write": true,
+    "source_branch_unchanged": true,
+    "current_history_two_parents_visible": true,
+    "source_history_only_own_ancestors": true
+  },
+  "browser_file_download": false
+}

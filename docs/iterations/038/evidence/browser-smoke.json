@@ -1,0 +1,26 @@
+{
+  "date": "2026-10-27",
+  "fixture": "7 synthetic bibliography records",
+  "production_modified": false,
+  "branch": {
+    "main_delete_not_available": true,
+    "unsaved_warning_visible": true,
+    "typed_name_confirmed": true,
+    "deleted_branches": 1,
+    "remaining_active": "主线",
+    "public_papers_retained": 7,
+    "main_members_retained": 1,
+    "saved_stages_retained": 1
+  },
+  "search": {
+    "multiword": "graph neural",
+    "matched": 5,
+    "automatic_relevance_first": "Graph Neural Networks",
+    "cited_sort_first": "Advanced Graph Processing",
+    "doi_exact_matches": 1,
+    "author_year_range_matches": 1,
+    "compact_filters_verified": true,
+    "active_filters_auto_expanded": true
+  },
+  "pdf_download": false
+}

@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {searchFilters,searchControls,sortLabel} from '../../src/papertrail/static/search-controls.js';
+class Element {
+ constructor(tag){this.tag=tag;this.children=[];this.listeners={};this.attributes={};this.value='';this.hidden=false;this.checked=false;}
+ setAttribute(k,v){this.attributes[k]=v;if(k==='value')this.value=String(v);if(k==='checked')this.checked=true;}
+ addEventListener(k,v){this.listeners[k]=v;}
+ append(child){this.children.push(child);if(this.tag==='textarea'&&child.tag==='#text')this.value+=child.text;if(this.tag==='select'&&child.tag==='option'&&(this.children.length===1||'selected' in child.attributes))this.value=child.value;}
+ replaceChildren(...v){this.children=v;}showModal(){this.open=true;}close(){this.open=false;}
+}
+const all=n=>[n,...(n.children||[]).filter(Boolean).flatMap(all)];
+const text=n=>all(n).filter(x=>x.tag==='#text').map(x=>x.text).join(' ');
+const button=(root,label)=>all(root).find(x=>x.tag==='button'&&text(x)===label);
+const input=(root,label)=>all(root).find(x=>x.attributes['aria-label']===label||x.attributes.name===label);
+const response=x=>({ok:true,json:async()=>x});
+async function setup(run){
+ const saved={Node:globalThis.Node,document:globalThis.document,fetch:globalThis.fetch};const dialog=new Element('dialog'),toast=new Element('toast');
+ globalThis.Node=Element;globalThis.document={createElement:t=>new Element(t),createTextNode:t=>Object.assign(new Element('#text'),{text:String(t)}),getElementById:id=>id==='dialog'?dialog:toast};
+ try{await run({dialog,toast});}finally{Object.assign(globalThis,saved);}
+}
+
+
+test('旧年份链接规范化，新的范围与排序可保留在路由',()=>{
+ const f=searchFilters(new URLSearchParams('q=graph&year=2025&field=title&sort=cited'));
+ assert.equal(f.year_from,'2025');assert.equal(f.year_to,'2025');assert.equal(f.field,'title');assert.equal(f.sort,'cited');assert.equal('year' in f,false);
+});
+test('年份来自实际数据，提交范围、字段和排序时回第一页',async()=>setup(async()=>{
+ let sent;const f=searchFilters(new URLSearchParams('q=graph'));
+ const form=searchControls(f,{available_years:[{year:2025},{year:2024}],sort:'relevance',facets:[]},v=>{sent=v;});
+ assert.equal(input(form,'结果排序').value,'');
+ const years=all(input(form,'开始年份')).filter(x=>x.tag==='option').map(x=>x.value);
+ assert.deepEqual(years,['','2025','2024']);
+ input(form,'开始年份').value='2024';input(form,'结束年份').value='2025';input(form,'检索范围').value='author';input(form,'结果排序').value='cited';
+ form.listeners.submit({preventDefault(){}});assert.equal(sent.year_from,'2024');assert.equal(sent.year_to,'2025');assert.equal(sent.sort,'cited');assert.equal(sent.field,'author');assert.equal(sent.offset,0);
+ assert.match(text(form),/未知排在已观测的0次之后/);assert.match(sortLabel('relevance'),/词面/);
+}));
+test('清空筛选不残留旧年份或条件',async()=>setup(async()=>{
+ let sent;const f=searchFilters(new URLSearchParams('q=graph&year=2025&ccf=A'));
+ const form=searchControls(f,{facets:[]},v=>{sent=v;});await button(form,'清空筛选').listeners.click();
+ assert.ok(Object.values(sent).every(v=>v===''));assert.equal(sent.year_from,'');assert.equal(sent.year_to,'');
+}));
+
+
+test('更多筛选默认折叠，带有效条件的链接自动展开',async()=>setup(async()=>{
+ const clean=searchControls(searchFilters(new URLSearchParams()),{facets:[]},()=>{});
+ const advanced=all(clean).find(n=>n.tag==='details'&&text(n).includes('更多筛选'));
+ assert.equal('open' in advanced.attributes,false);
+ const active=searchControls(searchFilters(new URLSearchParams('ccf=A')),{facets:[]},()=>{});
+ assert.equal(all(active).find(n=>n.tag==='details'&&text(n).includes('更多筛选')).attributes.open,true);
+}));

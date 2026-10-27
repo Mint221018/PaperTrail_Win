@@ -1,0 +1,25 @@
+{
+  "synthetic": true,
+  "papers_before": 25,
+  "papers_after_remove": 25,
+  "members_after_remove": 1,
+  "revision_after_reload": 5,
+  "question_persisted": true,
+  "scope_persisted": true,
+  "status_persisted": true,
+  "reason_persisted": true,
+  "version_persisted": "v2",
+  "api_requests_to_external_sources": 0,
+  "worker_started": false,
+  "viewport": "in-app narrow viewport",
+  "steps": [
+    "login fixture account",
+    "create research question and scope",
+    "search and add2papers",
+    "select registered v2 and reason",
+    "reload",
+    "remove1membership",
+    "edit question and reload"
+  ],
+  "not_tested": "PDF reading, full-scale data, multi-browser deployment"
+}

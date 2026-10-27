@@ -142,9 +142,7 @@ def create_preview(db, actor, data):
         (identity, actor, json.dumps(params), now, now),
     )
     if scope == "all":
-        db.execute(
-            "INSERT INTO lifecycle_targets SELECT ?,paper_id FROM papers", (identity,)
-        )
+        db.execute("INSERT INTO lifecycle_targets SELECT ?,paper_id FROM papers", (identity,))
     else:
         db.executemany(
             "INSERT INTO lifecycle_targets VALUES(?,?)",
@@ -177,9 +175,7 @@ def request_action(db, actor, identity, action, confirmation=""):
     job = db.execute("SELECT * FROM lifecycle_jobs WHERE id=?", (identity,)).fetchone()
     if not job:
         raise ValueError("数据管理记录不存在")
-    if action in ("confirm", "restore", "retry") and _other_operation_busy(
-        db, identity
-    ):
+    if action in ("confirm", "restore", "retry") and _other_operation_busy(db, identity):
         raise ValueError("另一个数据操作尚未完成，请先处理该操作")
     if action == "discard":
         if job["state"] != "preview":
@@ -197,9 +193,7 @@ def request_action(db, actor, identity, action, confirmation=""):
         summary = json.loads(job["summary"])
         params = json.loads(job["params"])
         if summary.get("protected_collections") and not params["allow_collections"]:
-            raise ValueError(
-                "有论文被个人集合使用，请明确选择是否一并移除集合条目，再重新预览"
-            )
+            raise ValueError("有论文被个人集合使用，请明确选择是否一并移除集合条目，再重新预览")
         if json.loads(job["params"]).get("marker") != retention.marker(db):
             raise ValueError("盘点后数据已变化，请重新盘点")
         require_idle(db)
@@ -241,9 +235,7 @@ def request_action(db, actor, identity, action, confirmation=""):
         db,
         identity,
         "管理员请求"
-        + {"confirm": "删除", "restore": "恢复", "purge": "永久清理", "retry": "重试"}[
-            action
-        ],
+        + {"confirm": "删除", "restore": "恢复", "purge": "永久清理", "retry": "重试"}[action],
     )
     return {"id": identity, "state": state}
 
@@ -415,9 +407,7 @@ def _advance(database, job):
     if state == "scanning":
         with connect(database) as db:
             # 排队后可能又有合法数据写入，盘点时重新固定目标，避免清单少报实际删除范围。
-            db.execute(
-                "DELETE FROM lifecycle_targets WHERE operation_id=?", (identity,)
-            )
+            db.execute("DELETE FROM lifecycle_targets WHERE operation_id=?", (identity,))
             if params["scope"] == "all":
                 db.execute(
                     "INSERT INTO lifecycle_targets SELECT ?,paper_id FROM papers",
@@ -446,15 +436,27 @@ def _advance(database, job):
                     "SELECT count(*) FROM lifecycle_targets WHERE operation_id=?",
                     (identity,),
                 ).fetchone()[0],
+                "history_entries": (
+                    db.execute(
+                        "SELECT count(*) FROM collection_snapshot_items WHERE paper_id IN (SELECT paper_id FROM lifecycle_targets WHERE operation_id=?)",
+                        (identity,),
+                    ).fetchone()[0]
+                    if "collection_snapshot_items" in retention.tables(db)
+                    else 0
+                ),
+                "branch_draft_entries": (
+                    db.execute(
+                        "SELECT count(*) FROM collection_branch_items WHERE paper_id IN (SELECT paper_id FROM lifecycle_targets WHERE operation_id=?)",
+                        (identity,),
+                    ).fetchone()[0]
+                    if "collection_branch_items" in retention.tables(db)
+                    else 0
+                ),
                 "protected_collections": protected,
                 "allow_collections": params["allow_collections"],
                 "files": len(resources),
-                "local_bytes": sum(
-                    r["bytes"] for r in resources if r["backend"] == "local"
-                ),
-                "hdfs_bytes": sum(
-                    r["bytes"] for r in resources if r["backend"] == "hdfs"
-                ),
+                "local_bytes": sum(r["bytes"] for r in resources if r["backend"] == "local"),
+                "hdfs_bytes": sum(r["bytes"] for r in resources if r["backend"] == "hdfs"),
                 "retained": retained[:20],
                 "retained_total": len(retained),
                 "include_history": params["include_history"],
@@ -475,9 +477,7 @@ def _advance(database, job):
                 ).fetchone()[0]
             )
             summary["database_bytes"] = Path(database).stat().st_size
-            db.execute(
-                "DELETE FROM lifecycle_retained WHERE operation_id=?", (identity,)
-            )
+            db.execute("DELETE FROM lifecycle_retained WHERE operation_id=?", (identity,))
             db.executemany(
                 "INSERT INTO lifecycle_retained VALUES(?,?,?,?)",
                 [
@@ -493,9 +493,7 @@ def _advance(database, job):
                         identity,
                         item["backend"],
                         item["path"],
-                        storage.destination(
-                            item["backend"], identity, index, item["path"]
-                        ),
+                        storage.destination(item["backend"], identity, index, item["path"]),
                         item["kind"],
                         item["bytes"],
                     ),
@@ -549,9 +547,7 @@ def _advance(database, job):
                     "UPDATE lifecycle_files SET state='moving' WHERE id=?",
                     (resource["id"],),
                 )
-            result = storage.move(
-                resource["backend"], resource["path"], resource["trash"]
-            )
+            result = storage.move(resource["backend"], resource["path"], resource["trash"])
             with connect(database) as db:
                 db.execute(
                     "UPDATE lifecycle_files SET state=? WHERE id=?",
@@ -595,19 +591,13 @@ def _advance(database, job):
                 original = storage.exists(resource["backend"], resource["path"])
                 recycled = storage.exists(resource["backend"], resource["trash"])
                 if original and recycled:
-                    raise ValueError(
-                        "原位置和回收区同时存在文件，拒绝覆盖：" + resource["path"]
-                    )
+                    raise ValueError("原位置和回收区同时存在文件，拒绝覆盖：" + resource["path"])
                 if resource["state"] == "moved" and original:
-                    raise ValueError(
-                        "原位置已有新文件，拒绝覆盖恢复：" + resource["path"]
-                    )
+                    raise ValueError("原位置已有新文件，拒绝覆盖恢复：" + resource["path"])
                 if recycled:
                     new_state = "moved"
                 elif original:
-                    new_state = (
-                        "restored" if resource["state"] == "restoring" else "unchanged"
-                    )
+                    new_state = "restored" if resource["state"] == "restoring" else "unchanged"
                 elif resource["state"] in ("moved", "restoring"):
                     raise ValueError("回收文件缺失，无法完整恢复")
                 else:
@@ -650,9 +640,7 @@ def _advance(database, job):
                         params,
                         storage.local_path(job["backup_path"], trash=True),
                     )
-                db.execute(
-                    "UPDATE lifecycle_jobs SET db_done=2 WHERE id=?", (identity,)
-                )
+                db.execute("UPDATE lifecycle_jobs SET db_done=2 WHERE id=?", (identity,))
                 _state(db, identity, "restore_cleaning")
                 log(db, identity, "已恢复文件和相应数据；正在移除不再需要的恢复快照")
         return
@@ -681,16 +669,12 @@ def _advance(database, job):
                 _state(db, identity, "purging")
         else:
             backup = (
-                storage.local_path(job["backup_path"], trash=True)
-                if job["backup_path"]
-                else None
+                storage.local_path(job["backup_path"], trash=True) if job["backup_path"] else None
             )
             if backup and backup.exists():
                 backup.unlink()
             with connect(database) as db:
-                db.execute(
-                    "DELETE FROM lifecycle_targets WHERE operation_id=?", (identity,)
-                )
+                db.execute("DELETE FROM lifecycle_targets WHERE operation_id=?", (identity,))
                 _state(db, identity, "purged")
                 log(db, identity, "回收文件与恢复快照已永久清理，不能恢复")
         return

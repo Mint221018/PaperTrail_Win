@@ -33,6 +33,8 @@ export async function lifecycleDialog(id,refresh,offset=0,retainedOffset=0) {
       h('p',{},s.note||'原始数据、文件和查询库分别记录进度。'),
       h('p',{},'论文'+(s.papers??'不变')+'篇；'+(s.pending_pages||0)+'页分页缓存；本地文件'+sizeText(s.local_bytes)+'；HDFS'+sizeText(s.hdfs_bytes)+'；文件或目录'+(s.files??0)+'个。'),
       s.database_bytes?h('p',{},'查询数据库目前占'+sizeText(s.database_bytes)+'；删除前会保存临时恢复快照，永久清理时一并移除。'):null,
+      s.branch_draft_entries?h('p',{class:'notice'},'另涉及'+s.branch_draft_entries+'个非活动研究分支的整理条目，私人备注及版本依据保留；公共论文回收后，需先恢复公共数据才能切换到该分支。'):null,
+      s.history_entries?h('p',{class:'notice'},'涉及'+s.history_entries+'个论文集历史条目：保存时的书目和备注保留；原文可被回收。公共论文移除后，需先恢复公共数据才能将旧历史恢复到当前整理。'):null,
       s.protected_collections?h('p',{class:'notice'},'涉及'+s.protected_collections+'个个人集合条目。'+(s.allow_collections?'已明确选择同步移除条目，空集合定义保留。':'当前受到保护，请重新预览并明确选择是否移除条目。')):null,
       data.error?h('p',{class:'notice'},data.error):null,
       data.state==='preview'?h('p',{},'确认后会停止采集并关闭自动更新，先保存私有元数据快照，再逐项回收文件。仅清理清单所列位置。'):null,

@@ -1,0 +1,18 @@
+test_delete_draft_only_retains_public_data_and_saved_history (test_branch_deletion_038.BranchDeletionTests.test_delete_draft_only_retains_public_data_and_saved_history) ... ok
+test_deleted_branch_not_mergeable_and_single_branch_legacy_add_works (test_branch_deletion_038.BranchDeletionTests.test_deleted_branch_not_mergeable_and_single_branch_legacy_add_works) ... ok
+test_failed_delete_rolls_back_and_retry_is_safe (test_branch_deletion_038.BranchDeletionTests.test_failed_delete_rolls_back_and_retry_is_safe) ... ok
+test_http_delete_routes_auth_and_replay (test_branch_deletion_038.BranchDeletionTests.test_http_delete_routes_auth_and_replay) ... 127.0.0.1 - - [27/Oct/2026 08:29:04] "GET /api/collection-branches/delete-preview?id=1&branch=7e304cc043ff42858c137a3044718ea2 HTTP/1.1" 401 -
+127.0.0.1 - - [27/Oct/2026 08:29:04] "GET /api/collection-branches/delete-preview?id=1&branch=7e304cc043ff42858c137a3044718ea2 HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 08:29:04] "POST /api/collection-branches/delete HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 08:29:04] "POST /api/collection-branches/delete HTTP/1.1" 200 -
+127.0.0.1 - - [27/Oct/2026 08:29:04] "GET /api/collection-branches/delete-preview?id=1&branch=7e304cc043ff42858c137a3044718ea2 HTTP/1.1" 404 -
+ok
+test_main_and_active_protected_in_service_and_database (test_branch_deletion_038.BranchDeletionTests.test_main_and_active_protected_in_service_and_database) ... ok
+test_merged_history_survives_source_deletion (test_branch_deletion_038.BranchDeletionTests.test_merged_history_survives_source_deletion) ... ok
+test_old_schema_upgrade_backs_up_once (test_branch_deletion_038.BranchDeletionTests.test_old_schema_upgrade_backs_up_once) ... ok
+test_stale_preview_name_and_owner_checks (test_branch_deletion_038.BranchDeletionTests.test_stale_preview_name_and_owner_checks) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.183s
+
+OK

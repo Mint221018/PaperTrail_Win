@@ -1,0 +1,43 @@
+{
+  "date": "2026-10-27",
+  "backend_tests": 352,
+  "frontend_tests": 76,
+  "pdf_pages": 24,
+  "pdf_fonts": [
+    "STSongti-SC-Regular",
+    "STSongti-SC-Bold"
+  ],
+  "overfull_underfull": 0,
+  "missing_glyphs": 0,
+  "known_fontspec_script_warning": true,
+  "production_migrated": false,
+  "production_restarted": false,
+  "full_ingestion": false,
+  "full_index_build": false,
+  "topic_and_hotspot_results_published": false,
+  "own_http_stopped": true,
+  "sha256": {
+    "src/papertrail/collection_branch_repository.py": "ea2a016942457e59b5e3cdd4eb4e0247c11b8bfb2cf587f52f47485aefbc892e",
+    "src/papertrail/collection_branch_service.py": "dd613d0d4a6150beb8bfe49827d799790347c502f3a2a2f5dbc3786f76e244bf",
+    "src/papertrail/collection_repository.py": "8b0b22aa60b338916adbf14afa6c18fbe6e87585f5ce97646114d58038d4f696",
+    "src/papertrail/collection_service.py": "f1856de7bfeb0dd8ffdc4bd2b0b0819c86c5c10e1bb91780fd34ce6fb63dcb6d",
+    "src/papertrail/data_retention.py": "8452280120813fefaf5ae57aaafb69099765c16edeb40126be47d1531281e7b9",
+    "src/papertrail/search.py": "3a74391d34f08d076f5be79d5632e2f7d4c57448853a005b6be86c37459a716b",
+    "src/papertrail/search_query.py": "6db7f013878b2fc68429a7795d36c4d0dd530df9d5719cbf0b36bdfcd42f2c5a",
+    "src/papertrail/search_repository.py": "b824b0df03b93552317ce81dc4f2da0ac3c7af97bddf32328d7abeca4b4ff99f",
+    "src/papertrail/server.py": "1b5850e7ec24d7f05d548382925a735b84a246e65c62d715c5c75a5b8b1e918b",
+    "src/papertrail/static/search-controls.js": "b05adf50f8d4c0f1a16aec9e415a3a378373c17d332089e9a3545dee4a13a376",
+    "src/papertrail/static/collection-branches.js": "5fa7eb5ef2b014e0029875fc0bb6269ac65d47f99790b0b75e56493d3ec428fc",
+    "src/papertrail/static/app.js": "b2cc79e233456a74801f75e142e7117ad0c12513abf164d7eb9ef7983036e0c5",
+    "src/papertrail/static/api.js": "10c3a846fc88f8dfb2e01ab432b6e555862806d679dd534299a0593894c0617d",
+    "src/papertrail/static/theme.css": "5333633b43736cd848670a8f8ede002a862f96f85effce20954a1502a18e1216",
+    "src/papertrail/static/search-presentation.js": "fc6460288cb9f76ab64e4c0a21e10d27a11bdf43346a381385a506d669c6e5a0",
+    "tests/test_branch_deletion_038.py": "80f8c91adb0a80342a3e6b0c864be4025a40a079515fa522b4acd8432f23001e",
+    "tests/test_search_038.py": "ef57e069c601d2b4a3ec9cc68e76b15a4f4b84bc3baf4849b441482fa1ecb5eb",
+    "tests/frontend/search-controls.test.mjs": "26ed6d1f4de00ecd3bfee32bd50f995a5fa959f6c38eda22bdffa7da2b4cd98f",
+    "tests/frontend/collection-branches.test.mjs": "2f1577f445fda90fee2e5ce96b1bb5e64db3fc2fc22c6b5dee1018b79dca98e3",
+    "docs/design/overview/main.tex": "7d308df13f9dd62b64d987f8f674dd014a11ca3725dade0a671086feb4f3ac85",
+    "docs/design/overview/papertrail-overview.pdf": "ab7d99c0c44e7194262d67e50a666b852e74be6a0f1599aa5f86759fb4e769f8"
+  },
+  "cleanup": "Isolated HTTP stopped; temporary databases, scripts, credentials, sessions, caches, renders and own TeX build intermediates removed. Only evidence and editable sources retained."
+}
