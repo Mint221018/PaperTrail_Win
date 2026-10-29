@@ -16,9 +16,11 @@ export async function topicReview(id,refresh) {
   const labels=new Map();const error=h('p',{role:'alert',class:'error-text'});
   const report=job.report||{},manifest=job.manifest||{};
   const reviewNote=h('textarea',{rows:3,maxlength:1000,'aria-label':'人工核对说明'},report.review_note||'');
+  const coverage=h('input',{type:'checkbox','aria-label':'确认年度收录范围可比'});
+  const coverageNote=h('textarea',{rows:2,maxlength:1000,'aria-label':'年度覆盖核对依据'});
   let token='',intent='';
   const send=async action=>{
-    const payload={id:job.id,action,expected_revision:series.revision,...(action==='publish'&&job.state==='ready'?{labels:Object.fromEntries([...labels].map(([n,input])=>[n,input.value])),review_note:reviewNote.value}:{})};
+    const payload={id:job.id,action,expected_revision:series.revision,...(action==='publish'&&job.state==='ready'?{labels:Object.fromEntries([...labels].map(([n,input])=>[n,input.value])),review_note:reviewNote.value,...(report.annual?{coverage_review:{confirmed:coverage.checked,note:coverageNote.value}}:{})}:{})};
     const key=JSON.stringify(payload);if(key!==intent){intent=key;token=crypto.randomUUID();}
     try{await call('publish',{...payload,request_token:token});close();await refresh();notify(action==='withdraw'?'系统论文集已撤下，私人收藏不变。':'系统论文集已发布；私人收藏不会被自动修改。');}
     catch(e){error.textContent=e.message;}
@@ -44,6 +46,7 @@ export async function topicReview(id,refresh) {
       h('p',{},'不同有效词不足：'+(report.insufficient_tokens??'未计算')+'篇；向量缺少区分信息：'+(report.zero_vectors??'未计算')+'篇。首版主要面向英文文本。'),
       h('p',{},'轮廓系数：'+(report.silhouette==null?'未计算':Number(report.silhouette).toFixed(3))+'，仅为辅助指标，不能替代人工核对。'),
       h('p',{},'本地：'+(data.storage?.local||'输入尚未冻结')+'；HDFS：'+(data.storage?.hdfs||'尚未上传'))),
+    report.annual?h('section',{class:'panel'},h('h3',{},'年度热点与覆盖核对'),h('ul',{},...report.annual.years.map(y=>h('li',{},y.year+'年：范围内'+(manifest.year_counts?.[String(y.year)]??'未知')+'篇；输入'+y.input_count+'篇，归组'+y.usable_count+'篇，有效摘要'+y.abstract_count+'篇。'))),h('p',{},'已生成同一模型的年度汇总。默认可展示库内论文量与占比；增长比较还需前后完整年度、完整选取及可比收录范围。'),job.state==='ready'?h('div',{},h('label',{class:'system-paper-choice'},coverage,'我已核对各年度收录范围与口径可比（可暂不确认）'),h('label',{},'核对依据（确认时至少10字）',coverageNote)):h('p',{},'覆盖核对依据：'+(report.coverage_review?.note||'未确认，仅展示分布'))):h('p',{class:'notice'},'此旧版无年度汇总；生成并发布新版后可查看热点统计。'),
     ...sections,job.state==='ready'?h('label',{},'人工核对说明（有质量提醒时至少10字）',reviewNote):report.review_note?h('p',{},'已记录核对说明：'+report.review_note):null,error,
     ['ready','published'].includes(job.state)?h('div',{class:'history-actions'},action(job.state==='ready'?'确认发布这一版':'将这一版设为公开版本','publish'),series.published_job?action('撤下本系列公开入口','withdraw'):null):null));
 }
@@ -76,11 +79,11 @@ export async function topicAdminPanel(refresh,filters={offset:0}) {
     const key=JSON.stringify(payload);if(key!==intent){intent=key;token=crypto.randomUUID();}
     try{await call('generate',{...payload,request_token:token});await refresh();notify('分析已排队；输入将冻结，完成后请预览并发布。');}
     catch(problem){error.textContent=problem.message;}finally{submit.disabled=!current;}
-  }},h('h2',{},'生成或更新系统论文集'),h('p',{},'先分析已有数据，再由你核对发布。更新会生成新版本，原公开版本保留到你确认替换。'),
+  }},h('h2',{},'生成或更新系统论文集'),h('p',{},'先分析已有数据，再由你核对发布。更新会生成新版本，原公开版本保留到你确认替换。'),h('p',{class:'small muted'},'只选一年可查看活跃分布；比较年度变化请同时选择前后年份，生成同一模型。'),
     !current?h('p',{class:'notice'},'还没有有效年份的论文，请先完成小规模入库。'):null,
     h('label',{},'操作对象',series),h('label',{},'系列名称',name),
     h('div',{class:'search-filter-grid'},h('label',{},'开始年份',from),h('label',{},'结束年份',to),h('label',{},'分析规模',size)),
-    h('details',{class:'advanced-options'},h('summary',{},'调整来源范围与分组数'),h('label',{},'来源主题',scope),h('label',{},'候选分组数',k),h('p',{class:'small muted'},'分组数是算法参数，不是预先确定的研究方向；至少需max(12,2×分组数)篇有效文本。')),
+    h('details',{class:'advanced-options'},h('summary',{},'调整来源范围与分组数'),h('label',{},'来源主题',scope),h('label',{},'候选分组数',k),h('p',{class:'small muted'},'需要比较年度变化时，分析范围应同时包含前后两个区间；不同分析版的同编号不可直接比较。分组数是算法参数，不是预先确定的研究方向；至少需max(12,2×分组数)篇有效文本。')),
     h('p',{class:'small muted'},'首版以英文题名和有效摘要归组；缺摘要可仅用题名。小样本按稳定论文身份取前N篇，不是随机抽样，不用于全库比例或热点结论。'),error,submit);
   const cards=history.items.map(j=>{
     const control=(action,label)=>{const token=crypto.randomUUID();return button(label,safe(async()=>{await call('control',{id:j.id,action,request_token:token});await refresh();}),'quiet');};

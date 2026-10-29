@@ -142,3 +142,6 @@ button.danger{background:#9b3c32;color:#fff;border-color:#9b3c32;}
 
 /* 系统论文集按真实分析版展示；勾选框不继承输入框的整行宽度。 */
 .system-paper-choice{display:flex;gap:10px;align-items:flex-start}.system-paper-choice input{width:auto;margin-top:5px;flex:0 0 auto}
+
+/* 热点表保持可横向查看；长主题名可折行，不挤掉数量和核对状态。 */
+.table-scroll{overflow-x:auto}.hotspot-table{width:100%;border-collapse:collapse}.hotspot-table th,.hotspot-table td{text-align:left;padding:.65rem;border-bottom:1px solid var(--line,#ddd);vertical-align:top}.hotspot-table th{white-space:nowrap}

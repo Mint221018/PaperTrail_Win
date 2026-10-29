@@ -108,6 +108,14 @@ class TopicRepository:
             default_year=years[0]["year"] if years else None,
         )
 
+    def year_counts(self, params):
+        """在冻结输入的同一读取事务内统计全范围，区别实际收录和抽取样本。"""
+        condition, args = self.scope(params)
+        return {str(row[0]): row[1] for row in self.db.execute(
+            "SELECT year,count(*) FROM " + effective_view(self.db)
+            + " WHERE " + condition + " GROUP BY year", args
+        )}
+
     def input_rows(self, params):
         """调用方保持只读快照；游标流式输出，抽样仅取稳定身份顺序，不称随机抽样。"""
         condition, args = self.scope(params)

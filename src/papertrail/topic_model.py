@@ -214,7 +214,20 @@ def run(input_path, output_path, local_result, k=6, seed=39, input_sha=""):
                 predictionCol="topic_no",
                 distanceMeasure="cosine",
             ).evaluate(predicted)
+        # 年度计数与成员使用同一模型和同一冻结年份，不在网页按当前书目重新归类。
+        annual_members = predicted.join(raw.select("paper_id", "year"), "paper_id")
+        annual_groups = annual_members.groupBy("year", "topic_no").count()
+        annual_groups.write.mode("errorifexists").parquet(output_path + "/annual")
+        annual_years = raw.groupBy("year").agg(
+            F.count("*").alias("input_count"),
+            F.sum(F.col("abstract_usable").cast("int")).alias("abstract_count"),
+        ).join(annual_members.groupBy("year").count().withColumnRenamed("count", "usable_count"), "year", "left").fillna(0)
+        # 仅收集有界年度汇总：每年一条及每年每组一条，不收集全量论文。
+        annual = dict(schema="topic-annual-v1",
+                      years=[r.asDict() for r in annual_years.orderBy("year").collect()],
+                      groups=[r.asDict() for r in annual_groups.orderBy("year", "topic_no").collect()])
         report = dict(
+            annual=annual,
             algorithm="tfidf-kmeans-cosine-v1",
             input_sha=input_sha,
             spark_version=spark.version,

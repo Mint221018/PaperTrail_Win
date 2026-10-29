@@ -1,0 +1,200 @@
+{
+  "id": "0bbb271640a545228c0a187f62478729",
+  "series_id": "8f740601d18a4c87af5af1b9f5d93b78",
+  "series_name": "年度热点隔离验收",
+  "state": "published",
+  "attempt": 1,
+  "created": 1793252248.5289521,
+  "updated": 1793252435.064886,
+  "message": "已由管理员发布",
+  "error": "",
+  "input_sha": "6197ed5995df790b84116739334e9ceb11ed7023e2596130eb69214b467fcf2d",
+  "current_publication": true,
+  "params": {
+    "year_from": 2024,
+    "year_to": 2025,
+    "sample_size": 300,
+    "k": 3,
+    "source_topic": "",
+    "algorithm": "tfidf-kmeans-cosine-v1",
+    "seed": 39,
+    "text_rule": "topic-text-v1"
+  },
+  "manifest": {
+    "schema": "topic-input-v1",
+    "sha256": "6197ed5995df790b84116739334e9ceb11ed7023e2596130eb69214b467fcf2d",
+    "scope_total": 90,
+    "year_counts": {
+      "2024": 30,
+      "2025": 60
+    },
+    "selected_count": 90,
+    "usable_abstracts": 90,
+    "abstract_rule": "abstract-v2",
+    "year_from": 2024,
+    "year_to": 2025,
+    "source_topic": "",
+    "sample_size": 300,
+    "selection": "stable_paper_id_limit",
+    "frozen_at": 1793252248.5345101,
+    "text_limits": {
+      "title": 1000,
+      "abstract": 20000
+    }
+  },
+  "report": {
+    "annual": {
+      "schema": "topic-annual-v1",
+      "years": [
+        {
+          "year": 2024,
+          "input_count": 30,
+          "abstract_count": 30,
+          "usable_count": 30
+        },
+        {
+          "year": 2025,
+          "input_count": 60,
+          "abstract_count": 60,
+          "usable_count": 60
+        }
+      ],
+      "groups": [
+        {
+          "year": 2024,
+          "topic_no": 0,
+          "count": 5
+        },
+        {
+          "year": 2024,
+          "topic_no": 1,
+          "count": 10
+        },
+        {
+          "year": 2024,
+          "topic_no": 2,
+          "count": 15
+        },
+        {
+          "year": 2025,
+          "topic_no": 0,
+          "count": 30
+        },
+        {
+          "year": 2025,
+          "topic_no": 1,
+          "count": 20
+        },
+        {
+          "year": 2025,
+          "topic_no": 2,
+          "count": 10
+        }
+      ]
+    },
+    "algorithm": "tfidf-kmeans-cosine-v1",
+    "input_sha": "6197ed5995df790b84116739334e9ceb11ed7023e2596130eb69214b467fcf2d",
+    "spark_version": "3.5.8",
+    "k_requested": 3,
+    "k_actual": 3,
+    "seed": 39,
+    "input_count": 90,
+    "usable_count": 90,
+    "skipped_count": 0,
+    "insufficient_tokens": 0,
+    "zero_vectors": 0,
+    "title_only_count": 0,
+    "vocabulary_size": 38,
+    "silhouette": 1.0,
+    "small_groups": 0,
+    "excluded_examples": [],
+    "topics": [
+      {
+        "topic_no": 0,
+        "label": "database / query / relational",
+        "keywords": [
+          "database",
+          "query",
+          "relational",
+          "optimization",
+          "execution",
+          "improve",
+          "indexing",
+          "joins"
+        ],
+        "member_count": 35,
+        "representatives": [
+          "114d7c7e89b1bc1745afcd3d50418bc290a92e5026492ec8aec2956e9fcecb1d",
+          "1e12270ff1333ad55bc94c3066a0101b310f91c1d70395bc019a2e449bdc0459",
+          "1f9f2104041b2cb36096a42348b6ed4df23732b32e9042572e033d589d2d756c",
+          "29f146190ea4f9cacd0669714b985a44274c2a473ad9ab2047d283d5f7e56173",
+          "2b43552ea76f25aa29217238459e271130ab3f88d8acd6f9ae8aa1b980ee3114"
+        ]
+      },
+      {
+        "topic_no": 1,
+        "label": "detection / intrusion / network",
+        "keywords": [
+          "detection",
+          "intrusion",
+          "network",
+          "security",
+          "attacks",
+          "cyber",
+          "finds",
+          "firewall"
+        ],
+        "member_count": 30,
+        "representatives": [
+          "088494efb63111046d644c81b6ca0ed69dfde497e20a165bb813f984912e52d9",
+          "09f711cefdc9b04b2e5726eafbfc9691b88ec967110a6492a5daf9d7ca783bfc",
+          "15b78f2b8767699724013af0d70d3262c29fca9afb0e1f2e761b73321e2968b0",
+          "1f5aa39b6fbdf3ddab5bf0d3608ef4831e7e35c6e92c3678691e4949c23bffec",
+          "21ecd3e28914b83ab968121b53167fe9d4be00cd88c9c5b5c1eb97ac5701614c"
+        ]
+      },
+      {
+        "topic_no": 2,
+        "label": "graph / neural / learning",
+        "keywords": [
+          "graph",
+          "neural",
+          "learning",
+          "representation",
+          "embeddings",
+          "learns",
+          "link",
+          "message"
+        ],
+        "member_count": 25,
+        "representatives": [
+          "04c49df85330cad54c9538db2715ca8329cfdc625841195d7764e52038950486",
+          "291f49bf24249e498a44c7c67ba36ff70b4b7d34959c9b866fbfa1ca8aa65229",
+          "2b1cdf3d254c633244e956fe92e3ab6894dce1b6663e588a8e7f9aba71476d7c",
+          "2bcb8ba9e1030a8680ded5fb7c9c02cc8ee070d852123bfa9aade5ab63931c78",
+          "2f0bf260192fac2acf0ed2515ed8c836c55531afa571b328def5d3f7b8b3cd6e"
+        ]
+      }
+    ],
+    "coverage_review": {
+      "confirmed": true,
+      "note": "隔离合成验收集，两年均使用完整预设范围，仅用于验证统计规则。"
+    },
+    "review_policy": {
+      "policy": "topic-review-v1",
+      "requires_review": false,
+      "reasons": []
+    },
+    "review_note": "",
+    "reviewed_labels": {
+      "0": "数据库优化（隔离样本）",
+      "1": "网络安全（隔离样本）",
+      "2": "图表示学习（隔离样本）"
+    }
+  },
+  "quality": {
+    "policy": "topic-review-v1",
+    "requires_review": false,
+    "reasons": []
+  }
+}

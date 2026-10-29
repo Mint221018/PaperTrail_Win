@@ -75,6 +75,7 @@ def make_handler(database_path, catalog_path=None, document_root=None, enforce_a
                         "topic-admin.js",
                         "topic-ui.js",
                         "system-collections.js",
+                        "hotspots.js",
                     )
                 },
                 "/static/theme.css": ("theme.css", "text/css; charset=utf-8"),
@@ -133,6 +134,7 @@ def make_handler(database_path, catalog_path=None, document_root=None, enforce_a
                         "/api/trends",
                         "/api/system-collections",
                         "/api/system-collection",
+                        "/api/system-hotspots",
                         "/api/collection-items",
                         "/api/collection-workspace",
                     ) and blocked(database):
@@ -206,6 +208,12 @@ def make_handler(database_path, catalog_path=None, document_root=None, enforce_a
                                 query.get("limit", ["20"])[0],
                             ),
                         )
+                    if route.path == "/api/system-hotspots":
+                        from .hotspot_service import HotspotService
+
+                        database.execute("BEGIN")
+                        return self.reply(200, HotspotService(database, user).statistics(
+                            {key: values[0] for key, values in query.items()}))
                     if route.path in ("/api/system-collections","/api/system-collection"):
                         from .topic_service import TopicService
 

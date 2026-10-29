@@ -84,6 +84,8 @@
 
 | [039](iterations/039/README.md) | 管理员生成并发布主题与系统论文集 | HDFS冻结输入、Spark归组、预览命名、质量提醒、历史版与用户原子采用 |
 
+| [040](iterations/040/README.md) | 同模型年度热点、区间选择与可比窗口 | Spark年度聚合；年度分布与占比变化分开；缺覆盖、抽样或未完成年禁止增长排名 |
+
 每轮默认维护一份主记录，讲清目标、结果、问题与下一步；必要时再拆分材料，详细日志集中放在evidence。下一轮新建目录，保留已有结论。
 
 - [管理员领域对象UML](iterations/005/assets/admin-domain.drawio.png)与[更新任务状态UML](iterations/005/assets/update-state.drawio.png)：图像包含draw.io可编辑源数据。

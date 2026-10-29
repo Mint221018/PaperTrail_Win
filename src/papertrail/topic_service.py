@@ -229,6 +229,7 @@ class TopicService:
                 expected=expected,
                 labels=data.get("labels"),
                 review_note=data.get("review_note"),
+                coverage_review=data.get("coverage_review"),
             ),
         )
         if prior is not None:
@@ -257,8 +258,12 @@ class TopicService:
                     "此结果需要额外核对，请填写至少10字的人工核对说明后发布"
                 )
             if row["state"] == "ready":
+                from .hotspot_statistics import coverage_review
+                report["coverage_review"] = coverage_review(data.get("coverage_review"))
                 report["review_policy"] = flags
                 report["review_note"] = note
+            elif data.get("coverage_review") is not None:
+                raise ValueError("已发布版的覆盖声明不可改写，请生成新版")
             labels = data.get("labels")
             if labels is not None:
                 if row["state"] != "ready" or not isinstance(labels, dict):

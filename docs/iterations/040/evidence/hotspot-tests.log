@@ -1,0 +1,30 @@
+test_actual_http_and_publication_access (test_hotspots_040.PublicationTests.test_actual_http_and_publication_access) ... 127.0.0.1 - - [29/Oct/2026 13:45:52] "GET /api/system-hotspots?series=b540ad165d4b40ec82c401ceace65ab0 HTTP/1.1" 200 -
+127.0.0.1 - - [29/Oct/2026 13:45:52] "GET /api/system-hotspots?series=b540ad165d4b40ec82c401ceace65ab0&year_from=2020 HTTP/1.1" 400 -
+127.0.0.1 - - [29/Oct/2026 13:45:52] "GET /api/system-hotspots?series=b540ad165d4b40ec82c401ceace65ab0 HTTP/1.1" 404 -
+ok
+test_annual_totals_cannot_swap_frozen_member_years (test_hotspots_040.PublicationTests.test_annual_totals_cannot_swap_frozen_member_years) ... ERROR:root:主题分析0c6ab87ba83241f69a40cd0ccd8738ab失败
+Traceback (most recent call last):
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/topic_worker.py", line 406, in step
+    self.import_result(job, self.runner(job))
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/topic_worker.py", line 346, in import_result
+    self.verify_annual_members(db, job, report["annual"])
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/topic_worker.py", line 369, in verify_annual_members
+    raise ValueError("年度汇总与冻结论文成员不符，拒绝导入")
+ValueError: 年度汇总与冻结论文成员不符，拒绝导入
+ok
+test_bad_coverage_does_not_partially_publish (test_hotspots_040.PublicationTests.test_bad_coverage_does_not_partially_publish) ... ok
+test_published_only_default_year_and_withdraw (test_hotspots_040.PublicationTests.test_published_only_default_year_and_withdraw) ... ok
+test_same_request_cannot_change_coverage_statement (test_hotspots_040.PublicationTests.test_same_request_cannot_change_coverage_statement) ... ok
+test_coverage_review_requires_explicit_boolean_and_explanation (test_hotspots_040.RuleTests.test_coverage_review_requires_explicit_boolean_and_explanation) ... ok
+test_double_total_and_topic_is_not_growth (test_hotspots_040.RuleTests.test_double_total_and_topic_is_not_growth) ... ok
+test_empty_requested_window_and_out_of_scope (test_hotspots_040.RuleTests.test_empty_requested_window_and_out_of_scope) ... ok
+test_malformed_years_counts_and_duplicate_groups_rejected (test_hotspots_040.RuleTests.test_malformed_years_counts_and_duplicate_groups_rejected) ... ok
+test_missing_coverage_partial_sample_current_year_and_quality_block (test_hotspots_040.RuleTests.test_missing_coverage_partial_sample_current_year_and_quality_block) ... ok
+test_newly_observed_is_not_infinite_growth (test_hotspots_040.RuleTests.test_newly_observed_is_not_infinite_growth) ... ok
+test_share_change_is_percentage_points_not_raw_count_growth (test_hotspots_040.RuleTests.test_share_change_is_percentage_points_not_raw_count_growth) ... ok
+test_single_year_and_legacy_explain_absent_statistics (test_hotspots_040.RuleTests.test_single_year_and_legacy_explain_absent_statistics) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 1.026s
+
+OK

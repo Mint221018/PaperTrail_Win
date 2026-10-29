@@ -1,3 +1,4 @@
+import {hotspotPanel} from './hotspots.js';
 /** 用户选题入口：读取管理员已发布主题，固定分析版后选取加入私人研究空间。 */
 import {request,api} from './api.js';
 import {h,button,openDialog,notify} from './ui.js';
@@ -42,8 +43,9 @@ export async function systemMembers(data,topic,offset=0,selected=new Set()) {
 /** 首页仅使用已发布分析；没有结果时给明确入口，不能回退到手工热点示例。 */
 export async function publishedThemes() {
   const catalog=await request('/api/system-collections');
-  if(!catalog.items.length)return h('section',{class:'panel'},h('h2',{},'研究主题与系统论文集'),h('p',{},'管理员尚未发布主题分析。可以先检索已有论文；管理员可在“系统论文集”中生成、核对并发布。'),h('p',{class:'small muted'},'主题归纳和热点统计是两个步骤；热点算法尚未发布。'));
-  return h('section',{class:'stack'},h('h2',{},'研究主题与系统论文集'),h('p',{},'以下为管理员核对发布的主题归纳，可查看论文依据并选取加入个人研究。尚未计算热点排名。'),
+  const hotspots=await hotspotPanel(catalog,(data,topic)=>systemMembers(data,topic));
+  if(!catalog.items.length)return h('section',{class:'panel'},h('h2',{},'研究主题与系统论文集'),h('p',{},'管理员尚未发布主题分析。可以先检索已有论文；管理员可在“系统论文集”中生成、核对并发布。'),h('p',{class:'small muted'},'发布年度主题汇总后可按年份查看热点统计。'));
+  return h('section',{class:'stack'},hotspots,h('h2',{},'研究主题与系统论文集'),h('p',{},'以下为管理员核对发布的主题归纳，可查看论文依据并选取加入个人研究。热点区间与覆盖限制见上方统计。'),
     ...catalog.items.map(data=>h('section',{class:'stack'},h('h3',{},data.series.name),h('p',{},systemRange(data.job)+'；发布于'+new Date(data.series.published*1000).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})),
       data.job.quality?.requires_review?h('p',{class:'notice'},'该版有需人工核对的分组。审核说明：'+(data.job.report?.review_note||'待补充')):null,
       h('div',{class:'grid3'},...data.topics.map(t=>h('article',{class:'card'},h('h3',{},t.label),h('p',{},t.member_count+'篇 · 关键词：'+t.keywords.join('、')),

@@ -1,6 +1,6 @@
 # 概要设计入口
 
-当前为V1.7，按导言、系统部署设计、架构设计、模块设计、数据设计、界面设计组织。正式正文只有一份：[宋体PDF](papertrail-overview.pdf)，对应[TeX源文件](main.tex)。[可编辑draw.io源文件](papertrail-overview.drawio)含十页图，images/为正文使用的导出图。
+当前为V1.8，按导言、系统部署设计、架构设计、模块设计、数据设计、界面设计组织。正式正文只有一份：[宋体PDF](papertrail-overview.pdf)，对应[TeX源文件](main.tex)。[可编辑draw.io源文件](papertrail-overview.drawio)含十页图，images/为正文使用的导出图。
 
 ## 构建
 

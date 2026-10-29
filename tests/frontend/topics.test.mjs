@@ -30,7 +30,7 @@ const collection={id:7,name:'私人集合',revision:11,active_branch_id:'branch'
 
 test('没有发布结果明确说明，不回退到手工热点或伪造主题',async()=>setup(async()=>{
  let calls=0;globalThis.fetch=async()=>{calls++;return response({items:[]});};
- const page=await publishedThemes();assert.match(text(page),/尚未发布/);assert.match(text(page),/热点算法尚未发布/);assert.equal(calls,1);
+ const page=await publishedThemes();assert.match(text(page),/尚未发布/);assert.match(text(page),/发布年度主题汇总/);assert.equal(calls,1);
 }));
 
 test('公开主题展示固定年份与抽样范围，外部名称只作为文本',async()=>setup(async()=>{

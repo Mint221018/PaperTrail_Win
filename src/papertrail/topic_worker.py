@@ -62,6 +62,7 @@ class TopicWorker:
         try:
             with connect(self.database) as db:
                 db.execute("BEGIN")
+                year_counts = TopicRepository(db).year_counts(params)
                 total, rows = TopicRepository(db).input_rows(params)
                 with part.open("wb") as stream:
                     for row in rows:
@@ -94,6 +95,7 @@ class TopicWorker:
             schema="topic-input-v1",
             sha256=content.hexdigest(),
             scope_total=total,
+            year_counts=year_counts,
             selected_count=selected,
             usable_abstracts=abstracts,
             abstract_rule=ABSTRACT_RULE_VERSION,
@@ -262,6 +264,9 @@ class TopicWorker:
         manifest = json.loads(job["manifest"])
         topics = report.get("topics", [])
         validate_report(report, manifest, json.loads(job["params"]), job["input_sha"])
+        from .hotspot_statistics import validate_annual
+
+        validate_annual(report, manifest, json.loads(job["params"]))
         with connect(self.database) as db:
             db.execute("BEGIN IMMEDIATE")
             current = db.execute(
@@ -336,10 +341,32 @@ class TopicWorker:
                     for p in topic["representatives"]
                 ):
                     raise ValueError("代表论文不属于其主题")
+            if report.get("annual"):
+                # 结构计数相符仍可能把年份分错；与冻结身份逐条核对，不查会变动的当前论文年。
+                self.verify_annual_members(db, job, report["annual"])
             db.execute(
                 "UPDATE analysis_jobs SET state='ready',report=?,message='分析完成，等待管理员预览和发布',error='',updated=? WHERE id=?",
                 (json.dumps(report, ensure_ascii=False), time.time(), job["id"]),
             )
+
+    def verify_annual_members(self, db, job, annual):
+        """导入事务内核对年度聚合与实际成员；只读取受控冻结文件，内存不保存全部成员。"""
+        root = self.ensure_input(job)
+        db.execute("CREATE TEMP TABLE frozen_analysis_year(paper_id TEXT PRIMARY KEY,year INTEGER,has_abstract INTEGER)")
+        def rows():
+            with (root / "input/records.jsonl").open(encoding="utf-8") as stream:
+                for line in stream:
+                    item = json.loads(line)
+                    yield item["paper_id"], item["year"], int(item["abstract_usable"])
+        db.executemany("INSERT INTO frozen_analysis_year VALUES(?,?,?)", rows())
+        actual = {(r[0], r[1]): r[2] for r in db.execute(
+            "SELECT f.year,m.topic_no,count(*) FROM analysis_members m "
+            "JOIN frozen_analysis_year f USING(paper_id) WHERE m.job_id=? GROUP BY f.year,m.topic_no", (job["id"],))}
+        expected = {(r["year"], r["topic_no"]): r["count"] for r in annual["groups"]}
+        inputs = {r[0]: (r[1], r[2]) for r in db.execute(
+            "SELECT year,count(*),sum(has_abstract) FROM frozen_analysis_year GROUP BY year")}
+        if actual != expected or any(inputs.get(r["year"]) != (r["input_count"], r["abstract_count"]) for r in annual["years"]):
+            raise ValueError("年度汇总与冻结论文成员不符，拒绝导入")
 
     def step(self):
         """每次只处理一项；进程重启恢复冻结输入，失败等待管理员重试而不自动改参数。"""
