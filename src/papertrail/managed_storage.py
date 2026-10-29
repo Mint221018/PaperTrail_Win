@@ -16,6 +16,7 @@ from .runtime import (
 )
 
 LOCAL_AREAS = {
+    "analysis",
     "ingest",
     "admin",
     "pilot",
@@ -30,6 +31,7 @@ LOCAL_AREAS = {
     "backups",
 }
 HDFS_AREAS = {
+    "analysis",
     "ingest",
     "admin",
     "pilot",

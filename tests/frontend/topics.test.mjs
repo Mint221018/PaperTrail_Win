@@ -1,0 +1,95 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {publishedThemes,systemMembers,systemRange} from '../../src/papertrail/static/system-collections.js';
+import {topicAdminPanel,topicReview,analysisState} from '../../src/papertrail/static/topic-admin.js';
+class Element {
+ constructor(tag){this.tag=tag;this.children=[];this.listeners={};this.attributes={};this.value='';this.hidden=false;this.checked=false;}
+ setAttribute(k,v){this.attributes[k]=v;if(k==='value')this.value=String(v);if(k==='checked')this.checked=true;}
+ addEventListener(k,v){this.listeners[k]=v;}
+ append(child){this.children.push(child);if(this.tag==='textarea'&&child.tag==='#text')this.value+=child.text;if(this.tag==='select'&&child.tag==='option'&&(this.children.length===1||'selected' in child.attributes))this.value=child.value;}
+ replaceChildren(...v){this.children=v;}showModal(){this.open=true;}close(){this.open=false;}
+}
+const all=n=>[n,...(n.children||[]).filter(Boolean).flatMap(all)];
+const text=n=>all(n).filter(x=>x.tag==='#text').map(x=>x.text).join(' ');
+const button=(root,label)=>all(root).find(x=>x.tag==='button'&&text(x)===label);
+const input=(root,label)=>all(root).find(x=>x.attributes['aria-label']===label||x.attributes.name===label);
+
+const response=x=>({ok:true,json:async()=>x});
+async function setup(run){
+ const saved={Node:globalThis.Node,document:globalThis.document,fetch:globalThis.fetch,location:globalThis.location};const dialog=new Element('dialog'),toast=new Element('toast');
+ globalThis.location={hash:""};globalThis.Node=Element;globalThis.document={createElement:t=>new Element(t),createTextNode:t=>Object.assign(new Element('#text'),{text:String(t)}),getElementById:id=>id==='dialog'?dialog:toast};
+ try{await run({dialog,toast});}finally{Object.assign(globalThis,saved);}
+}
+
+const topic={topic_no:0,label:'Graph <script>',keywords:['graph','retrieval'],member_count:21,representative_papers:[{paper_id:'p1',title:'Graph Algorithms',year:2025}]};
+const job={id:'release',state:'ready',params:{year_from:2025,year_to:2025,sample_size:300,k:2,seed:39,algorithm:'tfidf-kmeans-cosine-v1'},manifest:{selected_count:30,scope_total:200,frozen_at:1},report:{usable_count:30,skipped_count:0,title_only_count:5,silhouette:0.01},quality:{requires_review:true,reasons:['分组区分度偏低']}};
+const series={id:'series',name:'候选主题',revision:3,published_job:null,published:1};
+const detail={job,series,topics:[topic]};
+const member=(id,title)=>({paper_id:id,title,year:2025,venue:'Example'});
+const collection={id:7,name:'私人集合',revision:11,active_branch_id:'branch',active_branch_name:'主线',branch_generation:2};
+
+test('没有发布结果明确说明，不回退到手工热点或伪造主题',async()=>setup(async()=>{
+ let calls=0;globalThis.fetch=async()=>{calls++;return response({items:[]});};
+ const page=await publishedThemes();assert.match(text(page),/尚未发布/);assert.match(text(page),/热点算法尚未发布/);assert.equal(calls,1);
+}));
+
+test('公开主题展示固定年份与抽样范围，外部名称只作为文本',async()=>setup(async()=>{
+ globalThis.fetch=async()=>response({items:[detail]});const page=await publishedThemes();
+ assert.match(text(page),/2025年至2025年/);assert.match(text(page),/30篇输入/);assert.match(text(page),/抽样分析/);assert.match(text(page),/Graph <script>/);
+ assert.equal(all(page).some(n=>n.tag==='script'),false);assert.match(systemRange(job),/2025/);
+}));
+
+test('系统成员翻页保留选择，新建并加入一个原子请求，失败重试复用token',async()=>setup(async({dialog})=>{
+ const requests=[];globalThis.fetch=async(path,options={})=>{
+  if(options.body){requests.push(JSON.parse(options.body));throw Error('响应中断');}
+  if(path==='/api/me')return response({user:{id:1}});
+  if(path==='/api/collections')return response({items:[]});
+  const offset=Number(new URL(path,'http://localhost').searchParams.get('offset'));
+  return response({total:21,items:[member(offset?'p21':'p1',offset?'Other Paper':'Graph Paper')]});};
+ const selected=new Set();await systemMembers(detail,topic,0,selected);
+ input(dialog,'选择：Graph Paper').listeners.change({target:{checked:true}});
+ await button(dialog,'下一页').listeners.click();assert.ok(selected.has('p1'));
+ input(dialog,'选择：Other Paper').listeners.change({target:{checked:true}});
+ await button(dialog,'加入已选论文').listeners.click();const form=all(dialog).find(n=>n.tag==='form');
+ await form.listeners.submit({preventDefault(){}});await form.listeners.submit({preventDefault(){}});
+ assert.equal(requests[0].release,'release');assert.deepEqual(requests[0].paper_ids,['p1','p21']);assert.ok(requests[0].new_collection);
+ assert.equal(requests[0].request_token,requests[1].request_token);assert.equal(dialog.open,true);
+}));
+
+test('加入已有集合绑定活动分支及修订，未登录不发送加入请求',async()=>setup(async({dialog,toast})=>{
+ const calls=[];let logged=false;globalThis.fetch=async(path,options={})=>{if(options.body){calls.push(JSON.parse(options.body));throw Error('原分支已切换');}
+  if(path==='/api/me')return response({user:logged?{id:1}:null});if(path==='/api/collections')return response({items:[collection]});return response({total:1,items:[member('p1','Graph Paper')]});};
+ await systemMembers(detail,{...topic,member_count:1});await button(dialog,'将整组加入我的论文集').listeners.click();assert.match(toast.textContent,/先.*登录/);assert.equal(calls.length,0);
+ logged=true;await button(dialog,'将整组加入我的论文集').listeners.click();input(dialog,'加入的个人论文集').value='7';
+ const form=all(dialog).find(n=>n.tag==='form');await form.listeners.submit({preventDefault(){}});
+ assert.equal(calls[0].expected_revision,11);assert.equal(calls[0].expected_branch_id,'branch');assert.equal(calls[0].expected_branch_generation,2);assert.equal(calls[0].paper_ids,null);
+}));
+
+test('管理员打开页面不启动任务，默认小样本，表单失败后仍可重试',async()=>setup(async()=>{
+ const calls=[];globalThis.fetch=async(path,options={})=>{calls.push({path,body:options.body&&JSON.parse(options.body)});
+  if(options.body)throw Error('网络中断');return response(path.endsWith('settings')?{default_year:2025,years:[{year:2025,count:300}],topics:[],series:[]}:{items:[],total:0,has_running:true});};
+ const panel=await topicAdminPanel(()=>{});assert.equal(calls.length,2);assert.ok(calls.every(c=>!c.body));assert.equal(panel.hasRunning,true);
+ const form=all(panel.node).find(n=>n.tag==='form');assert.equal(input(form,'分析规模').value,'300');
+ await form.listeners.submit({preventDefault(){}});await form.listeners.submit({preventDefault(){}});
+ assert.equal(calls[2].body.year_from,2025);assert.equal(calls[2].body.sample_size,300);assert.equal(calls[2].body.request_token,calls[3].body.request_token);
+}));
+
+test('管理员必须先打开预览，修改命名与核对说明绑定同一发布意图',async()=>setup(async({dialog})=>{
+ const calls=[];globalThis.fetch=async(path,options={})=>{if(options.body){calls.push(JSON.parse(options.body));throw Object.assign(Error('发布状态变化'),{status:409});}return response(detail);};
+ await topicReview(job.id,()=>{});assert.equal(calls.length,0);assert.match(text(dialog),/分组区分度偏低/);
+ input(dialog,'主题1名称').value='人工核对名称';input(dialog,'人工核对说明').value='已经逐组核对代表论文，仅作为候选方向发布。';
+ await button(dialog,'确认发布这一版').listeners.click();await button(dialog,'确认发布这一版').listeners.click();
+ assert.equal(calls[0].expected_revision,3);assert.equal(calls[0].labels['0'],'人工核对名称');assert.match(calls[0].review_note,/逐组核对/);assert.equal(calls[0].request_token,calls[1].request_token);
+ assert.equal(dialog.open,true);assert.equal(input(dialog,'主题1名称').value,'人工核对名称');
+}));
+
+test('查看整组后返回保留未发布命名及审核说明',async()=>setup(async({dialog})=>{
+ globalThis.fetch=async path=>response(path.includes('/members?')?{total:1,items:[member('p1','Example')]}:detail);
+ await topicReview(job.id,()=>{});input(dialog,'主题1名称').value='保留这个名称';input(dialog,'人工核对说明').value='保留这段审核说明';
+ await button(dialog,'查看本组全部论文').listeners.click();await button(dialog,'返回发布预览').listeners.click();
+ assert.equal(input(dialog,'主题1名称').value,'保留这个名称');assert.equal(input(dialog,'人工核对说明').value,'保留这段审核说明');
+}));
+
+test('不可误把ready当作已发布，失败及失效状态有明确中文',()=>{
+ assert.equal(analysisState('ready'),'待管理员核对');assert.match(analysisState('invalidated'),/需重生成/);assert.match(analysisState('failed'),/重试/);
+});

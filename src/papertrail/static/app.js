@@ -1,3 +1,4 @@
+import {publishedThemes} from './system-collections.js';
 import {adminPage} from './admin.js';
 import {accountPage, updateAccountNavigation} from './account.js';
 import {request} from './api.js';
@@ -21,15 +22,6 @@ const app = document.getElementById('app');
 const state = {collections: [], report: {}, papers: [], selected: new Set(), targetId: '', selectionScope: ''};
 let renderSequence = 0;
 
-// 主题只用于原型布局；没有热度分数，不把手工主题冒充当期算法结果。
-const topics = [
-  {id: 'rag', title: '检索增强生成', query: 'retrieval', kind: '热点方向', tag: '知识与生成',
-   question: '如何让生成结果有更可靠、可追溯的文献依据？', note: '从检索质量、证据组织和结果评价探索研究问题。'},
-  {id: 'multimodal', title: '多模态学习', query: 'multimodal', kind: '前沿线索', tag: '跨模态理解',
-   question: '怎样结合不同模态的信息，并解释各自的作用？', note: '从模态对齐、信息互补和评价条件探索研究问题。'},
-  {id: 'interpretable', title: '可解释机器学习', query: 'interpretable', kind: '热点方向', tag: '模型理解',
-   question: '如何让模型的预测依据更容易被研究者理解？', note: '从解释方法、评价方式和应用限制三个角度整理文献。'},
-];
 const routeTo = route => { location.hash = route; };
 const sectionTitle = (title, subtitle) => h('div', {class: 'section-heading'}, h('h2', {}, title), h('p', {class: 'muted'}, subtitle));
 const notice = (text, real = false) => h('div', {class: 'notice' + (real ? ' real' : '')}, text);
@@ -107,100 +99,18 @@ function paperRow(paper, selectable = false) {
       button('标签依据', () => signalDialog(paper), 'quiet'),
       externalLink('来源', paper.source_record_id), pill('真实记录', 'real'))));
 }
-/** 将预览时固定的真实论文身份加入个人空间；失败可重试，不修改系统预览。 */
-function adoptSystemCollection(topic, papers) {
-  const target = h('select', {'aria-label': '加入方式'}, h('option', {value: 'new'}, '新建个人论文集'),
-    ...state.collections.map(c => h('option', {value: c.id}, '加入已有：' + c.name+' · '+(c.active_branch_name||'主线'))));
-  const name = h('input', {required: true, maxlength: 100, value: topic.title + '文献整理'});
-  const nameLabel = h('label', {}, '新论文集名称', name);
-  let createdId = null;
-  target.addEventListener('change', () => {
-    nameLabel.hidden = target.value !== 'new';
-    name.required = target.value === 'new';
-  });
-  const submit = h('button', {type: 'submit'}, '确认加入' + papers.length + '篇');
-  openDialog('加入我的论文集', h('form', {class: 'form-stack', onSubmit: async event => {
-    event.preventDefault(); submit.disabled = true; target.disabled = true;
-    let processed = 0, id = target.value;
-    try {
-      if (id === 'new') {
-        // 创建成功后保留ID，部分失败时重试不会反复建立同名论文集。
-        if (!createdId) createdId = (await api.createCollection(name.value.trim(), {question:topic.question, scope:'用户从系统集合原型中选取的论文', origin:'系统论文集原型预览：'+topic.id+'；关键词：'+topic.query})).id;
-        id = createdId;
-      }
-      if(createdId)await refreshCollections();
-      const context=state.collections.find(c=>String(c.id)===String(id));
-      for (const paper of papers) { await api.addPaper(id, paper.paper_id,context); processed++; }
-      await refreshCollections(); state.targetId = String(id);
-      document.getElementById('dialog').close(); routeTo('collection/' + id);
-      notify('已加入' + papers.length + '篇；已有论文自动跳过，原有整理状态保留。');
-    } catch (error) { notify('已处理' + processed + '篇；' + error.message + '。已保存部分保留，可以重试。', true); }
-    finally { submit.disabled = false; target.disabled = false; }
-  }}, notice('本次加入的是预览中的' + papers.length + '篇真实样本；系统后续更新需另行确认，个人论文集可独立整理。', true),
-    h('label', {}, '加入方式', target), nameLabel,
-    h('p', {class: 'small muted'}, '此处不复制论文原文，也不把示例热度或关系写入个人论文集。'),
-    h('div', {class: 'dialog-actions'}, submit)));
-}
-async function systemCollectionDialog(topic, join = false) {
-  const result = await api.papers({q: topic.query});
-  const papers = result.items;
-  if (join && papers.length) return adoptSystemCollection(topic, papers);
-  openDialog(topic.title + '：系统论文集预览', h('div', {class: 'stack'},
-    pill('系统集合原型 · 尚未自动聚类', 'demo'),
-    h('p', {}, '当前用关键词“' + topic.query + '”从本机样本取出' + papers.length + '篇；匹配总数' + result.total + '篇。'),
-    notice('主题名称为原型示例；论文记录真实。未计算热度、增长或新颖性，不能据此认定当前前沿。'),
-    h('h3', {}, '候选研究问题'), h('p', {}, topic.question),
-    h('h3', {}, '组成论文'),
-    papers.length ? h('div', {class: 'system-paper-list'}, papers.map(p => paperRow(p))) :
-      empty('当前样本没有匹配论文', '后续需扩充数据再分析；这里不以虚构论文补齐。'),
-    h('p', {class: 'small muted'}, '只加入本次预览的成员；正式系统集合将保留分析批次、范围、截止时间和算法版本。'),
-    papers.length ? button('将这' + papers.length + '篇加入我的论文集', () => adoptSystemCollection(topic, papers)) : null));
-}
-function directionDialog(topic) {
-  openDialog(topic.title + '：探索研究方向', h('div', {class: 'stack'},
-    pill('候选问题示例，需查证', 'demo'), h('h3', {}, '可以从什么问题切入'), h('p', {}, topic.question),
-    h('p', {}, topic.note), h('h3', {}, '为什么出现在这里'),
-    h('p', {}, '正式版本应展示近期发文与占比变化、主题新颖性、代表论文及数据截止时间。本原型尚未运行这些判断。'),
-    button('查看组成论文与系统论文集', guarded(() => systemCollectionDialog(topic)), 'quiet'),
-    button('建立自己的候选方向', () => createCollection(topic))));
-}
-
-function explore() {
-  const input = h('input', {type: 'search', placeholder: '试试：interpretable、privacy、distributed', 'aria-label': '研究兴趣'});
-  const hero = h('section', {class: 'hero'},
-    h('div', {class: 'eyebrow'}, '从一个问题，走进一片文海'),
-    h('h1', {}, '找到研究方向，也看清来时的路。'),
-    h('p', {}, '先发现热点与前沿，探索研究方向；再把相关论文加入自己的论文集，持续整理和跟进。'),
-    h('form', {onSubmit: event => { event.preventDefault(); routeTo('search?q=' + encodeURIComponent(input.value)); }},
-      input, h('button', {type: 'submit'}, '开始检索 →')),
-    h('p', {class: 'small', style: 'margin:13px 0 0'}, '当前真实查询样本以英文题名和摘要为主。'));
-  const cards = topics.map((topic, index) => h('article', {class: 'card'},
-    h('div', {class: 'card-kicker'}, pill(topic.kind + ' · 示例', 'demo'), h('span', {class: 'card-index'}, '0' + (index + 1))),
-    h('h3', {}, topic.title), h('p', {}, topic.question), h('p', {class: 'small'}, topic.note),
-    h('div', {class: 'topic-evidence'}, h('span', {}, '热度与时间窗口：待计算'), h('span', {}, '系统论文集：可预览本机匹配样本')),
-    h('div', {class: 'card-actions'},
-      button('探索研究方向', () => directionDialog(topic), 'quiet'),
-      button('查看系统论文集', guarded(() => systemCollectionDialog(topic)), 'quiet'),
-      button('加入我的论文集', guarded(() => systemCollectionDialog(topic, true))))));
-  return h('div', {}, hero,
-    sectionTitle('发现热点与前沿', '先了解值得调查的主题，再查看支撑论文，探索自己的研究方向。'),
-    notice('以下是页面与交互示例，尚未运行自动热点算法，不代表当前热点排名；组成论文可从本机真实样本预览。'),
-    h('div', {class: 'grid3'}, cards),
-    h('details', {class: 'panel discovery-method'}, h('summary', {}, '系统将怎样自动发现热点并归纳论文集？'),
-      h('ol', {class: 'help-list'},
-        h('li', {}, '持续采集、去重，固定领域、时间窗口和数据截止时间。'),
-        h('li', {}, '按论文主题聚类；分别判断研究活跃度、增长变化和新近线索。'),
-        h('li', {}, '归纳主题名称、代表论文与判断依据，生成只读的系统论文集。'),
-        h('li', {}, '用户浏览后加入自己的论文集，独立整理并按需接收后续更新。')),
-      h('p', {class: 'small muted'}, '上述为待实施流程；后续由PySpark完成批量处理，证据不足时不输出确定结论。')),
-    sectionTitle('选好方向之后，让资料持续积累', '从一次检索，变成一个可追踪的研究过程。'),
-    h('section', {class: 'panel steps'},
-      ...[['01', '建立论文集', '把研究问题、范围和论文放在一起。'],
-          ['02', '理解研究脉络', '查看论文如何引用、关联和演化。'],
-          ['03', '更新与回看', '了解新增内容，比较每次保存的变化。']].map(([n, title, text]) =>
-        h('div', {class: 'step'}, h('div', {class: 'eyebrow'}, n), h('b', {}, title), h('p', {}, text)))),
-    h('div', {class: 'section-heading'}, h('p', {class: 'muted'}, '已有课题？可以直接进入论文集，或先体验演示追踪流程。'),
-      button('体验研究追踪 →', () => routeTo('collection/demo'), 'quiet')));
+/** 首页读取已发布主题，不再用手工热点卡片替代算法结果。 */
+async function explore() {
+  const input=h('input',{type:'search',placeholder:'试试：retrieval、privacy、distributed','aria-label':'研究兴趣'});
+  const hero=h('section',{class:'hero'},h('div',{class:'eyebrow'},'从一个问题，走进一片文海'),h('h1',{},'找到研究方向，也看清来时的路。'),
+    h('p',{},'检索已有论文，查看发布的研究主题和系统论文集，再把值得研究的工作加入自己的集合。'),
+    h('form',{onSubmit:event=>{event.preventDefault();routeTo('search?q='+encodeURIComponent(input.value));}},input,h('button',{type:'submit'},'开始检索 →')));
+  let themes;
+  try{themes=await publishedThemes();}catch(error){themes=notice('主题结果暂时无法读取：'+error.message+'。仍可检索论文。');}
+  return h('div',{},hero,themes,sectionTitle('让研究资料持续积累','系统分析提供线索，个人论文集保存你的判断。'),
+    h('section',{class:'panel steps'},...[
+      ['01','建立论文集','把研究问题、范围和论文放在一起。'],['02','独立探索','用研究分支整理不同思路，核对后合并。'],['03','保存与回看','保存阶段，比较变化，导出资料。']
+    ].map(([n,title,text])=>h('div',{},h('div',{class:'eyebrow'},n),h('b',{},title),h('p',{},text)))));
 }
 async function searchPage(params, token) {
   const filters = searchFilters(params);
@@ -492,7 +402,7 @@ async function render() {
     if (selected) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
   });
   document.getElementById('breadcrumb').textContent = '科研助手 / ' +
-    ({explore: '选题探索', search: '论文检索', collections: '我的论文集', guide: '原型说明', account:'账户与反馈', admin:'管理概览', 'admin/updates':'更新中心', 'admin/history':'执行记录', 'admin/data':'数据管理', 'admin/sources':'数据源设置', 'admin/reviews':'数据审核'}[path] || '论文集工作区');
+    ({explore: '选题探索', search: '论文检索', collections: '我的论文集', guide: '原型说明', account:'账户与反馈', admin:'管理概览', 'admin/updates':'更新中心', 'admin/history':'执行记录', 'admin/topics':'系统论文集', 'admin/data':'数据管理', 'admin/sources':'数据源设置', 'admin/reviews':'数据审核'}[path] || '论文集工作区');
   app.replaceChildren(h('div', {class: 'empty'}, '正在打开研究空间…'));
   try {
     const me=await request('/api/me');
@@ -507,7 +417,7 @@ async function render() {
     let page;
     if (path === 'account') page = await accountPage(user,()=>{ location.hash=user?'explore':'account'; render(); });
     else if (path.startsWith('admin')) page = await adminPage(path,user);
-    else if (path === 'explore') page = explore();
+    else if (path === 'explore') page = await explore();
     else if (path === 'search') page = await searchPage(params, token);
     else if (path === 'collections') page = collectionsPage();
     else if (path === 'guide') page = guide();

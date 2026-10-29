@@ -1,6 +1,10 @@
 # 直接依赖与pyproject.toml保持一致；py4j为PySpark的已验证传递依赖。
 py4j==0.10.9.9
 pyspark==3.5.8
+# MLlib文本特征与聚类需要NumPy；与Python3.10—3.12及当前Spark基线配套。
+numpy==1.26.4
+# Python3.12已移除distutils；当前Spark3.5 ML模块仍需setuptools提供兼容实现。
+setuptools==80.9.0
 lxml==6.1.3
 pypdf==6.12.0
 cryptography==50.0.2

@@ -1,0 +1,30 @@
+{
+  "synthetic": {
+    "input_count": 91,
+    "usable_count": 90,
+    "skipped_count": 1,
+    "k_actual": 3,
+    "silhouette": 1.0
+  },
+  "real": {
+    "input_count": 150,
+    "usable_count": 147,
+    "skipped_count": 3,
+    "k_actual": 4,
+    "silhouette": 0.006709875172056669,
+    "title_only_count": 49,
+    "vocabulary_size": 1275
+  },
+  "synthetic_purity": 1.0,
+  "real_quality": {
+    "policy": "topic-review-v1",
+    "requires_review": true,
+    "reasons": [
+      "当前分组区分度偏低，建议缩小来源主题范围或调整样本后重试"
+    ]
+  },
+  "production_file_unchanged": true,
+  "network_fetches": 0,
+  "full_ingestion": false,
+  "local_path_contains_chinese_and_spaces": true
+}

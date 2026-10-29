@@ -1,0 +1,9 @@
+{
+  "published_series": 1,
+  "unpublished_real_sample_hidden": true,
+  "personal_members_after_refresh": 30,
+  "withdraw_hides_public_entry": true,
+  "withdraw_preserves_personal_members": 30,
+  "current_publication_flag_checked": true,
+  "republish_preserves_reviewed_names": true
+}

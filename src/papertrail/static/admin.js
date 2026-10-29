@@ -1,3 +1,4 @@
+import {topicAdminPanel} from './topic-admin.js';
 import {dataManagement} from './data-management.js';
 import {
   updateCenter,
@@ -145,6 +146,7 @@ export async function adminPage(path, user) {
     class: 'stack'
   });
   let dirty = false;
+  const topicFilters = {offset:0};
   const dataFilters = {offset:0,selected:new Set()};
   const historyFilters = {
     offset: 0
@@ -168,6 +170,7 @@ export async function adminPage(path, user) {
       admin: '管理概览',
       'admin/updates': '更新中心',
       'admin/history': '执行记录',
+      'admin/topics': '系统论文集',
       'admin/data': '数据管理',
       'admin/sources': '数据源设置',
       'admin/reviews': '数据审核'
@@ -181,6 +184,7 @@ export async function adminPage(path, user) {
       admin: '管理概览',
       'admin/updates': '更新中心',
       'admin/history': '执行记录',
+      'admin/topics': '系统论文集',
       'admin/data': '数据管理',
       'admin/sources': '数据源设置',
       'admin/reviews': '数据审核'
@@ -216,7 +220,7 @@ export async function adminPage(path, user) {
         }, ...[
           ['当前论文', data.paper_count + '篇'],
           ['待审核反馈', data.pending_feedback + '条'],
-          ['未完成任务', (data.active_tasks?.total || 0) + '个']
+          ['数据更新未完成任务', (data.active_tasks?.total || 0) + '个']
         ].map(([title, value]) => h('section', {
           class: 'panel'
         }, h('h3', {}, title), h('p', {
@@ -225,6 +229,7 @@ export async function adminPage(path, user) {
         h('div', {
           class: 'notice'
         }, '各来源独立记录进度；完成到某天表示既定范围已处理，不代表所有论文都有摘要或全文。'),
+        h('p', {}, `主题分析：${['queued','preparing','processing'].reduce((n,key)=>n+(data.topic_tasks?.[key]||0),0)}个进行中，${data.topic_tasks?.ready||0}个待预览发布。`, h('a',{href:'#admin/topics'},'打开系统论文集')),
         statisticsSlot,
         ...data.plans.map(p => h('section', {
           class: 'panel'
@@ -232,6 +237,8 @@ export async function adminPage(path, user) {
         data.plans.length ? null : h('p', {}, '尚未配置更新计划，请先到“数据源设置”选择方向和起始日期。'));
     } else if (path === 'admin/updates') {
       children.push(...updateCenter(data, refresh));
+    } else if (path === 'admin/topics') {
+      const topics=await topicAdminPanel(refresh,topicFilters);children.push(topics.node);hasRunning=topics.hasRunning;
     } else if (path === 'admin/history') {
       children.push(...await historyPage(historyFilters, refresh));
       hasRunning = Boolean(historyFilters.has_running);

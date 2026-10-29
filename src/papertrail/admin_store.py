@@ -116,6 +116,9 @@ def initialize(db):
     from . import data_lifecycle
 
     data_lifecycle.initialize(db)
+    from .topic_repository import initialize as initialize_topics
+
+    initialize_topics(db)
     if "purpose" not in {r[1] for r in db.execute("PRAGMA table_info(sync_jobs)")}:
         db.execute(
             "ALTER TABLE sync_jobs ADD COLUMN purpose TEXT NOT NULL DEFAULT 'update'"

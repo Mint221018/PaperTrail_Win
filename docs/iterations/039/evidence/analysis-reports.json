@@ -1,0 +1,700 @@
+{
+  "隔离交互验收": {
+    "job": {
+      "id": "b5e3583d16d74dfbbd64fdc5a46f8bda",
+      "series_id": "52e7a9045cfc457887a30cc4e7d93204",
+      "series_name": "隔离交互验收",
+      "state": "published",
+      "attempt": 1,
+      "created": 1793246920.578681,
+      "updated": 1793247414.453633,
+      "message": "已由管理员发布",
+      "error": "",
+      "input_sha": "86a1b8fe705e851f75bebf75d1a682b923223d046ebbb1a82ae761c64ab10b62",
+      "current_publication": true,
+      "params": {
+        "year_from": 2025,
+        "year_to": 2025,
+        "sample_size": 300,
+        "k": 3,
+        "source_topic": "",
+        "algorithm": "tfidf-kmeans-cosine-v1",
+        "seed": 39,
+        "text_rule": "topic-text-v1"
+      },
+      "manifest": {
+        "schema": "topic-input-v1",
+        "sha256": "86a1b8fe705e851f75bebf75d1a682b923223d046ebbb1a82ae761c64ab10b62",
+        "scope_total": 91,
+        "selected_count": 91,
+        "usable_abstracts": 90,
+        "abstract_rule": "abstract-v2",
+        "year_from": 2025,
+        "year_to": 2025,
+        "source_topic": "",
+        "sample_size": 300,
+        "selection": "stable_paper_id_limit",
+        "frozen_at": 1793246920.5827599,
+        "text_limits": {
+          "title": 1000,
+          "abstract": 20000
+        }
+      },
+      "report": {
+        "algorithm": "tfidf-kmeans-cosine-v1",
+        "input_sha": "86a1b8fe705e851f75bebf75d1a682b923223d046ebbb1a82ae761c64ab10b62",
+        "spark_version": "3.5.8",
+        "k_requested": 3,
+        "k_actual": 3,
+        "seed": 39,
+        "input_count": 91,
+        "usable_count": 90,
+        "skipped_count": 1,
+        "insufficient_tokens": 1,
+        "zero_vectors": 0,
+        "title_only_count": 1,
+        "vocabulary_size": 48,
+        "silhouette": 1.0,
+        "small_groups": 0,
+        "excluded_examples": [
+          "d3e74b5b84e11c2b446a9d444e7906181f07fca06cbb07a334fa8cef92a7d6c3"
+        ],
+        "topics": [
+          {
+            "topic_no": 0,
+            "label": "database / query / optimization",
+            "keywords": [
+              "database",
+              "query",
+              "optimization",
+              "transaction",
+              "processing",
+              "relational",
+              "databases",
+              "execution"
+            ],
+            "member_count": 30,
+            "representatives": [
+              "011f2cfb1e4ce4cba5ad1792ab7217fc84a255419e0c2309923984414da5fb10",
+              "03b051f8d43f4c41b38f4a1cedea084db05d8d8054d79cbc992e5957b3ef3ce4",
+              "070e30727a1b206a18d4b4618daf5f566f3a9282474f280610fbf9cfcfc0eccf",
+              "14ff9121d18ee2bb988d80353a16621d3cbf336c77b500705b49c3bd0dd0588f",
+              "2c71789c0f2dede44cad2f61b17236c391196ec92f42b3ba3e25e1114ca762de"
+            ]
+          },
+          {
+            "topic_no": 1,
+            "label": "graph / networks / neural",
+            "keywords": [
+              "graph",
+              "networks",
+              "neural",
+              "structured",
+              "learning",
+              "representation",
+              "attention",
+              "embeddings"
+            ],
+            "member_count": 30,
+            "representatives": [
+              "00a6ea1927fbfd8fc54fade5859ac630c3112a8ed9a9ccc7f336936f94fc09c6",
+              "145a0de59b950ba162dc47fe58629db878f18e6cbc733eb0639d1c71f50d0ce8",
+              "1d94b09f04a2cd41c253f78741afe4033e5337d2f0b9fc98e3a96d4dfcda92b0",
+              "1ff04b163a74f89f9d80b5cbafcf69494f4d146122c2bfb44b8696a104ac5823",
+              "28b0dde80a0f3534420bbe3a31af3dd69affd9bc1feb2b9e9bb9ef1ba6c59275"
+            ]
+          },
+          {
+            "topic_no": 2,
+            "label": "detection / intrusion / network",
+            "keywords": [
+              "detection",
+              "intrusion",
+              "network",
+              "security",
+              "attacks",
+              "cyber",
+              "firewall",
+              "identifies"
+            ],
+            "member_count": 30,
+            "representatives": [
+              "0229876f9c3c184943931a29e4ca3c6567a6692e34aa06af22b5480613a960a6",
+              "08f1f868391cb1233db52b68d8025727b10bcf580d84f2a3e1ba21ceeffbf4d0",
+              "2538c256052bcdfa6d2f5bd9859fc0d0a0578e88b3635f795c61ed3d607f6946",
+              "30e92abb3061eb6d7d40ed78456a4a1d8f4d0d1b65724a61aba6dfc6d532217f",
+              "3851cd7679f356bba13985b2cb1e6cb9e60c38c29fdf2fbbdcfedc77514d8b92"
+            ]
+          }
+        ],
+        "review_policy": {
+          "policy": "topic-review-v1",
+          "requires_review": false,
+          "reasons": []
+        },
+        "review_note": "仅用于本轮隔离交互验收，合成书目不作为科研结论。",
+        "reviewed_labels": {
+          "0": "数据库优化（隔离验收）",
+          "1": "图表示学习（隔离验收）",
+          "2": "网络安全（隔离验收）"
+        }
+      },
+      "quality": {
+        "policy": "topic-review-v1",
+        "requires_review": false,
+        "reasons": []
+      }
+    },
+    "topics": [
+      {
+        "job_id": "b5e3583d16d74dfbbd64fdc5a46f8bda",
+        "topic_no": 0,
+        "label": "数据库优化（隔离验收）",
+        "member_count": 30,
+        "keywords": [
+          "database",
+          "query",
+          "optimization",
+          "transaction",
+          "processing",
+          "relational",
+          "databases",
+          "execution"
+        ],
+        "representatives": [
+          "011f2cfb1e4ce4cba5ad1792ab7217fc84a255419e0c2309923984414da5fb10",
+          "03b051f8d43f4c41b38f4a1cedea084db05d8d8054d79cbc992e5957b3ef3ce4",
+          "070e30727a1b206a18d4b4618daf5f566f3a9282474f280610fbf9cfcfc0eccf",
+          "14ff9121d18ee2bb988d80353a16621d3cbf336c77b500705b49c3bd0dd0588f",
+          "2c71789c0f2dede44cad2f61b17236c391196ec92f42b3ba3e25e1114ca762de"
+        ],
+        "representative_papers": [
+          {
+            "paper_id": "011f2cfb1e4ce4cba5ad1792ab7217fc84a255419e0c2309923984414da5fb10",
+            "title": "Database query optimization and transaction processing 12",
+            "year": 2025,
+            "venue": null
+          },
+          {
+            "paper_id": "03b051f8d43f4c41b38f4a1cedea084db05d8d8054d79cbc992e5957b3ef3ce4",
+            "title": "Database query optimization and transaction processing 19",
+            "year": 2025,
+            "venue": null
+          },
+          {
+            "paper_id": "070e30727a1b206a18d4b4618daf5f566f3a9282474f280610fbf9cfcfc0eccf",
+            "title": "Database query optimization and transaction processing 27",
+            "year": 2025,
+            "venue": null
+          },
+          {
+            "paper_id": "14ff9121d18ee2bb988d80353a16621d3cbf336c77b500705b49c3bd0dd0588f",
+            "title": "Database query optimization and transaction processing 22",
+            "year": 2025,
+            "venue": null
+          },
+          {
+            "paper_id": "2c71789c0f2dede44cad2f61b17236c391196ec92f42b3ba3e25e1114ca762de",
+            "title": "Database query optimization and transaction processing 29",
+            "year": 2025,
+            "venue": null
+          }
+        ]
+      },
+      {
+        "job_id": "b5e3583d16d74dfbbd64fdc5a46f8bda",
+        "topic_no": 1,
+        "label": "图表示学习（隔离验收）",
+        "member_count": 30,
+        "keywords": [
+          "graph",
+          "networks",
+          "neural",
+          "structured",
+          "learning",
+          "representation",
+          "attention",
+          "embeddings"
+        ],
+        "representatives": [
+          "00a6ea1927fbfd8fc54fade5859ac630c3112a8ed9a9ccc7f336936f94fc09c6",
+          "145a0de59b950ba162dc47fe58629db878f18e6cbc733eb0639d1c71f50d0ce8",
+          "1d94b09f04a2cd41c253f78741afe4033e5337d2f0b9fc98e3a96d4dfcda92b0",
+          "1ff04b163a74f89f9d80b5cbafcf69494f4d146122c2bfb44b8696a104ac5823",
+          "28b0dde80a0f3534420bbe3a31af3dd69affd9bc1feb2b9e9bb9ef1ba6c59275"
+        ],
+        "representative_papers": [
+          {
+            "paper_id": "00a6ea1927fbfd8fc54fade5859ac630c3112a8ed9a9ccc7f336936f94fc09c6",
+            "title": "Graph neural networks for structured representation learning 14",
+            "year": 2025,
+            "venue": null
+          },
+          {
+            "paper_id": "145a0de59b950ba162dc47fe58629db878f18e6cbc733eb0639d1c71f50d0ce8",
+            "title": "Graph neural networks for structured representation learning 6",
+            "year": 2025,
+            "venue": null
+          },
+          {
+            "paper_id": "1d94b09f04a2cd41c253f78741afe4033e5337d2f0b9fc98e3a96d4dfcda92b0",
+            "title": "Graph neural networks for structured representation learning 7",
+            "year": 2025,
+            "venue": null
+          },
+          {
+            "paper_id": "1ff04b163a74f89f9d80b5cbafcf69494f4d146122c2bfb44b8696a104ac5823",
+            "title": "Graph neural networks for structured representation learning 4",
+            "year": 2025,
+            "venue": null
+          },
+          {
+            "paper_id": "28b0dde80a0f3534420bbe3a31af3dd69affd9bc1feb2b9e9bb9ef1ba6c59275",
+            "title": "Graph neural networks for structured representation learning 11",
+            "year": 2025,
+            "venue": null
+          }
+        ]
+      },
+      {
+        "job_id": "b5e3583d16d74dfbbd64fdc5a46f8bda",
+        "topic_no": 2,
+        "label": "网络安全（隔离验收）",
+        "member_count": 30,
+        "keywords": [
+          "detection",
+          "intrusion",
+          "network",
+          "security",
+          "attacks",
+          "cyber",
+          "firewall",
+          "identifies"
+        ],
+        "representatives": [
+          "0229876f9c3c184943931a29e4ca3c6567a6692e34aa06af22b5480613a960a6",
+          "08f1f868391cb1233db52b68d8025727b10bcf580d84f2a3e1ba21ceeffbf4d0",
+          "2538c256052bcdfa6d2f5bd9859fc0d0a0578e88b3635f795c61ed3d607f6946",
+          "30e92abb3061eb6d7d40ed78456a4a1d8f4d0d1b65724a61aba6dfc6d532217f",
+          "3851cd7679f356bba13985b2cb1e6cb9e60c38c29fdf2fbbdcfedc77514d8b92"
+        ],
+        "representative_papers": [
+          {
+            "paper_id": "0229876f9c3c184943931a29e4ca3c6567a6692e34aa06af22b5480613a960a6",
+            "title": "Network security and intrusion detection 1",
+            "year": 2025,
+            "venue": null
+          },
+          {
+            "paper_id": "08f1f868391cb1233db52b68d8025727b10bcf580d84f2a3e1ba21ceeffbf4d0",
+            "title": "Network security and intrusion detection 26",
+            "year": 2025,
+            "venue": null
+          },
+          {
+            "paper_id": "2538c256052bcdfa6d2f5bd9859fc0d0a0578e88b3635f795c61ed3d607f6946",
+            "title": "Network security and intrusion detection 12",
+            "year": 2025,
+            "venue": null
+          },
+          {
+            "paper_id": "30e92abb3061eb6d7d40ed78456a4a1d8f4d0d1b65724a61aba6dfc6d532217f",
+            "title": "Network security and intrusion detection 0",
+            "year": 2025,
+            "venue": null
+          },
+          {
+            "paper_id": "3851cd7679f356bba13985b2cb1e6cb9e60c38c29fdf2fbbdcfedc77514d8b92",
+            "title": "Network security and intrusion detection 5",
+            "year": 2025,
+            "venue": null
+          }
+        ]
+      }
+    ]
+  },
+  "真实书目小样本核对": {
+    "job": {
+      "id": "66f65e111fc641c690f4c143083593f9",
+      "series_id": "1650cbc5abd64f678e9ae8ea99fadfed",
+      "series_name": "真实书目小样本核对",
+      "state": "ready",
+      "attempt": 1,
+      "created": 1793246943.217008,
+      "updated": 1793246974.365521,
+      "message": "分析完成，等待管理员预览和发布",
+      "error": "",
+      "input_sha": "b62b6e8d309af15989b15bdcd05108b748bc08ce888b823691bfd70f39b4055d",
+      "current_publication": false,
+      "params": {
+        "year_from": 2023,
+        "year_to": 2023,
+        "sample_size": 300,
+        "k": 4,
+        "source_topic": "",
+        "algorithm": "tfidf-kmeans-cosine-v1",
+        "seed": 39,
+        "text_rule": "topic-text-v1"
+      },
+      "manifest": {
+        "schema": "topic-input-v1",
+        "sha256": "b62b6e8d309af15989b15bdcd05108b748bc08ce888b823691bfd70f39b4055d",
+        "scope_total": 150,
+        "selected_count": 150,
+        "usable_abstracts": 101,
+        "abstract_rule": "abstract-v2",
+        "year_from": 2023,
+        "year_to": 2023,
+        "source_topic": "",
+        "sample_size": 300,
+        "selection": "stable_paper_id_limit",
+        "frozen_at": 1793246943.228153,
+        "text_limits": {
+          "title": 1000,
+          "abstract": 20000
+        }
+      },
+      "report": {
+        "algorithm": "tfidf-kmeans-cosine-v1",
+        "input_sha": "b62b6e8d309af15989b15bdcd05108b748bc08ce888b823691bfd70f39b4055d",
+        "spark_version": "3.5.8",
+        "k_requested": 4,
+        "k_actual": 4,
+        "seed": 39,
+        "input_count": 150,
+        "usable_count": 147,
+        "skipped_count": 3,
+        "insufficient_tokens": 0,
+        "zero_vectors": 3,
+        "title_only_count": 49,
+        "vocabulary_size": 1275,
+        "silhouette": 0.006709875172056669,
+        "small_groups": 0,
+        "excluded_examples": [
+          "001835023531771b81dfd910f67f53929e40095e35503f8b696800a20ef24250",
+          "001d34e9c97bd8cbee049bb51b59b7bbb0aef65dc1f658b69351216c9941bb15",
+          "0023de34b07b161e80c3c7952c152f14617e01540486daf2b413221bea0f173f"
+        ],
+        "topics": [
+          {
+            "topic_no": 0,
+            "label": "для / information / einer",
+            "keywords": [
+              "для",
+              "information",
+              "einer",
+              "данной",
+              "iot",
+              "dan",
+              "data",
+              "visual"
+            ],
+            "member_count": 33,
+            "representatives": [
+              "0028081e9b30fed53fbf25bd383917370eb32592cc42034da1d86066778e8a78",
+              "004996cc705e43a84be977abce438acb0c4bb7de0987ddc366ed8ffe9ef7dff2",
+              "004a507364f8334e9e1833ea420ed518e182ffa36be66341e7c8ddee80260aa9",
+              "0024df136e55cbbcb9a44842c93d7331d53fd4c205e1717ea2c931fcca0405fb",
+              "0023339ca5bbbda9a7a761f94097b743ee049cabad88bb3bfe06a2db5eed40d1"
+            ]
+          },
+          {
+            "topic_no": 1,
+            "label": "learning / detection / graph",
+            "keywords": [
+              "learning",
+              "detection",
+              "graph",
+              "language",
+              "knowledge",
+              "model",
+              "models",
+              "supervised"
+            ],
+            "member_count": 39,
+            "representatives": [
+              "0019ee0e85145210528ece81eb100421245da06945d37800db3d8b184fb6bc47",
+              "0021bac686115602cb5b7ab50d40d72e2886ab880898b98a46f44c4f744812ca",
+              "00363a103a530c3984d611996f682910c0e269a4a58ce92c47f21ca725263ef0",
+              "00128e36bb1e09314700a5bd8de9d95f026c5a632db1adb9b08f5961bc5fcf61",
+              "002c0ea48f5fbbba6d3a8964c41f04a93269b63038e875d801b465c0c973e1a0"
+            ]
+          },
+          {
+            "topic_no": 2,
+            "label": "algorithm / optimization / content",
+            "keywords": [
+              "algorithm",
+              "optimization",
+              "content",
+              "intelligent",
+              "computation",
+              "recommendation",
+              "allocation",
+              "memory"
+            ],
+            "member_count": 25,
+            "representatives": [
+              "0025f7ddd3ea36473e512648d893fe18c5b57cb429a8ff357d5f630ae7b0d7a9",
+              "000d87039403ef25bad2c0872a078eeb43b403a7e2f5842e04ab801ba9c75f4b",
+              "004440e416e6a0f7ecdd0140b180dc8c7599afcedb8c434e03d5ef400211ce0c",
+              "002affd6011aed66f25cab1120c63ec3f563c70f6f20a533015e165c5f3f0fe6",
+              "00447ad04338721b2918fd4a68d12a3e7e25ea5f0ff43417304a2b838317c939"
+            ]
+          },
+          {
+            "topic_no": 3,
+            "label": "blockchain / game / privacy",
+            "keywords": [
+              "blockchain",
+              "game",
+              "privacy",
+              "network",
+              "technology",
+              "complete",
+              "image",
+              "malware"
+            ],
+            "member_count": 50,
+            "representatives": [
+              "0049e74397ae8fed4bbec79746ea32002e752e177f7e0c5cf1678d2e881a9655",
+              "0027ac8f2ac5e140374c3c65b69ebc035421b8254fcaeb242e8f4adfd7d7b28b",
+              "000b5ee97bc362084b8e7d7874a082d82f2c3095cc00dbc52ab27a38dad9cce1",
+              "004c07cd1ba577a7957951763887f903627c39f4b1ecca3d6de5ab661b8391c8",
+              "001498145b3f6dd34e9bd788e96728298ce61f01e413ca4603e3894ee38ba079"
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "policy": "topic-review-v1",
+        "requires_review": true,
+        "reasons": [
+          "当前分组区分度偏低，建议缩小来源主题范围或调整样本后重试"
+        ]
+      }
+    },
+    "topics": [
+      {
+        "job_id": "66f65e111fc641c690f4c143083593f9",
+        "topic_no": 3,
+        "label": "blockchain / game / privacy",
+        "member_count": 50,
+        "keywords": [
+          "blockchain",
+          "game",
+          "privacy",
+          "network",
+          "technology",
+          "complete",
+          "image",
+          "malware"
+        ],
+        "representatives": [
+          "0049e74397ae8fed4bbec79746ea32002e752e177f7e0c5cf1678d2e881a9655",
+          "0027ac8f2ac5e140374c3c65b69ebc035421b8254fcaeb242e8f4adfd7d7b28b",
+          "000b5ee97bc362084b8e7d7874a082d82f2c3095cc00dbc52ab27a38dad9cce1",
+          "004c07cd1ba577a7957951763887f903627c39f4b1ecca3d6de5ab661b8391c8",
+          "001498145b3f6dd34e9bd788e96728298ce61f01e413ca4603e3894ee38ba079"
+        ],
+        "representative_papers": [
+          {
+            "paper_id": "0049e74397ae8fed4bbec79746ea32002e752e177f7e0c5cf1678d2e881a9655",
+            "title": "A game-theoretic approach for federated learning: A trade-off among privacy, accuracy and energy",
+            "year": 2023,
+            "venue": null
+          },
+          {
+            "paper_id": "0027ac8f2ac5e140374c3c65b69ebc035421b8254fcaeb242e8f4adfd7d7b28b",
+            "title": "Exploration of Digital Intelligence for Personal Credit Sharing Platform Based on Blockchain Technology",
+            "year": 2023,
+            "venue": null
+          },
+          {
+            "paper_id": "000b5ee97bc362084b8e7d7874a082d82f2c3095cc00dbc52ab27a38dad9cce1",
+            "title": "Color-NeuraCrypt: Privacy-Preserving Color-Image Classification Using Extended Random Neural Networks",
+            "year": 2023,
+            "venue": null
+          },
+          {
+            "paper_id": "004c07cd1ba577a7957951763887f903627c39f4b1ecca3d6de5ab661b8391c8",
+            "title": "AODV-based Defense Mechanism for Mitigating Blackhole Attacks in MANET",
+            "year": 2023,
+            "venue": null
+          },
+          {
+            "paper_id": "001498145b3f6dd34e9bd788e96728298ce61f01e413ca4603e3894ee38ba079",
+            "title": "Research on Web Intrusion Technology Based on DBN",
+            "year": 2023,
+            "venue": null
+          }
+        ]
+      },
+      {
+        "job_id": "66f65e111fc641c690f4c143083593f9",
+        "topic_no": 1,
+        "label": "learning / detection / graph",
+        "member_count": 39,
+        "keywords": [
+          "learning",
+          "detection",
+          "graph",
+          "language",
+          "knowledge",
+          "model",
+          "models",
+          "supervised"
+        ],
+        "representatives": [
+          "0019ee0e85145210528ece81eb100421245da06945d37800db3d8b184fb6bc47",
+          "0021bac686115602cb5b7ab50d40d72e2886ab880898b98a46f44c4f744812ca",
+          "00363a103a530c3984d611996f682910c0e269a4a58ce92c47f21ca725263ef0",
+          "00128e36bb1e09314700a5bd8de9d95f026c5a632db1adb9b08f5961bc5fcf61",
+          "002c0ea48f5fbbba6d3a8964c41f04a93269b63038e875d801b465c0c973e1a0"
+        ],
+        "representative_papers": [
+          {
+            "paper_id": "0019ee0e85145210528ece81eb100421245da06945d37800db3d8b184fb6bc47",
+            "title": "Enhancing Dialogue Generation via Dynamic Graph Knowledge Aggregation",
+            "year": 2023,
+            "venue": null
+          },
+          {
+            "paper_id": "0021bac686115602cb5b7ab50d40d72e2886ab880898b98a46f44c4f744812ca",
+            "title": "SuperConText: Supervised Contrastive Learning Framework for Textual Representations",
+            "year": 2023,
+            "venue": null
+          },
+          {
+            "paper_id": "00363a103a530c3984d611996f682910c0e269a4a58ce92c47f21ca725263ef0",
+            "title": "EmptyMind at BLP-2023 Task 1: A Transformer-based Hierarchical-BERT Model for Bangla Violence-Inciting Text Detection",
+            "year": 2023,
+            "venue": null
+          },
+          {
+            "paper_id": "00128e36bb1e09314700a5bd8de9d95f026c5a632db1adb9b08f5961bc5fcf61",
+            "title": "Dynamic Heterogeneous-Graph Reasoning with Language Models and Knowledge Representation Learning for Commonsense Question Answering",
+            "year": 2023,
+            "venue": null
+          },
+          {
+            "paper_id": "002c0ea48f5fbbba6d3a8964c41f04a93269b63038e875d801b465c0c973e1a0",
+            "title": "Cross-Cultural Transfer Learning for Chinese Offensive Language Detection",
+            "year": 2023,
+            "venue": null
+          }
+        ]
+      },
+      {
+        "job_id": "66f65e111fc641c690f4c143083593f9",
+        "topic_no": 0,
+        "label": "для / information / einer",
+        "member_count": 33,
+        "keywords": [
+          "для",
+          "information",
+          "einer",
+          "данной",
+          "iot",
+          "dan",
+          "data",
+          "visual"
+        ],
+        "representatives": [
+          "0028081e9b30fed53fbf25bd383917370eb32592cc42034da1d86066778e8a78",
+          "004996cc705e43a84be977abce438acb0c4bb7de0987ddc366ed8ffe9ef7dff2",
+          "004a507364f8334e9e1833ea420ed518e182ffa36be66341e7c8ddee80260aa9",
+          "0024df136e55cbbcb9a44842c93d7331d53fd4c205e1717ea2c931fcca0405fb",
+          "0023339ca5bbbda9a7a761f94097b743ee049cabad88bb3bfe06a2db5eed40d1"
+        ],
+        "representative_papers": [
+          {
+            "paper_id": "0028081e9b30fed53fbf25bd383917370eb32592cc42034da1d86066778e8a78",
+            "title": "Research on Design and Evaluation of Children's Handmade Paper Art Information Graphic in the Background of Big Data Analysis",
+            "year": 2023,
+            "venue": null
+          },
+          {
+            "paper_id": "004996cc705e43a84be977abce438acb0c4bb7de0987ddc366ed8ffe9ef7dff2",
+            "title": "Efficient Approach for Anomaly Detection in IoT Using System Calls",
+            "year": 2023,
+            "venue": null
+          },
+          {
+            "paper_id": "004a507364f8334e9e1833ea420ed518e182ffa36be66341e7c8ddee80260aa9",
+            "title": "A Hybrid Architecture Based on Deep Learning for Object Recognition for Autonomous Driving",
+            "year": 2023,
+            "venue": null
+          },
+          {
+            "paper_id": "0024df136e55cbbcb9a44842c93d7331d53fd4c205e1717ea2c931fcca0405fb",
+            "title": "PERANCANGAN DAN PEMBUATAN E-VOTING PEMILIHAN KETUA RT DAN RW DI PERUMAHAN GREEN VIEW REGENCY MALANG",
+            "year": 2023,
+            "venue": null
+          },
+          {
+            "paper_id": "0023339ca5bbbda9a7a761f94097b743ee049cabad88bb3bfe06a2db5eed40d1",
+            "title": "Adapted Mapping Estimator in Visual Servoing Control for Model-Free Robotics Manipulator",
+            "year": 2023,
+            "venue": null
+          }
+        ]
+      },
+      {
+        "job_id": "66f65e111fc641c690f4c143083593f9",
+        "topic_no": 2,
+        "label": "algorithm / optimization / content",
+        "member_count": 25,
+        "keywords": [
+          "algorithm",
+          "optimization",
+          "content",
+          "intelligent",
+          "computation",
+          "recommendation",
+          "allocation",
+          "memory"
+        ],
+        "representatives": [
+          "0025f7ddd3ea36473e512648d893fe18c5b57cb429a8ff357d5f630ae7b0d7a9",
+          "000d87039403ef25bad2c0872a078eeb43b403a7e2f5842e04ab801ba9c75f4b",
+          "004440e416e6a0f7ecdd0140b180dc8c7599afcedb8c434e03d5ef400211ce0c",
+          "002affd6011aed66f25cab1120c63ec3f563c70f6f20a533015e165c5f3f0fe6",
+          "00447ad04338721b2918fd4a68d12a3e7e25ea5f0ff43417304a2b838317c939"
+        ],
+        "representative_papers": [
+          {
+            "paper_id": "0025f7ddd3ea36473e512648d893fe18c5b57cb429a8ff357d5f630ae7b0d7a9",
+            "title": "Haze removal using haze index algorithm on SPOT 6/7 imagery",
+            "year": 2023,
+            "venue": null
+          },
+          {
+            "paper_id": "000d87039403ef25bad2c0872a078eeb43b403a7e2f5842e04ab801ba9c75f4b",
+            "title": "Hybrid Recommendation Algorithm Combining Content and AHP",
+            "year": 2023,
+            "venue": null
+          },
+          {
+            "paper_id": "004440e416e6a0f7ecdd0140b180dc8c7599afcedb8c434e03d5ef400211ce0c",
+            "title": "Content-Based Image Retrieval Using Octree Quantization Algorithm",
+            "year": 2023,
+            "venue": null
+          },
+          {
+            "paper_id": "002affd6011aed66f25cab1120c63ec3f563c70f6f20a533015e165c5f3f0fe6",
+            "title": "Multi-plane Disc Clutch Brake Design via New Swarm-Based Metaheuristics",
+            "year": 2023,
+            "venue": null
+          },
+          {
+            "paper_id": "00447ad04338721b2918fd4a68d12a3e7e25ea5f0ff43417304a2b838317c939",
+            "title": "Joint Virtual Machine Selection and Computation Resource Allocation in Mobile Edge Computing",
+            "year": 2023,
+            "venue": null
+          }
+        ]
+      }
+    ]
+  }
+}

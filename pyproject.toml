@@ -7,7 +7,7 @@ name = "papertrail"
 version = "0.1.0"
 description = "文海问津PaperTrail：论文检索、选题与追踪助手"
 requires-python = ">=3.10,<3.13"
-dependencies = ["pyspark==3.5.8", "lxml==6.1.3", "pypdf==6.12.0", "cryptography==50.0.2"]
+dependencies = ["pyspark==3.5.8", "numpy==1.26.4", "setuptools==80.9.0", "lxml==6.1.3", "pypdf==6.12.0", "cryptography==50.0.2"]
 
 [project.scripts]
 papertrail = "papertrail.cli:main"

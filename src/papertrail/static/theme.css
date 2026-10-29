@@ -139,3 +139,6 @@ button.danger{background:#9b3c32;color:#fff;border-color:#9b3c32;}
 
 /* 常用检索直接显示，低频条件折叠；带筛选链接自动展开，避免隐藏生效的条件。 */
 .search-advanced{margin-top:14px}.search-advanced summary,.search-filters summary{cursor:pointer}
+
+/* 系统论文集按真实分析版展示；勾选框不继承输入框的整行宽度。 */
+.system-paper-choice{display:flex;gap:10px;align-items:flex-start}.system-paper-choice input{width:auto;margin-top:5px;flex:0 0 auto}

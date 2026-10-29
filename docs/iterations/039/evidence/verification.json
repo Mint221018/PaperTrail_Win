@@ -1,0 +1,87 @@
+{
+  "date": "2026-10-29",
+  "backend_tests": 366,
+  "frontend_tests": 84,
+  "real_pipeline": "HDFS→PySpark→SQLite",
+  "production_database_modified": false,
+  "production_server_restarted": false,
+  "external_fetches": 0,
+  "full_ingestion_or_analysis": false,
+  "document_version": "1.7",
+  "document_pages": 26,
+  "visual_review": "all 26 rendered pages checked",
+  "browser_checks": {
+    "published_series": 1,
+    "unpublished_real_sample_hidden": true,
+    "personal_members_after_refresh": 30,
+    "withdraw_hides_public_entry": true,
+    "withdraw_preserves_personal_members": 30,
+    "current_publication_flag_checked": true,
+    "republish_preserves_reviewed_names": true
+  },
+  "sha256": {
+    "README.md": "b5986610c523e9f04219eb48d71369f29b5ba4de42babf4c4ed9e2efc2c3f5ee",
+    "docs/README.md": "3d03c37f7b8676c07e66b97cf38620545b1f502f2434424605c475832371e8fd",
+    "docs/design/overview/README.md": "fd1e0d7b916f502079d1e65b02a901d59a1631e3c2cb8be549ec032e74a64bcd",
+    "docs/design/overview/images/architecture.drawio.png": "318a93f5d0e5979bd2e1d161917d31701af89f88eec51fe86a131d4f87d59c23",
+    "docs/design/overview/images/data-flow.drawio.png": "67bca8b81cecd91c30ffc16d430122b135921b8cca5262e3342687489d322acf",
+    "docs/design/overview/images/topic-analysis.drawio.png": "40ebfb31c79dcdfaba8390cbaa50da0450eb9159acb330097e6849d10a8f6256",
+    "docs/design/overview/main.tex": "2b7c8ee2d75d2359f0843dbaa5c192aa3a6e383337028e905106543809e9ea8a",
+    "docs/design/overview/papertrail-overview.drawio": "473175e992852503edfd77476dfe6f814347eaeb7ff14935a78cb8456536106d",
+    "docs/design/overview/papertrail-overview.pdf": "10c885633897366e36822d7daeb5d9002db284660f42a8a351064477fc3a617f",
+    "docs/iterations/039/README.md": "8f1b88d57ecd456bb2fb1969dd705c691576801d790acffa666fac58aecd36a9",
+    "docs/requirements/最新决策与待同步项.md": "0c497f05e31458c096b8be6d568ab1199a520488119550f3f54af3603080f832",
+    "pyproject.toml": "fb2276e6c7548112d62a33e436a6298a1e12d965a53e1b44209f29b041376658",
+    "requirements.txt": "be316e3fd57c30c7dc16e23835eb9f14b80cb055bd647040c5df45dc583de80f",
+    "src/papertrail/admin_service.py": "a695e33d168e77c9945527b6d255ac02dc775e0006afe6a096e2e6cfc58ca9bd",
+    "src/papertrail/admin_store.py": "77d60e231eee105e59e831970f225773718eca623d979b6008abfe9870cba714",
+    "src/papertrail/admin_tasks.py": "d188ede01e874ce85280ac888993bef7ac57d619e9730ab05824fdee8eb7dccb",
+    "src/papertrail/data_lifecycle.py": "ef6ad98c9eb97a64bdd01243ea31eb167741bb95701617374fd82def461f9e5c",
+    "src/papertrail/data_retention.py": "b9db391f5d2af0c468514c1e3de2d6f0f9e2146e93eeaee9085847376727ab09",
+    "src/papertrail/managed_storage.py": "e340d70d59a5f0fcad9db8017a9984aba981e4269a66b769dced660d87883a61",
+    "src/papertrail/server.py": "25ea532db7ec7dd02ca9ebcc1f5c0e843cd5977c228032397c6c239971b9a9a9",
+    "src/papertrail/static/admin.js": "26648db056568710c23b14b121a99753339d006d7c6807ebff3b63666e286649",
+    "src/papertrail/static/app.js": "51381f8ff8455642b404f0a3f80a1846d9f331650ab021cf78386f7f494549e5",
+    "src/papertrail/static/system-collections.js": "8d596217cf650920c1b16585bed2a0117b5e9a961d83175be410b46d7ec01eff",
+    "src/papertrail/static/theme.css": "697d0e813ab035db68672d0978b6a1cee1e8c25a656161cb358e2c866290f84e",
+    "src/papertrail/static/topic-admin.js": "4d64bb17bbf74c0ad861360acfb442fc9a57cf4798e9f1e41c942408af41de34",
+    "src/papertrail/static/topic-ui.js": "2efc39304bd133927f0deed9b411909b66111c2677aca94698c9e2f8d53299c7",
+    "src/papertrail/topic_api.py": "209dbacd9f7c41a3e6735689d837d3ebe8e4587ee08efcb2955ac2fe3ea3db39",
+    "src/papertrail/topic_model.py": "f363ca3bba949279879892300877dd4b54636a413ce5e15e2f687957c4b5ecfe",
+    "src/papertrail/topic_quality.py": "dc15a0ff3f8117376226ae9caf19908b7b593cdd28be7f9bf23d5ed373cc0d75",
+    "src/papertrail/topic_repository.py": "e2203b3d421a22397b7ba8df4f281efe9d3f987893b71a2b3afb84d5757717dd",
+    "src/papertrail/topic_service.py": "11c1fc631eaccba80dfab7b3bd9c34cdec76f7f54d2a56e941a45c4ff4e53692",
+    "src/papertrail/topic_worker.py": "e244e913fdc5d6492216ad7924e23f99217963805e11104154baaf96f5414fbb",
+    "tests/frontend/topics.test.mjs": "0330059eb35ace523a101f9a194d2e7b703a15bbdf8ff67d930a30b67e58695f",
+    "tests/test_topics_039.py": "60c60531c7c6076807c003db595415672a184842e795ebf036a488b736d124e8"
+  },
+  "cleanup": {
+    "hdfs": [
+      {
+        "namespace": "hdfs://localhost:9000/user/tonylizt/papertrail/diagnostics/topic039-3d870d94a4fc4d859267a66ed9a1704f",
+        "existed_before": true,
+        "absent_after": true
+      },
+      {
+        "namespace": "hdfs://localhost:9000/user/tonylizt/papertrail/diagnostics/topic039-0081496cc42b410a98a6cf5908a575a9",
+        "existed_before": true,
+        "absent_after": true
+      },
+      {
+        "namespace": "hdfs://localhost:9000/user/tonylizt/papertrail/diagnostics/topic039-9a16f94fd69d455f851ed2ffcf994636",
+        "existed_before": true,
+        "absent_after": true
+      },
+      {
+        "namespace": "hdfs://localhost:9000/user/tonylizt/papertrail/diagnostics/topic039-0b11521f59da46528336f9a83d5fc0bf",
+        "existed_before": true,
+        "absent_after": true
+      }
+    ],
+    "temporary_server_stopped": true,
+    "temporary_tab_closed": true,
+    "temporary_database_and_models_removed": true,
+    "document_intermediates_removed": true,
+    "production_and_user_files_preserved": true
+  }
+}

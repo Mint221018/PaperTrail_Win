@@ -41,6 +41,11 @@ def configuration(db, user=None, *, expanded=True):
     active = history_page(db, {"state": ["active"], "limit": ["5"]})
     data = {
         "plans": plans, "jobs": jobs, "active_tasks": active,
+        # 分析不属于收录/补全任务，单独计数，避免概览误报“无任务”。
+        "topic_tasks": {row[0]: row[1] for row in db.execute(
+            "SELECT state,count(*) FROM analysis_jobs "
+            "WHERE state IN ('queued','preparing','processing','ready') GROUP BY state"
+        )},
         "has_running": active.get("has_running", False),
         "preferences": preferences(db, user["id"]) if user else [],
         "paper_count": db.execute("SELECT count(*) FROM papers").fetchone()[0],
@@ -149,6 +154,10 @@ def get(db, user, path, query):
     if path == "/api/feedback":
         return feedback_rows(db, user)
     require_admin(user)
+    if path.startswith("/api/admin/topics/"):
+        from .topic_api import admin_get
+
+        return admin_get(db,user,path,query)
     if path == "/api/admin/data":
         from .data_lifecycle import overview as data_overview
 
@@ -278,6 +287,10 @@ def post(db, user, path, data):
     require_admin(user)
     from . import data_lifecycle
 
+    if path.startswith("/api/admin/topics/"):
+        from .topic_api import admin_post
+
+        return admin_post(db,user,path,data)
     if path == "/api/admin/data-preview":
         return data_lifecycle.create_preview(db, user["id"], data)
     if path == "/api/admin/data-action":

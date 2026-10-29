@@ -72,6 +72,9 @@ def make_handler(database_path, catalog_path=None, document_root=None, enforce_a
                         "collection-history.js",
                         "collection-branches.js",
                         "search-controls.js",
+                        "topic-admin.js",
+                        "topic-ui.js",
+                        "system-collections.js",
                     )
                 },
                 "/static/theme.css": ("theme.css", "text/css; charset=utf-8"),
@@ -101,6 +104,8 @@ def make_handler(database_path, catalog_path=None, document_root=None, enforce_a
                     if route.path.startswith("/api/admin/") or route.path == "/api/feedback":
                         if not user:
                             raise auth.AccessError()
+                        if route.path.startswith("/api/admin/topics/"):
+                            database.execute("BEGIN")
                         return self.reply(200, admin_service.get(database, user, route.path, query))
                     if (
                         enforce_auth
@@ -126,6 +131,8 @@ def make_handler(database_path, catalog_path=None, document_root=None, enforce_a
                         "/api/paper-references",
                         "/api/paper-crossref-references",
                         "/api/trends",
+                        "/api/system-collections",
+                        "/api/system-collection",
                         "/api/collection-items",
                         "/api/collection-workspace",
                     ) and blocked(database):
@@ -199,6 +206,15 @@ def make_handler(database_path, catalog_path=None, document_root=None, enforce_a
                                 query.get("limit", ["20"])[0],
                             ),
                         )
+                    if route.path in ("/api/system-collections","/api/system-collection"):
+                        from .topic_service import TopicService
+
+                        database.execute("BEGIN")
+                        topics=TopicService(database,user)
+                        if route.path=="/api/system-collections":
+                            return self.reply(200,topics.catalog())
+                        value=lambda key,default=None:query.get(key,[default])[0]
+                        return self.reply(200,topics.members(value('series'),value('release'),value('topic'),value('offset',0),value('limit',20)))
                     if route.path == "/api/papers":
                         # 总数、当前页和分类读取同一快照，避免采集发布时本页统计自相矛盾。
                         database.execute("BEGIN")
@@ -374,6 +390,13 @@ def make_handler(database_path, catalog_path=None, document_root=None, enforce_a
                         return self.reply(200, result)
                     from .data_lifecycle import require_idle
 
+                    if self.path == "/api/system-collections/adopt":
+                        from .topic_service import TopicService
+
+                        database.execute("BEGIN IMMEDIATE")
+                        result=TopicService(database,user).adopt(data)
+                        database.commit()
+                        return self.reply(200,result)
                     require_idle(database)
                     if self.path in (
                         "/api/collection-branches/create",
@@ -478,4 +501,7 @@ def serve(database_path, port=8765):
         pass
     finally:
         worker.stop_event.set()
+        # 给独立Spark进程组留出取消与退出时间，避免服务退出后遗留Java进程。
+        if worker.thread:
+            worker.thread.join(timeout=20)
         server.server_close()

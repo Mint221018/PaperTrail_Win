@@ -94,6 +94,9 @@ def marker(db):
         "enrichment_jobs",
         "discovery_jobs",
         "admin_runs",
+        "analysis_jobs",
+        "analysis_publications",
+        "analysis_series_revision",
     ):
         if table in names:
             fields = columns(db, table)
@@ -101,7 +104,9 @@ def marker(db):
             if "revision" in fields:
                 extra += ",coalesce(sum(revision),0)"
             result[table] = list(
-                db.execute("SELECT count(*)" + extra + ' FROM "' + table + '"').fetchone()
+                db.execute(
+                    "SELECT count(*)" + extra + ' FROM "' + table + '"'
+                ).fetchone()
             )
     return result
 
@@ -133,7 +138,9 @@ def target_ids(db, params):
         return sorted(ids)
     if scope == "plan":
         identity = int(params.get("plan_id", 0))
-        if not db.execute("SELECT 1 FROM sync_plans WHERE id=?", (identity,)).fetchone():
+        if not db.execute(
+            "SELECT 1 FROM sync_plans WHERE id=?", (identity,)
+        ).fetchone():
             raise ValueError("收录范围不存在")
         # 一篇论文属于多个范围时，从此范围清理仍保留其他范围所需论文。
         return [
@@ -155,6 +162,17 @@ def where_for(db, table, job_id, alias=""):
         return prefix + "paper_id IN (" + chosen + ")", (job_id,)
     if "source_paper_id" in fields:
         return prefix + "source_paper_id IN (" + chosen + ")", (job_id,)
+    if table == "analysis_publications":
+        inputs = "recovery.analysis_inputs" if alias == "r" else "analysis_inputs"
+        return (
+            prefix
+            + "job_id IN (SELECT job_id FROM "
+            + inputs
+            + " WHERE paper_id IN ("
+            + chosen
+            + "))",
+            (job_id,),
+        )
     if table == "feedback_reviews":
         return (
             prefix
@@ -175,6 +193,12 @@ def delete_metadata(db, operation, params):
             db.execute('DELETE FROM "' + table + '"')
         return sorted(selected)
     selected = []
+    if "analysis_inputs" in names:
+        db.execute(
+            """UPDATE analysis_jobs SET state='invalidated',message='分析输入包含已回收论文，请重新生成',updated=strftime('%s','now')
+            WHERE id IN (SELECT job_id FROM analysis_inputs WHERE paper_id IN (SELECT paper_id FROM lifecycle_targets WHERE operation_id=?))""",
+            (operation,),
+        )
     # 先记录原始批次失效；即使混合批次文件因共享保留，也不能重放旧回执复活已删论文。
     if "paper_observations" in names:
         db.execute(
@@ -203,7 +227,9 @@ def delete_metadata(db, operation, params):
         db.execute('DELETE FROM "' + table + '" WHERE ' + condition, args)
     if params.get("scope") == "plan":
         # 只移除此范围关系；共享论文、其他范围与个人集合中的引用保持有效。
-        db.execute("DELETE FROM paper_memberships WHERE plan_id=?", (int(params["plan_id"]),))
+        db.execute(
+            "DELETE FROM paper_memberships WHERE plan_id=?", (int(params["plan_id"]),)
+        )
         db.execute(
             "UPDATE sync_days SET state='removed' WHERE plan_id=?",
             (int(params["plan_id"]),),
@@ -239,11 +265,15 @@ def restore_metadata(db, operation, params, backup):
     db.execute("ATTACH DATABASE ? AS recovery", (str(backup),))
     for table in ordered_tables(db, params["cleared_tables"]):
         current = columns(db, table)
-        original = [r[1] for r in db.execute('PRAGMA recovery.table_info("' + table + '")')]
+        original = [
+            r[1] for r in db.execute('PRAGMA recovery.table_info("' + table + '")')
+        ]
         if current != original:
             raise ValueError("数据库格式已变化，不能直接恢复旧快照")
         condition, args = (
-            where_for(db, table, operation, "r") if params.get("scope") != "all" else (None, ())
+            where_for(db, table, operation, "r")
+            if params.get("scope") != "all"
+            else (None, ())
         )
         if table == "paper_memberships" and params.get("scope") == "plan":
             condition, args = "r.plan_id=?", (int(params["plan_id"]),)
@@ -255,7 +285,9 @@ def restore_metadata(db, operation, params, backup):
 
         # 审核历史条件必须在快照内查父反馈；当前反馈可能尚未恢复。
         if table == "feedback_reviews" and condition:
-            condition = condition.replace("FROM data_feedback", "FROM recovery.data_feedback")
+            condition = condition.replace(
+                "FROM data_feedback", "FROM recovery.data_feedback"
+            )
         fields = ",".join('"' + x + '"' for x in current)
         db.execute(
             'INSERT INTO main."'
@@ -282,6 +314,14 @@ def restore_metadata(db, operation, params, backup):
             + " SET state='paused' WHERE state NOT IN ('complete','completed_with_gaps','cancelled')"
         )
     db.execute("UPDATE sync_plans SET schedule_enabled=0")
+    if "analysis_jobs" in tables(db):
+        db.execute(
+            "UPDATE analysis_jobs SET state='cancelled',message='恢复数据后需手动重试分析' WHERE state IN ('queued','preparing','processing')"
+        )
+        # 部分恢复不能使已失效的主题版自动重新公开；管理员须明确重新分析。
+        db.execute(
+            "DELETE FROM analysis_publications WHERE job_id IN (SELECT id FROM analysis_jobs WHERE state='invalidated')"
+        )
 
 
 def paper_files(db, operation):
@@ -303,7 +343,9 @@ def paper_files(db, operation):
             relative = storage.relative_local(path)
         except ValueError:
             if pid in ids:
-                retained.append({"path": str(path), "reason": "旧路径越界或有符号链接，未自动清理"})
+                retained.append(
+                    {"path": str(path), "reason": "旧路径越界或有符号链接，未自动清理"}
+                )
             return
         item = owners.setdefault(relative, {"owners": set(), "kind": kind})
         item["owners"].add(pid)
@@ -313,7 +355,9 @@ def paper_files(db, operation):
             add(row[0], row[1], "arxiv")
             add(row[0], row[2], "text")
     if "paper_version_files" in names:
-        for row in db.execute("SELECT paper_id,pdf_path,text_path FROM paper_version_files"):
+        for row in db.execute(
+            "SELECT paper_id,pdf_path,text_path FROM paper_version_files"
+        ):
             add(row[0], row[1], "version")
             add(row[0], row[2], "text")
     if "paper_publications" in names:
@@ -365,13 +409,17 @@ def paper_files(db, operation):
             "SELECT 1 FROM paper_observations WHERE batch=? AND paper_id NOT IN (SELECT paper_id FROM lifecycle_targets WHERE operation_id=?) LIMIT 1",
             (batch, operation),
         ).fetchone():
-            retained.append({"path": batch, "reason": "原始/处理批次混有其他论文，整批保留"})
+            retained.append(
+                {"path": batch, "reason": "原始/处理批次混有其他论文，整批保留"}
+            )
             continue
         receipt = db.execute(
             "SELECT report FROM ingest_publications WHERE batch=?", (batch,)
         ).fetchone()
         if not receipt:
-            retained.append({"path": batch, "reason": "历史批次未登记完整位置，不能猜测删除"})
+            retained.append(
+                {"path": batch, "reason": "历史批次未登记完整位置，不能猜测删除"}
+            )
             continue
         report = json.loads(receipt[0])
         raw = report.get("local_raw")
@@ -404,7 +452,9 @@ def paper_files(db, operation):
                 (row[0], operation),
             ).fetchone()
             if row[1] and shared:
-                retained.append({"path": row[1], "reason": "补全归档含其他论文，保留共享副本"})
+                retained.append(
+                    {"path": row[1], "reason": "补全归档含其他论文，保留共享副本"}
+                )
             elif row[1]:
                 result.append(
                     {
@@ -414,8 +464,39 @@ def paper_files(db, operation):
                         "bytes": storage.measure("hdfs", row[1]),
                     }
                 )
+    if "analysis_inputs" in names:
+        for row in db.execute(
+            """SELECT DISTINCT j.id,j.local_root,j.hdfs_root FROM analysis_jobs j JOIN analysis_inputs i ON i.job_id=j.id
+            WHERE i.paper_id IN (SELECT paper_id FROM lifecycle_targets WHERE operation_id=?)""",
+            (operation,),
+        ):
+            shared = db.execute(
+                "SELECT 1 FROM analysis_inputs WHERE job_id=? AND paper_id NOT IN (SELECT paper_id FROM lifecycle_targets WHERE operation_id=?) LIMIT 1",
+                (row[0], operation),
+            ).fetchone()
+            for backend, path in (("local", row[1]), ("hdfs", row[2])):
+                if not path:
+                    continue
+                if shared:
+                    retained.append(
+                        {
+                            "path": path,
+                            "reason": "分析归档混有其他论文，整批保留；相关系统集合会撤下并标为失效",
+                        }
+                    )
+                elif storage.exists(backend, path):
+                    result.append(
+                        dict(
+                            backend=backend,
+                            path=path,
+                            kind="topic_analysis",
+                            bytes=storage.measure(backend, path),
+                        )
+                    )
     parameters = json.loads(
-        db.execute("SELECT params FROM lifecycle_jobs WHERE id=?", (operation,)).fetchone()[0]
+        db.execute(
+            "SELECT params FROM lifecycle_jobs WHERE id=?", (operation,)
+        ).fetchone()[0]
     )
     if parameters.get("scope") == "plan":
         for row in db.execute(

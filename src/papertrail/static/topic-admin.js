@@ -1,0 +1,94 @@
+/** 管理员主题工作台：生成、任务历史、核对命名和版本发布；不在网页内运行算法。 */
+import {request} from './api.js';
+import {h,button,openDialog,notify} from './ui.js';
+import {topicPaper,dialogState,restoreDialog} from './topic-ui.js';
+const call=(path,data)=>request('/api/admin/topics/'+path,data);
+export const analysisState=state=>({queued:'排队中',preparing:'固定分析输入',processing:'HDFS/Spark分析中',ready:'待管理员核对',published:'曾发布',failed:'失败，可重试',cancelled:'已取消',invalidated:'输入已回收，需重生成'}[state]||state);
+export const analysisRange=job=>{const p=job.params||{};return p.year_from+'年至'+p.year_to+'年 · '+(p.sample_size?'最多'+p.sample_size+'篇稳定抽样':'所选范围全部论文');};
+const stamp=v=>v?new Date(v*1000).toLocaleString('zh-CN',{hour12:false,timeZone:'Asia/Shanghai'}):'尚无记录';
+const safe=task=>async()=>{try{await task();}catch(e){notify(e.message,true);}};
+const close=()=>document.getElementById('dialog').close();
+const option=(value,title,selected=false)=>h('option',{value,selected},title);
+
+/** 对一个固定分析版预览，命名只随首次发布一起提交，不改写已经发布的旧版。 */
+export async function topicReview(id,refresh) {
+  const data=await call('detail?id='+encodeURIComponent(id));const {job,series}=data;
+  const labels=new Map();const error=h('p',{role:'alert',class:'error-text'});
+  const report=job.report||{},manifest=job.manifest||{};
+  const reviewNote=h('textarea',{rows:3,maxlength:1000,'aria-label':'人工核对说明'},report.review_note||'');
+  let token='',intent='';
+  const send=async action=>{
+    const payload={id:job.id,action,expected_revision:series.revision,...(action==='publish'&&job.state==='ready'?{labels:Object.fromEntries([...labels].map(([n,input])=>[n,input.value])),review_note:reviewNote.value}:{})};
+    const key=JSON.stringify(payload);if(key!==intent){intent=key;token=crypto.randomUUID();}
+    try{await call('publish',{...payload,request_token:token});close();await refresh();notify(action==='withdraw'?'系统论文集已撤下，私人收藏不变。':'系统论文集已发布；私人收藏不会被自动修改。');}
+    catch(e){error.textContent=e.message;}
+  };
+  const action=(label,kind)=>{const b=button(label,async()=>{b.disabled=true;try{await send(kind);}finally{b.disabled=false;}});return b;};
+  const sections=data.topics.map(t=>{
+    const name=h('input',{value:t.label,maxlength:100,required:true,'aria-label':'主题'+(t.topic_no+1)+'名称'});labels.set(String(t.topic_no),name);
+    return h('section',{class:'panel stack'},h('h3',{},'主题'+(t.topic_no+1)+' · '+t.member_count+'篇'),job.state==='ready'?h('label',{},'核对主题名称（可修改）',name):h('p',{},t.label),
+      h('p',{},'归组关键词：'+t.keywords.join('、')),
+      h('p',{class:'small muted'},'代表论文按与分组中心的接近程度选择，书目显示当前有效信息。'),
+      ...(t.representative_papers||[]).map(p=>button(p.title,safe(()=>topicPaper(p,'返回分析预览')),'quiet')),
+      button('查看本组全部论文',safe(()=>topicMembers(data,t,refresh)), 'quiet'));
+  });
+  openDialog('核对系统论文集 · '+series.name,h('div',{class:'stack'},
+    h('p',{},analysisRange(job)+'；'+(job.current_publication?'当前公开版本':analysisState(job.state))),
+    h('p',{},'固定输入'+(manifest.selected_count??'尚未完成')+'篇；范围内'+(manifest.scope_total??'未知')+'篇；冻结时间：'+stamp(manifest.frozen_at)),
+    report.usable_count!==undefined?h('p',{},'参与归组'+report.usable_count+'篇，未参与'+report.skipped_count+'篇；只用题名的输入'+report.title_only_count+'篇。'):null,
+    h('p',{class:'notice'},'这是算法归纳的候选主题，不是热点排名或已验证选题结论。发布前请核对名称、关键词和代表论文；抽样结果不能代表全部论文分布。'),
+    job.quality?.requires_review?h('p',{class:'notice'},job.quality.reasons.join('；')+'。发布需填写人工核对说明。'):null,
+    report.small_groups?h('p',{class:'notice'},report.small_groups+'组少于3篇，请重点核对；必要时调整分组数重新生成。'):null,
+    job.error?h('p',{class:'error-text'},job.error):null,
+    h('details',{},h('summary',{},'算法、缺项与保存位置'),h('p',{},'TF-IDF文本特征＋余弦距离KMeans；版本：'+(report.algorithm||job.params.algorithm)+'；种子：'+job.params.seed),
+      h('p',{},'不同有效词不足：'+(report.insufficient_tokens??'未计算')+'篇；向量缺少区分信息：'+(report.zero_vectors??'未计算')+'篇。首版主要面向英文文本。'),
+      h('p',{},'轮廓系数：'+(report.silhouette==null?'未计算':Number(report.silhouette).toFixed(3))+'，仅为辅助指标，不能替代人工核对。'),
+      h('p',{},'本地：'+(data.storage?.local||'输入尚未冻结')+'；HDFS：'+(data.storage?.hdfs||'尚未上传'))),
+    ...sections,job.state==='ready'?h('label',{},'人工核对说明（有质量提醒时至少10字）',reviewNote):report.review_note?h('p',{},'已记录核对说明：'+report.review_note):null,error,
+    ['ready','published'].includes(job.state)?h('div',{class:'history-actions'},action(job.state==='ready'?'确认发布这一版':'将这一版设为公开版本','publish'),series.published_job?action('撤下本系列公开入口','withdraw'):null):null));
+}
+
+async function topicMembers(data,topic,refresh,offset=0,parent=dialogState()) {
+  const page=await call('members?'+new URLSearchParams({series:data.series.id,release:data.job.id,topic:topic.topic_no,offset,limit:20}));
+  openDialog('主题'+(topic.topic_no+1)+' · '+topic.label,h('div',{class:'stack'},h('p',{},'共'+page.total+'篇，按分组接近程度排序'),
+    ...page.items.map(p=>h('section',{class:'history-entry'},h('h3',{},p.title),h('p',{},(p.year||'年份待补')+' · '+(p.venue||'发表场所待补')),button('查看论文',safe(()=>topicPaper(p,'返回分析预览')),'quiet'))),
+    h('div',{class:'history-actions'},offset?button('上一页',safe(()=>topicMembers(data,topic,refresh,Math.max(0,offset-20),parent)),'quiet'):null,offset+page.items.length<page.total?button('下一页',safe(()=>topicMembers(data,topic,refresh,offset+20,parent)),'quiet'):null),
+    button('返回发布预览',()=>restoreDialog(parent),'quiet')));
+}
+
+/** 轻量任务目录与表单；默认300篇，不因打开页面启动训练或采集。 */
+export async function topicAdminPanel(refresh,filters={offset:0}) {
+  const [settings,history]=await Promise.all([call('settings'),call('history?'+new URLSearchParams({offset:filters.offset,limit:10}))]);
+  const current=settings.default_year;
+  const series=h('select',{'aria-label':'生成或更新系列'},option('','新建系统论文集系列'),...settings.series.map(s=>option(s.id,s.name+(s.published_job?'（有公开版本）':''))));
+  const name=h('input',{value:'本库研究主题',maxlength:100,required:true,'aria-label':'系统系列名称'});
+  const from=h('select',{'aria-label':'分析开始年份'},...settings.years.map(y=>option(y.year,y.year+'年（'+y.count+'篇）',y.year===current)));
+  const to=h('select',{'aria-label':'分析结束年份'},...settings.years.map(y=>option(y.year,y.year+'年',y.year===current)));
+  const scope=h('select',{'aria-label':'分析来源主题'},option('','全部已入库论文'),...settings.topics.map(t=>option(t.value,(t.value==='__missing__'?'来源未分类':t.value)+'（'+t.count+'篇）')));
+  const size=h('select',{'aria-label':'分析规模'},option(300,'小样本：最多300篇',true),option(1000,'最多1000篇'),option(0,'所选范围全量（由你手动启动）'));
+  const k=h('input',{type:'number',min:2,max:30,step:1,value:6,required:true,'aria-label':'候选分组数'});
+  const error=h('p',{role:'alert',class:'error-text'});let token='',intent='';
+  series.addEventListener('change',()=>{const s=settings.series.find(s=>s.id===series.value);name.disabled=Boolean(s);name.value=s?.name||'本库研究主题';});
+  const submit=h('button',{type:'submit',disabled:!current},'生成分析任务');
+  const form=h('form',{class:'panel form-stack',onSubmit:async e=>{
+    e.preventDefault();submit.disabled=true;error.textContent='';
+    const payload={series_id:series.value||null,name:name.value,year_from:Number(from.value),year_to:Number(to.value),source_topic:scope.value,sample_size:Number(size.value),k:Number(k.value)};
+    const key=JSON.stringify(payload);if(key!==intent){intent=key;token=crypto.randomUUID();}
+    try{await call('generate',{...payload,request_token:token});await refresh();notify('分析已排队；输入将冻结，完成后请预览并发布。');}
+    catch(problem){error.textContent=problem.message;}finally{submit.disabled=!current;}
+  }},h('h2',{},'生成或更新系统论文集'),h('p',{},'先分析已有数据，再由你核对发布。更新会生成新版本，原公开版本保留到你确认替换。'),
+    !current?h('p',{class:'notice'},'还没有有效年份的论文，请先完成小规模入库。'):null,
+    h('label',{},'操作对象',series),h('label',{},'系列名称',name),
+    h('div',{class:'search-filter-grid'},h('label',{},'开始年份',from),h('label',{},'结束年份',to),h('label',{},'分析规模',size)),
+    h('details',{class:'advanced-options'},h('summary',{},'调整来源范围与分组数'),h('label',{},'来源主题',scope),h('label',{},'候选分组数',k),h('p',{class:'small muted'},'分组数是算法参数，不是预先确定的研究方向；至少需max(12,2×分组数)篇有效文本。')),
+    h('p',{class:'small muted'},'首版以英文题名和有效摘要归组；缺摘要可仅用题名。小样本按稳定论文身份取前N篇，不是随机抽样，不用于全库比例或热点结论。'),error,submit);
+  const cards=history.items.map(j=>{
+    const control=(action,label)=>{const token=crypto.randomUUID();return button(label,safe(async()=>{await call('control',{id:j.id,action,request_token:token});await refresh();}),'quiet');};
+    return h('section',{class:'panel stack'},h('h3',{},j.series_name+' · '+(j.current_publication?'当前公开版本':analysisState(j.state))),h('p',{},analysisRange(j)),
+      h('p',{class:'small muted'},'创建：'+stamp(j.created)+'；更新：'+stamp(j.updated)+'；模型执行尝试：'+j.attempt),h('p',{},j.message||''),j.error?h('p',{class:'error-text'},j.error):null,
+      h('div',{class:'history-actions'},button('查看分析与发布预览',safe(()=>topicReview(j.id,refresh)),'quiet'),['queued','preparing','processing'].includes(j.state)?control('cancel','取消分析'):null,['failed','cancelled'].includes(j.state)?control('retry','重试固定输入'):null));
+  });
+  return {hasRunning:Boolean(history.has_running),node:h('div',{class:'stack'},form,h('h2',{},'历史分析与发布结果'),
+    h('p',{},'生成和发布分开。取消或失败不会替换现有公开版本；重试仍使用原输入，纳入新论文请重新生成。'),...cards,
+    h('div',{class:'history-actions'},filters.offset?button('上一页',safe(async()=>{filters.offset=Math.max(0,filters.offset-10);await refresh();}),'quiet'):null,h('span',{},'共'+history.total+'个任务'),filters.offset+history.items.length<history.total?button('下一页',safe(async()=>{filters.offset+=10;await refresh();}),'quiet'):null))};
+}

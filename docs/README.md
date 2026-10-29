@@ -82,6 +82,8 @@
 | [037](iterations/037/README.md) | 研究分支、独立整理、冲突核对及三方合并 | 从阶段建分支；切换保留整理；确认后快进或记录两个父阶段 |
 | [038](iterations/038/README.md) | 主线保护、分支删除与真实检索第一版 | 删除前核对范围；多词、DOI、作者、年份范围与排序；明确热点时间口径 |
 
+| [039](iterations/039/README.md) | 管理员生成并发布主题与系统论文集 | HDFS冻结输入、Spark归组、预览命名、质量提醒、历史版与用户原子采用 |
+
 每轮默认维护一份主记录，讲清目标、结果、问题与下一步；必要时再拆分材料，详细日志集中放在evidence。下一轮新建目录，保留已有结论。
 
 - [管理员领域对象UML](iterations/005/assets/admin-domain.drawio.png)与[更新任务状态UML](iterations/005/assets/update-state.drawio.png)：图像包含draw.io可编辑源数据。

@@ -1,0 +1,439 @@
+"""主题分析用例：管理员生成/核对/发布，普通用户读取发布结果及原子加入个人集合。"""
+
+import hashlib
+import json
+import re
+import time
+import uuid
+from datetime import date
+from .auth import require_admin, AccessError
+from .collection_service import CollectionService, CollectionConflict, text, integer
+from .data_lifecycle import require_idle
+from .topic_repository import TopicRepository
+from .topic_quality import review_flags
+
+ALGORITHM = "tfidf-kmeans-cosine-v1"
+
+
+def digest(value):
+    """固定参数与请求意图采用规范JSON指纹，不使用不稳定的Python hash。"""
+    return hashlib.sha256(
+        json.dumps(
+            value, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        ).encode()
+    ).hexdigest()
+
+
+def job_summary(row):
+    """目录只返回小报告，不载入输入书目、模型向量或全部成员。"""
+    if not row:
+        return None
+    return {
+        **{
+            k: row.get(k)
+            for k in (
+                "id",
+                "series_id",
+                "series_name",
+                "state",
+                "attempt",
+                "created",
+                "updated",
+                "message",
+                "error",
+                "input_sha",
+            )
+        },
+        "current_publication": bool(row.get("current_publication")),
+        "params": json.loads(row["params"]),
+        "manifest": json.loads(row["manifest"]) if row.get("manifest") else None,
+        "report": json.loads(row["report"]) if row.get("report") else None,
+        "quality": review_flags(
+            json.loads(row["report"]) if row.get("report") else None
+        ),
+    }
+
+
+class TopicService:
+    """使用调用方事务，任务创建与发布不执行文件、Spark或网络副作用。"""
+
+    def __init__(self, db, user=None):
+        self.db = db
+        self.user = user
+        self.repository = TopicRepository(db)
+
+    def job(self, identity):
+        """任务ID限定为本地UUID，未找到统一404。"""
+        if not isinstance(identity, str) or not re.fullmatch("[a-f0-9]{32}", identity):
+            raise AccessError("分析任务不存在", 404)
+        row = self.repository.job(identity)
+        if not row:
+            raise AccessError("分析任务不存在", 404)
+        return row
+
+    def request(self, data, action, intent):
+        """写入先鉴权再查回执，同token不能改意图，失败可用同请求安全重试。"""
+        if not self.user:
+            raise AccessError()
+        token = data.get("request_token")
+        if not isinstance(token, str) or not re.fullmatch(
+            "[A-Za-z0-9_-]{8,100}", token
+        ):
+            raise ValueError("请求标识无效，请刷新后重试")
+        key = digest(dict(action=action, intent=intent))
+        old = self.repository.replay(self.user["id"], token)
+        if old:
+            if old["intent_hash"] != key:
+                raise CollectionConflict("此请求已用于其他操作，请刷新后重新确认")
+            return token, key, json.loads(old["result"])
+        return token, key, None
+
+    def finish(self, token, key, value):
+        """与业务结果一起持久化幂等回执，调用方负责提交。"""
+        return self.repository.remember(self.user["id"], token, key, value)
+
+    def settings(self):
+        """管理员读取现有年份、来源分类及系统集合系列。"""
+        require_admin(self.user)
+        return self.repository.settings()
+
+    def history(self, offset=0, limit=20):
+        """管理员分页查看分析目录与全局运行标记。"""
+        require_admin(self.user)
+        offset = integer(offset, "分页位置", 0)
+        limit = integer(limit, "每页任务", 1)
+        if limit > 100:
+            raise ValueError("每页最多100项")
+        rows, total, running = self.repository.history(offset, limit)
+        return dict(
+            items=[job_summary(row) for row in rows],
+            total=total,
+            has_running=running,
+            offset=offset,
+            limit=limit,
+        )
+
+    def detail(self, identity):
+        """管理员读取固定分析报告、主题及受控归档位置。"""
+        require_admin(self.user)
+        row = self.job(identity)
+        series = self.repository.series(row["series_id"])
+        return dict(
+            job=job_summary(row),
+            series=series,
+            topics=self.decorate_topics(row["id"]),
+            storage=dict(local=row["local_root"], hdfs=row["hdfs_root"]),
+        )
+
+    def parameters(self, data):
+        """明确整年范围、稳定抽样与聚类数；默认最新年份，空库不能伪造分析。"""
+        latest = self.repository.latest_year()
+        if latest is None:
+            raise ValueError("本库还没有有效年份的论文，请先收录数据")
+        first = integer(data.get("year_from", latest), "开始年份", 1900)
+        last = integer(data.get("year_to", latest), "结束年份", 1900)
+        if first > last or last > date.today().year:
+            raise ValueError("请选择有效且不晚于今年的起止年份")
+        size = integer(data.get("sample_size", 300), "分析篇数", 0)
+        k = integer(data.get("k", 6), "分组数", 2)
+        if size not in (0, 300, 1000) or k > 30:
+            raise ValueError("请选择300篇、1000篇或全量，分组数为2至30")
+        topic = text(data.get("source_topic", ""), "来源主题", 300)
+        return dict(
+            year_from=first,
+            year_to=last,
+            sample_size=size,
+            k=k,
+            source_topic=topic,
+            algorithm=ALGORITHM,
+            seed=39,
+            text_rule="topic-text-v1",
+        )
+
+    def create(self, data):
+        """管理员创建新分析版，已有系列的公开版本保持到再次确认发布。"""
+        require_admin(self.user)
+        require_idle(self.db)
+        params = self.parameters(data)
+        name = text(data.get("name", "主题论文集"), "系列名称", 100, True)
+        intent = dict(series_id=data.get("series_id"), name=name, params=params)
+        token, key, prior = self.request(data, "generate", intent)
+        if prior is not None:
+            return prior
+        identity = data.get("series_id")
+        if identity and (
+            not isinstance(identity, str) or not re.fullmatch("[a-f0-9]{32}", identity)
+        ):
+            raise AccessError("系统论文集系列不存在", 404)
+        series = self.repository.series(identity) if identity else None
+        if identity and not series:
+            raise AccessError("系统论文集系列不存在", 404)
+        now = time.time()
+        if series:
+            if self.repository.active_job(identity):
+                raise ValueError("此系列已有分析任务，请先查看或取消它")
+        else:
+            identity = uuid.uuid4().hex
+            self.repository.create_series(identity, name, uuid.uuid4().hex, now)
+        job = uuid.uuid4().hex
+        self.repository.create_job(job, identity, self.user["id"], params, now)
+        return self.finish(token, key, dict(created=True, id=job, series_id=identity))
+
+    def control(self, data):
+        """管理员显式取消或重试；重试复用已冻结输入。"""
+        require_admin(self.user)
+        require_idle(self.db)
+        row = self.job(data.get("id"))
+        action = data.get("action")
+        if action not in ("cancel", "retry"):
+            raise ValueError("未知分析操作")
+        token, key, prior = self.request(
+            data, "control", dict(id=row["id"], action=action)
+        )
+        if prior is not None:
+            return prior
+        if action == "cancel":
+            if row["state"] not in (
+                "queued",
+                "preparing",
+                "processing",
+                "failed",
+                "cancelled",
+            ):
+                raise ValueError("只能取消未发布的运行任务")
+            state = "cancelled"
+            message = "管理员已取消；不会发布部分结果"
+        else:
+            if row["state"] not in ("failed", "cancelled"):
+                raise ValueError("只能重试失败或已取消的任务")
+            state = "queued"
+            message = "排队重试固定输入；如要纳入新论文请重新生成"
+        self.repository.control(row["id"], state, message, time.time())
+        return self.finish(token, key, dict(saved=True, id=row["id"], state=state))
+
+    def publish(self, data):
+        """核对发布修订后原子替换公开指针，已发布主题名称不可改写。"""
+        require_admin(self.user)
+        require_idle(self.db)
+        row = self.job(data.get("id"))
+        expected = integer(data.get("expected_revision"), "发布修订", 0)
+        action = data.get("action", "publish")
+        if action not in ("publish", "withdraw"):
+            raise ValueError("未知发布操作")
+        token, key, prior = self.request(
+            data,
+            "publish",
+            dict(
+                id=row["id"],
+                action=action,
+                expected=expected,
+                labels=data.get("labels"),
+                review_note=data.get("review_note"),
+            ),
+        )
+        if prior is not None:
+            return prior
+        series = self.repository.series(row["series_id"])
+        if expected != series["revision"]:
+            raise CollectionConflict("公开版本已变化，请刷新预览后再确认")
+        if action == "publish":
+            if row["state"] not in ("ready", "published"):
+                raise ValueError("只有分析完成且未失效的结果可以发布")
+            report = json.loads(row["report"] or "{}")
+            if report.get("input_sha") != row[
+                "input_sha"
+            ] or not self.repository.topics(row["id"]):
+                raise ValueError("缺少已校验的完整分析结果")
+            if self.repository.input_missing(row["id"]):
+                raise ValueError("部分输入论文已删除，请重新生成")
+            flags = review_flags(report)
+            note = text(
+                data.get("review_note", report.get("review_note", "")),
+                "人工核对说明",
+                1000,
+            )
+            if flags["requires_review"] and len(note) < 10:
+                raise ValueError(
+                    "此结果需要额外核对，请填写至少10字的人工核对说明后发布"
+                )
+            if row["state"] == "ready":
+                report["review_policy"] = flags
+                report["review_note"] = note
+            labels = data.get("labels")
+            if labels is not None:
+                if row["state"] != "ready" or not isinstance(labels, dict):
+                    raise ValueError("仅首次发布时可核对命名，已发布版本不可改写")
+                known = {str(t["topic_no"]) for t in self.repository.topics(row["id"])}
+                if set(labels) != known:
+                    raise ValueError("主题命名与预览不一致，请重新读取")
+                checked = {n: text(v, "主题名称", 100, True) for n, v in labels.items()}
+                report["reviewed_labels"] = checked
+            self.repository.publish(
+                row,
+                self.user["id"],
+                checked if labels is not None else None,
+                report,
+                time.time(),
+            )
+        else:
+            self.repository.withdraw(series["id"])
+        return self.finish(
+            token, key, dict(saved=True, series_id=series["id"], revision=expected + 1)
+        )
+
+    def decorate_topics(self, job_id):
+        """仅解析至多30组的摘要，代表书目按当前有效值显示，不在首页装载全部成员。"""
+        result = []
+        for t in self.repository.topics(job_id):
+            ids = json.loads(t["representatives"])
+            result.append(
+                {
+                    **{
+                        k: t[k] for k in ("job_id", "topic_no", "label", "member_count")
+                    },
+                    "keywords": json.loads(t["keywords"]),
+                    "representatives": ids,
+                    "representative_papers": self.repository.representative_papers(ids),
+                }
+            )
+        return result
+
+    def public_job(self, series_id, release=None):
+        """只有存在当前发布入口的系列可公开访问；旧发布版可作为选取时的固定依据。"""
+        if not isinstance(series_id, str) or not re.fullmatch(
+            "[a-f0-9]{32}", series_id
+        ):
+            raise AccessError("系统论文集不存在", 404)
+        series = self.repository.series(series_id)
+        if not series or not series["published_job"]:
+            raise AccessError("系统论文集尚未发布或已撤下", 404)
+        row = self.job(release or series["published_job"])
+        if row["series_id"] != series_id or row["state"] != "published":
+            raise AccessError("此分析版本未公开", 404)
+        return series, row
+
+    def catalog(self):
+        """公共目录只读取有效发布指针；不回退到演示或失败结果。"""
+        result = []
+        for identity in self.repository.published_series():
+            series, job = self.public_job(identity)
+            result.append(
+                dict(
+                    series=series,
+                    job=job_summary(job),
+                    topics=self.decorate_topics(job["id"]),
+                )
+            )
+        return dict(
+            items=result, note="主题归纳结果，不是热点排名；发布时间不等于论文发表时间"
+        )
+
+    def members(self, series_id, release, topic, offset=0, limit=20, admin=False):
+        """公开成员按固定发布版分页；未发布版仅管理员可查看。"""
+        if admin:
+            require_admin(self.user)
+            job = self.job(release)
+            if job["series_id"] != series_id:
+                raise AccessError("分析版本不属于此系列", 404)
+            series = self.repository.series(series_id)
+        else:
+            series, job = self.public_job(series_id, release)
+        topic = integer(topic, "主题编号", 0)
+        offset = integer(offset, "分页位置", 0)
+        limit = integer(limit, "每页篇数", 1)
+        if limit > 100:
+            raise ValueError("每页最多100篇")
+        total, items = self.repository.members(job["id"], topic, offset, limit)
+        return dict(
+            series=series,
+            job=job_summary(job),
+            total=total,
+            items=items,
+            offset=offset,
+            limit=limit,
+            topic_no=topic,
+        )
+
+    def adopt(self, data):
+        """将固定分析成员一次加入本人现有分支；重复不改备注，整次事务保护失败与重试。"""
+        if not self.user:
+            raise AccessError()
+        require_idle(self.db)
+        collections = CollectionService(self.db, self.user)
+        fresh = data.get("new_collection")
+        if fresh is not None and (
+            not isinstance(fresh, dict) or data.get("collection_id") is not None
+        ):
+            raise ValueError("请选择已有论文集或填写新论文集")
+        target = collections.owned(data.get("collection_id")) if fresh is None else None
+        intent = {
+            k: data.get(k)
+            for k in (
+                "collection_id",
+                "new_collection",
+                "series_id",
+                "release",
+                "topic_no",
+                "paper_ids",
+                "expected_revision",
+                "expected_branch_id",
+                "expected_branch_generation",
+            )
+        }
+        token, key, prior = self.request(data, "adopt", intent)
+        if prior is not None:
+            return prior
+        series, job = self.public_job(data.get("series_id"), data.get("release"))
+        topic = integer(data.get("topic_no"), "主题编号", 0)
+        if fresh is not None:
+            target = collections.create(
+                dict(
+                    name=fresh.get("name"),
+                    question=fresh.get("question", ""),
+                    scope=fresh.get("scope", ""),
+                    origin="系统主题 "
+                    + series["name"]
+                    + "；分析版 "
+                    + job["id"]
+                    + "；主题 "
+                    + str(topic),
+                )
+            )["collection"]
+        else:
+            if (
+                data.get("expected_branch_id") != target["active_branch_id"]
+                or data.get("expected_branch_generation") != target["branch_generation"]
+            ):
+                raise CollectionConflict("目标研究分支已切换，请刷新后再加入")
+            collections.check_revision(target, data.get("expected_revision"))
+        selected = data.get("paper_ids")
+        if selected is not None and (
+            not isinstance(selected, list)
+            or not 1 <= len(selected) <= 500
+            or any(not isinstance(p, str) for p in selected)
+        ):
+            raise ValueError("请选择1至500篇，或明确加入整组")
+        ids = self.repository.adoption_members(
+            job["id"], topic, None if selected is None else sorted(set(selected))
+        )
+        if selected is not None and set(ids) != set(selected):
+            raise ValueError("所选论文不属于这个分析版本的主题")
+        if not ids or len(ids) > 10000:
+            raise ValueError("整组为空或超过10000篇，请分批选择加入")
+        missing, existing = self.repository.adoption_counts(target["id"], ids)
+        if missing:
+            raise ValueError("部分论文已移除，请刷新系统论文集")
+        if target["paper_count"] + len(ids) - existing > 10000:
+            raise ValueError("加入后超过单集合10000篇，请拆分研究问题")
+        self.repository.adopt(target["id"], ids, collections.now())
+        return self.finish(
+            token,
+            key,
+            dict(
+                saved=True,
+                added=len(ids) - existing,
+                already_present=existing,
+                collection=collections.owned(target["id"]),
+                release=job["id"],
+            ),
+        )
