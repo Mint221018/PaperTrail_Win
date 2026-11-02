@@ -1,0 +1,9 @@
+{
+  "src/papertrail/static/citation-graph.js": "b87710f10c019472d05ef33a6c69dfe5cc62f74a7c7a79014965b8cd41864d20",
+  "src/papertrail/static/citation-live.js": "bf0cdaf77b168ae1cee4ee8969b8917b10602e3a6bbf679a152cf7a585f81d57",
+  "src/papertrail/static/citation-tasks.js": "cfec4cbc28ee217c0876f56becdbc1436bd5eefe962e5b3415d5536ac56a169c",
+  "src/papertrail/static/citation-expand.js": "fe3dd9afa0d389ac0dbe6f0c2ed98cf0c831e87159d1c7fd88f2bd96513f0cde",
+  "src/papertrail/server.py": "f5089a6c59bac8190355a672af0c8b07984f32299580328735f6deab98fc2f63",
+  "docs/design/overview/main.tex": "a0a45c9c40b02bbc1325d2062b00917777a596d31fadcebde91df4baff904adc",
+  "docs/design/overview/papertrail-overview.pdf": "d926e491d18d1832813016cc351827730706e5a4d1a93649b280071a47a6fb29"
+}

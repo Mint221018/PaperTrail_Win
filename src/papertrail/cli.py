@@ -79,8 +79,22 @@ def main():
     screen.add_argument("--job", type=int, required=True)
     screen.add_argument("--limit", type=int, default=80)
     screen.add_argument("--report", required=True)
+    search_index = commands.add_parser("search-index",help="查看检索索引，或排队后台重建；不会立即执行全量构建")
+    search_index.add_argument("--database",default="data/app/papertrail.db")
+    search_index.add_argument("--rebuild",action="store_true",help="排队重建，下次运行网页服务时分批执行")
     args = parser.parse_args()
-    if args.command == "inspect-cache":
+    if args.command == "search-index":
+        from .store import connect,write_retry
+        from .search_index import status,schedule_rebuild
+
+        if not Path(args.database).is_file():
+            parser.error("数据库不存在，请检查--database路径")
+        if args.rebuild:
+            print(json.dumps(write_retry(args.database,schedule_rebuild),ensure_ascii=False))
+        else:
+            with connect(args.database) as db:
+                print(json.dumps(status(db),ensure_ascii=False))
+    elif args.command == "inspect-cache":
         from .screening_audit import audit_cached
         from .io import write_json
 

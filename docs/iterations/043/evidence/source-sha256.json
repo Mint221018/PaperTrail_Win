@@ -1,0 +1,18 @@
+{
+  "src/papertrail/citation_service.py": "9c5e52e9b2355597cfc137fc908bb2d650322872bfb3e577e1d18301e6cc2ddc",
+  "src/papertrail/citation_analysis.py": "3fe54eee26a343e88ad95298b8a0c3082f2073c7a771fbcbf1fd08473f3ded6b",
+  "src/papertrail/citation_provider.py": "68d1f39316b7109535886c0b00affcaedb83632f6dc3122bef499ffd2b6c3da2",
+  "src/papertrail/citation_tasks.py": "5985dd595ebc95fb72df566b277c6d934cf4fa9e83b63c21c2446c01b67d2be4",
+  "src/papertrail/citation_identity.py": "8efa6f34dacc10c51772f719cfe9a106f9851635645924cd0c4c556fbfb094e6",
+  "src/papertrail/citation_archive.py": "59679dcee65d18869f3cee262cc45066a97d5f2d352ab66a5d9faeaf52be0d7f",
+  "src/papertrail/citation_worker.py": "9fc1a4067d86832248dba5da6c418e0a22a1702d6b67c1722ef9eb6fea999424",
+  "src/papertrail/citation_repository.py": "df782e5b2434866c0d1078243f288ad61e99acbbf3f2397aaa88323cbf964fea",
+  "src/papertrail/citation_tasks_store.py": "d19e33a7c2503da33464577ddced7813411596c29e4e6e6fca7ab3779829d5de",
+  "src/papertrail/static/citation-tasks.js": "17102e05db18ebfb48f267b1285950b0b7570b13a62cefbe53b8b15bad7985bb",
+  "src/papertrail/static/citation-graph.js": "abff9d338c7fdb59109efc92f95a04e0892d3d096fad5e4e885fac7ed118ebc9",
+  "tests/test_citation_tasks_043.py": "388e9499523931171e914ee29a26cf6bb75950741cd8da835a3d8419f827c721",
+  "tests/frontend/citation-tasks.test.mjs": "57ba88250f1b56af9e8f06695379f106d46ec1ebe533ec76f2b6e0ad45c35844",
+  "docs/design/overview/main.tex": "f2372d9bfabac27978949cbb5e5ec63399b048f5489895fe62b425644a8e2755",
+  "docs/design/overview/papertrail-overview.pdf": "e79c59cf9d4e8c2be64cf3c48fc42352ce14894631c6d5e4b630116da37ff928",
+  "docs/design/overview/papertrail-overview.drawio": "cb304e628117c699f24500df99b8f20e04962ac409b39f5f852084b887ff1dbb"
+}

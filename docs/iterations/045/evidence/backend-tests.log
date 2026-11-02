@@ -1,0 +1,14 @@
+127.0.0.1 - - [01/Nov/2026 21:44:28] "GET /api/citation-graph?paper_id=a HTTP/1.1" 200 -
+127.0.0.1 - - [01/Nov/2026 21:44:28] "GET /static/vendor/cytoscape.esm.min.mjs HTTP/1.1" 200 -
+127.0.0.1 - - [01/Nov/2026 21:44:28] "GET /api/citation-graph?paper_id=missing HTTP/1.1" 404 -
+127.0.0.1 - - [01/Nov/2026 21:44:28] "GET /api/citation-graph?collection_id=1 HTTP/1.1" 404 -
+127.0.0.1 - - [01/Nov/2026 21:44:30] "POST /api/citation-jobs HTTP/1.1" 401 -
+127.0.0.1 - - [01/Nov/2026 21:44:30] "POST /api/citation-jobs HTTP/1.1" 200 -
+127.0.0.1 - - [01/Nov/2026 21:44:30] "GET /api/citation-job?id=3dc6516fc07f4f91aff0196d2819385a HTTP/1.1" 404 -
+127.0.0.1 - - [01/Nov/2026 21:44:30] "POST /api/citation-jobs HTTP/1.1" 404 -
+127.0.0.1 - - [01/Nov/2026 21:44:30] "GET /api/citation-job?id=3dc6516fc07f4f91aff0196d2819385a HTTP/1.1" 200 -
+127.0.0.1 - - [01/Nov/2026 21:44:30] "POST /api/citation-jobs/control HTTP/1.1" 200 -
+----------------------------------------------------------------------
+Ran 25 tests in 3.180s
+
+OK

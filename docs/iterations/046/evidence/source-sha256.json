@@ -1,0 +1,14 @@
+{
+  "src/papertrail/citation_incoming.py": "dfe3010b01bf2ad24fabb1a078e0f8681ee45027de80f077febed479309123be",
+  "src/papertrail/citation_provider.py": "c75c59c289450c8f7aff08b51ff46bd3fbee4d62012eeb7de17e1d704c474844",
+  "src/papertrail/citation_tasks.py": "01ae2f6c0b894e289afe6cda06543a33984923375dead5e2518df9c8bb8b146f",
+  "src/papertrail/citation_tasks_store.py": "a13958fd3e5b8ddd4a63a99f6b3a8a95696265b277927ac0ec914176e9cddd84",
+  "src/papertrail/citation_worker.py": "a1de312c25361989652f0065c44dc143b253f7e64be725bce8e5e49667968033",
+  "src/papertrail/citation_archive.py": "99d7e1d753f21dc77ebfe460e231454213a61cb57b9749022ff7be7f4ef16c4a",
+  "src/papertrail/static/citation-tasks.js": "7d54b045fe9dd507b9648e06bad8be94a4dd8bbee30771fa91c5d2eb55ffcb13",
+  "src/papertrail/static/citation-graph.js": "e92694eafc965ebd78d7ca39d04d81827ded410eb14b60dbffbde4f38b8c7d10",
+  "src/papertrail/static/paper-detail.js": "bf55bf4ecfa3ed576c9541bdf5802dad45ce55a7926975da5a5fec29ad26cab8",
+  "tests/test_citation_incoming_046.py": "4aa827f0998a06a7b6f5b0a28254162ea9e5bcd199201b8608f39c7bff20bc6b",
+  "docs/design/overview/main.tex": "cece2dc5e4e6e00e17cf3e9e6cdccf7c2f26af283deb1b5490de62e662a24a0a",
+  "docs/design/overview/papertrail-overview.pdf": "c119630d21bb3e25a179f68b8d1da042a854d8cebe70364e1a1af0db709cb921"
+}

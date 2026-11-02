@@ -1,4 +1,5 @@
 /** 论文阅读与完整引文列表；来源缺失、等待与下载失败分别解释，不虚构题名。 */
+import {citationTaskDialog} from './citation-tasks.js';
 import {
   feedbackDialog
 } from './account.js';
@@ -124,7 +125,8 @@ export async function showPaperDialog(paper) {
           externalLink(reference.title || '书目信息暂缺，查看来源', reference.publication_url || reference.doi || reference.target_source_id)),
         h('p', {
           class: 'small muted reference-meta'
-        }, referenceCaption(reference))));
+        }, referenceCaption(reference)),
+        h('a',{href:'#graph?'+new URLSearchParams(reference.target_paper_id?{paper:reference.target_paper_id}:{source:reference.target_source_id}),class:'text-link',onClick:()=>document.getElementById('dialog').close()},'查看它的引用关系')));
       shown++;
     }
     progress.textContent = referenceProgress(total, shown, detail.references_resolved);
@@ -177,6 +179,8 @@ export async function showPaperDialog(paper) {
     h('p', {
       class: 'small muted'
     }, publicationMessage),
+    h('a',{href:'#graph?paper='+encodeURIComponent(paper.paper_id),class:'text-link',onClick:()=>document.getElementById('dialog').close()},'查看真实引用图 →'),
+    ...['outgoing','incoming'].map(direction=>button(direction==='incoming'?'补齐引用它的论文':'补齐它引用的论文',()=>citationTaskDialog({paper_id:paper.paper_id,title:paper.title,year:paper.year,direction}),'quiet')),
     h('h3', {}, '参考文献'), progress, references, more,
     // 主列表供阅读；来源原始条目默认折叠，避免被误认为另一组参考文献。
     h('details', {

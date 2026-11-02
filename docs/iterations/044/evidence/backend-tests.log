@@ -1,0 +1,8 @@
+127.0.0.1 - - [01/Nov/2026 21:10:36] "GET /api/citation-graph?paper_id=a HTTP/1.1" 200 -
+127.0.0.1 - - [01/Nov/2026 21:10:36] "GET /static/vendor/cytoscape.esm.min.mjs HTTP/1.1" 200 -
+127.0.0.1 - - [01/Nov/2026 21:10:36] "GET /api/citation-graph?paper_id=missing HTTP/1.1" 404 -
+127.0.0.1 - - [01/Nov/2026 21:10:36] "GET /api/citation-graph?collection_id=1 HTTP/1.1" 404 -
+----------------------------------------------------------------------
+Ran 8 tests in 1.069s
+
+OK

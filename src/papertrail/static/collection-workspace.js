@@ -65,9 +65,9 @@ export function editEntryDialog(collection, paper, onSaved) {
 }
 
 /** 所有论文集页保留返回入口，与继续检索、导出并列。 */
-export function collectionNavigation({onBack, onSearch, onExport}) {
+export function collectionNavigation({onBack, onSearch, onExport, onReferences}) {
   return h('div',{class:'demo-toolbar'},button('返回我的论文集',onBack,'quiet'),
-    onSearch ? button('继续检索论文',onSearch,'quiet') : null,button('导出研究资料',onExport));
+    onSearch ? button('继续检索论文',onSearch,'quiet') : null,button('导出研究资料',onExport),onReferences?button('补齐本集合引用资料',onReferences,'quiet'):null);
 }
 
 export function removeEntryDialog(collection, paper, onSaved) {

@@ -128,7 +128,7 @@ class PaperSearchService:
         ]
 
     def search(self, database, filters, *, include_facets=True):
-        """真实词面检索：全部关键词匹配后排序/分页，兼容旧year条件。
+        """真实检索：完整索引优先，否则显式字面回退；筛选后排序/分页。
 
         使用管理员审核后的有效书目。field选择题名/摘要/作者/DOI；sort可为
         relevance/newest/cited。年份范围含两端，仅按年份精度，不虚构月日。
@@ -139,7 +139,11 @@ class PaperSearchService:
 
         query = SearchQuery.parse(filters)
         repository = PaperSearchRepository(database)
-        where, args = query.conditions()
+        from .search_index import status, expression, fragments
+
+        index_status = status(database)
+        fts_expression = expression(query) if index_status["ready"] else None
+        where, args = query.conditions(include_text=not bool(fts_expression))
         if filters.get("venue"):
             where.append("COALESCE(venue,'') LIKE ? ESCAPE '!'")
             args.append(pattern(str(filters["venue"]).strip()[:200]))
@@ -166,11 +170,38 @@ class PaperSearchService:
             # 单个JSON参数避免大库数千场所超过SQLite的绑定参数上限。
             where.append("COALESCE(venue,'') IN (SELECT value FROM json_each(?))")
             args.append(json.dumps(selected, ensure_ascii=False))
-        total, rows = repository.page(query, where, args)
+        total, rows = (
+            repository.indexed_page(query, where, args, fts_expression)
+            if fts_expression
+            else repository.page(query, where, args)
+        )
         items = []
         for row in rows:
-            paper = self.enrich_paper(annotate(database, dict(row)))
+            data = dict(row)
+            title_fragment = data.pop("_title", None)
+            excerpt_fragment = data.pop("_excerpt", None)
+            author_fragment = data.pop("_authors", None)
+            paper = self.enrich_paper(annotate(database, data))
             paper["search_match"] = query.evidence(paper)
+            if fts_expression:
+                matched = [
+                    name
+                    for name, value in (
+                        ("题名", title_fragment),
+                        ("作者", author_fragment),
+                        ("摘要", excerpt_fragment),
+                    )
+                    if "\x01" in (value or "")
+                ]
+                paper["search_match"].update(
+                    method="fts5_bm25",
+                    fields=matched,
+                    reason="索引命中" + "、".join(matched),
+                    title=fragments(title_fragment),
+                    excerpt=fragments(
+                        excerpt_fragment or "摘要暂缺或未通过摘要核验，可查看来源信息。"
+                    ),
+                )
             items.append(paper)
         years = repository.years() if include_facets else []
         return dict(
@@ -184,5 +215,30 @@ class PaperSearchService:
             available_years=years,
             sort=query.sort,
             query_mode="doi" if query.doi else "keywords" if query.term else "browse",
-            search_method="词面匹配；多个词须全部出现，双引号表示连续短语。相关性按完整题名、题名片段及词命中字段排序，不代表论文质量或语义理解。",
+            index_status=index_status,
+            engine=(
+                "fts5_bm25"
+                if fts_expression
+                else (
+                    "exact_doi"
+                    if query.doi
+                    else "browse" if not query.term else "literal_fallback"
+                )
+            ),
+            match=query.match,
+            search_method=(
+                "FTS5全文索引与BM25排序，题名权重高于摘要；完整题名精确命中优先。"
+                if fts_expression
+                else (
+                    "当前使用字面检索；索引建立或同步期间回退，避免遗漏尚未索引的论文。"
+                    if not index_status["ready"] and query.term and not query.doi
+                    else "按条件浏览或精确标识检索。"
+                )
+            )
+            + (
+                "多个关键词任一匹配。"
+                if query.match == "any"
+                else "多个关键词须全部匹配。"
+            )
+            + "双引号表示连续短语；相关性不代表论文质量或语义理解。",
         )

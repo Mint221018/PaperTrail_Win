@@ -59,3 +59,39 @@ class PaperSearchRepository:
             [*args, *sort_args, query.limit, query.offset],
         ).fetchall()
         return total, rows
+
+    def indexed_page(self, query, where, args, expression):
+        """先索引匹配，再在完整候选上筛选、计数和分页；不截断后再过滤。"""
+        source = (
+            self.table + " p JOIN search_documents sd ON sd.paper_key=p.paper_id JOIN "
+            "(SELECT rowid AS _doc_id,bm25(search_fts,8.0,3.0,1.0) AS _bm25,"
+            "highlight(search_fts,0,char(1),char(2)) AS _title,"
+            "highlight(search_fts,1,char(1),char(2)) AS _authors,"
+            "snippet(search_fts,2,char(1),char(2),'…',32) AS _excerpt "
+            "FROM search_fts WHERE search_fts MATCH ?) m ON m._doc_id=sd.doc_id"
+        )
+        condition = " AND ".join(where)
+        total = self.db.execute(
+            "SELECT count(*) FROM " + source + " WHERE " + condition,
+            [expression, *args],
+        ).fetchone()[0]
+        if query.sort == "relevance":
+            # 完整题名精确命中单独提升，BM25负责其余候选排序；同分保持稳定。
+            ordering = (
+                "CASE WHEN lower(title)=? THEN 0 ELSE 1 END,_bm25,year DESC,paper_id"
+            )
+            sort_args = [" ".join(query.tokens)]
+        else:
+            columns = {r[1] for r in self.db.execute("PRAGMA table_info(papers)")}
+            ordering, sort_args = query.ranking(columns)
+        rows = self.db.execute(
+            "SELECT p.*,m._title,m._authors,m._excerpt FROM "
+            + source
+            + " WHERE "
+            + condition
+            + " ORDER BY "
+            + ordering
+            + " LIMIT ? OFFSET ?",
+            [expression, *args, *sort_args, query.limit, query.offset],
+        ).fetchall()
+        return total, rows

@@ -24,6 +24,16 @@ def check(full=False, spark=False):
     def add(name, status, message):
         results.append({"name": name, "status": status, "message": message})
 
+    # 验证Python实际链接的SQLite能力，不能只检查系统sqlite3命令版本。
+    import sqlite3
+    from contextlib import closing
+
+    try:
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.execute("CREATE VIRTUAL TABLE probe USING fts5(text)")
+        add("SQLite FTS5", "ok", sqlite3.sqlite_version + "；持久检索索引可用")
+    except sqlite3.OperationalError:
+        add("SQLite FTS5", "error", "当前Python未提供FTS5，请安装支持FTS5的Python并重建项目虚拟环境")
     root = project_root()
     add(
         "Python",

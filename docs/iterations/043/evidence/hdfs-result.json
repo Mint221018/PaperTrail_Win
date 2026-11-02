@@ -1,0 +1,15 @@
+{
+  "state": "complete",
+  "visited": 4,
+  "new_edges": 4,
+  "result": {
+    "verified": true,
+    "raw_edges": 4,
+    "canonical_edges": 4,
+    "degree_nodes": 4,
+    "scope": "本任务已处理的引用关系，不是全局被引次数"
+  },
+  "initial_hdfs_running": false,
+  "remote": "hdfs://localhost:9000/user/tonylizt/papertrail/diagnostics/043-7c48055960c34ba7ac94004c4e766cc7",
+  "fixture": "4个节点，虚构来源；真实HDFS与Spark；中文空格项目目录"
+}

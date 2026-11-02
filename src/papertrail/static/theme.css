@@ -145,3 +145,15 @@ button.danger{background:#9b3c32;color:#fff;border-color:#9b3c32;}
 
 /* 热点表保持可横向查看；长主题名可折行，不挤掉数量和核对状态。 */
 .table-scroll{overflow-x:auto}.hotspot-table{width:100%;border-collapse:collapse}.hotspot-table th,.hotspot-table td{text-align:left;padding:.65rem;border-bottom:1px solid var(--line,#ddd);vertical-align:top}.hotspot-table th{white-space:nowrap}
+
+/* 检索命中与真实局部引用图；小屏保留列表和按钮，避免图成为唯一入口。 */
+mark{background:#e1edf8;color:inherit;padding:0 .08em}
+.citation-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}
+.citation-canvas{height:530px;min-width:0;border:1px solid #ccc;background:#fff}
+.citation-detail{max-height:530px;overflow:auto;margin:0;overflow-wrap:anywhere}
+.citation-list{margin-top:18px;overflow-wrap:anywhere}.citation-list li{margin:8px 0}.citation-panel{min-width:0}
+@media(max-width:1000px){.citation-layout{grid-template-columns:1fr}.citation-canvas{height:400px}.citation-detail{max-height:none}}
+
+.citation-panel .search-filter-grid label{display:flex;flex-direction:column;gap:6px}.citation-panel .search-filter-grid input{width:100%}
+
+.citation-task-item{padding:12px 0;border-bottom:1px solid #ddd}.citation-layout:has(.citation-canvas[hidden]){display:block}.citation-panel details ol{padding-left:24px}

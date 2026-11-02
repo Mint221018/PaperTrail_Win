@@ -6,6 +6,16 @@ from . import managed_storage as storage
 from .runtime import project_root
 
 SYSTEM_TABLES = {
+    # 检索为可重建投影，FTS影子表不能逐表DELETE；论文删除触发器清理对应文档。
+    "search_fts",
+    "search_fts_data",
+    "search_fts_idx",
+    "search_fts_content",
+    "search_fts_docsize",
+    "search_fts_config",
+    "search_documents",
+    "search_dirty",
+    "search_state",
     "accounts",
     "sessions",
     "login_throttles",
@@ -95,6 +105,9 @@ def marker(db):
         "discovery_jobs",
         "admin_runs",
         "analysis_jobs",
+        "citation_jobs",
+        "citation_edges",
+        "citation_documents",
         "analysis_publications",
         "analysis_series_revision",
     ):
@@ -193,6 +206,12 @@ def delete_metadata(db, operation, params):
             db.execute('DELETE FROM "' + table + '"')
         return sorted(selected)
     selected = []
+    if "citation_roots" in names:
+        db.execute(
+            """UPDATE citation_jobs SET state='cancelled',archive_json=NULL,message='任务资料包含已回收论文，已停止继续抓取',updated=strftime('%s','now')
+        WHERE id IN (SELECT job_id FROM citation_roots WHERE paper_id IN (SELECT paper_id FROM lifecycle_targets WHERE operation_id=?) UNION SELECT job_id FROM citation_items WHERE paper_id IN (SELECT paper_id FROM lifecycle_targets WHERE operation_id=?))""",
+            (operation, operation),
+        )
     if "analysis_inputs" in names:
         db.execute(
             """UPDATE analysis_jobs SET state='invalidated',message='分析输入包含已回收论文，请重新生成',updated=strftime('%s','now')
@@ -220,6 +239,11 @@ def delete_metadata(db, operation, params):
     if "paper_references" in names:
         db.execute(
             "UPDATE paper_references SET target_paper_id=NULL WHERE target_paper_id IN (SELECT paper_id FROM lifecycle_targets WHERE operation_id=?)",
+            (operation,),
+        )
+    if "citation_edges" in names:
+        db.execute(
+            "UPDATE citation_edges SET target_paper_id=NULL WHERE target_paper_id IN (SELECT paper_id FROM lifecycle_targets WHERE operation_id=?)",
             (operation,),
         )
     for table in reversed(ordered_tables(db, selected)):
@@ -312,6 +336,10 @@ def restore_metadata(db, operation, params, backup):
             "UPDATE "
             + table
             + " SET state='paused' WHERE state NOT IN ('complete','completed_with_gaps','cancelled')"
+        )
+    if "citation_jobs" in tables(db):
+        db.execute(
+            "UPDATE citation_jobs SET state='cancelled',message='恢复数据后需手动创建或重试引用任务',archive_json=NULL WHERE state NOT IN ('complete','completed_with_gaps','cancelled')"
         )
     db.execute("UPDATE sync_plans SET schedule_enabled=0")
     if "analysis_jobs" in tables(db):
@@ -490,6 +518,21 @@ def paper_files(db, operation):
                             backend=backend,
                             path=path,
                             kind="topic_analysis",
+                            bytes=storage.measure(backend, path),
+                        )
+                    )
+    if "citation_jobs" in names:
+        for row in db.execute(
+            "SELECT DISTINCT j.local_root,j.hdfs_root FROM citation_jobs j WHERE j.id IN (SELECT job_id FROM citation_roots WHERE paper_id IN (SELECT paper_id FROM lifecycle_targets WHERE operation_id=?) UNION SELECT job_id FROM citation_items WHERE paper_id IN (SELECT paper_id FROM lifecycle_targets WHERE operation_id=?))",
+            (operation, operation),
+        ):
+            for backend, path in (("local", row[0]), ("hdfs", row[1])):
+                if path and storage.exists(backend, path):
+                    result.append(
+                        dict(
+                            backend=backend,
+                            path=path,
+                            kind="citation_analysis",
                             bytes=storage.measure(backend, path),
                         )
                     )

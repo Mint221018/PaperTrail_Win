@@ -1,7 +1,7 @@
 """检索条件与排序规则：所有用户值绑定参数，排序和字段只取固定白名单。
 
-这是可解释的词面检索第一版，不是语义模型或全网搜索。保留现有有效书目视图，
-后续可替换为发布的全文索引；不在HTTP请求里启动Spark或重建全库索引。
+查询可由FTS5/BM25或字面回退执行；不是语义模型或全网搜索。
+不在HTTP请求里启动Spark或重建全库索引。
 """
 
 from dataclasses import dataclass
@@ -31,6 +31,7 @@ def integer(value, name, minimum, maximum):
 class SearchQuery:
     """规范条件；同一条件总数、排序和分页共同使用，避免先取前100条再筛选。"""
 
+    match: str
     term: str
     tokens: tuple
     field: str
@@ -49,6 +50,11 @@ class SearchQuery:
         term = filters.get("q", "").strip()
         if len(term) > 200:
             raise ValueError("关键词最多200个字符")
+        match = filters.get("match", "all") or "all"
+        if match not in ("all", "any"):
+            raise ValueError("关键词匹配方式无效")
+        if any(ord(c) < 32 for c in term):
+            raise ValueError("关键词不能包含控制字符")
         field = filters.get("field", "all") or "all"
         order = filters.get("sort", "") or ("relevance" if term else "newest")
         if field not in ("all", "title", "abstract", "author", "doi"):
@@ -90,6 +96,7 @@ class SearchQuery:
         if len(tokens) > 12:
             raise ValueError("最多12个关键词或短语，请缩小检索范围")
         return cls(
+            match,
             term,
             tokens,
             field,
@@ -101,8 +108,8 @@ class SearchQuery:
             integer(filters.get("offset", 0), "分页位置", 0, 1000000000),
         )
 
-    def conditions(self):
-        """返回SQL片段和绑定值；不同关键词必须全部出现，可分布在不同字段。"""
+    def conditions(self, include_text=True):
+        """返回受控SQL及绑定值；按all/any组合，索引调用时只生成结构化筛选。"""
         where, args = [], []
         if self.doi:
             variants = [
@@ -121,7 +128,7 @@ class SearchQuery:
             ]
             where.append("lower(trim(doi)) IN (SELECT value FROM json_each(?))")
             args.append(json.dumps(variants))
-        else:
+        elif include_text:
             fields = {
                 "all": ("title", "abstract", "authors"),
                 "title": ("title",),
@@ -129,8 +136,9 @@ class SearchQuery:
                 "author": ("authors",),
                 "doi": ("doi",),
             }[self.field]
+            token_conditions = []
             for token in self.tokens:
-                where.append(
+                token_conditions.append(
                     "("
                     + " OR ".join(
                         "COALESCE(" + f + ",'') LIKE ? ESCAPE '!'" for f in fields
@@ -138,6 +146,14 @@ class SearchQuery:
                     + ")"
                 )
                 args.extend([pattern(token)] * len(fields))
+            if token_conditions:
+                where.append(
+                    "("
+                    + (" OR " if self.match == "any" else " AND ").join(
+                        token_conditions
+                    )
+                    + ")"
+                )
         if self.year_from is not None:
             where.append("year>=?")
             args.append(self.year_from)

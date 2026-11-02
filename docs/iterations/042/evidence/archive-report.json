@@ -1,0 +1,30 @@
+{
+  "sha256": "c3e5983d879528a9f4c50657835f65502903dd0fd59953e9ad3b1e08c9cc25dd",
+  "papers": 2,
+  "items": 4,
+  "references": 4,
+  "documents": 0,
+  "sources": [
+    "references"
+  ],
+  "counts": [
+    {
+      "stage": "references",
+      "state": "complete",
+      "count": 2
+    },
+    {
+      "stage": "titles",
+      "state": "complete",
+      "count": 2
+    }
+  ],
+  "texts": 0,
+  "canonical_reference_edges": 3,
+  "citation_degree_nodes": 4,
+  "citation_identity_schema": "citation-node-v1",
+  "citation_scope": "本次补全任务冻结来源论文的已采集关系；不是全库或全球被引次数",
+  "verified": true,
+  "unicode_space_root_verified": true,
+  "cleanup": "完整归档隔离数据库、账号、本地暂存、结果及HDFS诊断区均已清理"
+}

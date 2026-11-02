@@ -163,6 +163,11 @@ def cancel_all(db):
             + " SET state='cancelled',message='数据管理操作已停止本任务',updated=? WHERE state NOT IN ('complete','completed_with_gaps','cancelled')",
             (time.time(),),
         )
+    if "citation_jobs" in retention.tables(db):
+        db.execute(
+            "UPDATE citation_jobs SET state='cancelled',message='数据管理已停止引用补全',updated=? WHERE state NOT IN ('complete','completed_with_gaps','cancelled')",
+            (time.time(),),
+        )
     db.execute("UPDATE sync_plans SET schedule_enabled=0")
     if "analysis_jobs" in retention.tables(db):
         db.execute(
@@ -381,7 +386,12 @@ def step(database):
     try:
         from .ingest.pilot import exclusive_run
 
-        with exclusive_run(project_root() / "data/pilot/.run.lock"):
+        # 引用队列有独立网络通道；先取得同库引用锁，防止扫描/回收与冻结归档交叉。
+        # 两把锁均非阻塞且与引用工作器顺序一致，繁忙时让出本步，不能持写事务等网络。
+        with (
+            exclusive_run(Path(database).with_suffix(".citations.lock")),
+            exclusive_run(project_root() / "data/pilot/.run.lock"),
+        ):
             _advance(database, job)
     except RuntimeError as error:
         if "已有数据任务" in str(error):

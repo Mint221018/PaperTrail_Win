@@ -25,7 +25,7 @@ def archive_job(database, identity):
 
     本地暂存目录自动清理；已登记的真实论文文件继续用于阅读，不属于临时测试数据。
     """
-    from .ingest.workflow import upload
+    from .hdfs_transfer import upload_archive
     from pyspark.sql import SparkSession
     from pyspark.sql.functions import input_file_name
 
@@ -34,6 +34,7 @@ def archive_job(database, identity):
     with tempfile.TemporaryDirectory(prefix=f"job-{identity}-", dir=base) as temporary:
         root = Path(temporary)
         with connect(database) as db:
+            db.execute("BEGIN")
             job = repository.job_view(db, identity)
             if job["done"] != job["total"]:
                 raise ValueError("仍有未完成项，不能归档")
@@ -51,6 +52,9 @@ def archive_job(database, identity):
                     (identity,),
                 )
             ]
+            from .citation_repository import CitationRepository
+
+            citation_repository = CitationRepository(db)
             references = []
             tables = {
                 r[0]
@@ -72,6 +76,10 @@ def archive_job(database, identity):
                         ).fetchone()
                         if book:
                             ref.update(dict(book))
+                    # 与网页图共用可靠身份规则；冲突作为独立待核对目标，不能被别名聚合吞掉。
+                    target = citation_repository.resolve(ref["target_source_id"],ref["target_paper_id"])
+                    ref.update(graph_target_key=target["id"],graph_target_kind=target["kind"],
+                               resolved_paper_id=target["paper_id"],identity_status=target["identity_status"])
                     references.append(ref)
             aliases = [
                 dict(a)
@@ -219,7 +227,7 @@ def archive_job(database, identity):
             json.dumps(manifest, ensure_ascii=False, indent=2)
         )
         destination = hdfs_path("enrichment", content[:20])
-        upload(root, destination)
+        upload_archive(root, destination)
         spark = SparkSession.builder.appName(
             "PaperTrail-EnrichmentArchive"
         ).getOrCreate()
@@ -240,30 +248,22 @@ def archive_job(database, identity):
             counts = [
                 r.asDict() for r in records.groupBy("stage", "state").count().collect()
             ]
-            # 真正批量关联别名并去重引用边：DOI与OpenAlex指向同一文献时只计一条关系。
-            from pyspark.sql.functions import col, coalesce, countDistinct
+            # 身份在输入快照中固定；Spark按同一身份去重、计算批次入度/出度。
+            from .citation_analysis import aggregate
+            from pyspark.sql import functions as F
 
             edges = spark.read.schema(
-                "source_paper_id string,target_source_id string,target_paper_id string,title string"
+                "source_paper_id string,target_source_id string,target_paper_id string,title string,"
+                "graph_target_key string,graph_target_kind string,resolved_paper_id string,identity_status string"
             ).json(destination + "/references.jsonl")
-            alias = spark.read.schema("alias string,target_key string").json(
-                destination + "/reference-aliases.jsonl"
-            )
-            joined = edges.join(
-                alias, edges.target_source_id == alias["alias"], "left"
-            ).withColumn(
-                "canonical_target", coalesce(col("target_key"), col("target_source_id"))
-            )
-            unique = joined.dropDuplicates(["source_paper_id", "canonical_target"])
-            unique.write.mode("overwrite").parquet(
-                destination + "/processed/references"
-            )
+            unique,degrees = aggregate(edges)
+            unique.write.mode("overwrite").parquet(destination + "/processed/references")
+            degrees.write.mode("overwrite").parquet(destination + "/processed/citation-degrees")
             unique.groupBy("canonical_target").agg(
-                countDistinct("source_paper_id").alias("citing_papers")
-            ).write.mode("overwrite").parquet(
-                destination + "/processed/reference-reuse"
-            )
+                F.countDistinct("source_paper_id").alias("citing_papers")
+            ).write.mode("overwrite").parquet(destination + "/processed/reference-reuse")
             unique_edges = unique.count()
+            degree_nodes = degrees.count()
             texts = 0
             if (root / "texts").exists():
                 text = spark.read.text(
@@ -277,6 +277,9 @@ def archive_job(database, identity):
                 "counts": counts,
                 "texts": texts,
                 "canonical_reference_edges": unique_edges,
+                "citation_degree_nodes": degree_nodes,
+                "citation_identity_schema": "citation-node-v1",
+                "citation_scope": "本次补全任务冻结来源论文的已采集关系；不是全库或全球被引次数",
                 "verified": True,
             }
             output = project_root() / "data/enrichment/reports"

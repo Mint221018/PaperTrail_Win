@@ -1,0 +1,31 @@
+{
+  "schema": "citation-spark-check-v1",
+  "scope": "4篇隔离合成论文，4条来源登记关系；只验证身份归一、去重、度数及真实HDFS往返",
+  "input_rows": 4,
+  "canonical_edges": 3,
+  "degree_nodes": 4,
+  "degrees": [
+    {
+      "node": "a",
+      "out_degree": 2,
+      "in_degree": 1
+    },
+    {
+      "node": "b",
+      "out_degree": 0,
+      "in_degree": 1
+    },
+    {
+      "node": "c",
+      "out_degree": 1,
+      "in_degree": 0
+    },
+    {
+      "node": "external_reference",
+      "out_degree": 0,
+      "in_degree": 1
+    }
+  ],
+  "verified": true,
+  "cleanup": "HDFS随机诊断目录已删除并复查；临时SQLite及账号已清理"
+}
