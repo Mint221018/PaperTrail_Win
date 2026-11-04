@@ -106,6 +106,7 @@ def marker(db):
         "admin_runs",
         "analysis_jobs",
         "citation_jobs",
+        "admission_requests",
         "citation_edges",
         "citation_documents",
         "analysis_publications",
@@ -168,6 +169,9 @@ def target_ids(db, params):
 
 def where_for(db, table, job_id, alias=""):
     """返回内部白名单SQL条件；目标身份始终来自持久化选择，外部文本不拼入SQL。"""
+    # 部分回收保留申请与审核历史，完成指针在delete_metadata中清空；全库清空仍正常删除。
+    if table in ("admission_requests", "admission_subscribers", "admission_reviews"):
+        return None, ()
     fields = columns(db, table)
     prefix = alias + "." if alias else ""
     chosen = "SELECT paper_id FROM main.lifecycle_targets WHERE operation_id=?"
@@ -206,6 +210,11 @@ def delete_metadata(db, operation, params):
             db.execute('DELETE FROM "' + table + '"')
         return sorted(selected)
     selected = []
+    if "admission_requests" in names:
+        db.execute(
+            "UPDATE admission_requests SET paper_id=NULL,state='cancelled',message='关联论文已回收；历史审核保留，重新收录需新申请',work_json=NULL,report_json=NULL,local_root=NULL,hdfs_root=NULL,updated=strftime('%s','now') WHERE paper_id IN (SELECT paper_id FROM lifecycle_targets WHERE operation_id=?)",
+            (operation,),
+        )
     if "citation_roots" in names:
         db.execute(
             """UPDATE citation_jobs SET state='cancelled',archive_json=NULL,message='任务资料包含已回收论文，已停止继续抓取',updated=strftime('%s','now')

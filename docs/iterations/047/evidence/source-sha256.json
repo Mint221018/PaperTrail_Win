@@ -1,0 +1,26 @@
+{
+  "iteration": "047",
+  "design_version": "V1.14",
+  "pdf_pages": 35,
+  "backend_tests": 439,
+  "frontend_tests": 111,
+  "files": {
+    "src/papertrail/admission_service.py": "32ba3fc492b1ed0fb1a2ccab7beff2d8c5cf6b874fd9aa2ad8ee25b5478d8895",
+    "src/papertrail/admission_store.py": "e1794b0cc9be4d0decc453c6f0ebd777eed607615b586c9ed3ac951861d0f333",
+    "src/papertrail/admission_worker.py": "7a4cf9ec7c1ae4b733467e06390ff168cc09b142846ee87d056959fbea6db1e6",
+    "src/papertrail/admission_publish.py": "d11ca8b828464a59b5d28b2a62d3882a3284b4b2500416d9dd9a755c56b17faa",
+    "src/papertrail/admin_publish.py": "a45583fbc50d229f1e5dd9b34241d30ecebb45458a4d4b6847f1c29b25d72b6f",
+    "src/papertrail/admin_tasks.py": "dd3eb4f42038020d2c77a520c701a77f1e7b09621559556c3a5d535a7d690393",
+    "src/papertrail/static/admission.js": "2281cd930ca1f483d192b1644ea0d51846b7a5b479a2c99496ee4e5f1f849ff1",
+    "src/papertrail/static/citation-graph.js": "85cb5cab2be565f2c9d71b39ad9aa21aa852b453d126fba53c1e9e2db7c687ed",
+    "src/papertrail/server.py": "8425d3bb6a49000fd6e31c4b455438b1b24b769374881b4f2600395824b59261",
+    "src/papertrail/data_retention.py": "b6d7da3ee34d2b8dcb676112ce7c67728e70e76bc5618c1902cc33f66e562edd",
+    "src/papertrail/data_lifecycle.py": "b2ba61a05d7e6e9ace3b4ece014f9a1eca17fd3845cf02bcdccf5e240702a569",
+    "tests/test_admission_047.py": "4a838e57ae729cd3dded6650685d28f5e8b609c608dc6528d664ffb3c02c84d5",
+    "tests/frontend/citation-tasks.test.mjs": "e9d3242bb874e48bcf20c1bea17ad00415ffa0281772dfb5d11fa80507da837f",
+    "docs/design/overview/main.tex": "be09fa7412a165a81e662834fd7b1adaf55d47717d7596400487f708f501f047",
+    "docs/design/overview/papertrail-overview.drawio": "34447a8fb13ab5f3ae4d36b567ca7a607692647f862b0f30102a4b0c451eb6e0",
+    "docs/design/overview/images/admission.drawio.png": "f148c14991b2dfbe43fecf947348fcff46d8edac2eb4df8f070a4d4d01552653",
+    "docs/design/overview/papertrail-overview.pdf": "0be8e3b46f0e0a4dbe6bbc24be867ed1be6c522b9d2bba306f7aee82544faf3a"
+  }
+}

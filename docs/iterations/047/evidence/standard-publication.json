@@ -1,0 +1,49 @@
+{
+  "state": "complete",
+  "papers": 3,
+  "report": {
+    "batch": "hdfs://localhost:9000/user/tonylizt/papertrail/diagnostics/047-779e57ccd47d408aaf14b6274db07221/ingest/openalex/admission-be96f20d40121c1da90c",
+    "papers": 1,
+    "source_records": 1,
+    "added": 1,
+    "updated": 0,
+    "report": {
+      "input_records": 1,
+      "accepted_records": 1,
+      "rejected_records": 0,
+      "papers": 1,
+      "linked": 0,
+      "with_abstract": 0,
+      "with_citations": 0,
+      "current_year_date_pending": 0,
+      "year_counts": [
+        {
+          "year": 2022,
+          "count": 1
+        }
+      ],
+      "rank_counts": [
+        {
+          "ccf_rank": null,
+          "count": 1
+        }
+      ],
+      "cutoff": "2026-11-01",
+      "elapsed_seconds": 6.438,
+      "spark_version": "3.5.8",
+      "master": "local[2]",
+      "output": "hdfs://localhost:9000/user/tonylizt/papertrail/diagnostics/047-779e57ccd47d408aaf14b6274db07221/ingest/openalex/admission-be96f20d40121c1da90c/processed",
+      "scope": "论文库统一采集：来源分类管理员审核按篇收录"
+    },
+    "quarantined": 0,
+    "identity_conflicts": 0,
+    "identity_reviews": [],
+    "screening": null,
+    "screening_policy": "legacy",
+    "excluded_source_ids": [],
+    "local_raw": "data/ingest/openalex/admission-be96f20d40121c1da90c/raw"
+  },
+  "initial_hdfs_running": false,
+  "fixture": "单篇虚构OpenAlex来源；真实标准发布、HDFS与Spark；中文空格本地目录",
+  "request_source_calls": 1
+}

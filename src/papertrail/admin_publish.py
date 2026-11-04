@@ -8,7 +8,11 @@ from pathlib import Path
 from .adapters.openalex import normalize
 from .io import write_json
 from .store import connect
-from .runtime import hdfs_executable, hdfs_path
+from .runtime import (
+    hdfs_executable,
+    hdfs_path,
+    project_root as publication_project_root,
+)
 
 
 def publish_day(database, job, pages):
@@ -21,7 +25,7 @@ def publish_day(database, job, pages):
     from .ingest.pilot import exclusive_run
 
     # 与已有命令行流程共用采集锁，避免同时启动两套Spark或覆盖同一查询库。
-    with exclusive_run("data/pilot/.run.lock"):
+    with exclusive_run(publication_project_root() / "data/pilot/.run.lock"):
         strict = job.get("screening_policy") == "papers-v1"
         context = (
             [
@@ -36,12 +40,18 @@ def publish_day(database, job, pages):
             if "publish_rowid" in job
             else (["papers-v1", pages] if strict else pages)
         )
+        if job.get("admission"):
+            from .admission_publish import context as admission_context
+
+            context = admission_context(job["id"], pages)
         body = json.dumps(
             context,
             sort_keys=True,
             ensure_ascii=False,
         )
-        batch = "admin-" + hashlib.sha256(body.encode()).hexdigest()[:20]
+        batch = ("admission-" if job.get("admission") else "admin-") + hashlib.sha256(
+            body.encode()
+        ).hexdigest()[:20]
         from .data_contract import batch_root, write_batch
         from .runtime import project_root
 
@@ -150,7 +160,18 @@ def publish_day(database, job, pages):
             if root.parent.name == "admin"
             else hdfs_path("ingest", "openalex", batch)
         )
-        upload(raw, destination + "/raw")
+        if job.get("admission"):
+            # 按篇收录兼容中文/空格项目路径；内容指纹覆盖原始批次全部已登记文件。
+            manifest = json.loads((raw / "manifest.json").read_text())
+            manifest["sha256"] = hashlib.sha256(
+                json.dumps(manifest["files"], sort_keys=True).encode()
+            ).hexdigest()
+            write_json(raw / "manifest.json", manifest)
+            from .hdfs_transfer import upload_archive
+
+            upload_archive(raw, destination + "/raw")
+        else:
+            upload(raw, destination + "/raw")
         if not records:
             result = {
                 "batch": destination,
@@ -300,9 +321,10 @@ def publish_day(database, job, pages):
                 "INSERT INTO ingest_publications VALUES(?,?)",
                 (batch, json.dumps(result, ensure_ascii=False)),
             )
-            event(
-                db,
-                job["id"],
-                f"Spark结果入库：新增{added}篇，重新观测{updated}篇；全文和引文书目另行补全",
-            )
+            if not job.get("admission"):
+                event(
+                    db,
+                    job["id"],
+                    f"Spark结果入库：新增{added}篇，重新观测{updated}篇；全文和引文书目另行补全",
+                )
         return result

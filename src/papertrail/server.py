@@ -78,6 +78,7 @@ def make_handler(
                         "citation-graph.js",
                         "citation-expand.js",
                         "citation-live.js",
+                        "admission.js",
                         "citation-tasks.js",
                         "vendor/cytoscape.esm.min.mjs",
                         "topic-admin.js",
@@ -226,6 +227,22 @@ def make_handler(
                                 query.get("id", [""])[0],
                                 query.get("offset", ["0"])[0],
                                 query.get("limit", ["20"])[0],
+                            ),
+                        )
+                    if route.path in (
+                        "/api/admission-requests",
+                        "/api/admission-request",
+                    ):
+                        from .admission_service import AdmissionService
+
+                        database.execute("BEGIN")
+                        service = AdmissionService(database, user)
+                        return self.reply(
+                            200,
+                            (
+                                service.rows()
+                                if route.path == "/api/admission-requests"
+                                else service.detail(query.get("id", [""])[0])
                             ),
                         )
                     if route.path in ("/api/citation-jobs", "/api/citation-job"):
@@ -502,6 +519,21 @@ def make_handler(
                         database.commit()
                         return self.reply(200, result)
                     require_idle(database)
+                    if self.path in (
+                        "/api/admission-requests",
+                        "/api/admission-control",
+                    ):
+                        from .admission_service import AdmissionService
+
+                        database.execute("BEGIN IMMEDIATE")
+                        service = AdmissionService(database, user)
+                        result = (
+                            service.create(data)
+                            if self.path == "/api/admission-requests"
+                            else service.control(data)
+                        )
+                        database.commit()
+                        return self.reply(200, result)
                     if self.path in (
                         "/api/citation-jobs",
                         "/api/citation-jobs/control",

@@ -63,7 +63,7 @@ class UpdateWorker:
         self.enrichment.stop_event = self.stop_event
         from .topic_worker import TopicWorker
 
-        self.topics = TopicWorker(self.database,self.stop_event)
+        self.topics = TopicWorker(self.database, self.stop_event)
 
     def start(self):
         """启动后台执行线程，任务记录仍保存在数据库中。"""
@@ -136,6 +136,9 @@ class UpdateWorker:
 
                 step(self.database)
                 self.topics.step()
+                from .admission_worker import AdmissionWorker
+
+                AdmissionWorker(self.database, self.stop_event).step()
         except RuntimeError as error:
             if "已有数据任务" not in str(error):
                 raise

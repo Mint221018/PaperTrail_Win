@@ -1,3 +1,4 @@
+import {admissionPage,disposeAdmissions} from './admission.js';
 import {citationJobsPage,citationTaskDialog,disposeCitationTasks} from './citation-tasks.js';
 import {citationPanel,citationPage,disposeGraphs} from './citation-graph.js';
 import {publishedThemes} from './system-collections.js';
@@ -399,6 +400,7 @@ function guide() {
 
 async function render() {
   disposeGraphs();
+  disposeAdmissions();
   disposeCitationTasks();
   const token = ++renderSequence;
   document.getElementById('toast').hidden = true;
@@ -412,7 +414,7 @@ async function render() {
     if (selected) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
   });
   document.getElementById('breadcrumb').textContent = '科研助手 / ' +
-    ({explore: '选题探索', search: '论文检索', collections: '我的论文集', guide: '原型说明', graph:'论文引用关系', 'citation-jobs':'引用补全任务', account:'账户与反馈', admin:'管理概览', 'admin/updates':'更新中心', 'admin/history':'执行记录', 'admin/topics':'系统论文集', 'admin/data':'数据管理', 'admin/sources':'数据源设置', 'admin/reviews':'数据审核'}[path] || '论文集工作区');
+    ({explore: '选题探索', search: '论文检索', collections: '我的论文集', guide: '原型说明', graph:'论文引用关系', 'citation-jobs':'引用补全任务', account:'账户与反馈', admin:'管理概览', 'admin/updates':'更新中心', 'admin/history':'执行记录', 'admin/topics':'系统论文集', 'admin/data':'数据管理', 'admin/sources':'数据源设置', 'admin/reviews':'数据审核',admissions:'我的收录申请','admin/admissions':'收录审核'}[path] || '论文集工作区');
   app.replaceChildren(h('div', {class: 'empty'}, '正在打开研究空间…'));
   try {
     const me=await request('/api/me');
@@ -426,6 +428,7 @@ async function render() {
     if (token !== renderSequence) return;
     let page;
     if (path === 'account') page = await accountPage(user,()=>{ location.hash=user?'explore':'account'; render(); });
+    else if (path==='admissions'||path==='admin/admissions')page=await admissionPage(path.startsWith('admin'));
     else if (path.startsWith('admin')) page = await adminPage(path,user);
     else if (path === 'explore') page = await explore();
     else if (path === 'search') page = await searchPage(params, token);

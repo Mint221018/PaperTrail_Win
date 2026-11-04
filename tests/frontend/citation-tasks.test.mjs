@@ -62,3 +62,22 @@ test('引用者补全弹框独立选择年份和层数，提交incoming且不使
  await all(dialog).find(n=>n.tag==='form').listeners.submit({preventDefault(){}});
  assert.equal(sent.direction,'incoming');assert.equal(sent.year_from,2024);assert.equal(sent.year_to,2026);assert.equal(sent.depth,2);assert.equal(sent.crossref,false);
 }));
+
+import {admissionDialog,admissionPage,disposeAdmissions,promoteGraphNode,onAdmissionCreated} from '../../src/papertrail/static/admission.js';
+test('未登录不创建收录申请',async()=>setup(async({toast})=>{
+ let calls=0;globalThis.fetch=async()=>{calls++;return response({user:null});};await admissionDialog({reference_source_id:'https://openalex.org/W2'});assert.equal(calls,1);assert.match(toast.textContent,/登录/);
+}));
+test('图中提交申请只传来源与说明，并可订阅当前图状态',async()=>setup(async({dialog})=>{
+ let sent,observed;const stop=onAdmissionCreated(value=>{observed=value;});
+ globalThis.fetch=async(url,options)=>url==='/api/me'?response({user:{id:1,role:'user'}}):(sent=JSON.parse(options.body),response({request:{id:'r',state:'pending'}}));
+ try{await admissionDialog({id:'external:2',reference_source_id:'https://openalex.org/W2',title:'Untrusted title'});field(dialog,'收录申请说明').value='想阅读';await all(dialog).find(n=>n.tag==='form').listeners.submit({preventDefault(){}});assert.equal(sent.source_id,'https://openalex.org/W2');assert.equal(sent.title,undefined);assert.equal(observed.request.id,'r');assert.match(text(dialog),/等待管理员核对/);}finally{stop();}
+}));
+test('管理员收录审核需要理由，批准仅调用队列接口',async()=>setup(async({dialog})=>{
+ let sent;const item={id:'r',title:'Reference',state:'pending',source_id:'https://openalex.org/W2',applicants:[{username:'reader',note:'申请'}],history:[]};
+ globalThis.fetch=async(url,options)=>{if(url==='/api/me')return response({user:{id:2,role:'admin'}});if(options?.body){sent=JSON.parse(options.body);return response({request:item});}return response({items:[item]});};
+ try{const page=await admissionPage(true);await button(page,'核对并批准').listeners.click();field(dialog,'收录审核理由').value='核对通过';await all(dialog).find(n=>n.tag==='form').listeners.submit({preventDefault(){}});assert.equal(sent.action,'approve');assert.equal(sent.reason,'核对通过');assert.equal(dialog.open,false);}finally{disposeAdmissions();}
+}));
+test('主库身份提升保留展开关系并消除外部重复点',()=>{
+ const graph={nodes:[{id:'external:2',seed:true},{id:'p2'},{id:'p1'}],edges:[{id:'old',source:'p1',target:'external:2',evidence:[]},{id:'other',source:'external:2',target:'p1',evidence:[]}]};
+ const result=promoteGraphNode(graph,'external:2',{id:'p2',kind:'paper',paper_id:'p2',title:'Resolved'});assert.equal(result.nodes.length,2);assert.equal(result.nodes.find(n=>n.id==='p2').seed,true);assert.equal(result.nodes.find(n=>n.id==='p2').title,'Resolved');assert.equal(result.edges.length,2);assert.ok(result.edges.every(e=>!e.source.startsWith('external:')&&!e.target.startsWith('external:')));
+});

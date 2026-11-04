@@ -128,6 +128,9 @@ def initialize(db):
     from .citation_tasks_store import initialize as initialize_citation_tasks
 
     initialize_citation_tasks(db)
+    from .admission_store import initialize as initialize_admissions
+
+    initialize_admissions(db)
     if "purpose" not in {r[1] for r in db.execute("PRAGMA table_info(sync_jobs)")}:
         db.execute(
             "ALTER TABLE sync_jobs ADD COLUMN purpose TEXT NOT NULL DEFAULT 'update'"
@@ -183,7 +186,8 @@ def enqueue(db, plan_id, actor, start=None, end=None, target=None, historical=Fa
     if not plan:
         raise ValueError("更新计划不存在")
     existing = db.execute(
-        "SELECT * FROM sync_jobs WHERE plan_id=? AND state NOT IN ('complete','cancelled')", (plan["id"],)
+        "SELECT * FROM sync_jobs WHERE plan_id=? AND state NOT IN ('complete','cancelled')",
+        (plan["id"],),
     ).fetchone()
     if existing:
         return dict(existing)
@@ -253,7 +257,7 @@ def control(db, job_id, action):
     if not db.in_transaction:
         db.execute("BEGIN IMMEDIATE")
     row = db.execute("SELECT * FROM sync_jobs WHERE id=?", (int(job_id),)).fetchone()
-    if not row or row["state"] in ("complete","cancelled"):
+    if not row or row["state"] in ("complete", "cancelled"):
         raise ValueError("没有可操作的未完成任务")
     if action == "pause":
         db.execute(
@@ -264,8 +268,13 @@ def control(db, job_id, action):
         if row["state"] not in ("failed", "needs_auth", "paused"):
             raise ValueError("请先暂停任务，再重新读取当前日期")
         # 未确认批次可能已提交论文回执，须先继续完成确认，不能丢弃恢复依据。
-        if db.execute("SELECT 1 FROM sync_publish_batches WHERE job_id=? AND state='prepared'", (row["id"],)).fetchone():
-            raise ValueError("当前批次尚未确认，请修复失败原因并继续完成该批次，再重读区间")
+        if db.execute(
+            "SELECT 1 FROM sync_publish_batches WHERE job_id=? AND state='prepared'",
+            (row["id"],),
+        ).fetchone():
+            raise ValueError(
+                "当前批次尚未确认，请修复失败原因并继续完成该批次，再重读区间"
+            )
         # 游标失效时从本日重取；既有论文、原始批次和逐批发布回执保留。
         db.execute(
             "DELETE FROM sync_pages WHERE job_id=? AND day=?", (row["id"], row["day"])

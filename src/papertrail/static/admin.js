@@ -173,7 +173,8 @@ export async function adminPage(path, user) {
       'admin/topics': '系统论文集',
       'admin/data': '数据管理',
       'admin/sources': '数据源设置',
-      'admin/reviews': '数据审核'
+      'admin/reviews': '数据审核',
+      'admin/admissions':'收录审核'
     }).map(([key, label]) => h('a', {
       href: '#' + key,
       class: path === key ? 'active' : ''
@@ -187,7 +188,8 @@ export async function adminPage(path, user) {
       'admin/topics': '系统论文集',
       'admin/data': '数据管理',
       'admin/sources': '数据源设置',
-      'admin/reviews': '数据审核'
+      'admin/reviews': '数据审核',
+      'admin/admissions':'收录审核'
     })[path] || '管理员'), h('p', {}, '任务状态实时读取；覆盖率由后台更新')), button('刷新状态', safe(refresh), 'quiet')), nav];
   };
   const loadStatistics = async (slot, version) => {
