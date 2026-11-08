@@ -1,0 +1,12 @@
+{
+  "src/papertrail/analysis_materials.py": "d3ba4bcc9018fc9f12a5036853f0cd63f9b6964857016b739d128b779e4ecdf8",
+  "src/papertrail/monthly_hotspots.py": "92ed56ab2dc25ee7f0f634729f9421bb78ef9583ae07cca1a219841075725ef6",
+  "src/papertrail/monthly_worker.py": "34a42b346b1ba050020080b5b1209ebafdeb62af0bb44312a900d32425b2a6e2",
+  "src/papertrail/monthly_model.py": "1304b6591ad42487e005abc5c741353d5673313e0d514f974089f176cc5d733e",
+  "src/papertrail/topic_api.py": "e513581c09f63c61f8e07d6166d728e83796add154ae48549632df31d02bd294",
+  "src/papertrail/topic_service.py": "3687ec23f03d06ab2f2e6e4c2c40a211e197c944ad09adbf73279574f147246d",
+  "src/papertrail/topic_repository.py": "fbe0fac57ca259f8f09aed7225d62b37ce338465eed464b527078d9cfcdacc72",
+  "src/papertrail/admin_tasks.py": "e5e56e7d5208f93777c616330a93a467683a5d82379fa5911501e528f9165a1b",
+  "src/papertrail/hotspot_service.py": "ead9b22aafa8efac49b60d4e3538d0bfd29d07570f53e83bedd84ebb46abbe28",
+  "docs/iterations/051/experiment.py": "121eaff47fea112eb7118c5601752981bec070abf9fa03d7fbecc109aea7657e"
+}

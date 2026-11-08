@@ -16,7 +16,7 @@ from .io import write_json
 from .runtime import project_root, hdfs_path, hdfs_executable
 from . import managed_storage as storage
 from .topic_repository import TopicRepository
-from .topic_service import digest, ALGORITHM
+from .topic_service import digest
 from .topic_quality import validate_report
 from .text import clean_abstract, ABSTRACT_RULE_VERSION
 
@@ -97,6 +97,7 @@ class TopicWorker:
             scope_total=total,
             year_counts=year_counts,
             selected_count=selected,
+            frozen_member_years=True,
             usable_abstracts=abstracts,
             abstract_rule=ABSTRACT_RULE_VERSION,
             year_from=params["year_from"],
@@ -121,6 +122,7 @@ class TopicWorker:
                         p["paper_id"],
                         p["metadata_hash"],
                         int(p["abstract_usable"]),
+                        p["year"],
                     )
 
         with connect(self.database) as db:
@@ -131,7 +133,10 @@ class TopicWorker:
             if not current or current[0] != "preparing":
                 raise TopicInterrupted()
             db.execute("DELETE FROM analysis_inputs WHERE job_id=?", (job["id"],))
-            db.executemany("INSERT INTO analysis_inputs VALUES(?,?,?,?)", identities())
+            db.executemany(
+                "INSERT INTO analysis_inputs(job_id,paper_id,metadata_hash,has_abstract,year) VALUES(?,?,?,?,?)",
+                identities(),
+            )
             db.execute(
                 "UPDATE analysis_jobs SET input_sha=?,manifest=?,local_root=?,message='输入已冻结，等待HDFS/Spark',updated=? WHERE id=?",
                 (
@@ -218,6 +223,8 @@ class TopicWorker:
                 str(params["k"]),
                 "--seed",
                 str(params["seed"]),
+                "--algorithm",
+                params["algorithm"],
             ]
             with (result / "spark.log").open("w") as log:
                 process = subprocess.Popen(
@@ -352,21 +359,53 @@ class TopicWorker:
     def verify_annual_members(self, db, job, annual):
         """导入事务内核对年度聚合与实际成员；只读取受控冻结文件，内存不保存全部成员。"""
         root = self.ensure_input(job)
-        db.execute("CREATE TEMP TABLE frozen_analysis_year(paper_id TEXT PRIMARY KEY,year INTEGER,has_abstract INTEGER)")
+        db.execute(
+            "CREATE TEMP TABLE frozen_analysis_year(paper_id TEXT PRIMARY KEY,year INTEGER,has_abstract INTEGER)"
+        )
+
         def rows():
             with (root / "input/records.jsonl").open(encoding="utf-8") as stream:
                 for line in stream:
                     item = json.loads(line)
                     yield item["paper_id"], item["year"], int(item["abstract_usable"])
+
         db.executemany("INSERT INTO frozen_analysis_year VALUES(?,?,?)", rows())
-        actual = {(r[0], r[1]): r[2] for r in db.execute(
-            "SELECT f.year,m.topic_no,count(*) FROM analysis_members m "
-            "JOIN frozen_analysis_year f USING(paper_id) WHERE m.job_id=? GROUP BY f.year,m.topic_no", (job["id"],))}
+        actual = {
+            (r[0], r[1]): r[2]
+            for r in db.execute(
+                "SELECT f.year,m.topic_no,count(*) FROM analysis_members m "
+                "JOIN frozen_analysis_year f USING(paper_id) WHERE m.job_id=? GROUP BY f.year,m.topic_no",
+                (job["id"],),
+            )
+        }
         expected = {(r["year"], r["topic_no"]): r["count"] for r in annual["groups"]}
-        inputs = {r[0]: (r[1], r[2]) for r in db.execute(
-            "SELECT year,count(*),sum(has_abstract) FROM frozen_analysis_year GROUP BY year")}
-        if actual != expected or any(inputs.get(r["year"]) != (r["input_count"], r["abstract_count"]) for r in annual["years"]):
+        inputs = {
+            r[0]: (r[1], r[2])
+            for r in db.execute(
+                "SELECT year,count(*),sum(has_abstract) FROM frozen_analysis_year GROUP BY year"
+            )
+        }
+        if actual != expected or any(
+            inputs.get(r["year"]) != (r["input_count"], r["abstract_count"])
+            for r in annual["years"]
+        ):
             raise ValueError("年度汇总与冻结论文成员不符，拒绝导入")
+        for group in annual["groups"]:
+            examples = group.get("representatives")
+            if examples is None:
+                continue  # Older aggregates remain readable.
+            expected_examples = [
+                r[0]
+                for r in db.execute(
+                    "SELECT m.paper_id FROM analysis_members m "
+                    "JOIN frozen_analysis_year f USING(paper_id) "
+                    "WHERE m.job_id=? AND m.topic_no=? AND f.year=? "
+                    "ORDER BY m.position LIMIT 3",
+                    (job["id"], group["topic_no"], group["year"]),
+                )
+            ]
+            if examples != expected_examples:
+                raise ValueError("年度代表论文与冻结主题成员不符")
 
     def step(self):
         """每次只处理一项；进程重启恢复冻结输入，失败等待管理员重试而不自动改参数。"""

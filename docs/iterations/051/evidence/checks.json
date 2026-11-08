@@ -1,0 +1,30 @@
+{
+  "at": "2026-11-08T11:24:39.290144+00:00",
+  "scope": "monthly statistics only; existing cluster assignments retained",
+  "test_counts": {
+    "topic_backend": 15,
+    "annual_backend": 13,
+    "monthly_backend": 9,
+    "frontend": 14
+  },
+  "spark_check": {
+    "experiment": "monthly051-22856baa6442423680dd4d481417458b",
+    "mode": "301records:300realmetadata plus1declared duplicate fixture; no ingestion",
+    "status": "passed",
+    "real_records": 300,
+    "synthetic_duplicate_fixtures": 1,
+    "source_sha": "5edaa7ef49171952c16e88ed2124156aec389db6a17765fe4b473cc118966422",
+    "input_count": 301,
+    "excluded_count": 2,
+    "unknown_month_count": 46,
+    "months": 10,
+    "month_topics": 206,
+    "spark_version": "3.5.8",
+    "seconds": 12.424234959000387,
+    "temporary_hdfs_removed": true
+  },
+  "browser_visual_check": "not_completed: CUA connection timed out twice; no screenshot claimed",
+  "production_data_processed": false,
+  "temporary_data_cleaned": true,
+  "temporary_hdfs_service_group_stopped": true
+}

@@ -74,6 +74,7 @@ def make_handler(
                         "collection-history.js",
                         "collection-branches.js",
                         "search-controls.js",
+                        "pagination.js",
                         "search-highlight.js",
                         "citation-graph.js",
                         "citation-expand.js",
@@ -121,7 +122,7 @@ def make_handler(
                     ):
                         if not user:
                             raise auth.AccessError()
-                        if route.path.startswith("/api/admin/topics/"):
+                        if route.path.startswith("/api/admin/topics/") or route.path == "/api/admin/data-papers":
                             database.execute("BEGIN")
                         return self.reply(
                             200, admin_service.get(database, user, route.path, query)
@@ -310,6 +311,7 @@ def make_handler(
                                 value("topic"),
                                 value("offset", 0),
                                 value("limit", 20),
+                                filters={k: v[0] for k, v in query.items()},
                             ),
                         )
                     if route.path == "/api/papers":
@@ -408,13 +410,10 @@ def make_handler(
                         else:
                             result = service.all_items(query.get("id", [None])[0])
                         if "items" in result and route.path != "/api/collections":
-                            result["items"] = [
-                                search_service.enrich_paper(
-                                    admin_store.effective_paper(database, row),
-                                    database=database,
-                                )
-                                for row in result["items"]
-                            ]
+                            result["items"] = search_service.enrich_papers(
+                                [admin_store.effective_paper(database, row) for row in result["items"]],
+                                database,
+                            )
                         return self.reply(200, result)
                 self.reply(404, {"error": "接口不存在"})
             except CollectionConflict as error:

@@ -64,6 +64,8 @@ class UpdateWorker:
         from .topic_worker import TopicWorker
 
         self.topics = TopicWorker(self.database, self.stop_event)
+        from .monthly_worker import MonthlyWorker
+        self.monthly = MonthlyWorker(self.database,self.stop_event)
 
     def start(self):
         """启动后台执行线程，任务记录仍保存在数据库中。"""
@@ -75,12 +77,18 @@ class UpdateWorker:
     def loop(self):
         """定期推进任务；任务故障已落盘，不阻塞工作器处理其他计划。"""
         while not self.stop_event.is_set():
+            delay = 0.5
             try:
                 self.tick()
-            except Exception:
-                # 错误已逐任务持久化；工作器继续服务其他计划，不输出可能带URL凭据的异常。
-                pass
-            self.stop_event.wait(0.1 if self.enrichment.busy() else 0.5)
+                # 忙闲检查也可能遇到瞬时数据库错误，必须与任务步骤一起保护。
+                delay = 0.1 if self.enrichment.busy() else 0.5
+            except Exception as error:
+                # 不能让一次调度/轮询故障杀死线程，导致所有新任务永久排队。
+                logging.warning(
+                    "后台调度暂未完成（%s），稍后自动重试", type(error).__name__
+                )
+                delay = 1.0
+            self.stop_event.wait(delay)
 
     def schedule(self):
         """只为管理员明确启用的计划按日排队；启动网页服务本身不自动开采。"""
@@ -135,7 +143,8 @@ class UpdateWorker:
                 from .admin_runs import step
 
                 step(self.database)
-                self.topics.step()
+                if not self.monthly.step():
+                    self.topics.step()
                 from .admission_worker import AdmissionWorker
 
                 AdmissionWorker(self.database, self.stop_event).step()

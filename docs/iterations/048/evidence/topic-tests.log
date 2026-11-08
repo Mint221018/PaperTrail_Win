@@ -1,0 +1,58 @@
+test_admin_only_and_creation_replay_bounds (test_topics_039.TopicTests.test_admin_only_and_creation_replay_bounds) ... ok
+test_adopt_atomic_dedup_owner_and_branch_context (test_topics_039.TopicTests.test_adopt_atomic_dedup_owner_and_branch_context) ... ok
+test_cancel_retry_and_failed_partial_result_not_visible (test_topics_039.TopicTests.test_cancel_retry_and_failed_partial_result_not_visible) ... ERROR:root:主题分析84c26dd63063497c876dc08bc388823a失败
+Traceback (most recent call last):
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/topic_worker.py", line 445, in step
+    self.import_result(job, self.runner(job))
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/topic_worker.py", line 329, in import_result
+    raise ValueError("分析成员数量不符")
+ValueError: 分析成员数量不符
+ok
+test_corrupt_input_and_result_identity_are_rejected (test_topics_039.TopicTests.test_corrupt_input_and_result_identity_are_rejected) ... ok
+test_freeze_uses_effective_text_and_does_not_rewrite_source (test_topics_039.TopicTests.test_freeze_uses_effective_text_and_does_not_rewrite_source) ... ok
+test_frozen_window_drives_browse_and_adoption_after_year_correction (test_topics_039.TopicTests.test_frozen_window_drives_browse_and_adoption_after_year_correction) ... ok
+test_http_admin_public_and_adopt_permissions (test_topics_039.TopicTests.test_http_admin_public_and_adopt_permissions) ... 127.0.0.1 - - [04/Nov/2026 20:26:01] "GET /api/system-collections HTTP/1.1" 200 -
+127.0.0.1 - - [04/Nov/2026 20:26:01] "GET /api/admin/topics/history HTTP/1.1" 403 -
+127.0.0.1 - - [04/Nov/2026 20:26:01] "GET /api/admin/topics/history HTTP/1.1" 200 -
+127.0.0.1 - - [04/Nov/2026 20:26:01] "POST /api/system-collections/adopt HTTP/1.1" 200 -
+127.0.0.1 - - [04/Nov/2026 20:26:01] "POST /api/system-collections/adopt HTTP/1.1" 401 -
+ok
+test_low_separation_requires_explanation_and_names_remain_atomic (test_topics_039.TopicTests.test_low_separation_requires_explanation_and_names_remain_atomic) ... ok
+test_metadata_delete_all_has_no_fk_cycle_and_retains_accounts (test_topics_039.TopicTests.test_metadata_delete_all_has_no_fk_cycle_and_retains_accounts) ... ok
+test_model_child_cancellation_reaps_process_group (test_topics_039.TopicTests.test_model_child_cancellation_reaps_process_group) ... ok
+test_normal_background_dispatch_reaches_ready_and_overview_counts_it (test_topics_039.TopicTests.test_normal_background_dispatch_reaches_ready_and_overview_counts_it)
+常规服务调度器接通分析，概览分开统计数据更新与待发布分析。 ... ok
+test_public_recycle_invalidates_release_and_recovery_does_not_republish (test_topics_039.TopicTests.test_public_recycle_invalidates_release_and_recovery_does_not_republish) ... ok
+test_restore_partial_data_does_not_republish_invalidated_analysis (test_topics_039.TopicTests.test_restore_partial_data_does_not_republish_invalidated_analysis) ... ok
+test_unpublished_hidden_publish_names_replay_and_withdraw (test_topics_039.TopicTests.test_unpublished_hidden_publish_names_replay_and_withdraw) ... ok
+test_update_keeps_old_release_and_personal_members (test_topics_039.TopicTests.test_update_keeps_old_release_and_personal_members) ... ok
+test_actual_http_and_publication_access (test_hotspots_040.PublicationTests.test_actual_http_and_publication_access) ... 127.0.0.1 - - [04/Nov/2026 20:26:02] "GET /api/system-hotspots?series=7e0bd9a2c0c94d529abdd265f17f092b HTTP/1.1" 200 -
+127.0.0.1 - - [04/Nov/2026 20:26:02] "GET /api/system-hotspots?series=7e0bd9a2c0c94d529abdd265f17f092b&year_from=2020 HTTP/1.1" 400 -
+127.0.0.1 - - [04/Nov/2026 20:26:02] "GET /api/system-hotspots?series=7e0bd9a2c0c94d529abdd265f17f092b HTTP/1.1" 404 -
+ok
+test_annual_totals_cannot_swap_frozen_member_years (test_hotspots_040.PublicationTests.test_annual_totals_cannot_swap_frozen_member_years) ... ERROR:root:主题分析df25cf4213d24d1b9ead534f913abb7e失败
+Traceback (most recent call last):
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/topic_worker.py", line 445, in step
+    self.import_result(job, self.runner(job))
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/topic_worker.py", line 353, in import_result
+    self.verify_annual_members(db, job, report["annual"])
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/topic_worker.py", line 392, in verify_annual_members
+    raise ValueError("年度汇总与冻结论文成员不符，拒绝导入")
+ValueError: 年度汇总与冻结论文成员不符，拒绝导入
+ok
+test_bad_coverage_does_not_partially_publish (test_hotspots_040.PublicationTests.test_bad_coverage_does_not_partially_publish) ... ok
+test_published_only_default_year_and_withdraw (test_hotspots_040.PublicationTests.test_published_only_default_year_and_withdraw) ... ok
+test_same_request_cannot_change_coverage_statement (test_hotspots_040.PublicationTests.test_same_request_cannot_change_coverage_statement) ... ok
+test_coverage_review_requires_explicit_boolean_and_explanation (test_hotspots_040.RuleTests.test_coverage_review_requires_explicit_boolean_and_explanation) ... ok
+test_double_total_and_topic_is_not_growth (test_hotspots_040.RuleTests.test_double_total_and_topic_is_not_growth) ... ok
+test_empty_requested_window_and_out_of_scope (test_hotspots_040.RuleTests.test_empty_requested_window_and_out_of_scope) ... ok
+test_malformed_years_counts_and_duplicate_groups_rejected (test_hotspots_040.RuleTests.test_malformed_years_counts_and_duplicate_groups_rejected) ... ok
+test_missing_coverage_partial_sample_current_year_and_quality_block (test_hotspots_040.RuleTests.test_missing_coverage_partial_sample_current_year_and_quality_block) ... ok
+test_newly_observed_is_not_infinite_growth (test_hotspots_040.RuleTests.test_newly_observed_is_not_infinite_growth) ... ok
+test_share_change_is_percentage_points_not_raw_count_growth (test_hotspots_040.RuleTests.test_share_change_is_percentage_points_not_raw_count_growth) ... ok
+test_single_year_and_legacy_explain_absent_statistics (test_hotspots_040.RuleTests.test_single_year_and_legacy_explain_absent_statistics) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 3.488s
+
+OK

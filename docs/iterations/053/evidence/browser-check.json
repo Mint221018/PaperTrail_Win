@@ -1,0 +1,22 @@
+{
+  "desktop": {
+    "width": 1440,
+    "scrollWidth": 1440,
+    "overflow": []
+  },
+  "mobile": {
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": []
+  },
+  "annual": "2023年\n样本分析 · 300篇输入\n对照 2022年",
+  "growthEmpty": true,
+  "search": [
+    {
+      "label": "活跃方向",
+      "href": "#system-collection?series=45375e15db594195963a1fdebe037b59&release=a928d1df25804e80b6b5e48c340e00b7&topic=1&stats_run=2cde35ba900048acae82d645d1b2e3cc&month_to=2023-02&months=1",
+      "reason": "2023-02 · traffic / yolo / recognition：5篇，占比18.5%。活跃方向取本窗口论文量前三且至少5篇；这是方向标签，不是单篇质量评分。 当前为样本分析。"
+    }
+  ],
+  "errors": []
+}

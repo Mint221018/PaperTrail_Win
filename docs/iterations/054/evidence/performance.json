@@ -1,0 +1,98 @@
+{
+  "before": {
+    "browse_page_2": {
+      "seconds": 8.002038957998593,
+      "completed": false,
+      "stopped_at_8_seconds": true
+    },
+    "topic_facets": {
+      "seconds": 0.02122770799905993,
+      "completed": true
+    },
+    "year_facets": {
+      "seconds": 0.2343722080004227,
+      "completed": true
+    },
+    "data_management": {
+      "seconds": 0.39472216600188403,
+      "completed": true
+    }
+  },
+  "after": {
+    "browse_page_2": {
+      "seconds": 0.06193708299906575,
+      "total": 604047,
+      "items": 10
+    },
+    "browse_middle": {
+      "seconds": 0.059113666000484955,
+      "total": 604047,
+      "items": 10
+    },
+    "browse_last": {
+      "seconds": 0.06130379200112657,
+      "total": 604047,
+      "items": 7
+    },
+    "keyword": {
+      "seconds": 9.105031374998362,
+      "total": 161744,
+      "items": 10
+    },
+    "data_management": {
+      "seconds": 0.5999665420022211
+    }
+  },
+  "index_status": {
+    "ready": true,
+    "state": "ready",
+    "processed": 604088,
+    "updated": 1794066163.752918
+  },
+  "after_covering_indexes": {
+    "keyword": {
+      "seconds": 9.43694670900004,
+      "total": 161744,
+      "items": 10
+    },
+    "keyword_page_100": {
+      "seconds": 8.901705917000072,
+      "total": 161744,
+      "items": 10
+    },
+    "cited": {
+      "seconds": 0.29485258299973793,
+      "total": 604047,
+      "items": 10
+    }
+  },
+  "after_explicit_ranking_index": {
+    "keyword": {
+      "seconds": 0.7878320420022646,
+      "total": 161744,
+      "items": 10
+    },
+    "keyword_page_100": {
+      "seconds": 0.6231803330010734,
+      "total": 161744,
+      "items": 10
+    },
+    "keyword_last": {
+      "seconds": 1.2219475830024749,
+      "total": 161744,
+      "items": 4
+    }
+  },
+  "tests": {
+    "search": 23,
+    "admin": 24,
+    "data_lifecycle": 23,
+    "hotspot_labels": 7,
+    "scheduler_performance": 4,
+    "frontend": 121
+  },
+  "index_setup_seconds": [
+    26.049548125,
+    27.118975665998732
+  ]
+}

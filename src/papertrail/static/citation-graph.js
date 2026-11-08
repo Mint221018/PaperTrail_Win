@@ -28,7 +28,7 @@ export async function citationPanel(initial){
   const expansion=h('p',{role:'status',class:'small muted'});
   const stopExpand=button('停止展开',()=>{sequence++;busy=false;stopExpand.disabled=true;paint();expansion.textContent='已停止；已展示关系保留。';},'quiet');stopExpand.disabled=true;
   layoutMode.addEventListener('change',()=>draw());
-  const canvas=h('div',{class:'citation-canvas',role:'img','aria-label':'真实论文引用图，箭头指向被引用论文'});
+  const canvas=h('div',{class:'citation-canvas',role:'img','aria-label':'论文引用图，箭头指向被引用论文'});
   const status=h('p',{role:'status',class:'small muted'}),error=h('p',{role:'alert',class:'error-text'});
   const detail=h('section',{class:'citation-detail panel'}),list=h('div',{class:'citation-list'}),pages=h('div',{class:'demo-toolbar'});
   const direction=select('引用方向',[['both','双向关系'],['outgoing','它引用的论文'],['incoming','本库中引用它的论文']]);

@@ -1,0 +1,154 @@
+{
+  "source_sha256": "1d5ecfeec691af523a6cf9a027254f7e1d3f3d99d83021cda786eac99c0e740b",
+  "papers": 1000,
+  "hdfs_initially_running": true,
+  "runs": [
+    {
+      "algorithm": "tfidf-kmeans-cosine-v1",
+      "spark_version": "3.5.8",
+      "usable_count": 987,
+      "silhouette": 0.007037830790419767,
+      "vocabulary_size": 5179,
+      "k_actual": 6,
+      "title_only_count": 360,
+      "elapsed_seconds": 12.23,
+      "topics": [
+        {
+          "keywords": [
+            "education",
+            "students",
+            "digital",
+            "media",
+            "dan"
+          ],
+          "count": 218
+        },
+        {
+          "keywords": [
+            "blockchain",
+            "network",
+            "security",
+            "data",
+            "smart"
+          ],
+          "count": 163
+        },
+        {
+          "keywords": [
+            "algorithm",
+            "graph",
+            "algorithms",
+            "knowledge",
+            "optimization"
+          ],
+          "count": 208
+        },
+        {
+          "keywords": [
+            "explanations",
+            "counterfactual",
+            "para",
+            "que",
+            "question"
+          ],
+          "count": 82
+        },
+        {
+          "keywords": [
+            "quantum",
+            "architecture",
+            "node",
+            "sub",
+            "entanglement"
+          ],
+          "count": 36
+        },
+        {
+          "keywords": [
+            "detection",
+            "learning",
+            "model",
+            "image",
+            "deep"
+          ],
+          "count": 280
+        }
+      ],
+      "annual_examples": 18
+    },
+    {
+      "algorithm": "tfidf-phrases-kmeans-cosine-v2",
+      "spark_version": "3.5.8",
+      "usable_count": 987,
+      "silhouette": 0.005842211970596728,
+      "vocabulary_size": 7192,
+      "k_actual": 6,
+      "title_only_count": 360,
+      "elapsed_seconds": 12.66,
+      "topics": [
+        {
+          "keywords": [
+            "education",
+            "digital",
+            "students",
+            "dan",
+            "yang"
+          ],
+          "count": 222
+        },
+        {
+          "keywords": [
+            "blockchain",
+            "network",
+            "iot",
+            "data",
+            "smart"
+          ],
+          "count": 126
+        },
+        {
+          "keywords": [
+            "algorithm",
+            "graph",
+            "knowledge",
+            "neural",
+            "algorithms"
+          ],
+          "count": 174
+        },
+        {
+          "keywords": [
+            "language",
+            "generation",
+            "data",
+            "models",
+            "domain"
+          ],
+          "count": 162
+        },
+        {
+          "keywords": [
+            "quantum",
+            "architecture",
+            "node",
+            "sub",
+            "entanglement"
+          ],
+          "count": 41
+        },
+        {
+          "keywords": [
+            "detection",
+            "learning",
+            "deep",
+            "multi",
+            "model"
+          ],
+          "count": 262
+        }
+      ],
+      "annual_examples": 18
+    }
+  ],
+  "hdfs_cleanup": true
+}

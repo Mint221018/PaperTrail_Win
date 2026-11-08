@@ -38,6 +38,27 @@ def initialize(db):
     ):
         db.execute(sql)
 
+    from .monthly_hotspots import initialize as initialize_monthly
+
+    initialize_monthly(db)
+
+    # 覆盖年份/主题统计只需读取窄索引，不触碰每篇的宽元数据行。
+    db.execute(
+        "CREATE INDEX IF NOT EXISTS analysis_year_dimension ON papers(year,paper_id)"
+    )
+    db.execute(
+        "CREATE INDEX IF NOT EXISTS analysis_topic_dimension ON papers(topic,paper_id)"
+    )
+    db.execute(
+        "CREATE INDEX IF NOT EXISTS analysis_correction_dimension ON corrections(field,paper_id)"
+    )
+
+    # NULL marks releases produced before the frozen-year projection existed.
+    if not any(
+        row[1] == "year" for row in db.execute("PRAGMA table_info(analysis_inputs)")
+    ):
+        db.execute("ALTER TABLE analysis_inputs ADD COLUMN year INTEGER")
+
 
 class TopicRepository:
     """只执行本地SQL；所有者和发布规则在服务中，训练与HDFS操作在工作器中。"""
@@ -76,23 +97,45 @@ class TopicRepository:
             args.append(params["source_topic"])
         return " AND ".join(where), args
 
+    def dimension_source(self, field):
+        """仅允许两个受控列；排除已修正原值，再合并审核值，避免全行临时视图扫描。"""
+        if field not in ("year", "topic"):
+            raise ValueError("不支持的统计维度")
+        if not self.db.execute(
+            "SELECT 1 FROM corrections WHERE field=? LIMIT 1", (field,)
+        ).fetchone():
+            return "SELECT " + field + " AS value FROM papers"
+        return (
+            "SELECT p."
+            + field
+            + " AS value FROM papers p WHERE NOT EXISTS(SELECT 1 FROM corrections c WHERE c.paper_id=p.paper_id AND c.field='"
+            + field
+            + "') UNION ALL SELECT COALESCE(json_extract(c.value,'$'),p."
+            + field
+            + ") AS value FROM corrections c JOIN papers p ON p.paper_id=c.paper_id WHERE c.field='"
+            + field
+            + "'"
+        )
+
     def settings(self):
-        table = effective_view(self.db)
+        # 审核修正单独覆盖原值；从两条窄索引合并维度，语义与effective_view一致。
+        year_source = self.dimension_source("year")
         years = [
             dict(year=r[0], count=r[1])
             for r in self.db.execute(
-                "SELECT year,count(*) FROM "
-                + table
-                + " WHERE typeof(year)='integer' AND year BETWEEN 1900 AND ? GROUP BY year ORDER BY year DESC",
+                "SELECT value,count(*) FROM ("
+                + year_source
+                + ") WHERE typeof(value)='integer' AND value BETWEEN 1900 AND ? GROUP BY value ORDER BY value DESC",
                 (date.today().year,),
             )
         ]
+        topic_source = self.dimension_source("topic")
         topics = [
             dict(value=r[0] or "__missing__", count=r[1])
             for r in self.db.execute(
-                "SELECT topic,count(*) FROM "
-                + table
-                + " GROUP BY topic ORDER BY count(*) DESC,topic LIMIT 100"
+                "SELECT value,count(*) FROM ("
+                + topic_source
+                + ") GROUP BY value ORDER BY count(*) DESC,value LIMIT 100"
             )
         ]
         series = [
@@ -111,10 +154,17 @@ class TopicRepository:
     def year_counts(self, params):
         """在冻结输入的同一读取事务内统计全范围，区别实际收录和抽取样本。"""
         condition, args = self.scope(params)
-        return {str(row[0]): row[1] for row in self.db.execute(
-            "SELECT year,count(*) FROM " + effective_view(self.db)
-            + " WHERE " + condition + " GROUP BY year", args
-        )}
+        return {
+            str(row[0]): row[1]
+            for row in self.db.execute(
+                "SELECT year,count(*) FROM "
+                + effective_view(self.db)
+                + " WHERE "
+                + condition
+                + " GROUP BY year",
+                args,
+            )
+        }
 
     def input_rows(self, params):
         """调用方保持只读快照；游标流式输出，抽样仅取稳定身份顺序，不称随机抽样。"""
@@ -146,18 +196,54 @@ class TopicRepository:
             )
         ]
 
-    def members(self, job_id, topic, offset, limit):
-        table = effective_view(self.db)
-        rows = self.db.execute(
-            "SELECT p.*,m.distance,m.position FROM analysis_members m JOIN "
-            + table
-            + " p ON p.paper_id=m.paper_id WHERE m.job_id=? AND m.topic_no=? ORDER BY m.position,m.paper_id LIMIT ? OFFSET ?",
-            (job_id, topic, limit, offset),
-        ).fetchall()
-        total = self.db.execute(
-            "SELECT count(*) FROM analysis_members m JOIN papers p ON p.paper_id=m.paper_id WHERE m.job_id=? AND m.topic_no=?",
+    def topic(self, job_id, topic):
+        """Return the label and keywords for one topic in a fixed release."""
+        return self.db.execute(
+            "SELECT label,keywords FROM analysis_topics WHERE job_id=? AND topic_no=?",
             (job_id, topic),
-        ).fetchone()[0]
+        ).fetchone()
+
+    def member_scope(self, job_id, topic, window=None, query=""):
+        """Build the shared membership predicate for reading and adoption."""
+        source = " FROM analysis_members m"
+        args = [job_id, topic]
+        where = " WHERE m.job_id=? AND m.topic_no=?"
+        if window:
+            source += (
+                " JOIN analysis_inputs i ON i.job_id=m.job_id AND i.paper_id=m.paper_id"
+            )
+            where += " AND i.year BETWEEN ? AND ?"
+            args.extend(window)
+        if query:
+            where += " AND instr(lower(p.title),lower(?))>0"
+            args.append(query)
+        return source, where, args
+
+    def members(
+        self, job_id, topic, offset, limit, *, window=None, query="", sort="relevance"
+    ):
+        """Read the effective book record while filtering by the frozen analysis year."""
+        source, where, args = self.member_scope(job_id, topic, window, query)
+        table = effective_view(self.db)
+        joined = source + " JOIN " + table + " p ON p.paper_id=m.paper_id" + where
+        count_sql = (
+            joined
+            if query
+            else source + " JOIN papers p ON p.paper_id=m.paper_id" + where
+        )
+        total = self.db.execute("SELECT count(*)" + count_sql, args).fetchone()[0]
+        year = (
+            "i.year"
+            if window
+            else "(SELECT year FROM analysis_inputs WHERE job_id=m.job_id AND paper_id=m.paper_id)"
+        )
+        order = "analysis_year DESC," if sort == "newest" else ""
+        rows = self.db.execute(
+            f"SELECT p.*,m.distance,m.position,COALESCE({year},p.year) AS analysis_year"
+            + joined
+            + f" ORDER BY {order}m.position,m.paper_id LIMIT ? OFFSET ?",
+            (*args, limit, offset),
+        )
         return total, [dict(r) for r in rows]
 
     def replay(self, actor, token):
@@ -195,6 +281,11 @@ class TopicRepository:
         running = bool(
             self.db.execute(
                 "SELECT 1 FROM analysis_jobs WHERE state IN ('queued','preparing','processing') LIMIT 1"
+            ).fetchone()
+        )
+        running = running or bool(
+            self.db.execute(
+                "SELECT 1 FROM monthly_runs WHERE state IN ('queued','processing') LIMIT 1"
             ).fetchone()
         )
         return rows, total, running
@@ -304,21 +395,20 @@ class TopicRepository:
             )
         ]
 
-    def adoption_members(self, job_id, topic, selected):
-        """整组读取有10001条上界以识别超限；选中列表必须完整属于固定主题。"""
-        if selected is None:
-            return [
-                r[0]
-                for r in self.db.execute(
-                    "SELECT paper_id FROM analysis_members WHERE job_id=? AND topic_no=? ORDER BY position,paper_id LIMIT 10001",
-                    (job_id, topic),
-                )
-            ]
+    def adoption_members(self, job_id, topic, selected, window=None):
+        """Resolve the complete selection against the same frozen membership as the page."""
+        source, where, args = self.member_scope(job_id, topic, window)
+        if selected is not None:
+            where += " AND m.paper_id IN (SELECT value FROM json_each(?))"
+            args.append(json.dumps(selected))
         return [
             r[0]
             for r in self.db.execute(
-                "SELECT paper_id FROM analysis_members WHERE job_id=? AND topic_no=? AND paper_id IN (SELECT value FROM json_each(?)) ORDER BY paper_id",
-                (job_id, topic, json.dumps(selected)),
+                "SELECT m.paper_id"
+                + source
+                + where
+                + " ORDER BY m.position,m.paper_id LIMIT 10001",
+                args,
             )
         ]
 

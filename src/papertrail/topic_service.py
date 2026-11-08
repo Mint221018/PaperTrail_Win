@@ -12,7 +12,7 @@ from .data_lifecycle import require_idle
 from .topic_repository import TopicRepository
 from .topic_quality import review_flags
 
-ALGORITHM = "tfidf-kmeans-cosine-v1"
+from .topic_model import ALGORITHM, PHRASE_ALGORITHM
 
 
 def digest(value):
@@ -139,13 +139,16 @@ class TopicService:
         if size not in (0, 300, 1000) or k > 30:
             raise ValueError("请选择300篇、1000篇或全量，分组数为2至30")
         topic = text(data.get("source_topic", ""), "来源主题", 300)
+        algorithm = data.get("algorithm", ALGORITHM)
+        if algorithm not in (ALGORITHM, PHRASE_ALGORITHM):
+            raise ValueError("请选择支持的主题算法")
         return dict(
             year_from=first,
             year_to=last,
             sample_size=size,
             k=k,
             source_topic=topic,
-            algorithm=ALGORITHM,
+            algorithm=algorithm,
             seed=39,
             text_rule="topic-text-v1",
         )
@@ -259,6 +262,7 @@ class TopicService:
                 )
             if row["state"] == "ready":
                 from .hotspot_statistics import coverage_review
+
                 report["coverage_review"] = coverage_review(data.get("coverage_review"))
                 report["review_policy"] = flags
                 report["review_note"] = note
@@ -322,10 +326,15 @@ class TopicService:
         result = []
         for identity in self.repository.published_series():
             series, job = self.public_job(identity)
+            summary=job_summary(job)
+            row=self.db.execute('SELECT r.id,r.report FROM monthly_publications p JOIN monthly_runs r ON r.id=p.run_id WHERE p.job_id=?',(job['id'],)).fetchone()
+            if row:
+                monthly=json.loads(row['report'])
+                summary['monthly']=dict(run_id=row['id'],months=[r['month'] for r in monthly['months']])
             result.append(
                 dict(
                     series=series,
-                    job=job_summary(job),
+                    job=summary,
                     topics=self.decorate_topics(job["id"]),
                 )
             )
@@ -333,8 +342,32 @@ class TopicService:
             items=result, note="主题归纳结果，不是热点排名；发布时间不等于论文发表时间"
         )
 
-    def members(self, series_id, release, topic, offset=0, limit=20, admin=False):
+    @staticmethod
+    def member_window(job, filters):
+        """Return the displayed interval and the predicate required to enforce it."""
+        params = json.loads(job["params"])
+        first, last = params["year_from"], params["year_to"]
+        if filters.get("year_from") is None and filters.get("year_to") is None:
+            return (first, last), None
+        start = integer(filters.get("year_from"), "开始年份", first)
+        end = integer(filters.get("year_to"), "结束年份", start)
+        if end > last:
+            raise ValueError("请选择分析版本覆盖范围内的起止年份")
+        if (start, end) == (first, last):
+            return (start, end), None
+        if not json.loads(job["manifest"] or "{}").get("frozen_member_years"):
+            raise ValueError(
+                "此旧版未登记成员冻结年份，请查看完整主题或请管理员生成新版"
+            )
+        return (start, end), (start, end)
+
+    def members(
+        self, series_id, release, topic, offset=0, limit=20, admin=False, filters=None
+    ):
         """公开成员按固定发布版分页；未发布版仅管理员可查看。"""
+        if not admin and filters and filters.get("stats_run"):
+            from .monthly_hotspots import MonthlyHotspots
+            return MonthlyHotspots(self.db,self.user).members({**filters,"series":series_id,"release":release,"topic":topic},offset,limit)
         if admin:
             require_admin(self.user)
             job = self.job(release)
@@ -348,7 +381,29 @@ class TopicService:
         limit = integer(limit, "每页篇数", 1)
         if limit > 100:
             raise ValueError("每页最多100篇")
-        total, items = self.repository.members(job["id"], topic, offset, limit)
+        topic_info = self.repository.topic(job["id"], topic)
+        if topic_info is None:
+            raise AccessError("主题不存在", 404)
+        filters = filters or {}
+        interval, window = self.member_window(job, filters)
+        query = text(filters.get("q", ""), "题名关键词", 120)
+        sort = filters.get("sort", "relevance")
+        if sort not in ("relevance", "newest"):
+            raise ValueError("请选择有效排序")
+        single_year = interval[0] == interval[1]
+        total, items = self.repository.members(
+            job["id"],
+            topic,
+            offset,
+            limit,
+            window=window,
+            query=query,
+            sort="relevance" if single_year else sort,
+        )
+        if single_year:
+            # The release bounds establish the frozen year even for old projections.
+            for item in items:
+                item["analysis_year"] = interval[0]
         return dict(
             series=series,
             job=job_summary(job),
@@ -357,6 +412,11 @@ class TopicService:
             offset=offset,
             limit=limit,
             topic_no=topic,
+            topic=dict(
+                label=topic_info["label"], keywords=json.loads(topic_info["keywords"])
+            ),
+            year_from=interval[0],
+            year_to=interval[1],
         )
 
     def adopt(self, data):
@@ -385,11 +445,13 @@ class TopicService:
                 "expected_branch_generation",
             )
         }
+        intent.update({k: data[k] for k in ("year_from", "year_to","stats_run","month_to","months") if k in data})
         token, key, prior = self.request(data, "adopt", intent)
         if prior is not None:
             return prior
         series, job = self.public_job(data.get("series_id"), data.get("release"))
         topic = integer(data.get("topic_no"), "主题编号", 0)
+        interval, window = self.member_window(job, data)
         if fresh is not None:
             target = collections.create(
                 dict(
@@ -401,7 +463,9 @@ class TopicService:
                     + "；分析版 "
                     + job["id"]
                     + "；主题 "
-                    + str(topic),
+                    + str(topic)
+                    + f"；年份 {interval[0]}–{interval[1]}"
+                    + (f"；月度统计版 {data['stats_run']}；截止 {data.get('month_to')}；窗口 {data.get('months',1)}个月" if data.get("stats_run") else ""),
                 )
             )["collection"]
         else:
@@ -418,11 +482,18 @@ class TopicService:
             or any(not isinstance(p, str) for p in selected)
         ):
             raise ValueError("请选择1至500篇，或明确加入整组")
-        ids = self.repository.adoption_members(
-            job["id"], topic, None if selected is None else sorted(set(selected))
-        )
+        if data.get('stats_run'):
+            from .monthly_hotspots import MonthlyHotspots
+            ids=MonthlyHotspots(self.db,self.user).selection({**data,'series':series['id'],'topic':topic},None if selected is None else sorted(set(selected)))
+        else:
+            ids = self.repository.adoption_members(
+                job["id"],
+                topic,
+                None if selected is None else sorted(set(selected)),
+                window,
+            )
         if selected is not None and set(ids) != set(selected):
-            raise ValueError("所选论文不属于这个分析版本的主题")
+            raise ValueError("所选论文不属于这个分析版本的主题和时间范围")
         if not ids or len(ids) > 10000:
             raise ValueError("整组为空或超过10000篇，请分批选择加入")
         missing, existing = self.repository.adoption_counts(target["id"], ids)

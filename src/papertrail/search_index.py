@@ -19,6 +19,19 @@ def initialize(db):
         "INSERT OR IGNORE INTO search_state(id) VALUES(1)",
     ):
         db.execute(sql)
+    # 与默认排序的方向完全一致，深页跳转也只遍历窄索引，不读取被跳过的正文。
+    db.execute("CREATE INDEX IF NOT EXISTS search_browse_order ON papers(year DESC,paper_id ASC)")
+    db.execute("CREATE INDEX IF NOT EXISTS search_venue_dimension ON papers(venue)")
+    # 常见词可命中十万条；排序时用题名/年份覆盖索引，避免逐条随机读取宽记录。
+    db.execute(
+        "CREATE INDEX IF NOT EXISTS search_rank_columns ON papers(paper_id,year,title)"
+    )
+    columns = {r[1] for r in db.execute("PRAGMA table_info(papers)")}
+    if {"cited_by_count", "citation_observed_at"} <= columns:
+        db.execute(
+            "CREATE INDEX IF NOT EXISTS search_citation_order ON papers("
+            "CASE WHEN typeof(cited_by_count)='integer' AND cited_by_count>=0 AND COALESCE(citation_observed_at,'')<>'' THEN cited_by_count END DESC,year DESC,paper_id)"
+        )
     # SQL触发器覆盖采集、补全、回收/恢复和直接修订；回滚也会回滚待办。
     for table, key, operations in (
         (

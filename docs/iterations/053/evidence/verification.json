@@ -1,0 +1,90 @@
+{
+  "batch_size": 100,
+  "label_seconds": [
+    0.0025910830008797348,
+    0.000477999998111045,
+    0.0004235829983372241
+  ],
+  "states": {
+    "date_unknown": 74,
+    "outside_window": 21,
+    "confirmed": 5
+  },
+  "positive": [
+    [
+      "08b3508a8e603c2b102b0b5fc9a56cb0af8b3a05d082c556eac499af32926ff7",
+      {
+        "state": "confirmed",
+        "kind": "active",
+        "batch_id": "2cde35ba900048acae82d645d1b2e3cc",
+        "release": "a928d1df25804e80b6b5e48c340e00b7",
+        "topic_label": "traffic / yolo / recognition",
+        "window": "2023-02",
+        "count": 5,
+        "share": 0.18518518518518517,
+        "delta_pp": null,
+        "href": "#system-collection?series=45375e15db594195963a1fdebe037b59&release=a928d1df25804e80b6b5e48c340e00b7&topic=1&stats_run=2cde35ba900048acae82d645d1b2e3cc&month_to=2023-02&months=1",
+        "reason": "2023-02 · traffic / yolo / recognition：5篇，占比18.5%。活跃方向取本窗口论文量前三且至少5篇；这是方向标签，不是单篇质量评分。 当前为样本分析。"
+      }
+    ],
+    [
+      "00759d02068d9719c43a9116de389a9ac1707d9e8be6e36c1df0796b99fb8a1c",
+      {
+        "state": "confirmed",
+        "kind": "active",
+        "batch_id": "2cde35ba900048acae82d645d1b2e3cc",
+        "release": "a928d1df25804e80b6b5e48c340e00b7",
+        "topic_label": "traffic / yolo / recognition",
+        "window": "2023-02",
+        "count": 5,
+        "share": 0.18518518518518517,
+        "delta_pp": null,
+        "href": "#system-collection?series=45375e15db594195963a1fdebe037b59&release=a928d1df25804e80b6b5e48c340e00b7&topic=1&stats_run=2cde35ba900048acae82d645d1b2e3cc&month_to=2023-02&months=1",
+        "reason": "2023-02 · traffic / yolo / recognition：5篇，占比18.5%。活跃方向取本窗口论文量前三且至少5篇；这是方向标签，不是单篇质量评分。 当前为样本分析。"
+      }
+    ]
+  ],
+  "unknown": [
+    "0dd724c69d06c1241ba75ba8609a428a25fd99eb075c286992bb0105510ca2d4",
+    "1253bafe577b94d78f436ce0e1b7c8c7fd436b2be8ecb28a1dd46c7ec70ffc0c"
+  ],
+  "timeline": [
+    {
+      "label": "2023-01",
+      "count": 58
+    },
+    {
+      "label": "2023-02",
+      "count": 27
+    }
+  ],
+  "window": {
+    "month_from": "2023-02",
+    "month_to": "2023-02"
+  },
+  "comparison_allowed": false,
+  "http_search_and_drilldown": {
+    "seconds": 0.2957191249988682,
+    "paper_id": "08b3508a8e603c2b102b0b5fc9a56cb0af8b3a05d082c556eac499af32926ff7",
+    "matched_batch": "2cde35ba900048acae82d645d1b2e3cc",
+    "drilldown_total": 5
+  },
+  "all_published_members": {
+    "count": 299,
+    "confirmed_by_topic": {
+      "traffic / yolo / recognition": 5,
+      "yolov5 / improved / target": 7,
+      "convolutional / neural / deep": 5
+    },
+    "matches_chart_top_three": true
+  },
+  "tests": {
+    "labels": 7,
+    "search": 3,
+    "topics": 15,
+    "annual": 13,
+    "monthly": 9,
+    "server": 5,
+    "frontend_all": 118
+  }
+}

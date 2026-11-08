@@ -714,13 +714,21 @@ def recover_leases(db):
 
 
 def active_leases(database):
+    """只读检查未过期且持有进程仍存活的租约；回收写入由执行步骤负责。"""
+    now = time.time()
     with connect(database) as db:
-        recover_leases(db)
-        return bool(
-            db.execute(
-                "SELECT 1 FROM enrichment_items WHERE lease!='' LIMIT 1"
-            ).fetchone()
-            or db.execute(
-                "SELECT 1 FROM enrichment_jobs WHERE archive_lease!='' LIMIT 1"
-            ).fetchone()
-        )
+        pids = [r[0] for r in db.execute(
+            "SELECT lease_pid FROM enrichment_items WHERE lease!='' AND lease_until>=? "
+            "UNION SELECT archive_pid FROM enrichment_jobs WHERE archive_lease!='' AND archive_until>=?",
+            (now, now),
+        )]
+    # 回收任务等待真实执行者退出；旧进程留下的标记不应阻塞回收，也不在轮询中争写锁。
+    for pid in pids:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            continue
+        except PermissionError:
+            return True
+        return True
+    return False

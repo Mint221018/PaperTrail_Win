@@ -1,0 +1,53 @@
+{
+  "settings_before_seconds": 30.405,
+  "settings_after_seconds": [
+    0.06382670899984078,
+    0.04615491699951235,
+    0.04556429199874401
+  ],
+  "http_seconds": {
+    "settings": [
+      0.048356,
+      0.046518,
+      0.046187
+    ],
+    "history?limit=10": [
+      0.002414,
+      0.001693,
+      0.001649
+    ],
+    "detail?id=a928d1df25804e80b6b5e48c340e00b7": [
+      0.005555,
+      0.004138,
+      0.004225
+    ],
+    "monthly-status?id=a928d1df25804e80b6b5e48c340e00b7": [
+      0.001082,
+      0.001061,
+      0.001135
+    ]
+  },
+  "real_task": {
+    "id": "2cde35ba900048acae82d645d1b2e3cc",
+    "job_id": "a928d1df25804e80b6b5e48c340e00b7",
+    "state": "ready",
+    "created": 1794137948.527748,
+    "updated": 1794140093.255371,
+    "error": "",
+    "input_count": 300,
+    "unknown_month_count": 215,
+    "months": [
+      "2023-01",
+      "2023-02"
+    ]
+  },
+  "tests": {
+    "scheduler_performance": 4,
+    "topics": 15,
+    "annual_hotspots": 13,
+    "monthly": 9,
+    "enrichment_queue": 7,
+    "enrichment_ops": 7,
+    "frontend": 15
+  }
+}

@@ -1,38 +1,32 @@
 import {admissionPage,disposeAdmissions} from './admission.js';
 import {citationJobsPage,citationTaskDialog,disposeCitationTasks} from './citation-tasks.js';
 import {citationPanel,citationPage,disposeGraphs} from './citation-graph.js';
-import {publishedThemes} from './system-collections.js';
+import {publishedThemes, systemCollectionPage} from './system-collections.js';
 import {adminPage} from './admin.js';
 import {accountPage, updateAccountNavigation} from './account.js';
-import {request} from './api.js';
+import {api, request} from './api.js';
 import {showPaperDialog} from './paper-detail.js';
-/**
- * 原型应用编排层：路由和页面组合。
- * 真实数据通过api模块读写，演示领域操作只通过prototype-model及浏览器仓储。
- */
-import {api} from './api.js';
 import {buildBibliography} from './bibliography-export.js';
 import {paperBadges, topicLabel} from './search-presentation.js';
 import {highlighted} from './search-highlight.js';
+import {pageNavigation} from './pagination.js';
 import {searchFilters,searchControls,sortLabel} from './search-controls.js';
 import {h, pill, button, externalLink, openDialog, notify} from './ui.js';
-import {DEMO_PAPERS, compareItems, scanDemo, applyDemoUpdates, commitDemo, restoreDemo} from './prototype-model.js';
-import {readDemo, writeDemo} from './prototype-storage.js';
 import {workspacePanel, collectionNavigation} from './collection-workspace.js';
-import {historyPanel as realHistoryPanel} from './collection-history.js';
+import {historyPanel} from './collection-history.js';
 import {branchToolbar} from './collection-branches.js';
 
 const app = document.getElementById('app');
-const state = {collections: [], report: {}, papers: [], selected: new Set(), targetId: '', selectionScope: ''};
+const state = {collections: [], papers: [], selected: new Set(), targetId: '', selectionScope: ''};
 let renderSequence = 0;
 
 const routeTo = route => { location.hash = route; };
 const sectionTitle = (title, subtitle) => h('div', {class: 'section-heading'}, h('h2', {}, title), h('p', {class: 'muted'}, subtitle));
-const notice = (text, real = false) => h('div', {class: 'notice' + (real ? ' real' : '')}, text);
+const notice = text => h('div', {class: 'notice'}, text);
 const empty = (title, text, action) => h('div', {class: 'empty'}, h('h3', {}, title), h('p', {}, text), action);
 const guarded = task => async () => { try { await task(); } catch (error) { notify(error.message, true); } };
 const pageHeading = (title, description, action) => h('div', {class: 'page-heading'},
-  h('div', {}, h('h1', {}, title), h('p', {}, description)), action);
+  h('div', {}, h('h1', {}, title), description ? h('p', {}, description) : null), action);
 
 async function refreshCollections() {
   state.collections = (await api.collections()).items;
@@ -40,22 +34,16 @@ async function refreshCollections() {
     state.targetId = String(state.collections[0]?.id || '');
   }
 }
-function updateDemo(change) {
-  const next = change(readDemo());
-  // 先保存再重绘；浏览器禁止存储时明确报错，不能伪装成功。
-  writeDemo(next);
-  return next;
-}
-function createCollection(topic = null) {
-  const name = h('input', {name: 'name', maxlength: 100, required: true, value: topic?.title || '', placeholder: '例如：可解释机器学习文献整理'});
-  const question = h('textarea', {name: 'question', rows: 3, placeholder: '你想研究或解决什么问题？'}, topic?.question || '');
+function createCollection() {
+  const name = h('input', {name: 'name', maxlength: 100, required: true, placeholder: '例如：可解释机器学习文献整理'});
+  const question = h('textarea', {name: 'question', rows: 3, placeholder: '你想研究或解决什么问题？'});
   const scope = h('input', {name: 'scope', maxlength: 2000, placeholder: '例如：人工智能，2025年至今；也可以稍后填写'});
   const submit = h('button', {type: 'submit'}, '创建并进入论文集');
   const form = h('form', {class: 'form-stack', onSubmit: async event => {
     event.preventDefault(); submit.disabled = true;
     try {
       const result = await api.createCollection(name.value.trim(), {question:question.value.trim(), scope:scope.value.trim(),
-        origin:topic?'演示方向，由用户选择':'用户填写'});
+        origin:'用户填写'});
       await refreshCollections();
       state.targetId = String(result.id);
       document.getElementById('dialog').close();
@@ -64,8 +52,6 @@ function createCollection(topic = null) {
     } catch (error) { notify(error.message, true); }
     finally { submit.disabled = false; }
   }},
-  notice('论文集名称、研究问题、范围和成员均保存到当前账号的本机数据库。'),
-  topic ? pill('方向内容为演示，尚非算法推荐结论', 'demo') : null,
   h('label', {}, '论文集名称', name), h('label', {}, '研究问题', question),
   h('label', {}, '范围条件', scope), h('div', {class: 'dialog-actions'}, submit));
   openDialog('建立你的研究论文集', form);
@@ -75,17 +61,9 @@ const paperDialog = showPaperDialog;
 function signalDialog(paper) {
   const ccf = paper.signals?.ccf || {};
   openDialog('分类与标签依据', h('div', {class: 'stack'}, h('h3', {}, paper.title),
-    ...paperBadges(paper).map(b => h('section', {}, pill(b.text, b.kind), h('p', {class: 'small muted'}, b.reason))),
+    ...paperBadges(paper).map(b => h('section', {}, pill(b.text, b.kind), h('p', {class: 'small muted'}, b.reason),b.href?h('a',{class:'text-link',href:b.href},'查看对应方向的论文'):null)),
     h('p', {class: 'small muted'}, 'CCF目录版本：' + (ccf.edition || '未加载') + '；当前为场所匹配，单篇论文收录资格未核验。'),
     ccf.source_url ? externalLink('查看CCF目录说明', ccf.source_url) : null));
-}
-function labelPreview() {
-  openDialog('论文标签样式预览', h('div', {class: 'stack'}, pill('纯界面示例，不对应真实论文', 'demo'),
-    h('h3', {}, '示例论文：一个待调查的研究问题'),
-    h('div', {class: 'paper-badges'}, pill('研究主题', 'category'), pill('热点论文 · 示例', 'hot'),
-      pill('高引用 · 示例', 'citation'), pill('CCF A类 · 示例', 'ccf')),
-    h('p', {}, '热点：在指定领域与近期窗口内满足热度规则。高引用：在明确的可比范围内达到引用阈值。两项可同时出现，也可分别出现。'),
-    h('p', {}, '正式标签需展示数据来源、截止时间、比较范围、判断依据和分析批次。CCF标签附目录版本，不能代替单篇论文评价。')));
 }
 function paperRow(paper, selectable = false) {
   const checkbox = selectable ? h('input', {type: 'checkbox', 'aria-label': '选择论文：' + paper.title,
@@ -95,27 +73,26 @@ function paperRow(paper, selectable = false) {
       if (counter) counter.textContent = '已选择' + state.selected.size + '篇';
     }}) : null;
   return h('article', {class: 'paper-row'}, checkbox, h('div', {class: 'paper-content'},
-    h('h3', {}, highlighted(paper.search_match?.title,paper.title)), h('div', {class: 'paper-badges'}, ...paperBadges(paper).map(b => h('span', {class: 'pill ' + b.kind, title: b.reason}, b.text))),
+    h('h3', {}, highlighted(paper.search_match?.title,paper.title)), h('div', {class: 'paper-badges'}, ...paperBadges(paper).map(b => h(b.href?'a':'span', {class: 'pill ' + b.kind, title: b.reason,...(b.href?{href:b.href}: {})}, b.text))),
     h('div', {class: 'meta'}, (paper.year || '年份暂缺') + ' · ' + (paper.venue || '发表场所待补充')),
     paper.search_match?.fields?.length?h('p',{class:'small muted'},paper.search_match.reason):null,
     h('p', {class: 'excerpt'}, highlighted(paper.search_match?.excerpt,paper.abstract || '摘要暂缺，可以查看来源信息。')),
     h('div', {class: 'paper-links'}, button('查看详情', () => paperDialog(paper), 'quiet'),
       h('a',{href:'#graph?paper='+encodeURIComponent(paper.paper_id),class:'text-link'},'引用关系'),
       button('标签依据', () => signalDialog(paper), 'quiet'),
-      externalLink('来源', paper.source_record_id), pill('真实记录', 'real'))));
+      externalLink('来源', paper.source_record_id))));
 }
 /** 首页读取已发布主题，不再用手工热点卡片替代算法结果。 */
-async function explore() {
+function explore(params) {
   const input=h('input',{type:'search',placeholder:'试试：retrieval、privacy、distributed','aria-label':'研究兴趣'});
-  const hero=h('section',{class:'hero'},h('div',{class:'eyebrow'},'从一个问题，走进一片文海'),h('h1',{},'找到研究方向，也看清来时的路。'),
-    h('p',{},'检索已有论文，查看发布的研究主题和系统论文集，再把值得研究的工作加入自己的集合。'),
-    h('form',{onSubmit:event=>{event.preventDefault();routeTo('search?q='+encodeURIComponent(input.value));}},input,h('button',{type:'submit'},'开始检索 →')));
-  let themes;
-  try{themes=await publishedThemes();}catch(error){themes=notice('主题结果暂时无法读取：'+error.message+'。仍可检索论文。');}
-  return h('div',{},hero,themes,sectionTitle('让研究资料持续积累','系统分析提供线索，个人论文集保存你的判断。'),
-    h('section',{class:'panel steps'},...[
-      ['01','建立论文集','把研究问题、范围和论文放在一起。'],['02','独立探索','用研究分支整理不同思路，核对后合并。'],['03','保存与回看','保存阶段，比较变化，导出资料。']
-    ].map(([n,title,text])=>h('div',{},h('div',{class:'eyebrow'},n),h('b',{},title),h('p',{},text)))));
+  const hero=h('section',{class:'hero explore-hero'},h('div',{},h('h1',{},'发现方向，读懂研究脉络'),
+    h('p',{},'从热点方向找到论文，收藏到自己的研究空间。')),
+    h('form',{onSubmit:event=>{event.preventDefault();routeTo('search?q='+encodeURIComponent(input.value));}},input,h('button',{type:'submit'},'检索论文 →')));
+  const themes = h('div', {'aria-live': 'polite'}, h('p', {}, '正在读取已发布的研究方向…'));
+  void publishedThemes(params).then(page => themes.replaceChildren(page)).catch(error => {
+    themes.replaceChildren(notice('主题结果暂时无法读取：' + error.message + '。仍可检索论文。'));
+  });
+  return h('div',{class:'explore-page'},hero,themes);
 }
 async function searchPage(params, token) {
   const filters = searchFilters(params);
@@ -138,11 +115,7 @@ async function searchPage(params, token) {
   const list = h('div', {class: 'paper-list'});
   list.replaceChildren(...state.papers.map(p => paperRow(p, true)));
   if (!state.papers.length) list.append(empty('本库没有匹配结果', '可以放宽主题、CCF等级、年份或关键词条件。'));
-  const previous = button('上一页', () => navigate({offset: Math.max(0, offset - 10)}), 'quiet');
-  const next = button('下一页', () => navigate({offset: offset + 10}), 'quiet');
-  previous.disabled = offset === 0; next.disabled = offset + 10 >= result.total;
-  const pagination = h('div', {class: 'pagination'}, previous,
-    h('span', {}, result.total ? '第' + (Math.floor(offset / 10) + 1) + '/' + Math.ceil(result.total / 10) + '页' : '暂无结果'), next);
+  const pagination = pageNavigation(result.total,offset,10,offset=>navigate({offset}));
   const target = h('select', {'aria-label': '目标论文集', onChange: event => { state.targetId = event.target.value; }},
     h('option', {value: ''}, '请选择论文集'), ...state.collections.map(c =>
       h('option', {value: c.id, selected: String(c.id) === state.targetId}, c.name+' · '+(c.active_branch_name||'主线'))));
@@ -159,9 +132,8 @@ async function searchPage(params, token) {
     } catch (error) { throw Error('已处理' + added + '篇；' + error.message + '。可以重试。'); }
     finally { save.disabled = false; }
   }));
-  return h('div', {}, pageHeading('论文检索', '按研究主题缩小范围，结合标签与依据判断值得继续阅读的论文。',
-      button('预览标签样式', labelPreview, 'quiet')),
-    form, result.facets.some(f=>f.value!=='__missing__')?categoryNav:null, notice('当前为本机已发布论文：分类沿用来源标签，CCF按目录全名匹配；热度尚未分析，引用数据以条目观测为准。', true),
+  return h('div', {}, pageHeading('论文检索', '按主题、关键词和发表年份查找论文。'),
+    form, result.facets.some(f=>f.value!=='__missing__')?categoryNav:null,
     h('div', {class: 'section-heading'}, h('p', {}, '找到' + result.total + '篇' + (filters.topic ? ' · 当前主题：' + topicLabel(filters.topic) : '')),
       h('span', {class: 'muted small'}, sortLabel(result.sort,result.engine)+' · 每页10篇')),
     h('div', {class: 'results-layout'}, h('div', {}, list, pagination),
@@ -169,160 +141,44 @@ async function searchPage(params, token) {
         h('p', {id: 'selection-count', class: 'muted'}, '已选择' + state.selected.size + '篇'), target, save,
         h('p', {class: 'small muted'}, '翻页保留选择；修改检索条件后重新选择。'),
         button('新建论文集', () => createCollection(), 'quiet'),
-        button('查看选定论文集', () => state.targetId ? routeTo('collection/' + state.targetId) : notify('请先选择论文集', true), 'quiet'),
-        h('p', {class: 'small muted'}, '论文集中的条目引用同一论文，不会因收藏产生一篇新论文。'))));
+        button('查看选定论文集', () => state.targetId ? routeTo('collection/' + state.targetId) : notify('请先选择论文集', true), 'quiet'))));
 }
 function collectionsPage() {
-  const realCards = state.collections.map(c => {
-    const notes = c;
-    return h('article', {class: 'card'}, h('div', {class: 'card-kicker'}, pill('本机已保存', 'real'), h('span', {}, c.paper_count + '篇')),
-      h('h3', {}, c.name), h('p', {}, notes.question || '尚未填写研究问题，可以先收集相关论文。'),
-      h('p', {class: 'small'}, notes.scope || '范围条件待补充'),
+  const cards = state.collections.map(c => {
+    return h('article', {class: 'card'}, h('div', {class: 'card-kicker'}, c.paper_count + '篇'),
+      h('h3', {}, c.name), c.question ? h('p', {}, c.question) : null,
+      c.scope ? h('p', {class: 'small'}, c.scope) : null,
       h('div', {class: 'card-actions'}, button('进入论文集 →', () => routeTo('collection/' + c.id))));
   });
   return h('div', {}, pageHeading('我的论文集', '围绕研究问题组织资料，让每次阅读和发现都能积累下来。',
       button('新建论文集', () => createCollection())),
-    sectionTitle('我的研究空间', '研究问题、范围与整理结果按账号保存在本机数据库。'),
-    realCards.length ? h('div', {class: 'grid3'}, realCards) :
-      h('section', {class: 'panel'}, empty('还没有论文集', '先建立一个研究方向，再把相关论文加入其中。', button('创建第一个论文集', () => createCollection()))),
-    sectionTitle('先体验完整流程', '独立演示数据，与真实研究资料隔离。'),
-    h('section', {class: 'panel'}, pill('演示论文集', 'demo'), h('h3', {style: 'margin-top:12px'}, '检索增强生成：证据与研究脉络'),
-      h('p', {class: 'muted'}, '用示例论文体验脉络、更新、保存、差异比较与恢复，所有变化只保存在此浏览器。'),
-      button('打开演示论文集 →', () => routeTo('collection/demo'), 'quiet')));
+    cards.length ? h('div', {class: 'grid3'}, cards) :
+      h('section', {class: 'panel'}, empty('还没有论文集', '先建立一个研究方向，再把相关论文加入其中。', button('创建第一个论文集', () => createCollection()))));
 }
-function demoPaper(item) {
-  const paper = DEMO_PAPERS[item.paperId];
-  return h('article', {class: 'demo-paper'}, h('h3', {}, paper.title),
-    h('div', {class: 'paper-links'}, pill('内容版本' + item.version, 'gray'), pill('演示论文', 'demo')),
-    h('p', {class: 'small muted', style: 'margin:8px 0 0'}, paper.summary));
-}
-function diffView(before, after) {
-  const diff = compareItems(before, after);
-  const rows = [
-    ...diff.added.map(i => h('div', {class: 'diff-item'}, pill('新增', 'real'), ' ' + DEMO_PAPERS[i.paperId].title)),
-    ...diff.removed.map(i => h('div', {class: 'diff-item'}, pill('移出', 'demo'), ' ' + DEMO_PAPERS[i.paperId].title)),
-    ...diff.changed.map(i => h('div', {class: 'diff-item'}, pill('版本变化', 'demo'), ' ' + DEMO_PAPERS[i.paperId].title + '：' + i.before + ' → ' + i.after)),
-  ];
-  return h('div', {class: 'diff-box'}, rows.length ? rows : h('p', {class: 'muted', style: 'margin:0'}, '两次状态没有条目或选定内容版本的变化。'));
-}
-function saveDemoDialog() {
-  const input = h('input', {required: true, maxlength: 150, placeholder: '例如：补充持续检索相关论文'});
-  openDialog('保存一次演示快照', h('form', {class: 'form-stack', onSubmit: event => {
-    event.preventDefault();
-    try { updateDemo(state => commitDemo(state, input.value)); document.getElementById('dialog').close(); render(); notify('已保存演示快照，原有历史保持不变。'); }
-    catch (error) { notify(error.message, true); }
-  }}, notice('这是浏览器中的交互演示，不会提交到真实论文集或远程Git仓库。'),
-    h('label', {}, '保存说明', input), h('div', {class: 'dialog-actions'}, h('button', {type: 'submit'}, '保存演示快照'))));
-}
-function restoreDialog(commit) {
-  openDialog('恢复这个历史状态？', h('div', {class: 'stack'},
-    h('h3', {}, commit.note), h('p', {}, '会把演示工作区恢复到这次保存的条目和选定版本，并生成一条新的历史记录。已有记录全部保留。'),
-    button('确认恢复演示状态', guarded(async () => {
-      updateDemo(state => restoreDemo(state, commit.id));
-      document.getElementById('dialog').close(); await render(); notify('演示状态已恢复，并新增一条保存记录。');
-    }))));
-}
-function historyPanel(demo) {
-  const last = demo.commits.at(-1);
-  const dirty = compareItems(last.items, demo.items);
-  const hasChanges = dirty.added.length + dirty.removed.length + dirty.changed.length > 0;
-  const scan = button('模拟检查更新', guarded(async () => { updateDemo(scanDemo); await render(); notify('演示检查完成，没有请求外部数据源。'); }));
-  const apply = button('应用演示更新', guarded(async () => { updateDemo(applyDemoUpdates); await render(); notify('演示工作区已变化，请保存快照以记录本次状态。'); }));
-  apply.disabled = !demo.pending.length;
-  const save = button('保存演示快照', saveDemoDialog); save.disabled = !hasChanges;
-  const current = h('section', {class: 'panel'}, h('h2', {}, '更新与当前工作区'),
-    h('p', {class: 'muted'}, '先查看变化，再决定是否加入；修改工作区后保存一次快照。'),
-    h('div', {class: 'demo-toolbar'}, scan, apply, save),
-    demo.pending.length ? h('div', {class: 'diff-box'}, ...demo.pending.map(update =>
-      h('div', {class: 'diff-item'}, pill(update.kind === 'added' ? '发现新论文' : '发现新版本', 'demo'),
-        ' ' + DEMO_PAPERS[update.paperId].title + ' → ' + update.version))) :
-      h('p', {class: 'small muted', style: 'margin:15px 0 0'}, scanDemo(demo).pending.length ? '点击“模拟检查更新”体验一篇新论文与一个新版本。' : '当前没有新的演示变化，已应用的更新不会重复出现。'),
-    h('h3', {style: 'margin-top:20px'}, '相对上次保存的变化'), diffView(last.items, demo.items));
-  const before = h('select', {'aria-label': '比较起点'}, ...demo.commits.map(c => h('option', {value: c.id}, c.id + ' · ' + c.note)));
-  const after = h('select', {'aria-label': '比较终点'}, ...demo.commits.map(c => h('option', {value: c.id, selected: c.id === last.id}, c.id + ' · ' + c.note)));
-  const comparison = h('div', {});
-  function compare() {
-    comparison.replaceChildren(diffView(demo.commits.find(c => c.id === before.value).items,
-                                       demo.commits.find(c => c.id === after.value).items));
-  }
-  before.addEventListener('change', compare); after.addEventListener('change', compare); compare();
-  const timeline = h('section', {class: 'panel'}, h('h2', {}, '历史记录'),
-    h('div', {class: 'timeline'}, ...[...demo.commits].reverse().map(c =>
-      h('div', {class: 'timeline-item'}, h('strong', {}, c.note),
-        h('p', {class: 'muted'}, c.id + ' · ' + c.items.length + '篇 · ' + new Date(c.time).toLocaleString('zh-CN')),
-        button('恢复此状态', () => restoreDialog(c), 'quiet')))));
-  return h('div', {}, current, h('div', {class: 'grid2', style: 'margin-top:20px'}, timeline,
-    h('section', {class: 'panel'}, h('h2', {}, '比较两次保存'),
-      h('div', {class: 'form-stack'}, h('label', {}, '从', before), h('label', {}, '到', after)), comparison,
-      h('p', {class: 'small muted'}, '历史条目固定保存时的选定版本；当前工作区条目可以继续修改。'))));
-}
-function graphPanel(demo) {
-  const svgNS = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(svgNS, 'svg');
-  svg.setAttribute('viewBox', '0 0 720 360'); svg.setAttribute('class', 'graph');
-  svg.setAttribute('role', 'group'); svg.setAttribute('aria-label', '演示论文关系图，箭头由引用方指向被引用方');
-  function element(tag, attrs, text) {
-    const node = document.createElementNS(svgNS, tag);
-    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
-    if (text) node.textContent = text;
-    return node;
-  }
-  const defs = element('defs', {}), marker = element('marker', {id: 'arrow', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto'});
-  marker.append(element('path', {d: 'M 0 0 L 10 5 L 0 10 z', fill: '#628575'})); defs.append(marker); svg.append(defs);
-  // 仅演示图结构：引用与相似两种边明确区分，不把相似度解释成方法继承。
-  svg.append(element('path', {d: 'M 440 95 L 280 155', stroke: '#628575', 'stroke-width': 2, fill: 'none', 'marker-end': 'url(#arrow)'}),
-    element('text', {x: 345, y: 109, 'font-size': 13, fill: '#628575'}, '引用'),
-    element('path', {d: 'M 440 265 L 280 195', stroke: '#628575', 'stroke-width': 2, fill: 'none', 'marker-end': 'url(#arrow)'}),
-    element('text', {x: 345, y: 250, 'font-size': 13, fill: '#628575'}, '引用'),
-    element('path', {d: 'M 540 125 L 540 235', stroke: '#b99462', 'stroke-width': 2, 'stroke-dasharray': '5 5', fill: 'none'}),
-    element('text', {x: 550, y: 184, 'font-size': 13, fill: '#a28357'}, '相似'));
-  const detail = h('aside', {class: 'panel stack'}, h('h3', {}, '选择一个节点'), h('p', {class: 'muted'}, '查看它在演示论文集中的选定版本与关系说明。'));
-  const positions = {a: [70, 140, '证据组织方法'], b: [440, 65, '文献关联分析'], c: [440, 235, '动态持续检索']};
-  const focus = id => {
-    const paper = DEMO_PAPERS[id], item = demo.items.find(i => i.paperId === id);
-    detail.replaceChildren(pill('演示节点', 'demo'), h('h3', {}, paper.title), h('p', {class: 'muted'}, paper.summary),
-      h('p', {}, item ? '已加入集合 · 选定内容版本' + item.version : '新发现的演示线索 · 尚未加入集合'),
-      notice('关系为交互演示，尚无原文证据或自动推断结论。'));
-  };
-  for (const [id, [x, y, label]] of Object.entries(positions)) {
-    const member = demo.items.some(i => i.paperId === id);
-    const group = element('g', {class: 'graph-node', role: 'button', tabindex: 0, 'aria-label': '查看演示节点：' + label});
-    group.append(element('rect', {x, y, width: 200, height: 60, rx: 9, fill: member ? '#edf2e7' : '#f7f2e7', stroke: '#d6dfcd'}),
-      element('text', {x: x + 100, y: y + 26, 'text-anchor': 'middle', 'font-size': 16, fill: '#294f44'}, label),
-      element('text', {x: x + 100, y: y + 47, 'text-anchor': 'middle', 'font-size': 12, fill: '#86927f'}, member ? '集合成员 · 演示' : '新发现 · 尚未加入'));
-    group.addEventListener('click', () => focus(id));
-    group.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); focus(id); } });
-    svg.append(group);
-  }
-  focus('a');
-  return h('div', {}, h('div', {class: 'graph-layout'}, h('section', {class: 'panel'}, svg,
-    h('div', {class: 'legend'}, h('span', {}, h('i', {class: 'line-sample'}), '引用：箭头指向被引论文'),
-      h('span', {}, h('i', {class: 'line-sample dashed'}), '内容相似'))), detail),
-    notice('本图仅用于确认交互方式。真实论文集未来的关系需来自引用数据或带证据的分析。'));
-}
+
 /** 导出先固定所选条目，后续工作区变化不会改变已打开的导出内容。 */
-async function exportDialog(collection, demo, notes, historical=null) {
-  const realData = demo ? null : historical ? await api.historySnapshot(collection.id,historical.id,0,true) : await api.collectionItems(collection.id);
-  const realItems = realData?.items;
-  const exportCollection = realData?.collection || collection;
-  const source = h('select', {'aria-label': '导出范围'}, h('option', {value: 'workspace'}, demo ? '当前演示工作区' : historical ? '历史K'+historical.number+'：'+historical.message : '分支「'+(exportCollection.active_branch_name||'主线')+'」整理修订#'+exportCollection.revision),
-    ...(demo ? demo.commits.map(c => h('option', {value: c.id}, '历史快照' + c.id + '：' + c.note)) : []));
-  const format = h('select', {'aria-label': '导出格式'}, h('option', {value: 'csv'}, 'CSV文献清单'),
-    h('option', {value: 'bib'}, 'BibTeX文献清单'), h('option', {value: 'pdf', disabled: true}, 'PDF专题报告（待接入）'));
-  const preview = h('p', {class: 'muted'});
-  const rows = () => demo ? (source.value === 'workspace' ? demo.items : demo.commits.find(c => c.id === source.value).items)
-    .map(i => ({paper_id: i.paperId, title: DEMO_PAPERS[i.paperId].title, version: i.version})) : realItems;
-  const paint = () => { preview.textContent = '将导出' + rows().length + '篇；' + (demo ? '含虚构示例标识及选定内容版本。' : '元数据和来源链接；未识别的内容版本留空。'); };
-  source.addEventListener('change', paint); paint();
+async function exportDialog(collection, historical = null) {
+  const data = historical
+    ? await api.historySnapshot(collection.id, historical.id, 0, true)
+    : await api.collectionItems(collection.id);
+  const exportCollection = data.collection || collection;
+  const snapshot = historical
+    ? '历史K' + historical.number + '／' + historical.id
+    : '分支「' + (exportCollection.active_branch_name || '主线') + '」整理修订#' + exportCollection.revision;
+  const fileSuffix = historical ? 'K' + historical.number + '-' + historical.id.slice(0, 8) : 'workspace';
+  const format = h('select', {'aria-label': '导出格式'},
+    h('option', {value: 'csv'}, 'CSV文献清单'),
+    h('option', {value: 'bib'}, 'BibTeX文献清单'));
   openDialog('导出研究资料', h('div', {class: 'form-stack'},
-    notice(demo ? '导出文件含“演示数据”标识，历史范围固定在所选演示快照。' : '支持当前整理或指定历史的真实文献清单；历史使用保存时的书目与备注。PDF专题报告尚未接入。', !demo),
-    h('label', {}, '导出范围', source), h('label', {}, '文件格式', format), preview,
-    h('p', {class: 'small muted'}, '不包含论文全文。专题报告将包含主题、热点与前沿、研究脉络和证据；分析缺失时需要明确说明。'),
+    h('p', {}, snapshot + ' · ' + data.items.length + '篇'),
+    h('label', {}, '文件格式', format),
+    h('p', {class: 'small muted'}, '导出书目信息和来源链接，不包含论文全文。'),
     h('div', {class: 'dialog-actions'}, button('下载文献清单', guarded(async () => {
-      const result = buildBibliography({name: exportCollection.name, scope: (demo ? notes.scope : exportCollection.scope) || '待补充',
-        snapshot: historical ? '历史K'+historical.number+'／'+historical.id : source.value === 'workspace' ? (demo ? '当前演示工作区' : '分支「'+(exportCollection.active_branch_name||'主线')+'」整理修订#'+exportCollection.revision) : source.value, demo: Boolean(demo), items: rows()}, format.value);
+      const result = buildBibliography({
+        name: exportCollection.name, scope: exportCollection.scope || '待补充', snapshot, items: data.items
+      }, format.value);
       const url = URL.createObjectURL(new Blob([result.content], {type: result.mime}));
-      const link = h('a', {href: url, download: 'PaperTrail-' + (demo ? '演示-' : '') + (historical ? 'K'+historical.number+'-'+historical.id.slice(0,8) : source.value) + '.' + result.extension});
+      const link = h('a', {href: url, download: 'PaperTrail-' + fileSuffix + '.' + result.extension});
       document.body.append(link); link.click(); link.remove();
       // 下载开始后再回收对象URL，避免浏览器尚未读取文件时内容已失效。
       setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -330,72 +186,43 @@ async function exportDialog(collection, demo, notes, historical=null) {
     })))));
 }
 
-async function collectionPage(id, tab, token, offset=0) {
-  const demo = id === 'demo' ? readDemo() : null;
-  let collection = demo ? {id: 'demo', name: '检索增强生成：证据与研究脉络'} :
-    state.collections.find(c => String(c.id) === id);
+async function collectionPage(id, tab, token, offset = 0) {
+  let collection = state.collections.find(c => String(c.id) === id);
   if (!collection) return empty('没有找到这个论文集', '可以回到列表选择已有论文集。', button('返回我的论文集', () => routeTo('collections')));
-  let notes = demo ? {question: '如何组织检索证据，帮助研究者理解一条研究脉络？', scope: '演示资料，仅用于流程体验'} : collection;
   const tabs = h('nav', {class: 'tabs', 'aria-label': '论文集内容'},
-    ...[['papers', '论文列表'], ['graph', '研究脉络'], ['history', demo ? '更新与历史' : '历史记录']].map(([key, text]) =>
+    [['papers', '论文列表'], ['graph', '研究脉络'], ['history', '历史记录']].map(([key, text]) =>
       h('a', {href: '#collection/' + id + '?tab=' + key, class: key === tab ? 'active' : ''}, text)));
   let content;
-  if (demo) {
-    content = tab === 'graph' ? graphPanel(demo) : tab === 'history' ? historyPanel(demo) :
-      h('section', {class: 'panel'}, h('div', {class: 'section-heading', style: 'margin-top:0'},
-        h('h2', {}, '当前工作区 · ' + demo.items.length + '篇'), button('检查演示更新 →', () => routeTo('collection/demo?tab=history'), 'quiet')),
-        ...demo.items.map(demoPaper),
-        h('p', {class: 'small muted', style: 'margin-top:15px'}, '这里的内容版本属于单篇论文；每次保存的快照属于整个论文集。'));
-  } else if (tab === 'papers') {
+  if (tab === 'graph') {
+    content = await citationPanel({collection_id: id});
+    if (token !== renderSequence) return null;
+  } else if (tab === 'history') {
+    const result = await api.history(id, offset);
+    if (token !== renderSequence) return null;
+    collection = result.collection;
+    content = historyPanel(result, {
+      onSaved: render,
+      onPage: next => routeTo('collection/' + id + '?tab=history&offset=' + next),
+      onWorkspace: () => routeTo('collection/' + id + '?tab=papers'),
+      onExport: commit => exportDialog(collection, commit)
+    });
+  } else {
     const result = await api.collectionWorkspace(id, offset);
     if (token !== renderSequence) return null;
-    collection=result.collection;notes=collection;
-    content=workspacePanel(result,{renderPaper:paperRow,onSaved:render,
-      onPage:next=>routeTo('collection/'+id+'?tab=papers&offset='+next)});
-  } else if (tab === 'graph') {
-    content = await citationPanel({collection_id:id});
-    if(token !== renderSequence)return null;
-  } else if (tab === 'history') {
-    const result=await api.history(id,offset);
-    if(token!==renderSequence)return null;
-    collection=result.collection;notes=collection;
-    content=realHistoryPanel(result,{onSaved:render,onPage:next=>routeTo('collection/'+id+'?tab=history&offset='+next),
-      onWorkspace:()=>routeTo('collection/'+id+'?tab=papers'),onExport:commit=>exportDialog(collection,null,notes,commit)});
-  } else {
-    content = h('section', {class: 'panel'}, empty(tab === 'graph' ? '真实研究脉络尚未生成' : '真实更新与历史功能尚未实现',
-      '先在独立演示论文集中确认操作方式，真实论文数据与演示状态分别管理。',
-      button('打开对应演示', () => routeTo('collection/demo?tab=' + tab), 'quiet')));
+    collection = result.collection;
+    content = workspacePanel(result, {
+      renderPaper: paperRow, onSaved: render,
+      onPage: next => routeTo('collection/' + id + '?tab=papers&offset=' + next)
+    });
   }
-  return h('div', {class:'collection-page'}, pageHeading(collection.name, notes.question || '围绕一个研究问题持续整理资料。',
-      collectionNavigation({onBack:()=>routeTo('collections'),onSearch:demo?null:()=>routeTo('search'),
-        onExport:guarded(()=>exportDialog(collection,demo,notes)),
-        onReferences:demo?null:()=>citationTaskDialog({collection_id:collection.id,collection})})),
-    demo ? notice('独立演示论文集：论文、关系和更新均为示例；保存与恢复只影响此浏览器，不会改写真实论文集。') :
-      notice('这是本机真实论文集。研究信息、备注和版本选择保存在当前账号下；可保存阶段历史、比较变化或恢复旧版。', true),
-    h('div', {class: 'collection-meta'}, pill(demo ? '演示空间' : '本机已保存', demo ? 'demo' : 'real'),
-      h('span', {}, '范围：' + (notes.scope || '待补充')),
-      demo ? h('span', {}, '已保存' + demo.commits.length + '次') : null),
-    demo ? null : branchToolbar(collection,render),tabs, content);
-}
-function guide() {
-  return h('div', {}, pageHeading('先走通流程，再确认需求', '这版原型用于讨论页面、操作和对象之间的关系。'),
-    h('div', {class: 'grid2'},
-      h('section', {class: 'panel'}, pill('真实功能', 'real'), h('h2', {style: 'margin-top:15px'}, '可以实际保存的操作'),
-        h('ul', {class: 'help-list'}, h('li', {}, '按来源主题分类浏览已发布论文，组合关键词、年份与CCF等级筛选。'),
-          h('li', {}, '查看CCF匹配依据；热度待分析、引用统计待发布，正向标签有独立样式预览。'),
-          h('li', {}, '创建论文集，将论文加入集合，并查看已有成员。'),
-          h('li', {}, '论文集名称、研究问题、范围、条目备注和版本选择均按账号保存在本机数据库。'),
-          h('li', {}, '保存论文集历史、比较修改、恢复为新记录；导出当前整理或指定历史的CSV/BibTeX清单。'))),
-      h('section', {class: 'panel'}, pill('演示流程', 'demo'), h('h2', {style: 'margin-top:15px'}, '先确认是否符合使用习惯'),
-        h('ul', {class: 'help-list'}, h('li', {}, '演示论文集使用虚构论文；首页主题与年度统计则读取管理员实际生成并发布的结果。'),
-          h('li', {}, '真实论文集可查看引用图；演示空间的关系与更新仍使用虚构示例。'),
-          h('li', {}, '演示保存、比较和恢复只在浏览器中进行；已有历史保留。')))),
-    sectionTitle('建议按这两条路径试用', '遇到不清楚的词或多余操作，可以据此调整需求。'),
-    h('section', {class: 'panel stack'}, h('h3', {}, '尚未选题'),
-      h('p', {}, '选题探索 → 发现热点与前沿 → 探索研究方向 → 查看系统论文集 → 加入我的论文集。'),
-      h('h3', {}, '已经选题'),
-      h('p', {}, '我的论文集 → 打开演示论文集 → 研究脉络 → 模拟更新 → 应用变化 → 保存快照 → 比较与恢复 → 导出研究资料。'),
-      button('从选题探索开始 →', () => routeTo('explore'))));
+  return h('div', {class: 'collection-page'}, pageHeading(collection.name, collection.question || '',
+    collectionNavigation({
+      onBack: () => routeTo('collections'), onSearch: () => routeTo('search'),
+      onExport: guarded(() => exportDialog(collection)),
+      onReferences: () => citationTaskDialog({collection_id: collection.id, collection})
+    })),
+    collection.scope ? h('div', {class: 'collection-meta'}, '范围：' + collection.scope) : null,
+    branchToolbar(collection, render), tabs, content);
 }
 
 async function render() {
@@ -405,16 +232,21 @@ async function render() {
   const token = ++renderSequence;
   document.getElementById('toast').hidden = true;
   const [path, query = ''] = (location.hash.slice(1) || 'explore').split('?');
+  // Retired bookmarks land on the corresponding public page.
+  if (path === 'collection/demo' || path === 'guide') {
+    location.replace(path === 'guide' ? '#explore' : '#collections');
+    return;
+  }
   const params = new URLSearchParams(query);
   const isCollection = path.startsWith('collection/');
-  const selectedNav = isCollection ? (path.endsWith('/demo') ? 'demo' : 'collections') : path;
+  const selectedNav = isCollection ? 'collections' : path === 'system-collection' ? 'explore' : path;
   document.querySelectorAll('[data-nav]').forEach(link => {
     const selected = link.dataset.nav === selectedNav;
     link.classList.toggle('active', selected);
     if (selected) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
   });
   document.getElementById('breadcrumb').textContent = '科研助手 / ' +
-    ({explore: '选题探索', search: '论文检索', collections: '我的论文集', guide: '原型说明', graph:'论文引用关系', 'citation-jobs':'引用补全任务', account:'账户与反馈', admin:'管理概览', 'admin/updates':'更新中心', 'admin/history':'执行记录', 'admin/topics':'系统论文集', 'admin/data':'数据管理', 'admin/sources':'数据源设置', 'admin/reviews':'数据审核',admissions:'我的收录申请','admin/admissions':'收录审核'}[path] || '论文集工作区');
+    ({explore: '选题探索', 'system-collection': '系统论文集', search: '论文检索', collections: '我的论文集', graph:'论文引用关系', 'citation-jobs':'引用补全任务', account:'账户与反馈', admin:'管理概览', 'admin/updates':'更新中心', 'admin/history':'执行记录', 'admin/topics':'系统论文集', 'admin/data':'数据管理', 'admin/sources':'数据源设置', 'admin/reviews':'数据审核',admissions:'我的收录申请','admin/admissions':'收录审核'}[path] || '论文集工作区');
   app.replaceChildren(h('div', {class: 'empty'}, '正在打开研究空间…'));
   try {
     const me=await request('/api/me');
@@ -422,7 +254,7 @@ async function render() {
     if (token !== renderSequence) return;
     updateAccountNavigation(user);
     // 管理页面不使用个人论文集，不让其列表请求阻塞控制台首屏。
-    if (!path.startsWith('admin')) {
+    if (!path.startsWith('admin') && !['explore', 'system-collection'].includes(path)) {
       if(user || !me.authentication_required) await refreshCollections(); else state.collections=[];
     }
     if (token !== renderSequence) return;
@@ -430,13 +262,17 @@ async function render() {
     if (path === 'account') page = await accountPage(user,()=>{ location.hash=user?'explore':'account'; render(); });
     else if (path==='admissions'||path==='admin/admissions')page=await admissionPage(path.startsWith('admin'));
     else if (path.startsWith('admin')) page = await adminPage(path,user);
-    else if (path === 'explore') page = await explore();
+    else if (path === 'explore') page = explore(params);
+    else if (path === 'system-collection') page = await systemCollectionPage(params);
     else if (path === 'search') page = await searchPage(params, token);
     else if (path === 'collections') page = collectionsPage();
     else if (path === 'citation-jobs') page = await citationJobsPage(params);
     else if (path === 'graph') page = await citationPage(params);
-    else if (path === 'guide') page = guide();
-    else if (isCollection) page = await collectionPage(path.slice('collection/'.length), params.get('tab') || 'papers', token, params.get('offset') || 0);
+    else if (isCollection) {
+      const requestedTab = params.get('tab');
+      const tab = ['graph', 'history'].includes(requestedTab) ? requestedTab : 'papers';
+      page = await collectionPage(path.slice('collection/'.length), tab, token, params.get('offset') || 0);
+    }
     else page = empty('页面不存在', '可以回到选题探索继续。', button('返回探索', () => routeTo('explore')));
     // 快速切换路由时，较早请求的结果不能覆盖较新页面。
     if (token === renderSequence && page) { app.replaceChildren(page); window.scrollTo({top: 0}); }

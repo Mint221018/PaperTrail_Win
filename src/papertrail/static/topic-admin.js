@@ -13,6 +13,7 @@ const option=(value,title,selected=false)=>h('option',{value,selected},title);
 /** 对一个固定分析版预览，命名只随首次发布一起提交，不改写已经发布的旧版。 */
 export async function topicReview(id,refresh) {
   const data=await call('detail?id='+encodeURIComponent(id));const {job,series}=data;
+  const monthly=await monthlyControls(job,refresh);
   const labels=new Map();const error=h('p',{role:'alert',class:'error-text'});
   const report=job.report||{},manifest=job.manifest||{};
   const reviewNote=h('textarea',{rows:3,maxlength:1000,'aria-label':'人工核对说明'},report.review_note||'');
@@ -47,7 +48,7 @@ export async function topicReview(id,refresh) {
       h('p',{},'轮廓系数：'+(report.silhouette==null?'未计算':Number(report.silhouette).toFixed(3))+'，仅为辅助指标，不能替代人工核对。'),
       h('p',{},'本地：'+(data.storage?.local||'输入尚未冻结')+'；HDFS：'+(data.storage?.hdfs||'尚未上传'))),
     report.annual?h('section',{class:'panel'},h('h3',{},'年度热点与覆盖核对'),h('ul',{},...report.annual.years.map(y=>h('li',{},y.year+'年：范围内'+(manifest.year_counts?.[String(y.year)]??'未知')+'篇；输入'+y.input_count+'篇，归组'+y.usable_count+'篇，有效摘要'+y.abstract_count+'篇。'))),h('p',{},'已生成同一模型的年度汇总。默认可展示库内论文量与占比；增长比较还需前后完整年度、完整选取及可比收录范围。'),job.state==='ready'?h('div',{},h('label',{class:'system-paper-choice'},coverage,'我已核对各年度收录范围与口径可比（可暂不确认）'),h('label',{},'核对依据（确认时至少10字）',coverageNote)):h('p',{},'覆盖核对依据：'+(report.coverage_review?.note||'未确认，仅展示分布'))):h('p',{class:'notice'},'此旧版无年度汇总；生成并发布新版后可查看热点统计。'),
-    ...sections,job.state==='ready'?h('label',{},'人工核对说明（有质量提醒时至少10字）',reviewNote):report.review_note?h('p',{},'已记录核对说明：'+report.review_note):null,error,
+    monthly,...sections,job.state==='ready'?h('label',{},'人工核对说明（有质量提醒时至少10字）',reviewNote):report.review_note?h('p',{},'已记录核对说明：'+report.review_note):null,error,
     ['ready','published'].includes(job.state)?h('div',{class:'history-actions'},action(job.state==='ready'?'确认发布这一版':'将这一版设为公开版本','publish'),series.published_job?action('撤下本系列公开入口','withdraw'):null):null));
 }
 
@@ -69,13 +70,14 @@ export async function topicAdminPanel(refresh,filters={offset:0}) {
   const to=h('select',{'aria-label':'分析结束年份'},...settings.years.map(y=>option(y.year,y.year+'年',y.year===current)));
   const scope=h('select',{'aria-label':'分析来源主题'},option('','全部已入库论文'),...settings.topics.map(t=>option(t.value,(t.value==='__missing__'?'来源未分类':t.value)+'（'+t.count+'篇）')));
   const size=h('select',{'aria-label':'分析规模'},option(300,'小样本：最多300篇',true),option(1000,'最多1000篇'),option(0,'所选范围全量（由你手动启动）'));
+  const algorithm=h('select',{'aria-label':'主题算法'},option('tfidf-kmeans-cosine-v1','基础词项'),option('tfidf-phrases-kmeans-cosine-v2','词项与短语（候选）'));
   const k=h('input',{type:'number',min:2,max:30,step:1,value:6,required:true,'aria-label':'候选分组数'});
   const error=h('p',{role:'alert',class:'error-text'});let token='',intent='';
   series.addEventListener('change',()=>{const s=settings.series.find(s=>s.id===series.value);name.disabled=Boolean(s);name.value=s?.name||'本库研究主题';});
   const submit=h('button',{type:'submit',disabled:!current},'生成分析任务');
   const form=h('form',{class:'panel form-stack',onSubmit:async e=>{
     e.preventDefault();submit.disabled=true;error.textContent='';
-    const payload={series_id:series.value||null,name:name.value,year_from:Number(from.value),year_to:Number(to.value),source_topic:scope.value,sample_size:Number(size.value),k:Number(k.value)};
+    const payload={series_id:series.value||null,name:name.value,year_from:Number(from.value),year_to:Number(to.value),source_topic:scope.value,sample_size:Number(size.value),k:Number(k.value),algorithm:algorithm.value};
     const key=JSON.stringify(payload);if(key!==intent){intent=key;token=crypto.randomUUID();}
     try{await call('generate',{...payload,request_token:token});await refresh();notify('分析已排队；输入将冻结，完成后请预览并发布。');}
     catch(problem){error.textContent=problem.message;}finally{submit.disabled=!current;}
@@ -83,7 +85,7 @@ export async function topicAdminPanel(refresh,filters={offset:0}) {
     !current?h('p',{class:'notice'},'还没有有效年份的论文，请先完成小规模入库。'):null,
     h('label',{},'操作对象',series),h('label',{},'系列名称',name),
     h('div',{class:'search-filter-grid'},h('label',{},'开始年份',from),h('label',{},'结束年份',to),h('label',{},'分析规模',size)),
-    h('details',{class:'advanced-options'},h('summary',{},'调整来源范围与分组数'),h('label',{},'来源主题',scope),h('label',{},'候选分组数',k),h('p',{class:'small muted'},'需要比较年度变化时，分析范围应同时包含前后两个区间；不同分析版的同编号不可直接比较。分组数是算法参数，不是预先确定的研究方向；至少需max(12,2×分组数)篇有效文本。')),
+    h('details',{class:'advanced-options'},h('summary',{},'调整来源范围与分组数'),h('label',{},'来源主题',scope),h('label',{},'候选分组数',k),h('label',{},'主题算法',algorithm),h('p',{class:'small muted'},'需要比较年度变化时，分析范围应同时包含前后两个区间；不同分析版的同编号不可直接比较。分组数是算法参数，不是预先确定的研究方向；至少需max(12,2×分组数)篇有效文本。')),
     h('p',{class:'small muted'},'首版以英文题名和有效摘要归组；缺摘要可仅用题名。小样本按稳定论文身份取前N篇，不是随机抽样，不用于全库比例或热点结论。'),error,submit);
   const cards=history.items.map(j=>{
     const control=(action,label)=>{const token=crypto.randomUUID();return button(label,safe(async()=>{await call('control',{id:j.id,action,request_token:token});await refresh();}),'quiet');};
@@ -94,4 +96,37 @@ export async function topicAdminPanel(refresh,filters={offset:0}) {
   return {hasRunning:Boolean(history.has_running),node:h('div',{class:'stack'},form,h('h2',{},'历史分析与发布结果'),
     h('p',{},'生成和发布分开。取消或失败不会替换现有公开版本；重试仍使用原输入，纳入新论文请重新生成。'),...cards,
     h('div',{class:'history-actions'},filters.offset?button('上一页',safe(async()=>{filters.offset=Math.max(0,filters.offset-10);await refresh();}),'quiet'):null,h('span',{},'共'+history.total+'个任务'),filters.offset+history.items.length<history.total?button('下一页',safe(async()=>{filters.offset+=10;await refresh();}),'quiet'):null))};
+}
+
+/** 统计与聚类分开操作；生成不立即替换公开结果，失败保留旧快照。 */
+async function monthlyControls(job,refresh){
+  if(job.state!=='published')return h('p',{},'发布系统论文集后，可单独生成月度热点，无需重新聚类。');
+  const data=await call('monthly-status?id='+encodeURIComponent(job.id)),task=data.task;
+  const state={queued:'排队中',processing:'HDFS/Spark统计中',ready:'已生成，待发布',failed:'失败，可重新生成',cancelled:'已取消'};
+  const generate=button(task?.state==='failed'?'重新生成月度统计':'生成月度热点统计',safe(async()=>{generate.disabled=true;try{await call('monthly-control',{id:job.id,action:'generate',request_token:crypto.randomUUID()});await topicReview(job.id,refresh);}finally{generate.disabled=false;}}),'quiet');
+  generate.disabled=['queued','processing'].includes(task?.state);
+  const report=task?.report;
+  const panel=h('section',{class:'panel stack','aria-live':'polite'},h('h3',{},'月度热点统计'),h('p',{},'复用本版成员，固定当前发表日期与资料类型快照；无需重新训练主题。生成后核对并单独发布。'),
+    task?h('p',{},data.published_run===task.id?'当前公开统计版':state[task.state]||task.state):null,task?.error?h('p',{role:'alert'},task.error):null,
+    report?h('p',{},'输入'+report.input_count+'篇；可分月'+Math.round(report.date_coverage*100)+'%；月份未知'+report.unknown_month_count+'篇；规则排除'+report.excluded_count+'篇。覆盖月份：'+(report.months[0]?.month||'暂无')+'至'+(report.months.at(-1)?.month||'暂无')):null,
+    h('div',{class:'history-actions'},generate,['queued','processing'].includes(task?.state)?button('取消这次统计',safe(async()=>{await call('monthly-control',{id:job.id,action:'cancel',run_id:task.id});await topicReview(job.id,refresh);}),'quiet'):null,button('刷新统计状态',safe(()=>topicReview(job.id,refresh)),'quiet'),
+      task?.state==='ready'&&data.published_run!==task.id?button('发布这份月度统计',safe(async()=>{await call('monthly-control',{id:job.id,action:'publish',run_id:task.id,expected_run:data.published_run});await topicReview(job.id,refresh);notify('月度统计已发布，可在选题探索查看。');})):null),
+    data.published_run?h('p',{},'已有公开月度统计；生成新快照不影响当前公开版。'):null);
+  // 只刷新统计区，保留名称、核对说明和弹框滚动位置；关闭或切换弹框即停止。
+  if(['queued','processing'].includes(task?.state)) {
+    const warning=h('p',{class:'small muted',role:'status'});
+    panel.append(warning);
+    const poll=async()=>{
+      if(!panel.isConnected||!document.getElementById('dialog').open)return;
+      try {
+        const latest=await monthlyControls(job,refresh);
+        if(panel.isConnected&&document.getElementById('dialog').open)panel.replaceWith(latest);
+      } catch(error) {
+        warning.textContent='状态暂未刷新，将自动重试；也可点击刷新统计状态。';
+        setTimeout(poll,3000);
+      }
+    };
+    setTimeout(poll,3000);
+  }
+  return panel;
 }

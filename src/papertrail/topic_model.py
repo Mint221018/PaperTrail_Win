@@ -10,6 +10,9 @@ import signal
 from pathlib import Path
 from .io import write_json, spark_path
 
+ALGORITHM = "tfidf-kmeans-cosine-v1"
+PHRASE_ALGORITHM = "tfidf-phrases-kmeans-cosine-v2"
+
 CUSTOM_STOPWORDS = [
     "paper",
     "papers",
@@ -44,7 +47,15 @@ CUSTOM_STOPWORDS = [
 ]
 
 
-def run(input_path, output_path, local_result, k=6, seed=39, input_sha=""):
+def run(
+    input_path,
+    output_path,
+    local_result,
+    k=6,
+    seed=39,
+    input_sha="",
+    algorithm=ALGORITHM,
+):
     """训练固定输入；每次尝试使用新输出目录，失败不得覆盖已发布模型。
 
     k为候选分组数，seed固定；只collect分组统计及最多20个缺项示例，成员流式写查询侧车。
@@ -102,10 +113,50 @@ def run(input_path, output_path, local_result, k=6, seed=39, input_sha=""):
             raise ValueError(
                 "有效文本过少：至少需要max(12,2×分组数)篇，每篇至少3个不同有效词"
             )
+        if algorithm == PHRASE_ALGORITHM:
+            from pyspark.ml.feature import NGram
+
+            # Generate adjacency on each original field before stop-word removal.
+            # Spark expressions keep this step inside the distributed JVM pipeline.
+            tokenizer = RegexTokenizer(
+                inputCol="phrase_text",
+                outputCol="phrase_tokens",
+                pattern=r"[^\p{L}\p{Nd}]+",
+                minTokenLength=1,
+            )
+            ngram = NGram(n=2, inputCol="phrase_tokens", outputCol="phrase_pairs")
+
+            def useful_phrase(pair):
+                first = F.element_at(F.split(pair, " "), 1)
+                second = F.element_at(F.split(pair, " "), 2)
+                return (
+                    (F.length(first) >= 3)
+                    & (F.length(second) >= 3)
+                    & ~first.isin(stopwords)
+                    & ~second.isin(stopwords)
+                )
+
+            for field in ("title", "abstract"):
+                terms = tokenizer.transform(
+                    usable.withColumn(
+                        "phrase_text", F.coalesce(F.col(field), F.lit(""))
+                    )
+                )
+                usable = (
+                    ngram.transform(terms)
+                    .withColumn(
+                        "words",
+                        F.concat("words", F.filter("phrase_pairs", useful_phrase)),
+                    )
+                    .drop("phrase_text", "phrase_tokens", "phrase_pairs")
+                )
         cv = CountVectorizer(
             inputCol="words", outputCol="tf", minDF=2.0, vocabSize=20000
         ).fit(usable)
-        if len(cv.vocabulary) < 5:
+        # PySpark retrieves the entire JVM vocabulary on each property access.
+        # Cache it once rather than transferring it for every candidate keyword.
+        vocabulary = cv.vocabulary
+        if len(vocabulary) < 5:
             raise ValueError(
                 "缺少足够共同词，无法稳定归纳主题；请扩大样本或缩小研究范围"
             )
@@ -132,6 +183,9 @@ def run(input_path, output_path, local_result, k=6, seed=39, input_sha=""):
             distanceMeasure="cosine",
             featuresCol="features",
             predictionCol="topic_no",
+            # Short phrases widen the sparse vectors. The row solver avoids
+            # the additional block cache for this candidate feature set.
+            solver="row" if algorithm == PHRASE_ALGORITHM else "auto",
         ).fit(features)
         centers = [c.tolist() for c in model.clusterCenters()]
         norms = [math.sqrt(sum(x * x for x in c)) for c in centers]
@@ -174,10 +228,10 @@ def run(input_path, output_path, local_result, k=6, seed=39, input_sha=""):
         for group in sorted(groups, key=lambda x: x["topic_no"]):
             n = int(group["topic_no"])
             indices = sorted(
-                range(len(cv.vocabulary)),
-                key=lambda i: (-centers[n][i], cv.vocabulary[i]),
+                range(len(vocabulary)),
+                key=lambda i: (-centers[n][i], vocabulary[i]),
             )[:8]
-            keywords = [cv.vocabulary[i] for i in indices if centers[n][i] > 0]
+            keywords = [vocabulary[i] for i in indices if centers[n][i] > 0]
             topics.append(
                 dict(
                     topic_no=n,
@@ -216,19 +270,57 @@ def run(input_path, output_path, local_result, k=6, seed=39, input_sha=""):
             ).evaluate(predicted)
         # 年度计数与成员使用同一模型和同一冻结年份，不在网页按当前书目重新归类。
         annual_members = predicted.join(raw.select("paper_id", "year"), "paper_id")
-        annual_groups = annual_members.groupBy("year", "topic_no").count()
+        # A bounded per-year sample travels with the aggregate so cards never
+        # need to scan a collection to find examples for the selected window.
+        annual_rank = Window.partitionBy("year", "topic_no").orderBy("position")
+        ranked = annual_members.withColumn(
+            "annual_rank", F.row_number().over(annual_rank)
+        )
+        annual_groups = (
+            ranked.groupBy("year", "topic_no")
+            .agg(
+                F.count("*").alias("count"),
+                F.sort_array(
+                    F.collect_list(
+                        F.when(
+                            F.col("annual_rank") <= 3, F.struct("position", "paper_id")
+                        )
+                    )
+                ).alias("examples"),
+            )
+            .withColumn(
+                "representatives",
+                F.transform("examples", lambda example: example.paper_id),
+            )
+            .drop("examples")
+        )
         annual_groups.write.mode("errorifexists").parquet(output_path + "/annual")
-        annual_years = raw.groupBy("year").agg(
-            F.count("*").alias("input_count"),
-            F.sum(F.col("abstract_usable").cast("int")).alias("abstract_count"),
-        ).join(annual_members.groupBy("year").count().withColumnRenamed("count", "usable_count"), "year", "left").fillna(0)
+        annual_years = (
+            raw.groupBy("year")
+            .agg(
+                F.count("*").alias("input_count"),
+                F.sum(F.col("abstract_usable").cast("int")).alias("abstract_count"),
+            )
+            .join(
+                annual_members.groupBy("year")
+                .count()
+                .withColumnRenamed("count", "usable_count"),
+                "year",
+                "left",
+            )
+            .fillna(0)
+        )
         # 仅收集有界年度汇总：每年一条及每年每组一条，不收集全量论文。
-        annual = dict(schema="topic-annual-v1",
-                      years=[r.asDict() for r in annual_years.orderBy("year").collect()],
-                      groups=[r.asDict() for r in annual_groups.orderBy("year", "topic_no").collect()])
+        annual = dict(
+            schema="topic-annual-v1",
+            years=[r.asDict() for r in annual_years.orderBy("year").collect()],
+            groups=[
+                r.asDict() for r in annual_groups.orderBy("year", "topic_no").collect()
+            ],
+        )
         report = dict(
             annual=annual,
-            algorithm="tfidf-kmeans-cosine-v1",
+            algorithm=algorithm,
             input_sha=input_sha,
             spark_version=spark.version,
             k_requested=k,
@@ -240,7 +332,7 @@ def run(input_path, output_path, local_result, k=6, seed=39, input_sha=""):
             insufficient_tokens=input_count - token_count,
             zero_vectors=token_count - usable_count,
             title_only_count=raw.where(~F.col("abstract_usable")).count(),
-            vocabulary_size=len(cv.vocabulary),
+            vocabulary_size=len(vocabulary),
             silhouette=silhouette,
             small_groups=sum(g["count"] < 3 for g in groups),
             excluded_examples=skipped,
@@ -263,11 +355,24 @@ if __name__ == "__main__":
     parser.add_argument("--output", required=True)
     parser.add_argument("--result", required=True)
     parser.add_argument("--input-sha", required=True)
+    parser.add_argument(
+        "--algorithm",
+        choices=(ALGORITHM, PHRASE_ALGORITHM),
+        default=ALGORITHM,
+    )
     parser.add_argument("--k", type=int, default=6)
     parser.add_argument("--seed", type=int, default=39)
     args = parser.parse_args()
     try:
-        run(args.input, args.output, args.result, args.k, args.seed, args.input_sha)
+        run(
+            args.input,
+            args.output,
+            args.result,
+            args.k,
+            args.seed,
+            args.input_sha,
+            args.algorithm,
+        )
     except ImportError as error:
         write_json(
             Path(args.result) / "error.json",

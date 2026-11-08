@@ -1,0 +1,4 @@
+{"at": "2026-11-08T11:06:58.402918+00:00", "free_percent": 86, "swap_mb": 0.0, "process_tree": [6245], "rss_mb": 4.203125, "cpu_percent": 0.0, "root_pid": 6245, "swap_delta_mb": 0.0}
+{"at": "2026-11-08T11:07:08.421619+00:00", "free_percent": 86, "swap_mb": 0.0, "process_tree": [6245, 6695], "rss_mb": 417.546875, "cpu_percent": 201.7, "root_pid": 6245, "swap_delta_mb": 0.0}
+{"at": "2026-11-08T11:07:18.440143+00:00", "free_percent": 86, "swap_mb": 0.0, "process_tree": [6245, 7004], "rss_mb": 321.859375, "cpu_percent": 5.8, "root_pid": 6245, "swap_delta_mb": 0.0}
+{"event": "finished", "exit_code": 0, "stop_reason": null, "at": "2026-11-08T11:07:19.332221+00:00"}

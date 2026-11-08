@@ -15,9 +15,10 @@ export function paperBadges(paper) {
   const signals = paper.signals || {}, ccf = signals.ccf || {};
   const hot = signals.hot || {}, citation = signals.citation || {};
   const badges = [{text: topicLabel(paper.topic), kind: 'category', reason: '来源主题：' + (paper.topic || '未提供')}];
+  const hotLabels={not_covered:'未纳入热点统计',not_evaluated:'未纳入热点统计',outside_window:'非本期统计',date_unknown:'月份待补充',excluded:'未参与统计',analyzed:'已纳入统计',not_hot:'未达热点条件'};
   badges.push(hot.state === 'confirmed' && hot.batch_id ?
-    {text: '热点论文', kind: 'hot', reason: hot.reason || '查看标签依据'} :
-    {text: hot.state === 'not_hot' ? '未达热点条件' : '热点待分析', kind: 'gray', reason: hot.reason || '尚无热度分析结果'});
+    {text: hot.kind==='rising'?'↑升温方向':hot.kind==='active'?'活跃方向':'热点论文',kind:'hot',reason:hot.reason||'查看标签依据',href:hot.href?.startsWith('#system-collection?')?hot.href:null} :
+    {text:hotLabels[hot.state]||'未纳入热点统计',kind:'gray',reason:hot.reason||'这篇论文尚未关联已发布统计，不代表其研究方向不热门。',href:hot.href?.startsWith('#system-collection?')?hot.href:null});
   if (citation.state === 'confirmed_high' && citation.batch_id) {
     badges.push({text: '高引用', kind: 'citation', reason: citation.reason || '查看比较范围与截止时间'});
   } else if (citation.count !== null && citation.count !== undefined) {

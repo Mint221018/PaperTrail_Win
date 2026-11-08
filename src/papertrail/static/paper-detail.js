@@ -179,7 +179,7 @@ export async function showPaperDialog(paper) {
     h('p', {
       class: 'small muted'
     }, publicationMessage),
-    h('a',{href:'#graph?paper='+encodeURIComponent(paper.paper_id),class:'text-link',onClick:()=>document.getElementById('dialog').close()},'查看真实引用图 →'),
+    h('a',{href:'#graph?paper='+encodeURIComponent(paper.paper_id),class:'text-link',onClick:()=>document.getElementById('dialog').close()},'查看引用图 →'),
     ...['outgoing','incoming'].map(direction=>button(direction==='incoming'?'补齐引用它的论文':'补齐它引用的论文',()=>citationTaskDialog({paper_id:paper.paper_id,title:paper.title,year:paper.year,direction}),'quiet')),
     h('h3', {}, '参考文献'), progress, references, more,
     // 主列表供阅读；来源原始条目默认折叠，避免被误认为另一组参考文献。

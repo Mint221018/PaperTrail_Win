@@ -6,7 +6,9 @@ class Element {
  setAttribute(k,v){this.attributes[k]=v;if(k==='value')this.value=String(v);if(k==='checked')this.checked=true;}
  addEventListener(k,v){this.listeners[k]=v;}
  append(child){this.children.push(child);if(this.tag==='textarea'&&child.tag==='#text')this.value+=child.text;if(this.tag==='select'&&child.tag==='option'&&(this.children.length===1||'selected' in child.attributes))this.value=child.value;}
- replaceChildren(...v){this.children=v;}showModal(){this.open=true;}close(){this.open=false;}
+ // Native replaceChildren converts non-node arguments, including null, to text.
+ replaceChildren(...nodes){this.children=nodes.map(node=>node instanceof Element ? node : document.createTextNode(String(node)));}
+ showModal(){this.open=true;}close(){this.open=false;}
 }
 const all=n=>[n,...(n.children||[]).filter(Boolean).flatMap(all)];
 const text=n=>all(n).filter(x=>x.tag==='#text').map(x=>x.text).join(' ');
@@ -30,16 +32,48 @@ test('旧分析缺年度汇总时不请求或伪造热点',async()=>setup(async(
 }));
 test('默认最新冻结年份，变化不伪造零，主题名按文本展示',async()=>setup(async()=>{
  const urls=[];let explored=null;globalThis.fetch=async url=>{urls.push(url);return response(result);};
- const node=await hotspotPanel({items:[data]},(d,t)=>{explored=t;});
- assert.match(urls[0],/year_from=2025/);assert.match(text(node),/40篇/);assert.match(text(node),/50.0%/);assert.match(text(node),/暂不可比/);
+ const needsReview={...data,job:{...data.job,quality:{requires_review:true}}};
+ const node=await hotspotPanel({items:[needsReview]},(d,t,r)=>{explored={topic:t,first:r.year_from};});
+ assert.match(text(node),/质量提示/);
+ assert.doesNotMatch(text(node),/\bnull\b/);
+ assert.match(urls[0],/year_from=2025/);assert.match(text(node),/40篇/);assert.match(text(node),/50.0%/);
  assert.match(text(node),/Graph <script>/);assert.ok(!all(node).some(n=>n.tag==='script'));
- await button(node,'查看完整主题论文集').listeners.click();assert.equal(explored.topic_no,0);
+ assert.equal(explored.topic.topic_no,0);assert.equal(explored.first,2025);
  input(node,'热点开始年份').value='2024';await node.listeners.submit({preventDefault(){}});await new Promise(resolve=>setTimeout(resolve,0));assert.match(urls.at(-1),/year_from=2024/);
- input(node,'热点排序').value='growth';await node.listeners.submit({preventDefault(){}});await new Promise(resolve=>setTimeout(resolve,0));assert.match(text(node),/未排名/);
+ input(node,'热点排序').value='growth';await node.listeners.submit({preventDefault(){}});await new Promise(resolve=>setTimeout(resolve,0));assert.match(text(node),/暂无可排名的升温方向/);
 }));
 test('可比统计显示百分点，读取失败有重试入口',async()=>setup(async()=>{
  globalThis.fetch=async()=>response({...result,comparison_allowed:true,items:[{...result.items[0],delta_pp:10,growth_status:'comparable'}]});
- const node=await hotspotPanel({items:[data]},()=>{});assert.match(text(node),/\+10.00个百分点/);
+ const node=await hotspotPanel({items:[data]},()=>{});input(node,'热点排序').value='growth';await node.listeners.submit({preventDefault(){}});assert.match(text(node),/\+10.00个百分点/);
  globalThis.fetch=async()=>{throw Error('服务暂不可用');};await node.listeners.submit({preventDefault(){}});await new Promise(resolve=>setTimeout(resolve,0));
  assert.match(text(node),/服务暂不可用/);assert.ok(button(node,'重试读取'));
+}));
+
+test('月度选择使用冻结统计版，窗口切换且没有null或全年代表回退',async()=>setup(async()=>{
+ const catalog={items:[{...data,job:{...data.job,monthly:{run_id:'monthly-release',months:['2025-06','2025-07']}}}]};
+ const urls=[];let clicked;
+ globalThis.fetch=async url=>{urls.push(url);return response({status:'ready',period:'month',month_from:'2025-07',month_to:'2025-07',previous_from:'2025-06',previous_to:'2025-06',months:1,stats_run:'monthly-release',usable_count:20,date_coverage:.9,unknown_month_count:2,excluded_count:1,comparison_allowed:false,comparison_reasons:['主题质量提醒'],items:[{topic:{label:'网络安全',topic_no:0},count:20,share:.4,delta_pp:null,representative_papers:[{paper_id:'p1',title:'IoT论文'}]}],frozen_at:1,note:'库内统计'});};
+ const root=await hotspotPanel(catalog,(d,t,r)=>{clicked=r;return document.createElement('a');});
+ assert.match(urls[0],/period=month/);assert.match(urls[0],/stats_run=monthly-release/);assert.match(text(root),/2025-07/);assert.match(text(root),/40.0%/);assert.doesNotMatch(text(root),/\bnull\b/);assert.equal(clicked.stats_run,'monthly-release');
+ input(root,'热点月份窗口').value='3';const form=all(root).find(n=>n.tag==='form');await form.listeners.submit({preventDefault(){}});assert.match(urls.at(-1),/months=3/);
+}));
+
+test('趋势箭头只用于可比占比，零增长和新观察不伪造升温',async()=>{
+ const {trendSignal}=await import('../../src/papertrail/static/hotspots.js');
+ assert.match(trendSignal({growth_status:'comparable',delta_pp:2.5},true).label,/↑ \+2.50个百分点/);
+ assert.match(trendSignal({growth_status:'comparable',delta_pp:-2.5},true).label,/↓ -2.50/);
+ assert.match(trendSignal({growth_status:'comparable',delta_pp:0},true).label,/持平/);
+ assert.equal(trendSignal({growth_status:'comparable',delta_pp:5},false).kind,'unknown');
+ assert.equal(trendSignal({growth_status:'newly_observed',delta_pp:null},true).label,'新观察');
+});
+
+test('仪表盘展示指标、分布与连续缺测轴，升温模式仍保留全部方向分布',async()=>setup(async()=>{
+ const {dashboard}=await import('../../src/papertrail/static/hotspots.js');
+ const output=dashboard(data,{...result,timeline:[{label:'2024',count:20},{label:'2025',count:null}],comparison_allowed:true,items:[
+   {...result.items[0],delta_pp:5,growth_status:'comparable'},
+   {...result.items[0],topic:{topic_no:1,label:'下降方向'},delta_pp:-5,growth_status:'comparable'}]},()=>document.createElement('a'),'growth');
+ assert.match(text(output),/本期归组论文/);assert.match(text(output),/活跃方向分布/);assert.match(text(output),/论文量走势/);assert.match(text(output),/下降方向/);
+ const chart=all(output).find(n=>n.className==='volume-chart');assert.match(chart.attributes['aria-label'],/2025：缺少数据/);
+ const cards=all(output).filter(n=>n.tag==='article');assert.equal(cards.length,1);assert.match(text(cards[0]),/↑/);
+ assert.doesNotMatch(text(output),/\bnull\b|NaN|Infinity/);
 }));

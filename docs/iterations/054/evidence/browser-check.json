@@ -1,0 +1,130 @@
+{
+  "initialSearchSeconds": 0.417,
+  "sidebar": [
+    {
+      "label": "选题探索",
+      "left": 68,
+      "iconWidth": 22,
+      "iconHeight": 22,
+      "centerDifference": 0
+    },
+    {
+      "label": "论文检索",
+      "left": 68,
+      "iconWidth": 22,
+      "iconHeight": 22,
+      "centerDifference": 0
+    },
+    {
+      "label": "我的论文集",
+      "left": 68,
+      "iconWidth": 22,
+      "iconHeight": 22,
+      "centerDifference": 0
+    },
+    {
+      "label": "论文收录申请",
+      "left": 68,
+      "iconWidth": 22,
+      "iconHeight": 22,
+      "centerDifference": 0
+    },
+    {
+      "label": "引用补全任务",
+      "left": 68,
+      "iconWidth": 22,
+      "iconHeight": 22,
+      "centerDifference": 0
+    },
+    {
+      "label": "管理工作台",
+      "left": 68,
+      "iconWidth": 22,
+      "iconHeight": 22,
+      "centerDifference": 0
+    }
+  ],
+  "searchSeconds": 0.104,
+  "lastPageSeconds": 0.108,
+  "lastPage": {
+    "text": "第60405/60405页",
+    "rows": 7,
+    "hash": "#search?q=&year_from=&year_to=&venue=&topic=&ccf=&field=&sort=&match=&offset=604040"
+  },
+  "dataManagementSeconds": 0.41,
+  "mobile": {
+    "width": 390,
+    "scrollWidth": 390
+  },
+  "network": [
+    {
+      "path": "/api/me",
+      "seconds": 0.003832000002148561
+    },
+    {
+      "path": "/api/papers",
+      "seconds": 0.3236160000014934
+    },
+    {
+      "path": "/api/me",
+      "seconds": 0.001653999999689404
+    },
+    {
+      "path": "/api/system-collections",
+      "seconds": 0.008932000000640983
+    },
+    {
+      "path": "/api/system-hotspots",
+      "seconds": 0.00466700000106357
+    },
+    {
+      "path": "/api/me",
+      "seconds": 0.002187999998568557
+    },
+    {
+      "path": "/api/collections",
+      "seconds": 0.002184000000852393
+    },
+    {
+      "path": "/api/papers",
+      "seconds": 0.06053500000052736
+    },
+    {
+      "path": "/api/me",
+      "seconds": 0.001918000001751352
+    },
+    {
+      "path": "/api/collections",
+      "seconds": 0.0017310000002908055
+    },
+    {
+      "path": "/api/papers",
+      "seconds": 0.06437300000106916
+    },
+    {
+      "path": "/api/me",
+      "seconds": 0.0019329999995534308
+    },
+    {
+      "path": "/api/admin/data-papers",
+      "seconds": 0.019552999998268206
+    },
+    {
+      "path": "/api/admin/data",
+      "seconds": 0.3757709999990766
+    },
+    {
+      "path": "/api/me",
+      "seconds": 0.0021769999984826427
+    },
+    {
+      "path": "/api/system-collections",
+      "seconds": 0.0025229999992006924
+    },
+    {
+      "path": "/api/system-hotspots",
+      "seconds": 0.002529999997932464
+    }
+  ],
+  "errors": []
+}

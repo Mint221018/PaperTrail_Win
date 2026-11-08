@@ -1,0 +1,18 @@
+{"at": "2026-11-08T11:06:30.497374+00:00", "free_percent": 87, "swap_mb": 0.0, "process_tree": [6082, 6084, 6085, 6086], "rss_mb": 5.5625, "cpu_percent": 0.0, "root_pid": 6082, "swap_delta_mb": 0.0}
+{"at": "2026-11-08T11:06:40.532522+00:00", "free_percent": 86, "swap_mb": 0.0, "process_tree": [6082, 6091, 6092], "rss_mb": 771.59375, "cpu_percent": 0.30000000000000004, "root_pid": 6082, "swap_delta_mb": 0.0}
+{"at": "2026-11-08T11:06:50.567150+00:00", "free_percent": 86, "swap_mb": 0.0, "process_tree": [6082, 6091, 6092], "rss_mb": 771.84375, "cpu_percent": 0.1, "root_pid": 6082, "swap_delta_mb": 0.0}
+{"at": "2026-11-08T11:07:00.603187+00:00", "free_percent": 86, "swap_mb": 0.0, "process_tree": [6082, 6091, 6092], "rss_mb": 773.109375, "cpu_percent": 0.2, "root_pid": 6082, "swap_delta_mb": 0.0}
+{"at": "2026-11-08T11:07:10.626305+00:00", "free_percent": 87, "swap_mb": 0.0, "process_tree": [6082, 6091, 6092], "rss_mb": 790.625, "cpu_percent": 0.0, "root_pid": 6082, "swap_delta_mb": 0.0}
+{"at": "2026-11-08T11:07:20.665761+00:00", "free_percent": 86, "swap_mb": 0.0, "process_tree": [6082, 6091, 6092], "rss_mb": 795.375, "cpu_percent": 0.4, "root_pid": 6082, "swap_delta_mb": 0.0}
+{"at": "2026-11-08T11:07:30.705368+00:00", "free_percent": 87, "swap_mb": 0.0, "process_tree": [6082, 6091, 6092], "rss_mb": 796.53125, "cpu_percent": 0.4, "root_pid": 6082, "swap_delta_mb": 0.0}
+{"at": "2026-11-08T11:07:40.745251+00:00", "free_percent": 87, "swap_mb": 0.0, "process_tree": [6082, 6091, 6092], "rss_mb": 796.46875, "cpu_percent": 0.0, "root_pid": 6082, "swap_delta_mb": 0.0}
+{"at": "2026-11-08T11:07:50.778452+00:00", "free_percent": 87, "swap_mb": 0.0, "process_tree": [6082, 6091, 6092], "rss_mb": 796.609375, "cpu_percent": 0.2, "root_pid": 6082, "swap_delta_mb": 0.0}
+{"at": "2026-11-08T11:08:00.815903+00:00", "free_percent": 87, "swap_mb": 0.0, "process_tree": [6082, 6091, 6092], "rss_mb": 796.6875, "cpu_percent": 0.0, "root_pid": 6082, "swap_delta_mb": 0.0}
+{"at": "2026-11-08T11:08:10.852439+00:00", "free_percent": 87, "swap_mb": 0.0, "process_tree": [6082, 6091, 6092], "rss_mb": 796.84375, "cpu_percent": 0.0, "root_pid": 6082, "swap_delta_mb": 0.0}
+{"at": "2026-11-08T11:08:20.891586+00:00", "free_percent": 86, "swap_mb": 0.0, "process_tree": [6082, 6091, 6092], "rss_mb": 797.03125, "cpu_percent": 0.0, "root_pid": 6082, "swap_delta_mb": 0.0}
+{"at": "2026-11-08T11:08:30.927085+00:00", "free_percent": 87, "swap_mb": 0.0, "process_tree": [6082, 6091, 6092], "rss_mb": 797.109375, "cpu_percent": 0.0, "root_pid": 6082, "swap_delta_mb": 0.0}
+{"at": "2026-11-08T11:08:40.962655+00:00", "free_percent": 87, "swap_mb": 0.0, "process_tree": [6082, 6091, 6092], "rss_mb": 797.328125, "cpu_percent": 0.0, "root_pid": 6082, "swap_delta_mb": 0.0}
+{"at": "2026-11-08T11:08:51.002326+00:00", "free_percent": 87, "swap_mb": 0.0, "process_tree": [6082, 6091, 6092], "rss_mb": 797.453125, "cpu_percent": 0.0, "root_pid": 6082, "swap_delta_mb": 0.0}
+{"at": "2026-11-08T11:09:01.044762+00:00", "free_percent": 84, "swap_mb": 0.0, "process_tree": [6082, 6091, 6092], "rss_mb": 797.59375, "cpu_percent": 0.0, "root_pid": 6082, "swap_delta_mb": 0.0}
+{"at": "2026-11-08T11:09:11.074555+00:00", "free_percent": 84, "swap_mb": 0.0, "process_tree": [6082, 6091, 6092], "rss_mb": 797.703125, "cpu_percent": 0.0, "root_pid": 6082, "swap_delta_mb": 0.0}
+{"event": "finished", "exit_code": 143, "stop_reason": null, "at": "2026-11-08T11:09:17.653289+00:00"}

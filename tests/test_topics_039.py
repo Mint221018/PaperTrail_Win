@@ -53,6 +53,54 @@ class TopicTests(unittest.TestCase):
         self.env.stop()
         self.temp.cleanup()
 
+    def test_frozen_window_drives_browse_and_adoption_after_year_correction(self):
+        with connect(self.path) as db:
+            db.execute("UPDATE papers SET year=2024 WHERE paper_id IN ('p000','p001')")
+        job = self.ready(year_from=2024, year_to=2025)
+        self.publish(job)
+        with connect(self.path) as db:
+            db.execute("UPDATE papers SET year=2025 WHERE paper_id='p000'")
+        filters = dict(year_from=2024, year_to=2024)
+        page = self.service("members", job["series_id"], job["id"], 0)
+        self.assertEqual(page["total"], 15)
+        with connect(self.path) as db:
+            service = TopicService(db, self.user)
+            page = service.members(
+                job["series_id"], job["id"], 0, filters={**filters, "q": "systems 0"}
+            )
+            self.assertEqual(
+                [(r["paper_id"], r["year"], r["analysis_year"]) for r in page["items"]],
+                [("p000", 2025, 2024)],
+            )
+        payload = dict(
+            series_id=job["series_id"],
+            release=job["id"],
+            topic_no=0,
+            new_collection={"name": "窗口验收"},
+            **filters,
+        )
+        with self.assertRaisesRegex(ValueError, "时间范围"):
+            self.service(
+                "adopt",
+                {**payload, "paper_ids": ["p002"], "request_token": self.token()},
+                user=self.user,
+            )
+        result = self.service(
+            "adopt", {**payload, "request_token": self.token()}, user=self.user
+        )
+        self.assertEqual(result["added"], 2)
+        with connect(self.path) as db:
+            self.assertEqual(
+                [
+                    r[0]
+                    for r in db.execute(
+                        "SELECT paper_id FROM collection_items WHERE collection_id=? ORDER BY paper_id",
+                        (result["collection"]["id"],),
+                    )
+                ],
+                ["p000", "p001"],
+            )
+
     def token(self):
         self.serial += 1
         return "topic-request-" + str(self.serial)

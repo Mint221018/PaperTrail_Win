@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {publishedThemes,systemMembers,systemRange} from '../../src/papertrail/static/system-collections.js';
+import {publishedThemes,systemCollectionPage,systemRange} from '../../src/papertrail/static/system-collections.js';
 import {topicAdminPanel,topicReview,analysisState} from '../../src/papertrail/static/topic-admin.js';
 class Element {
  constructor(tag){this.tag=tag;this.children=[];this.listeners={};this.attributes={};this.value='';this.hidden=false;this.checked=false;}
@@ -25,6 +25,8 @@ const topic={topic_no:0,label:'Graph <script>',keywords:['graph','retrieval'],me
 const job={id:'release',state:'ready',params:{year_from:2025,year_to:2025,sample_size:300,k:2,seed:39,algorithm:'tfidf-kmeans-cosine-v1'},manifest:{selected_count:30,scope_total:200,frozen_at:1},report:{usable_count:30,skipped_count:0,title_only_count:5,silhouette:0.01},quality:{requires_review:true,reasons:['分组区分度偏低']}};
 const series={id:'series',name:'候选主题',revision:3,published_job:null,published:1};
 const detail={job,series,topics:[topic]};
+const workParams = new URLSearchParams('series=series&release=release&topic=0&year_from=2025&year_to=2025');
+const workPage = payload => ({job,series,topic,topic_no:0,year_from:2025,year_to:2025,...payload});
 const member=(id,title)=>({paper_id:id,title,year:2025,venue:'Example'});
 const collection={id:7,name:'私人集合',revision:11,active_branch_id:'branch',active_branch_name:'主线',branch_generation:2};
 
@@ -39,28 +41,44 @@ test('公开主题展示固定年份与抽样范围，外部名称只作为文�
  assert.equal(all(page).some(n=>n.tag==='script'),false);assert.match(systemRange(job),/2025/);
 }));
 
+test('热点卡片打开固定发布版的统计年份，而非整组年份',async()=>setup(async()=>{
+ const annual={years:[{year:2024},{year:2025}]};
+ const release={...detail,job:{...job,params:{...job.params,year_from:2024},
+   manifest:{...job.manifest,frozen_member_years:true},report:{annual}}};
+ globalThis.fetch=async path=>response(path==='/api/system-collections'?{items:[release]}:{
+   status:'ready',year_from:2025,year_to:2025,usable_count:5,input_count:5,abstract_count:4,
+   comparison_reasons:[],items:[{topic,count:5,share:1,annual:[]}]
+ });
+ const page=await publishedThemes();
+ const href=all(page).find(n=>n.tag==='a'&&text(n)==='查看该时段论文').attributes.href;
+ const params=new URLSearchParams(href.split('?')[1]);
+ assert.equal(params.get('series'),'series');
+ assert.equal(params.get('release'),'release');
+ assert.equal(params.get('year_from'),'2025');
+ assert.equal(params.get('year_to'),'2025');
+}));
 test('系统成员翻页保留选择，新建并加入一个原子请求，失败重试复用token',async()=>setup(async({dialog})=>{
  const requests=[];globalThis.fetch=async(path,options={})=>{
   if(options.body){requests.push(JSON.parse(options.body));throw Error('响应中断');}
   if(path==='/api/me')return response({user:{id:1}});
   if(path==='/api/collections')return response({items:[]});
   const offset=Number(new URL(path,'http://localhost').searchParams.get('offset'));
-  return response({total:21,items:[member(offset?'p21':'p1',offset?'Other Paper':'Graph Paper')]});};
- const selected=new Set();await systemMembers(detail,topic,0,selected);
- input(dialog,'选择：Graph Paper').listeners.change({target:{checked:true}});
- await button(dialog,'下一页').listeners.click();assert.ok(selected.has('p1'));
- input(dialog,'选择：Other Paper').listeners.change({target:{checked:true}});
- await button(dialog,'加入已选论文').listeners.click();const form=all(dialog).find(n=>n.tag==='form');
+  return response(workPage({total:21,items:[member(offset?'p21':'p1',offset?'Other Paper':'Graph Paper')]}));};
+ const page=await systemCollectionPage(workParams);
+ input(page,'选择：Graph Paper').listeners.change({target:{checked:true}});
+ await button(page,'下一页').listeners.click();assert.equal(all(page).find(n=>n.tag==='p'&&n.textContent==='已选1篇').textContent,'已选1篇');
+ input(page,'选择：Other Paper').listeners.change({target:{checked:true}});
+ await button(page,'加入已选论文').listeners.click();const form=all(dialog).find(n=>n.tag==='form');
  await form.listeners.submit({preventDefault(){}});await form.listeners.submit({preventDefault(){}});
- assert.equal(requests[0].release,'release');assert.deepEqual(requests[0].paper_ids,['p1','p21']);assert.ok(requests[0].new_collection);
+ assert.equal(requests[0].release,'release');assert.equal(requests[0].year_from,2025);assert.equal(requests[0].year_to,2025);assert.deepEqual(requests[0].paper_ids,['p1','p21']);assert.ok(requests[0].new_collection);
  assert.equal(requests[0].request_token,requests[1].request_token);assert.equal(dialog.open,true);
 }));
 
 test('加入已有集合绑定活动分支及修订，未登录不发送加入请求',async()=>setup(async({dialog,toast})=>{
  const calls=[];let logged=false;globalThis.fetch=async(path,options={})=>{if(options.body){calls.push(JSON.parse(options.body));throw Error('原分支已切换');}
-  if(path==='/api/me')return response({user:logged?{id:1}:null});if(path==='/api/collections')return response({items:[collection]});return response({total:1,items:[member('p1','Graph Paper')]});};
- await systemMembers(detail,{...topic,member_count:1});await button(dialog,'将整组加入我的论文集').listeners.click();assert.match(toast.textContent,/先.*登录/);assert.equal(calls.length,0);
- logged=true;await button(dialog,'将整组加入我的论文集').listeners.click();input(dialog,'加入的个人论文集').value='7';
+  if(path==='/api/me')return response({user:logged?{id:1}:null});if(path==='/api/collections')return response({items:[collection]});return response(workPage({total:1,items:[member('p1','Graph Paper')]}));};
+ const page=await systemCollectionPage(workParams);await button(page,'加入本时间范围全部论文').listeners.click();assert.match(toast.textContent,/先.*登录/);assert.equal(calls.length,0);
+ logged=true;await button(page,'加入本时间范围全部论文').listeners.click();input(dialog,'加入的个人论文集').value='7';
  const form=all(dialog).find(n=>n.tag==='form');await form.listeners.submit({preventDefault(){}});
  assert.equal(calls[0].expected_revision,11);assert.equal(calls[0].expected_branch_id,'branch');assert.equal(calls[0].expected_branch_generation,2);assert.equal(calls[0].paper_ids,null);
 }));
@@ -93,3 +111,47 @@ test('查看整组后返回保留未发布命名及审核说明',async()=>setup(
 test('不可误把ready当作已发布，失败及失效状态有明确中文',()=>{
  assert.equal(analysisState('ready'),'待管理员核对');assert.match(analysisState('invalidated'),/需重生成/);assert.match(analysisState('failed'),/重试/);
 });
+
+test('月度论文页冻结月份并只收藏对应月份，整段收藏绑定统计快照',async()=>setup(async({dialog})=>{
+ const requests=[];globalThis.fetch=async(url,options)=>{
+   if(url.startsWith('/api/system-collection?'))return response(workPage({stats_run:'month-release',months:1,month_from:'2025-07',month_to:'2025-07',total:1,items:[{...member('p1','July paper'),analysis_month:'2025-07'}]}));
+   if(url==='/api/me')return response({user:{id:1}});
+   if(url==='/api/collections')return response({items:[collection]});
+   if(url==='/api/system-collections/adopt'){requests.push(JSON.parse(options.body));return response({added:1,already_present:0,collection});}
+   throw Error(url);
+ };
+ const params=new URLSearchParams('series=series&release=release&topic=0&stats_run=month-release&month_to=2025-07&months=1');
+ const page=await systemCollectionPage(params);assert.match(text(page),/2025-07至2025-07/);
+ const bulk=button(page,'加入本时间范围全部论文');assert.equal(bulk.disabled,false);await bulk.listeners.click();
+ const form=all(dialog).find(n=>n.tag==='form');await form.listeners.submit({preventDefault(){}});
+ assert.equal(requests[0].stats_run,'month-release');assert.equal(requests[0].month_to,'2025-07');assert.equal(requests[0].months,1);assert.equal(requests[0].paper_ids,null);
+}));
+
+test('月度排队自动刷新局部状态，完成后停止，关闭弹框后不再请求',async()=>setup(async({dialog})=>{
+ const originalTimer=globalThis.setTimeout,timers=[];
+ globalThis.setTimeout=callback=>{timers.push(callback);return timers.length;};
+ let statusCalls=0,phase=0;
+ globalThis.fetch=async path=>{
+   if(path.includes('monthly-status')){statusCalls++;return response({task:{id:'stats',state:['queued','processing','ready'][phase++]},published_run:null});}
+   return response({...detail,job:{...job,state:'published'}});
+ };
+ const connectPanel=()=>{
+   const panel=all(dialog).find(n=>n.tag==='section'&&text(n).includes('月度热点统计'));
+   panel.isConnected=true;
+   panel.replaceWith=fresh=>{
+     const parent=all(dialog).find(n=>n.children?.includes(panel));
+     parent.children[parent.children.indexOf(panel)]=fresh;
+     panel.isConnected=false;connectPanel();
+   };
+ };
+ try {
+   await topicReview(job.id,()=>{});connectPanel();
+   const originalContent=dialog.children[1];originalContent.scrollTop=240;
+   assert.equal(timers.length,1);await timers.shift()();
+   assert.match(text(dialog),/HDFS\/Spark统计中/);assert.equal(dialog.children[1],originalContent);
+   assert.equal(originalContent.scrollTop,240);await timers.shift()();
+   assert.match(text(dialog),/已生成，待发布/);assert.equal(timers.length,0);assert.equal(statusCalls,3);
+   phase=0;await topicReview(job.id,()=>{});connectPanel();dialog.close();await timers.shift()();
+   assert.equal(statusCalls,4);
+ } finally {globalThis.setTimeout=originalTimer;}
+}));

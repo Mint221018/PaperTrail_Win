@@ -1,44 +1,140 @@
-/** 已发布年度汇总的轻量查询；切换年份不启动训练，旧响应不能覆盖新选择。 */
+/** 探索仪表盘只读取公开汇总：时间、数值、分布、变化和支撑论文使用同一快照。 */
 import {request} from './api.js';
-import {h,button,notify} from './ui.js';
-const percent=value=>value==null?'暂无':(value*100).toFixed(1)+'%';
-const states={not_comparable:'暂不可比',small_sample:'本组样本不足',newly_observed:'前期未观察到，不计算增幅'};
+import {h, button, notify} from './ui.js';
+import {showPaperDialog} from './paper-detail.js';
 
-export async function hotspotPanel(catalog,onExplore) {
-  const available=catalog.items.filter(d=>d.job.report?.annual);
-  if(!available.length)return h('section',{class:'panel'},h('h2',{},'热点统计'),h('p',{},'尚无已发布的年度主题汇总。请管理员在“系统论文集”生成并发布新版；旧主题仍可查看。'));
-  const series=h('select',{'aria-label':'热点分析系列'},...available.map(d=>h('option',{value:d.series.id},d.series.name)));
+const percent = value => Number.isFinite(value) ? (value * 100).toFixed(1) + '%' : '暂无';
+const count = value => Number.isFinite(value) ? value.toLocaleString('zh-CN') : '暂无';
+const interval = (a,b) => a === b ? a + '年' : a + '至' + b + '年';
+
+/** 箭头只表达通过可比性检查的占比变化，缺失、小样本和新观察各有文案。 */
+export function trendSignal(item, allowed) {
+  if (allowed && item.growth_status === 'comparable' && Number.isFinite(item.delta_pp)) {
+    const delta = item.delta_pp;
+    return {label: delta === 0 ? '→ 占比持平' : (delta > 0 ? '↑ +' : '↓ ') + delta.toFixed(2) + '个百分点',
+      kind: delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat'};
+  }
+  return {label: item.growth_status === 'newly_observed' ? '新观察' :
+    item.growth_status === 'small_sample' ? '样本不足' : '— 暂不可比', kind:'unknown'};
+}
+
+function metric(label, value, note) {
+  return h('div',{class:'hotspot-metric'},h('span',{},label),h('strong',{},value),h('small',{},note));
+}
+
+/** 条形图用文字给出精确数值；高度是计数，不把缺测绘成0。键盘聚焦也能读到数值。 */
+function volumeChart(rows = []) {
+  const maximum = Math.max(1,...rows.filter(r=>r.count!=null).map(r=>r.count));
+  return h('section',{class:'hotspot-chart'},h('div',{class:'chart-heading'},h('h3',{},'论文量走势'),h('span',{class:'small muted'},'归组论文数 · 最近至多12期')),
+    rows.length ? h('div',{class:'volume-chart',role:'img','aria-label':rows.map(r=>r.label+'：'+(r.count==null?'缺少数据':r.count+'篇')).join('；')},
+      rows.map(r=>h('div',{class:'volume-column',tabindex:0,title:r.label+' · '+(r.count==null?'缺少数据':r.count+'篇')},
+        h('span',{class:'volume-value'},r.count==null?'—':count(r.count)),
+        h('div',{class:'volume-track'},h('div',{class:'volume-bar'+(r.count==null?' missing':''),style:'height:'+(r.count==null?8:Math.max(r.count?3:0,r.count/maximum*100))+'%'})),
+        h('small',{},r.label)))) : h('p',{class:'small muted'},'此旧版暂无时间序列，可查看当前分布。'),
+    h('p',{class:'chart-caption'},'论文量反映库内收录和归组情况；横线表示缺测，不等于0篇。'));
+}
+
+function distribution(items, data, result, topicLink) {
+  const ranked = [...items].sort((a,b)=>b.count-a.count).slice(0,6);
+  return h('section',{class:'hotspot-chart'},h('div',{class:'chart-heading'},h('h3',{},'活跃方向分布'),h('span',{class:'small muted'},'前6个方向 · 按论文量')),
+    ranked.length ? h('ol',{class:'direction-bars'},ranked.map((item,i)=>h('li',{},
+      h('div',{class:'direction-bar-head'},h('span',{class:'rank-number'},String(i+1).padStart(2,'0')),h('strong',{},item.topic.label),h('span',{},count(item.count)+'篇 · '+percent(item.share))),
+      h('div',{class:'direction-track'},h('div',{style:'width:'+Math.max(0,Math.min(100,(item.share||0)*100))+'%'})),
+      topicLink(data,item.topic,result)))) : h('p',{},'该窗口暂无已归组论文。'));
+}
+
+/** 首页结果使用一张统计版；分布图保留全部活跃项，升温筛选只影响下方方向卡片。 */
+export function dashboard(data, result, topicLink, order) {
+  const monthly=result.period==='month';
+  const active=result.items.filter(i=>i.count>0);
+  const visible=order==='growth'?active.filter(i=>i.delta_pp!=null&&i.delta_pp>0):active;
+  const span=monthly?result.month_from+'至'+result.month_to:interval(result.year_from,result.year_to);
+  const prior=monthly?result.previous_from+'至'+result.previous_to:interval(result.previous_from,result.previous_to);
+  const rising=active.filter(i=>i.delta_pp>0&&i.growth_status==='comparable');
+  const reasons=[...(result.comparison_reasons||[])];
+  if(data.job.quality?.requires_review&&!reasons.some(x=>x.includes('质量')))reasons.push('本版分组区分度或覆盖存在质量提示');
+  const cards=visible.map(item=>{
+    const trend=trendSignal(item,result.comparison_allowed);
+    const full=!monthly&&data.job.params.year_from===result.year_from&&data.job.params.year_to===result.year_to;
+    const books=item.representative_papers??(full?item.topic.representative_papers:[])??[];
+    return h('article',{class:'card hotspot-card'},
+      h('div',{class:'direction-card-heading'},h('h3',{},item.topic.label),h('span',{class:'trend '+trend.kind},trend.label)),
+      h('div',{class:'direction-numbers'},h('strong',{},count(item.count)),h('span',{},'篇 · 占比'+percent(item.share))),
+      item.previous_count!=null?h('p',{class:'small muted'},'前期'+count(item.previous_count)+'篇；本期'+count(item.count)+'篇'):null,
+      h('ul',{class:'direction-papers'},books.slice(0,2).map(p=>h('li',{},button(p.title,async()=>{try{await showPaperDialog(p);}catch(e){notify(e.message,true);}},'quiet')))),
+      topicLink(data,item.topic,{...result,sort:order}));
+  });
+  return h('div',{class:'hotspot-results'},
+    h('div',{class:'hotspot-context'},h('strong',{},span),h('span',{class:'scope-tag'},result.selection_complete?'所选库内范围':'样本分析'+(Number.isFinite(result.input_count)?' · '+count(result.input_count)+'篇输入':'')),h('span',{class:'small muted'},'对照 '+prior)),
+    h('div',{class:'hotspot-metrics'},metric('本期归组论文',count(result.usable_count)+'篇',monthly?'按可靠月份计数':'按冻结发表年份计数'),
+      metric('活跃研究方向',String(active.length)+'个','当前窗口有论文的方向'),
+      metric(monthly?'可靠月份覆盖':'有效摘要覆盖',percent(monthly?result.date_coverage:result.input_count?result.abstract_count/result.input_count:null),monthly?'占本次分析输入':'占当前窗口输入'),
+      metric('占比升温方向',result.comparison_allowed?String(rising.length)+'个':'暂不可比',result.comparison_allowed?'已通过可比性与样本门槛':'查看统计依据了解原因')),
+    h('div',{class:'hotspot-visuals'},distribution(active,data,{...result,sort:order},topicLink),volumeChart(result.timeline)),
+    h('div',{class:'section-heading direction-section'},h('h3',{},order==='growth'?'占比升温方向':'从方向进入论文'),h('span',{class:'small muted'},result.comparison_allowed?'箭头表示占比变化，不是被引增量':'当前展示活跃分布，趋势暂不可比')),
+    cards.length?h('div',{class:'direction-cards'},cards.slice(0,6)):h('p',{class:'notice'},order==='growth'?'该范围暂无可排名的升温方向。可切换至活跃方向。':'该窗口暂无可归组论文。'),
+    cards.length>6?h('details',{class:'more-directions'},h('summary',{},'查看其余'+(cards.length-6)+'个方向'),h('div',{class:'direction-cards'},cards.slice(6))):null,
+    h('details',{class:'hotspot-method'},h('summary',{},'统计依据'+(result.comparison_allowed?'':' · 趋势暂不可比')),
+      reasons.length?h('p',{},reasons.join('；')):null,
+      h('p',{},result.denominator||'占比基于所示窗口的统计论文范围。'),
+      monthly?h('p',{},'月份未知'+count(result.unknown_month_count)+'篇；规则排除'+count(result.excluded_count)+'篇。'):h('p',{},'范围内'+count(result.scope_count)+'篇；输入'+count(result.input_count)+'篇；有效摘要'+count(result.abstract_count)+'篇。'),
+      h('p',{},'统计快照：'+(result.frozen_at?new Date(result.frozen_at*1000).toLocaleString('zh-CN'):'旧版未登记')),
+      h('p',{},result.note||'库内统计不代表全领域覆盖。')));
+}
+
+/** 统一紧凑筛选栏；默认立即读最新已发布窗口，筛选变更自动更新，保留手动重试。 */
+export async function hotspotPanel(catalog, topicLink, preferences = new URLSearchParams()) {
+  const monthData=catalog.items.filter(d=>d.job.monthly?.months?.length);
+  const yearData=catalog.items.filter(d=>d.job.report?.annual?.years?.length);
+  if(!monthData.length&&!yearData.length)return h('section',{class:'panel'},h('h2',{},'热点发现'),h('p',{},'尚无已发布的年度主题汇总。可以先浏览完整系统论文集。'));
+  const monthly=monthData.length&&preferences.get('period')!=='year';
+  const mode=h('select',{'aria-label':'热点统计粒度'},monthData.length?h('option',{value:'month',selected:monthly},'月度'):null,yearData.length?h('option',{value:'year',selected:!monthly},'年度'):null);
+  const series=h('select',{'aria-label':'热点分析系列'});
   const from=h('select',{'aria-label':'热点开始年份'}),to=h('select',{'aria-label':'热点结束年份'});
-  const sort=h('select',{'aria-label':'热点排序'},h('option',{value:'activity'},'按论文量'),h('option',{value:'growth'},'按占比变化'));
+  const through=h('select',{'aria-label':'热点结束月份'});
+  const width=h('select',{'aria-label':'热点月份窗口'},[1,2,3].map(n=>h('option',{value:n,selected:String(n)===preferences.get('months')},'最近'+n+'个月')));
+  const sort=h('select',{'aria-label':'热点排序'},h('option',{value:'activity'},'活跃方向'),h('option',{value:'growth',selected:preferences.get('sort')==='growth'},'升温方向'));
   const slot=h('div',{'aria-live':'polite'});let revision=0;
-  const current=()=>available.find(d=>d.series.id===series.value)||available[0];
-  const defaults=()=>{const d=current(),latest=Math.max(...d.job.report.annual.years.map(r=>r.year));
-    const options=()=>Array.from({length:d.job.params.year_to-d.job.params.year_from+1},(_,i)=>{const year=d.job.params.year_from+i;return h('option',{value:year,selected:year===latest},year+'年');});
-    from.replaceChildren(...options());to.replaceChildren(...options());from.value=String(latest);to.value=String(latest);};
-  const load=async()=>{
-    const version=++revision,d=current(),order=sort.value;slot.replaceChildren(h('p',{},'正在读取已发布统计…'));
+  const source=()=>mode.value==='month'?monthData:yearData;
+  const current=()=>source().find(d=>d.series.id===series.value)||source()[0];
+  const fromField=h('label',{},'开始年份',from),toField=h('label',{},'结束年份',to),monthField=h('label',{},'结束月份',through),widthField=h('label',{},'统计窗口',width);
+  function defaults(restore=false,resetSeries=false){
+    if(resetSeries){const chosen=restore?preferences.get('series'):series.value;series.replaceChildren(...source().map(d=>h('option',{value:d.series.id,selected:d.series.id===chosen},d.series.name)));}
+    const data=current(),byMonth=mode.value==='month';
+    fromField.hidden=toField.hidden=byMonth;monthField.hidden=widthField.hidden=!byMonth;
+    if(byMonth){
+      const months=data.job.monthly.months;through.replaceChildren(...months.map(m=>h('option',{value:m},m)));
+      const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'),complete=months.filter(m=>m<today);
+      through.value=restore&&months.includes(preferences.get('month_to'))?preferences.get('month_to'):(complete.at(-1)||months.at(-1));
+    }else{
+      const {year_from:first,year_to:last}=data.job.params;
+      const options=()=>Array.from({length:last-first+1},(_,i)=>h('option',{value:first+i},first+i+'年'));
+      from.replaceChildren(...options());to.replaceChildren(...options());
+      const latest=Math.max(...data.job.report.annual.years.map(r=>r.year));
+      const start=Number(preferences.get('from')),end=Number(preferences.get('to'));
+      const valid=restore&&preferences.get('series')===data.series.id&&start>=first&&end<=last&&start<=end;
+      from.value=String(valid?start:latest);to.value=String(valid?end:latest);
+    }
+  }
+  async function load(){
+    const token=++revision,data=current(),order=sort.value;
+    slot.replaceChildren(h('p',{role:'status'},'正在读取已发布统计…'));
     try{
-      const result=await request('/api/system-hotspots?'+new URLSearchParams({series:d.series.id,release:d.job.id,year_from:from.value,year_to:to.value,sort:order}));
-      if(version!==revision)return;
+      const query=mode.value==='month'?{period:'month',series:data.series.id,release:data.job.id,stats_run:data.job.monthly.run_id,month_to:through.value,months:width.value,sort:'activity'}:
+        {series:data.series.id,release:data.job.id,year_from:from.value,year_to:to.value,sort:'activity'};
+      // 同时保留分布和变化信息，升温排序在至多30个已汇总方向上完成。
+      const result=await request('/api/system-hotspots?'+new URLSearchParams(query));
+      if(token!==revision)return;
       if(result.status!=='ready'){slot.replaceChildren(h('p',{class:'notice'},result.reason));return;}
-      const rows=result.items.map((item,index)=>h('tr',{},h('td',{},order==='growth'&&item.delta_pp==null?'未排名':String(index+1)),h('td',{},item.topic.label),h('td',{},item.count+'篇'),h('td',{},percent(item.share)),
-        h('td',{},item.delta_pp==null?(states[item.growth_status]||'暂无'):(item.delta_pp>=0?'+':'')+item.delta_pp.toFixed(2)+'个百分点'),
-        h('td',{},button('查看完整主题论文集',async()=>{try{await onExplore(d,item.topic);}catch(e){notify(e.message,true);}},'quiet'))));
-      slot.replaceChildren(h('p',{},`统计区间：${result.year_from}年至${result.year_to}年；对照区间：${result.previous_from}年至${result.previous_to}年。`),
-        h('p',{},`范围内${result.scope_count??'未知'}篇，本次输入${result.input_count}篇，参与归组${result.usable_count}篇，未参与${result.input_count-result.usable_count}篇；有效摘要${result.abstract_count}篇。`),
-        h('p',{class:'small muted'},(result.selection_complete?'本次已选入该窗口的全部库内范围。':'本次可能只代表所选样本，不能据此推断全库比例。')+result.denominator+'；主题论文集入口包含该模型全部年份，加入前可勾选论文。'),
-        h('p',{class:'notice'},result.comparison_allowed?'前后窗口已核对，变化以占比百分点表示，论文量与占比均供库内方向探索。':'仅展示库内活跃分布，暂不给增长排名：'+result.comparison_reasons.join('；')),
-        h('p',{class:'small muted'},'管理员覆盖核对依据：'+(result.coverage_review?.note||'尚未确认')),
-        h('div',{class:'table-scroll'},h('table',{class:'hotspot-table'},h('thead',{},h('tr',{},...['排序','主题','论文量','归组论文占比','占比变化','依据'].map(t=>h('th',{scope:'col'},t)))),h('tbody',{},...rows))),
-        h('details',{},h('summary',{},'查看逐年论文量与统计依据'),
-          ...result.items.map(item=>h('p',{},item.topic.label+'：'+item.annual.map(y=>y.year+'年'+y.count+'篇').join('；'))),
-          h('p',{},'分析版：'+result.release+'；冻结于'+new Date(result.frozen_at*1000).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})),
-          h('p',{},'增长核对每组前后至少'+result.min_topic_count+'篇；前期为0只标记未观察到，不计算无限增长。'),h('p',{},result.note)));
-    }catch(error){if(version===revision)slot.replaceChildren(h('p',{role:'alert'},error.message),button('重试读取',load,'quiet'));}
-  };
+      if(order==='growth')result.items.sort((a,b)=>(b.delta_pp??-Infinity)-(a.delta_pp??-Infinity)||b.count-a.count);
+      slot.replaceChildren(dashboard(data,result,topicLink,order));
+    }catch(error){if(token===revision)slot.replaceChildren(h('p',{role:'alert'},error.message),button('重试读取',load,'quiet'));}
+  }
+  mode.addEventListener('change',()=>{defaults(false,true);void load();});
   series.addEventListener('change',()=>{defaults();void load();});
-  const form=h('form',{class:'panel form-stack',onSubmit:e=>{e.preventDefault();void load();}},h('h2',{},'热点统计与方向探索'),
-    h('p',{},'按同一分析模型的论文量和占比寻找库内活跃方向。年份变化不等于前沿突破，统计不涵盖尚未收录的论文。'),
-    h('div',{class:'search-filter-grid'},h('label',{},'分析系列',series),h('label',{},'开始年份',from),h('label',{},'结束年份',to),h('label',{},'排序',sort)),h('button',{type:'submit'},'查看所选区间'),slot);
-  defaults();await load();return form;
+  for(const control of [from,to,through,width,sort])control.addEventListener('change',()=>{void load();});
+  defaults(true,true);await load();
+  return h('form',{class:'hotspot-dashboard',onSubmit:event=>{event.preventDefault();return load();}},
+    h('div',{class:'hotspot-heading'},h('div',{},h('h2',{},'热点发现'),h('p',{},'先看方向与变化，再阅读支撑论文。')),h('span',{class:'small muted'},'已发布统计')),
+    h('div',{class:'hotspot-filters'},h('label',{},'统计粒度',mode),h('label',{},'分析系列',series),fromField,toField,monthField,widthField,h('label',{},'发现方式',sort),h('button',{type:'submit',class:'quiet'},'更新视图')),slot);
 }

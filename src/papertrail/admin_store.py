@@ -343,13 +343,20 @@ def effective_paper(db, paper):
     }
 
 
-def effective_view(db):
+def effective_view(db, *, index=None):
     """当前连接的临时只读视图，筛选和排序采用审核值，原始表继续保存来源值。"""
     if "corrections" not in {
         r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")
     }:
         return "papers"
     columns = [r[1] for r in db.execute("PRAGMA table_info(papers)")]
+    # 仅真正存在审核值的列需要覆盖。未修订的年份/场所应保留原列，
+    # 让SQLite继续利用索引；每次检查当前事务，不缓存到进程导致修正失效。
+    revised = {
+        r[0] for r in db.execute("SELECT DISTINCT field FROM corrections")
+    } & REVIEW_FIELDS
+    if not revised:
+        return "papers"
     expressions = [
         (
             (
@@ -360,17 +367,31 @@ def effective_view(db):
                 + ") AS "
                 + c
             )
-            if c in REVIEW_FIELDS
+            if c in revised
             else "p." + c
         )
         for c in columns
     ]
-    db.execute(
-        "CREATE TEMP VIEW IF NOT EXISTS effective_papers AS SELECT "
+    # 检索排序可选用受控的窄索引；其它用例仍由优化器选择，避免全局强制排序索引。
+    if index is not None and index != "search_rank_columns":
+        raise ValueError("不支持的书目索引")
+    name = "effective_papers_ranked" if index else "effective_papers"
+    definition = (
+        "CREATE VIEW "
+        + name
+        + " AS SELECT "
         + ",".join(expressions)
         + " FROM papers p"
+        + (" INDEXED BY " + index if index else "")
     )
-    return "effective_papers"
+    previous = db.execute(
+        "SELECT sql FROM sqlite_temp_master WHERE type='view' AND name=?", (name,)
+    ).fetchone()
+    # 同一连接先读后审核时，新增/删除审核字段也必须立即反映，不能复用旧投影。
+    if not previous or previous[0] != definition:
+        db.execute("DROP VIEW IF EXISTS temp." + name)
+        db.execute(definition.replace("CREATE VIEW", "CREATE TEMP VIEW", 1))
+    return name
 
 
 def feedback(db, user, data):

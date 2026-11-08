@@ -78,7 +78,7 @@ class PaperSearchService:
             "reason": "按所示目录版本规范化全名匹配；仅代表场所推荐级别，单篇资格未核验。",
         }
 
-    def enrich_paper(self, paper, database=None):
+    def enrich_paper(self, paper, database=None, *, hot=None):
         """给记录附加展示信号；未知引用量保持null，未分析不等于不热门。"""
         if database is not None:
             from .publication_dates import annotate
@@ -96,17 +96,32 @@ class PaperSearchService:
                 else "当前查询投影尚未发布引用统计；不是零引用，也不能判断是否高引用。"
             ),
         }
+        from .hotspot_labels import labels, default_signal
+
+        if hot is None:
+            hot = (
+                labels(database, [paper["paper_id"]])[paper["paper_id"]]
+                if database is not None and paper.get("paper_id")
+                else default_signal()
+            )
         return {
             **paper,
             "signals": {
                 "ccf": self.ccf(paper.get("venue")),
-                "hot": {
-                    "state": "not_evaluated",
-                    "reason": "尚未发布按领域和时间窗口计算的论文热度结果。",
-                },
+                "hot": hot,
                 "citation": citation,
             },
         }
+
+    def enrich_papers(self, papers, database):
+        """个人论文集同样按页批量取热点，避免逐条解析相同的发布报告。"""
+        from .hotspot_labels import labels
+
+        values = labels(database, [paper["paper_id"] for paper in papers])
+        return [
+            self.enrich_paper(paper, database, hot=values[paper["paper_id"]])
+            for paper in papers
+        ]
 
     def table(self, database):
         from .admin_store import effective_view
@@ -203,6 +218,11 @@ class PaperSearchService:
                     ),
                 )
             items.append(paper)
+        from .hotspot_labels import labels
+
+        hot = labels(database, [p["paper_id"] for p in items])
+        for paper in items:
+            paper["signals"]["hot"] = hot[paper["paper_id"]]
         years = repository.years() if include_facets else []
         return dict(
             total=total,

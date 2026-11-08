@@ -53,7 +53,11 @@ export async function lifecycleDialog(id,refresh,offset=0,retainedOffset=0) {
 }
 
 export async function dataManagement(refresh,filters={}) {
-  const data=await request('/api/admin/data?offset='+(filters.offset||0)+'&limit=20');
+  // 概览与论文页互不依赖，同时读取，避免翻页串行等待两个接口。
+  const [data,paperData]=await Promise.all([
+    request('/api/admin/data?offset='+(filters.offset||0)+'&limit=20'),
+    request('/api/admin/data-papers?q='+encodeURIComponent(filters.q||'')+'&offset='+(filters.paperOffset||0)+'&limit=20')
+  ]);
   const scope=h('select',{'aria-label':'删除数据范围'},h('option',{value:'all'},'整个论文库及关联文件'),h('option',{value:'plan'},'指定收录范围'),h('option',{value:'papers'},'勾选论文'));
   const plan=h('select',{'aria-label':'要清理的收录范围'},...data.plans.map(p=>h('option',{value:p.id},'范围#'+p.id+' · '+p.start_day+'起 · 已关联'+p.papers+'篇')));
   const history=h('input',{type:'checkbox',checked:true,'aria-label':'包含历史试验数据和旧备份'});
@@ -64,7 +68,7 @@ export async function dataManagement(refresh,filters={}) {
   scope.addEventListener('change',()=>{filters.scope=scope.value;});
   const selectionTitle=h('h2',{},'选择论文（已选'+chosen.size+'篇）');
   const query=h('input',{'aria-label':'搜索待删除论文',value:filters.q||'',placeholder:'题名或摘要关键词'});
-  const paperData=await request('/api/admin/data-papers?q='+encodeURIComponent(filters.q||'')+'&offset='+(filters.paperOffset||0)+'&limit=20');
+
   const preview=()=>ask(async()=>{
     const selected=scope.value||'all';
     if(selected==='papers'&&!chosen.size)throw new Error('请先勾选要删除的论文');

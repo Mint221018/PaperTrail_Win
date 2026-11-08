@@ -6,6 +6,9 @@ from .topic_service import TopicService
 def admin_get(db, user, path, query):
     service = TopicService(db, user)
     value = lambda key, default=None: query.get(key, [default])[0]
+    if path.endswith("/monthly-status"):
+        from .monthly_hotspots import MonthlyHotspots
+        return MonthlyHotspots(db,user).status(value("id"))
     if path.endswith("/settings"):
         return service.settings()
     if path.endswith("/history"):
@@ -26,6 +29,9 @@ def admin_get(db, user, path, query):
 
 def admin_post(db, user, path, data):
     service = TopicService(db, user)
+    if path.endswith("/monthly-control"):
+        from .monthly_hotspots import MonthlyHotspots
+        return MonthlyHotspots(db,user).control(data)
     operation = {
         "generate": service.create,
         "control": service.control,

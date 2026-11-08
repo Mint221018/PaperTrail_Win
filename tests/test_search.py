@@ -34,7 +34,7 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(missing.ccf("Example Venue")["state"], "not_checked")
         signals = self.service.enrich_paper({"title": "Example", "venue": "Example Venue"})["signals"]
         self.assertIsNone(signals["citation"]["count"])
-        self.assertEqual(signals["hot"]["state"], "not_evaluated")
+        self.assertEqual(signals["hot"]["state"], "not_covered")
 
     def test_filters_run_before_pagination_and_counts_cover_the_sample(self):
         with connect(self.path) as database:
