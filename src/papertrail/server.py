@@ -72,6 +72,7 @@ def make_handler(
                         "key-settings.js",
                         "collection-workspace.js",
                         "collection-history.js",
+                        "history-graph.js",
                         "collection-branches.js",
                         "search-controls.js",
                         "pagination.js",
@@ -365,7 +366,7 @@ def make_handler(
                         )
                         commit_id = query.get("commit", [None])[0]
                         if route.path == "/api/collection-history":
-                            result = history.list(identity, offset, limit)
+                            result = history.list(identity, offset, limit, query.get("scope", ["active"])[0])
                         elif route.path == "/api/collection-history/snapshot":
                             if query.get("all", ["0"])[0] not in ("0", "1"):
                                 raise ValueError("导出范围参数无效")

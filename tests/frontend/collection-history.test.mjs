@@ -77,3 +77,18 @@ test('首次保存前的改动入口说明完整范围，不伪造提交',async(
  const calls=[];globalThis.fetch=async path=>{calls.push(path);return{ok:true,json:async()=>({collection:{...c,paper_count:2},head:null,items:[]})};};
  await workspaceChangesDialog(c,()=>{});assert.match(text(dialog),/当前2篇论文/);assert.ok(find(dialog,'保存第一个研究阶段'));assert.equal(calls.length,1);
 }));
+
+test('Git图只连真实双亲，恢复不伪装成回退，分页外父节点留续线',async()=>{
+ const {historyLayout}=await import('../../src/papertrail/static/history-graph.js');
+ const model=historyLayout([{id:'c',number:3,created_branch_id:'main',parent_id:'a',merge_parent_id:'b',restored_from:'old'},{id:'b',number:2,created_branch_id:'side',parent_id:'a'},{id:'a',number:1,created_branch_id:'main',parent_id:'outside'}]);
+ assert.equal(model.edges.length,4);assert.equal(model.edges.filter(e=>e.visible).length,3);assert.equal(model.edges.some(e=>e.to==='old'),false);assert.notEqual(model.nodes[0].x,model.nodes[1].x);
+});
+test('选择历史节点保留五项操作，导出绑定选中版本，范围和分页保持入口',async()=>setup(async()=>{
+ const old={...commit,id:'old',number:1},latest={...commit,id:'new',number:2,parent_id:'old',parent_number:1,message:'新阶段'};
+ let exported,scope,page;
+ const panel=historyPanel({collection:c,head:latest,items:[latest,old],branches:[],scope:'all',total:21,offset:0,limit:20},{onSaved(){},onWorkspace(){},onExport:x=>exported=x,onScope:x=>scope=x,onPage:x=>page=x});
+ for(const name of ['查看保存内容','比较变化','从此阶段建分支','恢复为新历史','导出这一版'])assert.ok(find(panel,name));
+ const nodes=all(panel).filter(n=>n.attributes.class==='history-node'||n.className==='history-node');
+ await nodes[1].listeners.click();await find(panel,'导出这一版').listeners.click();assert.equal(exported.id,'old');
+ const select=all(panel).find(n=>n.attributes['aria-label']==='历史图范围');select.value='active';select.listeners.change();assert.equal(scope,'active');await find(panel,'下一页').listeners.click();assert.equal(page,20);
+}));

@@ -1,0 +1,10 @@
+127.0.0.1 - - [09/Nov/2026 00:18:49] "GET /api/collection-branches?id=1 HTTP/1.1" 401 -
+127.0.0.1 - - [09/Nov/2026 00:18:49] "GET /api/collection-branches?id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [09/Nov/2026 00:18:49] "GET /api/collection-branches/preview?id=1&source=d56a2020d4554752bfcb0f063f66eb1f HTTP/1.1" 200 -
+127.0.0.1 - - [09/Nov/2026 00:18:49] "POST /api/collection-branches/check HTTP/1.1" 200 -
+127.0.0.1 - - [09/Nov/2026 00:18:49] "POST /api/collection-branches/merge HTTP/1.1" 200 -
+127.0.0.1 - - [09/Nov/2026 00:18:49] "POST /api/collection-branches/merge HTTP/1.1" 200 -
+----------------------------------------------------------------------
+Ran 23 tests in 2.526s
+
+OK

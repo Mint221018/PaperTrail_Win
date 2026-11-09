@@ -101,22 +101,24 @@ class RuleTests(unittest.TestCase):
             r = self.fixture()
             r[key] = value
             out = summarize(r, "2025-07", 1, today=date(2026, 1, 1))
-            self.assertFalse(out["comparison_allowed"])
-            self.assertTrue(all(i["delta_pp"] is None for i in out["items"]))
+            self.assertTrue(out["comparison_allowed"])
+            self.assertTrue(out["comparison_limited"])
+            self.assertTrue(all(i["delta_pp"] is not None for i in out["items"]))
         r = self.fixture()
         r["months"][1]["grouped"] = 60
         r["groups"][2]["count"] = 30
         r["groups"][3]["count"] = 30
         out = summarize(r, "2025-07", 1, today=date(2026, 1, 1))
-        self.assertFalse(out["comparison_allowed"])
+        self.assertTrue(out["comparison_allowed"])
+        self.assertTrue(out["comparison_limited"])
         self.assertAlmostEqual(out["items"][0]["share"], 30 / 80)
         r = self.fixture()
         r["groups"] = r["groups"][1:]
         out = summarize(r, "2025-07", 1, today=date(2026, 1, 1))
         self.assertEqual(out["items"][1]["growth_status"], "newly_observed")
-        self.assertFalse(
+        self.assertTrue(
             summarize(self.fixture(), "2025-07", 1, today=date(2025, 7, 20))[
-                "comparison_allowed"
+                "comparison_limited"
             ]
         )
         self.assertFalse(

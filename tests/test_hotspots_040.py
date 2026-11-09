@@ -29,7 +29,7 @@ class RuleTests(unittest.TestCase):
         r['topics'][0]['member_count']=36;r['topics'][1]['member_count']=24
         self.assertEqual(self.stats(r,m,p)['items'][0]['delta_pp'],0)
 
-    def test_missing_coverage_partial_sample_current_year_and_quality_block(self):
+    def test_missing_coverage_partial_sample_current_year_and_quality_warn(self):
         for change in ['review','partial','current','quality','no_scope']:
             r,m,p=fixture();options={}
             if change=='review':r['coverage_review']['confirmed']=False
@@ -38,9 +38,9 @@ class RuleTests(unittest.TestCase):
             if change=='quality':options['quality']={'requires_review':True}
             if change=='no_scope':m.pop('year_counts')
             out=self.stats(r,m,p,**options)
-            self.assertFalse(out['comparison_allowed'],change)
+            self.assertTrue(out['comparison_allowed'],change)
             self.assertTrue(out['comparison_reasons'])
-            self.assertTrue(all(i['delta_pp'] is None for i in out['items']))
+            self.assertTrue(out['comparison_limited']);self.assertTrue(all(i['delta_pp'] is not None for i in out['items']))
 
     def test_single_year_and_legacy_explain_absent_statistics(self):
         r,m,p=fixture();p['year_from']=2025
@@ -60,7 +60,7 @@ class RuleTests(unittest.TestCase):
         r,m,p=fixture();r['annual']['groups']=r['annual']['groups'][1:]
         r['annual']['groups'][0]['count']=20;r['topics'][0]['member_count']=20;r['topics'][1]['member_count']=40
         out=self.stats(r,m,p)
-        self.assertEqual(out['items'][0]['growth_status'],'newly_observed');self.assertIsNone(out['items'][0]['delta_pp'])
+        self.assertEqual(out['items'][0]['growth_status'],'newly_observed');self.assertEqual(out['items'][0]['delta_pp'],50)
 
     def test_malformed_years_counts_and_duplicate_groups_rejected(self):
         for case in ['bool','duplicate','count']:

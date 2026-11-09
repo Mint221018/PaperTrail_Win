@@ -1,0 +1,16 @@
+127.0.0.1 - - [09/Nov/2026 11:06:52] "GET /api/system-hotspots?series=48c9678ba4c74620afc9b36e55a5bb15 HTTP/1.1" 200 -
+127.0.0.1 - - [09/Nov/2026 11:06:52] "GET /api/system-hotspots?series=48c9678ba4c74620afc9b36e55a5bb15&year_from=2020 HTTP/1.1" 400 -
+127.0.0.1 - - [09/Nov/2026 11:06:52] "GET /api/system-hotspots?series=48c9678ba4c74620afc9b36e55a5bb15 HTTP/1.1" 404 -
+ERROR:root:主题分析6324a62069c1480483b20118f1e63064失败
+Traceback (most recent call last):
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/topic_worker.py", line 454, in step
+    self.import_result(job, self.runner(job))
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/topic_worker.py", line 362, in import_result
+    self.verify_annual_members(db, job, report["annual"])
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/topic_worker.py", line 401, in verify_annual_members
+    raise ValueError("年度汇总与冻结论文成员不符，拒绝导入")
+ValueError: 年度汇总与冻结论文成员不符，拒绝导入
+----------------------------------------------------------------------
+Ran 13 tests in 1.091s
+
+OK

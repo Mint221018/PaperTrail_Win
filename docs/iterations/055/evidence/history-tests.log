@@ -1,0 +1,8 @@
+127.0.0.1 - - [09/Nov/2026 00:18:47] "GET /api/collection-history?id=1 HTTP/1.1" 401 -
+127.0.0.1 - - [09/Nov/2026 00:18:47] "POST /api/collection-history/save HTTP/1.1" 200 -
+127.0.0.1 - - [09/Nov/2026 00:18:47] "GET /api/collection-history/snapshot?id=1&commit=8843d9cd67854aeabc269994b73133fb&all=1 HTTP/1.1" 200 -
+127.0.0.1 - - [09/Nov/2026 00:18:47] "GET /api/collection-history?id=1 HTTP/1.1" 200 -
+----------------------------------------------------------------------
+Ran 14 tests in 1.616s
+
+OK

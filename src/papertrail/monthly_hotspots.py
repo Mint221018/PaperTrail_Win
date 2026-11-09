@@ -53,7 +53,7 @@ def window(through, width):
     )
 
 
-def summarize(report, through, width, *, today=None):
+def summarize(report, through, width, *, today=None, compare_to=None):
     """从同一冻结统计版比较占比；分母包含有月份但未归组输入，不把缺失当零增长。"""
     first, last, prior_first, prior_last = window(through, width)
     today = today or date.today()
@@ -64,11 +64,30 @@ def summarize(report, through, width, *, today=None):
     def period(start, end):
         return [r for m, r in months.items() if start <= m <= end]
 
+    from .trend_comparison import baseline, changes
+
+    def number(m):
+        return int(m[:4]) * 12 + int(m[5:]) - 1
+
+    def label(n):
+        return f"{n//12:04d}-{n%12+1:02d}"
+
+    if compare_to is not None:
+        window(compare_to, 1)
+    a, b, comparison_mode, missing = baseline(
+        [number(m) for m, r in months.items() if r["eligible"]],
+        number(first),
+        int(width),
+        number(compare_to) if compare_to else None,
+    )
+    prior_first, prior_last = label(a), label(b)
     current, previous = period(first, last), period(prior_first, prior_last)
     eligible = [sum(r["eligible"] for r in rs) for rs in (previous, current)]
     grouped = [sum(r["grouped"] for r in rs) for rs in (previous, current)]
     reasons = []
-    required = [shift(prior_first, i) for i in range(int(width) * 2)]
+    required = [
+        shift(start, i) for start in (prior_first, first) for i in range(int(width))
+    ]
     if any(m not in months or not months[m]["eligible"] for m in required):
         reasons.append("前后窗口有月份无可用数据")
     if through >= today.strftime("%Y-%m"):
@@ -80,7 +99,7 @@ def summarize(report, through, width, *, today=None):
     if any(not n or k / n < 0.8 for n, k in zip(eligible, grouped)):
         reasons.append("至少一期参与归组的覆盖不足80%")
     if report.get("topic_quality_warning"):
-        reasons.append("主题质量尚有提醒，仅供浏览活跃分布")
+        reasons.append("主题质量尚有提醒，变化仅作库内描述")
     counts = {}
     examples = {}
     for r in report["groups"]:
@@ -100,28 +119,17 @@ def summarize(report, through, width, *, today=None):
         start = shift(start, 1)
     items = []
     for t, (before, now) in counts.items():
-        if not now:
+        if not now and not before:
             continue
         a = before / eligible[0] if eligible[0] else None
         b = now / eligible[1] if eligible[1] else None
-        state = (
-            "not_comparable"
-            if reasons
-            else (
-                "newly_observed"
-                if not before
-                else "small_sample" if min(before, now) < 10 else "comparable"
-            )
-        )
+        change = changes(before, now, eligible[0], eligible[1], 10)
         items.append(
             dict(
                 topic_no=t,
                 count=now,
-                previous_count=before,
-                share=b,
-                previous_share=a,
-                delta_pp=(b - a) * 100 if state == "comparable" else None,
-                growth_status=state,
+                previous_count=before if eligible[0] else None,
+                **change,
                 representatives=list(dict.fromkeys(examples.get(t, [])))[:3],
             )
         )
@@ -137,7 +145,14 @@ def summarize(report, through, width, *, today=None):
         eligible_count=eligible[1],
         usable_count=grouped[1],
         previous_eligible_count=eligible[0],
-        comparison_allowed=not reasons,
+        previous_usable_count=grouped[0],
+        current_observed=bool(eligible[1]),
+        comparison_allowed=bool(eligible[0] and eligible[1]),
+        comparison_mode=comparison_mode,
+        comparison_gap_months=number(first) - number(prior_last) - 1,
+        comparison_missing_months=[label(x) for x in missing],
+        compare_to=compare_to,
+        comparison_limited=bool(reasons),
         comparison_reasons=reasons,
         date_coverage=report["date_coverage"],
         unknown_month_count=report["unknown_month_count"],
@@ -291,7 +306,12 @@ class MonthlyHotspots:
         through = query.get("month_to") or (
             max(complete) if complete else report["months"][-1]["month"]
         )
-        result = summarize(report, through, query.get("months", 1))
+        result = summarize(
+            report,
+            through,
+            query.get("months", 1),
+            compare_to=query.get("compare_to") or None,
+        )
         sort = query.get("sort", "activity")
         if sort not in ("activity", "growth"):
             raise ValueError("请选择活跃或升温方向")

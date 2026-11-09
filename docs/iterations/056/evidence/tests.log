@@ -1,0 +1,16 @@
+ERROR:root:主题分析5251826c232144ec862f871c1f7a1791失败
+Traceback (most recent call last):
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/topic_worker.py", line 454, in step
+    self.import_result(job, self.runner(job))
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/topic_worker.py", line 338, in import_result
+    raise ValueError("分析成员数量不符")
+ValueError: 分析成员数量不符
+127.0.0.1 - - [09/Nov/2026 09:59:14] "GET /api/system-collections HTTP/1.1" 200 -
+127.0.0.1 - - [09/Nov/2026 09:59:14] "GET /api/admin/topics/history HTTP/1.1" 403 -
+127.0.0.1 - - [09/Nov/2026 09:59:14] "GET /api/admin/topics/history HTTP/1.1" 200 -
+127.0.0.1 - - [09/Nov/2026 09:59:14] "POST /api/system-collections/adopt HTTP/1.1" 200 -
+127.0.0.1 - - [09/Nov/2026 09:59:14] "POST /api/system-collections/adopt HTTP/1.1" 401 -
+----------------------------------------------------------------------
+Ran 18 tests in 2.510s
+
+OK

@@ -77,3 +77,15 @@ test('仪表盘展示指标、分布与连续缺测轴，升温模式仍保留�
  const cards=all(output).filter(n=>n.tag==='article');assert.equal(cards.length,1);assert.match(text(cards[0]),/↑/);
  assert.doesNotMatch(text(output),/\bnull\b|NaN|Infinity/);
 }));
+
+test('质量提示保留参考箭头与配对图，不再隐藏可计算变化',async()=>setup(async()=>{
+ const {dashboard}=await import('../../src/papertrail/static/hotspots.js');
+ const node=dashboard(data,{...result,comparison_allowed:true,comparison_limited:true,comparison_reasons:['主题区分度偏低'],items:[{...result.items[0],delta_pp:2,previous_share:.48,previous_count:24,count_delta:-4,growth_status:'small_sample'}]},()=>document.createElement('a'),'growth');
+ assert.match(text(node),/↑ \+2.00/);assert.match(text(node),/方向占比变化/);assert.match(text(node),/参考趋势/);assert.match(text(node),/-4篇/);
+}));
+test('手动历史比较传递同一快照和选定月份',async()=>setup(async()=>{
+ const catalog={items:[{...data,job:{...data.job,monthly:{run_id:'m',months:['2025-05','2025-06','2025-07']}}}]};const urls=[];
+ globalThis.fetch=async url=>{urls.push(url);return response({...result,period:'month',month_from:'2025-07',month_to:'2025-07',previous_from:'2025-06',previous_to:'2025-06'});};
+ const panel=await hotspotPanel(catalog,()=>document.createElement('a'));input(panel,'比较历史时期').value='2025-05';await input(panel,'比较历史时期').listeners.change();await new Promise(r=>setTimeout(r,0));
+ assert.match(urls.at(-1),/compare_to=2025-05/);assert.match(urls.at(-1),/stats_run=m/);
+}));

@@ -21,6 +21,10 @@ from .topic_quality import validate_report
 from .text import clean_abstract, ABSTRACT_RULE_VERSION
 
 
+class TopicExecutionError(RuntimeError):
+    """可安全回显的已识别执行故障。"""
+
+
 class TopicInterrupted(RuntimeError):
     pass
 
@@ -194,6 +198,8 @@ class TopicWorker:
 
         root = self.ensure_input(job)
         params = json.loads(job["params"])
+        from .topic_resources import process_environment
+
         with exclusive_run(project_root() / "data/pilot/.run.lock"):
             ensure_hdfs()
             remote = hdfs_path("analysis", job["library_key"], job["id"])
@@ -232,6 +238,9 @@ class TopicWorker:
                     stdout=log,
                     stderr=subprocess.STDOUT,
                     start_new_session=os.name == "posix",
+                    env=process_environment(
+                        json.loads(job["manifest"])["selected_count"]
+                    ),
                 )
                 try:
                     while process.poll() is None:
@@ -256,9 +265,9 @@ class TopicWorker:
                             raise ValueError(
                                 json.loads(error.read_text(encoding="utf-8"))["message"]
                             )
-                        raise RuntimeError(
-                            "Spark作业失败，请检查本任务的spark.log后重试"
-                        )
+                        from .topic_resources import failure_reason
+
+                        raise TopicExecutionError(failure_reason(result / "spark.log"))
                 finally:
                     if process.poll() is None:
                         process.terminate()
@@ -453,7 +462,7 @@ class TopicWorker:
             logging.exception("主题分析%s失败", job["id"])
             message = (
                 str(error)
-                if isinstance(error, ValueError)
+                if isinstance(error, (ValueError, TopicExecutionError))
                 else "本地分析失败（"
                 + type(error).__name__
                 + "），请检查HDFS、依赖与任务日志后重试"

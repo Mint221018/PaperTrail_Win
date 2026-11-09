@@ -48,7 +48,7 @@ class CollectionHistoryRepository:
         """读取最近保存及其工作区修订；没有历史时返回None。"""
         row = self.db.execute(
             """SELECT c.*,(SELECT number FROM collection_commits pc WHERE pc.id=c.parent_id) AS parent_number,
-            (SELECT number FROM collection_commits mc WHERE mc.id=l.second_parent_id) AS merge_parent_number,h.saved_revision,l.second_parent_id AS merge_parent_id,l.base_id AS merge_base_id,b.name AS created_branch_name
+            (SELECT number FROM collection_commits mc WHERE mc.id=l.second_parent_id) AS merge_parent_number,h.saved_revision,l.second_parent_id AS merge_parent_id,l.base_id AS merge_base_id,l.branch_id AS created_branch_id,b.name AS created_branch_name
             FROM collection_history_heads h JOIN collection_commits c ON c.id=h.commit_id
             LEFT JOIN collection_commit_links l ON l.commit_id=c.id LEFT JOIN collection_branches b ON b.id=l.branch_id WHERE h.collection_id=?""",
             (collection_id,),
@@ -59,15 +59,15 @@ class CollectionHistoryRepository:
         """以集合和提交共同定位，防止把另一集合的版本用作恢复目标。"""
         row = self.db.execute(
             """SELECT c.*,(SELECT number FROM collection_commits pc WHERE pc.id=c.parent_id) AS parent_number,
-            (SELECT number FROM collection_commits mc WHERE mc.id=l.second_parent_id) AS merge_parent_number,l.second_parent_id AS merge_parent_id,l.base_id AS merge_base_id,b.name AS created_branch_name
+            (SELECT number FROM collection_commits mc WHERE mc.id=l.second_parent_id) AS merge_parent_number,l.second_parent_id AS merge_parent_id,l.base_id AS merge_base_id,l.branch_id AS created_branch_id,b.name AS created_branch_name
             FROM collection_commits c LEFT JOIN collection_commit_links l ON l.commit_id=c.id
             LEFT JOIN collection_branches b ON b.id=l.branch_id WHERE c.collection_id=? AND c.id=?""",
             (collection_id, identity),
         ).fetchone()
         return dict(row) if row else None
 
-    def list(self, collection_id, offset, limit):
-        """只列出活动分支可达的两父历史；另一分支独有的提交不混入当前目录。"""
+    def list(self, collection_id, offset, limit, scope="active"):
+        """按范围分页：默认活动分支可达双亲；all只按所属集合读取全部阶段。"""
         cte = """WITH RECURSIVE edges(child,parent) AS (
           SELECT id,parent_id FROM collection_commits WHERE collection_id=? AND parent_id IS NOT NULL
           UNION ALL SELECT l.commit_id,l.second_parent_id FROM collection_commit_links l JOIN collection_commits c ON c.id=l.commit_id
@@ -76,10 +76,13 @@ class CollectionHistoryRepository:
           UNION SELECT e.parent FROM edges e JOIN reachable r ON r.id=e.child) """
         args = (collection_id, collection_id, collection_id, collection_id)
         condition = " c.collection_id=? AND c.id IN (SELECT id FROM reachable)"
+        if scope == "all":
+            # 全分支图直接按集合分页，不把未合并分支混成活动分支的祖先。
+            cte, args, condition = "", (collection_id,), " c.collection_id=?"
         rows = self.db.execute(
             cte
             + """SELECT c.*,(SELECT number FROM collection_commits pc WHERE pc.id=c.parent_id) AS parent_number,
-            (SELECT number FROM collection_commits mc WHERE mc.id=l.second_parent_id) AS merge_parent_number,l.second_parent_id AS merge_parent_id,l.base_id AS merge_base_id,b.name AS created_branch_name
+            (SELECT number FROM collection_commits mc WHERE mc.id=l.second_parent_id) AS merge_parent_number,l.second_parent_id AS merge_parent_id,l.base_id AS merge_base_id,l.branch_id AS created_branch_id,b.name AS created_branch_name
             FROM collection_commits c LEFT JOIN collection_commit_links l ON l.commit_id=c.id
             LEFT JOIN collection_branches b ON b.id=l.branch_id WHERE """
             + condition
@@ -90,6 +93,17 @@ class CollectionHistoryRepository:
             cte + "SELECT count(*) FROM collection_commits c WHERE " + condition, args
         ).fetchone()[0]
         return [dict(r) for r in rows], total
+
+    def branch_heads(self, collection_id):
+        """图形仅需分支名称与头指针，不加载各分支的完整整理内容。"""
+        return [
+            dict(r)
+            for r in self.db.execute(
+                "SELECT b.id,b.name,b.head_id FROM collection_branches b WHERE b.collection_id=? "
+                "AND NOT EXISTS(SELECT 1 FROM collection_branch_deletions d WHERE d.branch_id=b.id) ORDER BY b.created,b.id",
+                (collection_id,),
+            )
+        ]
 
     def entries(self, identity, offset=0, limit=None):
         """读取固定条目，JSON不叠加当前公共修订；分页之外只用于有规模上限的保存/比较/导出。"""
@@ -116,7 +130,10 @@ class CollectionHistoryRepository:
         query = "FROM collection_snapshot_items i LEFT JOIN papers p ON p.paper_id=i.paper_id WHERE i.commit_id=? AND p.paper_id IS NULL"
         count = self.db.execute("SELECT count(*) " + query, (identity,)).fetchone()[0]
         ids = [
-            r[0] for r in self.db.execute("SELECT i.paper_id " + query + " LIMIT 20", (identity,))
+            r[0]
+            for r in self.db.execute(
+                "SELECT i.paper_id " + query + " LIMIT 20", (identity,)
+            )
         ]
         return count, ids
 
@@ -166,7 +183,11 @@ class CollectionHistoryRepository:
                     p["added_at"],
                     p["note"],
                     p["selected_version"],
-                    json.dumps(p["version"], ensure_ascii=False) if p["version"] else None,
+                    (
+                        json.dumps(p["version"], ensure_ascii=False)
+                        if p["version"]
+                        else None
+                    ),
                     json.dumps(p["metadata"], ensure_ascii=False, sort_keys=True),
                     p["metadata_hash"],
                 )
@@ -183,7 +204,9 @@ class CollectionHistoryRepository:
                 commit["collection_id"],
             ),
         )
-        self.mark_saved(commit["collection_id"], commit["id"], commit["workspace_revision"])
+        self.mark_saved(
+            commit["collection_id"], commit["id"], commit["workspace_revision"]
+        )
 
     def mark_saved(self, collection_id, identity, revision):
         """保存位置与工作区修订单独维护，不更新历史正文。"""
@@ -206,10 +229,18 @@ class CollectionHistoryRepository:
         self.db.execute(
             """UPDATE collection_workspaces SET question=?,scope=?,origin=?,revision=revision+1,updated=?
         WHERE collection_id=?""",
-            (profile["question"], profile["scope"], profile["origin"], now, collection_id),
+            (
+                profile["question"],
+                profile["scope"],
+                profile["origin"],
+                now,
+                collection_id,
+            ),
         )
         # 明确整组替换；成员触发器仍推进修订，其他标签页的旧保存会被拒绝。
-        self.db.execute("DELETE FROM collection_items WHERE collection_id=?", (collection_id,))
+        self.db.execute(
+            "DELETE FROM collection_items WHERE collection_id=?", (collection_id,)
+        )
         self.db.executemany(
             "INSERT INTO collection_items(collection_id,paper_id,added_at) VALUES(?,?,?)",
             [(collection_id, p["paper_id"], p["added_at"]) for p in items],
@@ -223,7 +254,11 @@ class CollectionHistoryRepository:
                     p["paper_id"],
                     p["note"],
                     p["selected_version"],
-                    json.dumps(p["version"], ensure_ascii=False) if p["version"] else None,
+                    (
+                        json.dumps(p["version"], ensure_ascii=False)
+                        if p["version"]
+                        else None
+                    ),
                 )
                 for p in items
             ],

@@ -48,3 +48,10 @@ test('更多筛选默认折叠，带有效条件的链接自动展开',async()=>
  const active=searchControls(searchFilters(new URLSearchParams('ccf=A')),{facets:[]},()=>{});
  assert.equal(all(active).find(n=>n.tag==='details'&&text(n).includes('更多筛选')).attributes.open,true);
 }));
+
+test('生效筛选可见且单独移除只重置该项和页码，匹配任一时高级条件展开',async()=>setup(async()=>{
+ let sent;const form=searchControls(searchFilters(new URLSearchParams('year_from=2025&ccf=unconfirmed&match=any')),{facets:[]},v=>sent=v);
+ assert.match(text(form),/无已确认等级/);assert.match(text(form),/任一关键词/);
+ await button(form,'起年：2025 ×').listeners.click();assert.deepEqual(sent,{year_from:'',offset:0});
+ assert.equal(all(form).find(n=>n.tag==='details'&&text(n).includes('更多筛选')).attributes.open,true);
+}));

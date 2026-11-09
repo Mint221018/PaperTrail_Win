@@ -72,7 +72,13 @@ def run(
     from pyspark.ml.evaluation import ClusteringEvaluator
     from pyspark import StorageLevel
 
-    spark = SparkSession.builder.appName("PaperTrail-TopicAnalysis").getOrCreate()
+    # 关闭AQE的小分区合并，防止写出大批稀疏向量时压到同一任务。
+    spark = (
+        SparkSession.builder.appName("PaperTrail-TopicAnalysis")
+        .config("spark.sql.adaptive.coalescePartitions.enabled", "false")
+        .config("spark.hadoop.parquet.block.size", 16 * 1024 * 1024)
+        .getOrCreate()
+    )
     spark.sparkContext.setLogLevel("WARN")
     features = None
     predicted = None
@@ -108,6 +114,10 @@ def run(
         # 标题重复加权不应把只有一个词的论文误记为具有足够语义证据。
         usable = words.where(F.size(F.array_distinct("words")) >= 3)
         input_count = raw.count()
+        from .topic_resources import partitions
+
+        output_partitions = partitions(input_count)
+        spark.conf.set("spark.sql.shuffle.partitions", output_partitions)
         token_count = usable.count()
         if token_count < max(12, 2 * k):
             raise ValueError(
@@ -170,7 +180,7 @@ def run(
             .transform(transformed)
             .where(nonzero("tfidf"))
             .select("paper_id", "features")
-            .persist(StorageLevel.MEMORY_AND_DISK)
+            .persist(StorageLevel.DISK_ONLY)
         )
         usable_count = features.count()
         if usable_count < max(12, 2 * k):
@@ -208,8 +218,11 @@ def run(
             "distance", measure("features", "topic_no")
         )
         order = Window.partitionBy("topic_no").orderBy("distance", "paper_id")
-        predicted = assigned.withColumn("position", F.row_number().over(order)).persist(
-            StorageLevel.MEMORY_AND_DISK
+        # 排名缓存只留身份与标量，不再复制全部特征向量；特征本身可落盘。
+        predicted = (
+            assigned.select("paper_id", "topic_no", "distance")
+            .withColumn("position", F.row_number().over(order))
+            .persist(StorageLevel.DISK_ONLY)
         )
         groups = (
             predicted.groupBy("topic_no").agg(F.count("*").alias("count")).collect()
@@ -245,7 +258,11 @@ def run(
         predicted.select("paper_id", "topic_no", "distance", "position").write.mode(
             "errorifexists"
         ).parquet(output_path + "/members")
-        features.write.mode("errorifexists").parquet(output_path + "/features")
+        features.repartition(output_partitions, "paper_id").write.option(
+            "parquet.block.size", 16 * 1024 * 1024
+        ).option("parquet.page.size", 1024 * 1024).mode("errorifexists").parquet(
+            output_path + "/features"
+        )
         cv.write().save(output_path + "/count-vectorizer")
         idf.write().save(output_path + "/idf")
         model.write().save(output_path + "/kmeans")
@@ -267,7 +284,7 @@ def run(
                 featuresCol="features",
                 predictionCol="topic_no",
                 distanceMeasure="cosine",
-            ).evaluate(predicted)
+            ).evaluate(predicted.join(features, "paper_id"))
         # 年度计数与成员使用同一模型和同一冻结年份，不在网页按当前书目重新归类。
         annual_members = predicted.join(raw.select("paper_id", "year"), "paper_id")
         # A bounded per-year sample travels with the aggregate so cards never
@@ -333,6 +350,14 @@ def run(
             zero_vectors=token_count - usable_count,
             title_only_count=raw.where(~F.col("abstract_usable")).count(),
             vocabulary_size=len(vocabulary),
+            resources=dict(
+                vector_storage="DISK_ONLY",
+                output_partitions=output_partitions,
+                parquet_row_group_bytes=16 * 1024 * 1024,
+                driver_memory=spark.sparkContext.getConf().get(
+                    "spark.driver.memory", "unknown"
+                ),
+            ),
             silhouette=silhouette,
             small_groups=sum(g["count"] < 3 for g in groups),
             excluded_examples=skipped,
@@ -341,11 +366,16 @@ def run(
         write_json(root / "result.json", report)
         return report
     finally:
-        if predicted is not None:
-            predicted.unpersist()
-        if features is not None:
-            features.unpersist()
-        spark.stop()
+        for cached in (predicted, features):
+            if cached is not None:
+                try:
+                    cached.unpersist()
+                except Exception:
+                    pass  # JVM已退出时仍需继续其余清理并保留原始异常。
+        try:
+            spark.stop()
+        except Exception:
+            pass
         signal.signal(signal.SIGTERM, old_handler)
 
 

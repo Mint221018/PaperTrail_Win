@@ -41,6 +41,11 @@ class HotspotService:
             last,
             current_year=date.today().year,
             quality=review_flags(report),
+            compare_to=(
+                integer(query["compare_to"], "比较年份", 1900)
+                if query.get("compare_to")
+                else None
+            ),
         )
         labels = {t["topic_no"]: t for t in self.topics.decorate_topics(job["id"])}
         examples = {}

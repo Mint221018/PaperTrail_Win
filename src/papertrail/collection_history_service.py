@@ -82,6 +82,7 @@ def summary(commit):
             "merge_parent_id",
             "merge_base_id",
             "created_branch_name",
+            "created_branch_id",
         )
     }
 
@@ -106,7 +107,9 @@ class CollectionHistoryService:
     def capture(self, row):
         """从同一事务固定成员及有效书目；只读该集合，不扫描整库，不复制PDF。"""
         if row["paper_count"] > MAX_ITEMS:
-            raise ValueError(f"单个论文集历史保存最多{MAX_ITEMS}篇，请按研究问题拆分论文集")
+            raise ValueError(
+                f"单个论文集历史保存最多{MAX_ITEMS}篇，请按研究问题拆分论文集"
+            )
         items = []
         for p in self.collections.repository.entries(row["id"]):
             book = admin_store.effective_paper(self.db, p)
@@ -117,7 +120,11 @@ class CollectionHistoryService:
                     added_at=p["added_at"],
                     note=p["entry_reason"],
                     selected_version=p["selected_version"],
-                    version=json.loads(p["version_evidence"]) if p["version_evidence"] else None,
+                    version=(
+                        json.loads(p["version_evidence"])
+                        if p["version_evidence"]
+                        else None
+                    ),
                     metadata=metadata,
                     metadata_hash=fingerprint(metadata),
                 )
@@ -125,11 +132,13 @@ class CollectionHistoryService:
         profile = {k: row[k] for k in PROFILE}
         return profile, items
 
-    def list(self, identity, offset=0, limit=20):
+    def list(self, identity, offset=0, limit=20, scope="active"):
         """分页列出历史；修改提示仅表示私人整理，不把书目后台变化误称为已保存。"""
         row = self.collections.owned(identity)
         offset, limit = self.page(offset, limit)
-        records, total = self.repository.list(row["id"], offset, limit)
+        if scope not in ("active", "all"):
+            raise ValueError("请选择全部分支或当前分支历史")
+        records, total = self.repository.list(row["id"], offset, limit, scope)
         head = self.repository.head(row["id"])
         return dict(
             collection=row,
@@ -139,6 +148,8 @@ class CollectionHistoryService:
             offset=offset,
             limit=limit,
             has_workspace_changes=not head or head["saved_revision"] != row["revision"],
+            scope=scope,
+            branches=self.repository.branch_heads(row["id"]),
         )
 
     @staticmethod
@@ -189,7 +200,9 @@ class CollectionHistoryService:
         a = self.repository.entries(before["id"])
         if to_id == "current":
             b_profile, b = self.capture(row)
-            target = dict(id="current", label="当前整理", workspace_revision=row["revision"])
+            target = dict(
+                id="current", label="当前整理", workspace_revision=row["revision"]
+            )
         else:
             after = self.commit(row["id"], to_id)
             b_profile = json.loads(after["profile_json"])
@@ -197,7 +210,9 @@ class CollectionHistoryService:
             target = dict(id=after["id"], label="K" + str(after["number"]))
         offset, limit = self.page(offset, limit)
         changes, counts = self.changes(a, b)
-        names = dict(name="论文集名称", question="研究问题", scope="范围条件", origin="来源说明")
+        names = dict(
+            name="论文集名称", question="研究问题", scope="范围条件", origin="来源说明"
+        )
         return dict(
             collection=row,
             source=summary(before),
@@ -228,7 +243,10 @@ class CollectionHistoryService:
             if x and y:
                 if x["note"] != y["note"]:
                     fields.append("note")
-                if (x["selected_version"], x["version"]) != (y["selected_version"], y["version"]):
+                if (x["selected_version"], x["version"]) != (
+                    y["selected_version"],
+                    y["version"],
+                ):
                     fields.append("version")
                 if x["metadata_hash"] != y["metadata_hash"]:
                     fields.append("metadata")
@@ -255,7 +273,11 @@ class CollectionHistoryService:
                     kind=kind,
                     fields=fields,
                     metadata_changes=[
-                        dict(field=k, before=x["metadata"].get(k), after=y["metadata"].get(k))
+                        dict(
+                            field=k,
+                            before=x["metadata"].get(k),
+                            after=y["metadata"].get(k),
+                        )
                         for k in BIB_FIELDS
                         if x and y and x["metadata"].get(k) != y["metadata"].get(k)
                     ],
@@ -269,7 +291,9 @@ class CollectionHistoryService:
         """授权在重放前完成；相同token只能对应同一完整意图，网络重试可返回原结果。"""
         row = self.collections.owned(data.get("collection_id"))
         token = data.get("request_token")
-        if not isinstance(token, str) or not re.fullmatch("[A-Za-z0-9_-]{8,100}", token):
+        if not isinstance(token, str) or not re.fullmatch(
+            "[A-Za-z0-9_-]{8,100}", token
+        ):
             raise ValueError("保存请求标识无效，请刷新后重试")
         expected = integer(data.get("expected_revision"), "工作区修订号", 0)
         message = text(data.get("message", ""), "保存说明", 500, True)
@@ -289,7 +313,14 @@ class CollectionHistoryService:
         return row, token, digest, None
 
     def append(
-        self, row, profile, items, message, restored_from=None, second_parent=None, merge_base=None
+        self,
+        row,
+        profile,
+        items,
+        message,
+        restored_from=None,
+        second_parent=None,
+        merge_base=None,
     ):
         """追加到当前分支head；序号在整个集合递增，第二父记录合入来源，不改旧提交。"""
         head = self.repository.head(row["id"])
@@ -303,7 +334,9 @@ class CollectionHistoryService:
             parent_id=head["id"] if head else None,
             parent_number=head["number"] if head else None,
             merge_parent_number=(
-                self.repository.get(row["id"], second_parent)["number"] if second_parent else None
+                self.repository.get(row["id"], second_parent)["number"]
+                if second_parent
+                else None
             ),
             restored_from=restored_from,
             merge_parent_id=second_parent,
@@ -331,7 +364,9 @@ class CollectionHistoryService:
             head = self.append(row, profile, items, data["message"].strip())
         else:
             self.repository.mark_saved(row["id"], head["id"], row["revision"])
-        result = dict(saved=True, changed=bool(changed), commit=summary(head), collection=row)
+        result = dict(
+            saved=True, changed=bool(changed), commit=summary(head), collection=row
+        )
         self.repository.remember(row["id"], token, digest, result)
         return result
 
@@ -345,7 +380,8 @@ class CollectionHistoryService:
         changes, counts = self.changes(items, target_items)
         book_differences = sum("metadata" in p["fields"] for p in changes)
         counts["modified"] = sum(
-            p["kind"] == "modified" and any(f in ("note", "version") for f in p["fields"])
+            p["kind"] == "modified"
+            and any(f in ("note", "version") for f in p["fields"])
             for p in changes
         )
         no_change = private_digest(profile, items) == private_digest(
@@ -359,7 +395,8 @@ class CollectionHistoryService:
             counts=counts,
             missing_count=missing,
             missing_ids=ids,
-            will_preserve_current=(not head or head["digest"] != current_digest) and not no_change,
+            will_preserve_current=(not head or head["digest"] != current_digest)
+            and not no_change,
             no_change=no_change,
             metadata_differences=book_differences,
             profile_changed=profile != json.loads(target["profile_json"]),
@@ -384,16 +421,24 @@ class CollectionHistoryService:
             json.loads(target["profile_json"]), self.repository.entries(target["id"])
         ):
             result = dict(
-                saved=True, changed=False, commit=summary(head), collection=row, preserved=None
+                saved=True,
+                changed=False,
+                commit=summary(head),
+                collection=row,
+                preserved=None,
             )
         else:
             if not head or head["digest"] != current_digest:
                 preserved = self.append(row, profile, items, "恢复前自动保存当前整理")
             profile = json.loads(target["profile_json"])
             items = self.repository.entries(target["id"])
-            self.repository.restore_workspace(row["id"], profile, items, self.collections.now())
+            self.repository.restore_workspace(
+                row["id"], profile, items, self.collections.now()
+            )
             row = self.collections.owned(row["id"])
-            restored = self.append(row, profile, items, data["message"].strip(), target["id"])
+            restored = self.append(
+                row, profile, items, data["message"].strip(), target["id"]
+            )
             result = dict(
                 saved=True,
                 changed=True,

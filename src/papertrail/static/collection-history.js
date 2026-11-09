@@ -1,6 +1,7 @@
 /** 真实论文集历史：服务端固定书目；界面只组织保存、比较、恢复与导出，不生成示例历史。 */
 import {api} from './api.js';
 import {h,button,openDialog,notify,externalLink} from './ui.js';
+import {historyGraph} from './history-graph.js';
 import {createBranchDialog} from './collection-branches.js';
 
 const number = c => 'K'+c.number;
@@ -134,17 +135,20 @@ export async function restoreHistoryDialog(collection,commit,onSaved) {
   ],()=>({data:{commit_id:commit.id,message:note.value},send:api.restoreHistory}),onSaved,'确认恢复为新历史');
 }
 
-export function historyPanel(result,{onSaved,onPage,onExport,onWorkspace}) {
-  const c=result.collection;
-  return h('div',{class:'stack'},h('section',{class:'panel stack'},
-    h('h2',{},'论文集历史 · '+(c.active_branch_name||'主线')),h('p',{},result.head?'最近保存：'+number(result.head)+' · '+result.head.message:'尚未保存历史，可先记录当前整理。'),
-    h('p',{class:'small muted'},result.has_workspace_changes?'当前整理有尚未保存到历史的改动。':'自上次保存后没有整理操作变化；来源书目可能另有更新，保存时会重新固定。'),
-    h('div',{class:'history-actions'},button('保存当前整理为历史',()=>saveHistoryDialog(c,onSaved)),button('返回论文列表',onWorkspace,'quiet'))),
-    ...result.items.map(commit=>h('section',{class:'panel'},h('h3',{},number(commit)+' · '+commit.message),
-      h('p',{class:'small muted'},time(commit.created)+' · '+commit.item_count+'篇 · '+(commit.created_branch_name||'主线')+(commit.restored_from?' · 恢复记录':'')+(commit.merge_parent_id?' · 合并：K'+commit.parent_number+'＋K'+commit.merge_parent_number:'')),
-      h('div',{class:'history-actions'},action('查看保存内容',()=>snapshotDialog(c,commit,onExport)),
-        action('比较变化',()=>compareHistoryDialog(c,commit,result.items)),
-        action('从此阶段建分支',()=>createBranchDialog(c,commit,onSaved)),
-        action('恢复为新历史',()=>restoreHistoryDialog(c,commit,onSaved)),action('导出这一版',()=>onExport(commit))))),
-    pager(result,onPage));
+export function historyPanel(result,{onSaved,onPage,onExport,onWorkspace,onScope}) {
+ const c=result.collection,details=h('aside',{class:'panel history-selection','aria-live':'polite'});
+ const choose=commit=>{
+ const outside=[commit.parent_id,commit.merge_parent_id].filter(id=>id&&!result.items.some(c=>c.id===id));
+ const restored=result.items.find(x=>x.id===commit.restored_from);
+ replace(details,h('span',{class:'eyebrow'},'选中阶段'),h('h3',{},number(commit)+' · '+commit.message),h('p',{class:'small muted'},time(commit.created)+' · '+commit.item_count+'篇'),h('p',{},'创建分支：'+(commit.created_branch_name||'主线')),
+ commit.parent_id?h('p',{},'父阶段：K'+commit.parent_number+(commit.merge_parent_id?'、K'+commit.merge_parent_number+'（合并）':'')):h('p',{},'起始阶段'),
+ commit.restored_from?h('p',{},'恢复自'+(restored?number(restored):'其他历史阶段')+'；原历史仍保留。'):null,
+ outside.length?h('p',{class:'small muted'},'部分父阶段在本页外，可翻页查看；虚线表示关系延续。'):null,
+ h('div',{class:'history-selected-actions'},action('查看保存内容',()=>snapshotDialog(c,commit,onExport)),action('比较变化',()=>compareHistoryDialog(c,commit,result.items)),action('从此阶段建分支',()=>createBranchDialog(c,commit,onSaved)),action('恢复为新历史',()=>restoreHistoryDialog(c,commit,onSaved)),action('导出这一版',()=>onExport(commit))));
+ };
+ const scope=h('select',{'aria-label':'历史图范围'},h('option',{value:'all',selected:result.scope==='all'},'全部分支'),h('option',{value:'active',selected:result.scope!=='all'},'仅当前分支'));scope.addEventListener('change',()=>onScope?.(scope.value));
+ const graph=result.items.length?historyGraph(result,choose):h('p',{class:'empty'},'还没有保存阶段。保存当前整理后，这里会出现第一个节点。');
+ return h('div',{class:'history-workspace'},h('section',{class:'panel history-overview'},h('div',{},h('h2',{},'论文集历史'),h('p',{},'当前分支：'+(c.active_branch_name||'主线')+' · '+(result.head?'HEAD '+number(result.head):'尚无保存阶段')),h('p',{class:'small muted'},result.has_workspace_changes?'有尚未保存的整理改动。':'当前整理已保存；保存时也会固定最新书目信息。')),
+ h('div',{class:'history-actions'},button('保存当前整理为历史',()=>saveHistoryDialog(c,onSaved)),button('返回论文列表',onWorkspace,'quiet'))),
+ h('section',{class:'panel history-graph-panel'},h('div',{class:'history-graph-toolbar'},h('label',{},'显示范围',scope),h('span',{class:'small muted'},'上新下旧 · 实线为父阶段/合并 · 虚线延续到本页外')),h('div',{class:'history-graph-layout'},graph,result.items.length?details:null),pager(result,onPage)));
 }

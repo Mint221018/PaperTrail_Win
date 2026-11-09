@@ -1,0 +1,8 @@
+{
+  "job_id": "19935e62b59642609df4aa63758dfdb2",
+  "selected_count": 478378,
+  "state_retained": "failed",
+  "stage": "features parquet write",
+  "exception": "java.lang.OutOfMemoryError: Java heap space",
+  "retry_started": false
+}

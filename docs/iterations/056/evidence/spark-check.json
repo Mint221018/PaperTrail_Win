@@ -1,0 +1,13 @@
+{
+  "input_count": 300,
+  "usable_count": 297,
+  "k_actual": 6,
+  "resources": {
+    "vector_storage": "DISK_ONLY",
+    "output_partitions": 4,
+    "parquet_row_group_bytes": 16777216,
+    "driver_memory": "2g"
+  },
+  "seconds": 16.45656420800003,
+  "real_frozen_sample": true
+}

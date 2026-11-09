@@ -156,6 +156,7 @@ def labels(db, paper_ids, *, today=None):
                 count=item["count"],
                 share=item["share"],
                 delta_pp=item["delta_pp"],
+                comparison_limited=stats.get("comparison_limited", False),
                 href="#system-collection?"
                 + urlencode(
                     dict(
@@ -174,11 +175,16 @@ def labels(db, paper_ids, *, today=None):
                 + format((item["share"] or 0) * 100, ".1f")
                 + "%。"
                 + (
-                    "占比升温通过可比性核验。"
+                    "同一统计版内的占比上升；仍需结合主题与覆盖限制理解。"
                     if rising
                     else "活跃方向取本窗口论文量前三且至少5篇；这是方向标签，不是单篇质量评分。"
                 )
-                + (" 当前为样本分析。" if not stats["selection_complete"] else ""),
+                + (" 当前为样本分析。" if not stats["selection_complete"] else "")
+                + (
+                    " 统计限制：" + "；".join(stats.get("comparison_reasons", []))
+                    if stats.get("comparison_reasons")
+                    else ""
+                ),
             )
         # 优先正向证据，其次已分析、缺月份及未覆盖；多系列取同级最新发布版。
         priority = {

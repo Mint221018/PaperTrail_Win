@@ -186,7 +186,7 @@ async function exportDialog(collection, historical = null) {
     })))));
 }
 
-async function collectionPage(id, tab, token, offset = 0) {
+async function collectionPage(id, tab, token, offset = 0, historyScope = 'all') {
   let collection = state.collections.find(c => String(c.id) === id);
   if (!collection) return empty('没有找到这个论文集', '可以回到列表选择已有论文集。', button('返回我的论文集', () => routeTo('collections')));
   const tabs = h('nav', {class: 'tabs', 'aria-label': '论文集内容'},
@@ -197,12 +197,13 @@ async function collectionPage(id, tab, token, offset = 0) {
     content = await citationPanel({collection_id: id});
     if (token !== renderSequence) return null;
   } else if (tab === 'history') {
-    const result = await api.history(id, offset);
+    const result = await api.history(id, offset,20,historyScope);
     if (token !== renderSequence) return null;
     collection = result.collection;
     content = historyPanel(result, {
       onSaved: render,
-      onPage: next => routeTo('collection/' + id + '?tab=history&offset=' + next),
+      onPage: next => routeTo('collection/' + id + '?tab=history&scope='+historyScope+'&offset=' + next),
+      onScope: scope => routeTo('collection/'+id+'?tab=history&scope='+scope),
       onWorkspace: () => routeTo('collection/' + id + '?tab=papers'),
       onExport: commit => exportDialog(collection, commit)
     });
@@ -271,7 +272,7 @@ async function render() {
     else if (isCollection) {
       const requestedTab = params.get('tab');
       const tab = ['graph', 'history'].includes(requestedTab) ? requestedTab : 'papers';
-      page = await collectionPage(path.slice('collection/'.length), tab, token, params.get('offset') || 0);
+      page = await collectionPage(path.slice('collection/'.length), tab, token, params.get('offset') || 0,params.get('scope')||'all');
     }
     else page = empty('页面不存在', '可以回到选题探索继续。', button('返回探索', () => routeTo('explore')));
     // 快速切换路由时，较早请求的结果不能覆盖较新页面。

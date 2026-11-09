@@ -1,0 +1,67 @@
+{
+  "month_from": "2026-10",
+  "month_to": "2026-10",
+  "previous_from": "2026-09",
+  "previous_to": "2026-09",
+  "comparison_allowed": true,
+  "comparison_limited": true,
+  "comparison_reasons": [
+    "主题质量尚有提醒，变化仅作库内描述"
+  ],
+  "items": [
+    {
+      "topic_no": 5,
+      "count": 16386,
+      "previous_count": 16397,
+      "share": 0.44009346547417616,
+      "previous_share": 0.3364798588167696,
+      "delta_pp": 10.361360665740655,
+      "count_delta": -11
+    },
+    {
+      "topic_no": 4,
+      "count": 7081,
+      "previous_count": 7723,
+      "share": 0.19018075363253029,
+      "previous_share": 0.1584822802733373,
+      "delta_pp": 3.1698473359192985,
+      "count_delta": -642
+    },
+    {
+      "topic_no": 2,
+      "count": 5483,
+      "previous_count": 8752,
+      "share": 0.14726183761716757,
+      "previous_share": 0.17959820237631077,
+      "delta_pp": -3.23363647591432,
+      "count_delta": -3269
+    },
+    {
+      "topic_no": 3,
+      "count": 4184,
+      "previous_count": 5699,
+      "share": 0.11237343217038649,
+      "previous_share": 0.11694814389197841,
+      "delta_pp": -0.45747117215919203,
+      "count_delta": -1515
+    },
+    {
+      "topic_no": 1,
+      "count": 1987,
+      "previous_count": 7944,
+      "share": 0.0533666371229823,
+      "previous_share": 0.16301738113315958,
+      "delta_pp": -10.965074401017729,
+      "count_delta": -5957
+    },
+    {
+      "topic_no": 0,
+      "count": 1900,
+      "previous_count": 1933,
+      "share": 0.05103000026857895,
+      "previous_share": 0.03966674190966736,
+      "delta_pp": 1.136325835891159,
+      "count_delta": -33
+    }
+  ]
+}

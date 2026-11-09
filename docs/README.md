@@ -109,6 +109,12 @@
 
 | [054](iterations/054/README.md) | 检索与数据管理提速、页码跳转、统一侧栏图标 | 60.4万篇实库、真实末页跳转与管理页验收；81项后端/121项前端通过 |
 
+| [055](iterations/055/README.md) | 紧凑检索、Git式历史节点图 | 37项历史/分支后端、124项前端通过，隔离真实合并图和桌面/窄屏验收 |
+
+| [056](iterations/056/README.md) | 全量主题分析内存溢出修复 | 定位特征写出OOM；300条真实HDFS/Spark及18项回归通过，原全量未重跑 |
+
+| [057](iterations/057/README.md) | 参考升温、最近历史回退与配对变化图 | 现有2026月度结果显示3个升温方向；34项后端/126项前端通过 |
+
 每轮默认维护一份主记录，讲清目标、结果、问题与下一步；必要时再拆分材料，详细日志集中放在evidence。下一轮新建目录，保留已有结论。
 
 - [管理员领域对象UML](iterations/005/assets/admin-domain.drawio.png)与[更新任务状态UML](iterations/005/assets/update-state.drawio.png)：图像包含draw.io可编辑源数据。

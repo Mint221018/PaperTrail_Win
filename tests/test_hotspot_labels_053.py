@@ -48,7 +48,7 @@ class LabelTests(unittest.TestCase):
         with connect(self.path) as db:
             values = labels(db, ["p020", "p010", "p029", "not-in-library"])
             self.assertEqual(values["p020"]["state"], "confirmed")
-            self.assertEqual(values["p020"]["kind"], "active")
+            self.assertEqual(values["p020"]["kind"], "rising")
             self.assertEqual(values["p020"]["count"], 9)
             self.assertEqual(values["p020"]["window"], "2025-08")
             self.assertEqual(values["p020"]["batch_id"], run)

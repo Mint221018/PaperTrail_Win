@@ -1,0 +1,13 @@
+127.0.0.1 - - [09/Nov/2026 11:06:54] "GET /api/system-hotspots?period=month&series=10b9b3a89f2140fa833028fc478ce3f0&month_to=2025-07 HTTP/1.1" 200 -
+127.0.0.1 - - [09/Nov/2026 11:06:54] "GET /api/system-collection?series=10b9b3a89f2140fa833028fc478ce3f0&topic=0&stats_run=e99ceac64c42404fa6cff0060da8f5f3&month_to=2025-07 HTTP/1.1" 200 -
+Monthly statistics task failed: cabae9cd705a4efb92762dba5fd6bc1d
+Traceback (most recent call last):
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/monthly_worker.py", line 358, in step
+    self.import_result(run, job, root, manifest, output)
+  File "/Users/tonylizt/Projects/PaperTrail/src/papertrail/monthly_worker.py", line 308, in import_result
+    raise ValueError("代表论文不属于对应月份和主题")
+ValueError: 代表论文不属于对应月份和主题
+----------------------------------------------------------------------
+Ran 9 tests in 1.222s
+
+OK

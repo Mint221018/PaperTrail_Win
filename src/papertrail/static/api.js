@@ -21,7 +21,7 @@ export const api = {
   editEntry: data => request('/api/collection-entry', data),
   collectionItems: id => request('/api/collection-items?id=' + encodeURIComponent(id)),
   addPaper: (collectionId, paperId, context=null) => request('/api/collection-items', {collection_id: Number(collectionId), paper_id: paperId,...(context?{expected_branch_id:context.active_branch_id,expected_branch_generation:context.branch_generation}:{})}),
-  history: (id,offset=0,limit=20) => request('/api/collection-history?'+new URLSearchParams({id,offset,limit})),
+  history: (id,offset=0,limit=20,scope='active') => request('/api/collection-history?'+new URLSearchParams({id,offset,limit,scope})),
   saveHistory: data => request('/api/collection-history/save',data),
   historySnapshot: (id,commit,offset=0,all=false) => request('/api/collection-history/snapshot?'+new URLSearchParams({id,commit,offset,all:all?'1':'0'})),
   compareHistory: (id,commit,to='current',offset=0) => request('/api/collection-history/compare?'+new URLSearchParams({id,commit,to,offset})),
