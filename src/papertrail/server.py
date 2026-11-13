@@ -78,6 +78,7 @@ def make_handler(
                         "pagination.js",
                         "search-highlight.js",
                         "citation-graph.js",
+                        "citation-view.js",
                         "citation-expand.js",
                         "citation-live.js",
                         "admission.js",
@@ -85,6 +86,7 @@ def make_handler(
                         "vendor/cytoscape.esm.min.mjs",
                         "topic-admin.js",
                         "topic-ui.js",
+                        "naming-admin.js",
                         "system-collections.js",
                         "hotspots.js",
                     )
@@ -111,6 +113,9 @@ def make_handler(
                         return self.reply(
                             200, {"user": user, "authentication_required": enforce_auth}
                         )
+                    if route.path.startswith("/api/admin/naming/"):
+                        from .naming_api import get
+                        return self.reply(200, get(database_path, user, route.path, query))
                     if route.path == "/api/settings/openalex":
                         if not user:
                             raise auth.AccessError()
@@ -493,6 +498,9 @@ def make_handler(
                             {"saved": True},
                             "papertrail_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0",
                         )
+                    if self.path.startswith("/api/admin/naming/"):
+                        from .naming_api import post
+                        return self.reply(200, post(database_path, user, self.path, data))
                     if self.path == "/api/settings/openalex":
                         if not user:
                             raise auth.AccessError()
@@ -653,6 +661,10 @@ def serve(database_path, port=8765):
 
     citation_worker = CitationWorker(database_path, worker.stop_event)
     citation_worker.start()
+    from .naming_worker import NamingWorker
+
+    naming_worker = NamingWorker(database_path, worker.stop_event)
+    naming_worker.start()
     print(f"PaperTrail本地工作台：http://127.0.0.1:{port}", flush=True)
     if credential:
         print("本机初始管理员登录信息：" + str(credential.resolve()), flush=True)
@@ -669,4 +681,6 @@ def serve(database_path, port=8765):
             index_worker.thread.join(timeout=12)
         if citation_worker.thread:
             citation_worker.thread.join(timeout=20)
+        if naming_worker.thread:
+            naming_worker.thread.join(timeout=45)
         server.server_close()

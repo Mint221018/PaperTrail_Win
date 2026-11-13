@@ -20,6 +20,7 @@ SYSTEM_TABLES = {
     "sessions",
     "login_throttles",
     "provider_credentials",
+    "naming_settings",
     "source_budgets",
     "source_access",
     "admin_preferences",
@@ -111,6 +112,8 @@ def marker(db):
         "citation_documents",
         "analysis_publications",
         "analysis_series_revision",
+        "naming_tasks",
+        "naming_revisions",
     ):
         if table in names:
             fields = columns(db, table)
@@ -179,7 +182,7 @@ def where_for(db, table, job_id, alias=""):
         return prefix + "paper_id IN (" + chosen + ")", (job_id,)
     if "source_paper_id" in fields:
         return prefix + "source_paper_id IN (" + chosen + ")", (job_id,)
-    if table == "analysis_publications":
+    if table in ("analysis_publications", "naming_tasks", "naming_revisions", "naming_publications"):
         inputs = "recovery.analysis_inputs" if alias == "r" else "analysis_inputs"
         return (
             prefix

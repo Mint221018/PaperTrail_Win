@@ -1,0 +1,29 @@
+{
+  "results": {
+    "words": {
+      "shared": 21,
+      "related": 9,
+      "direct": 0,
+      "unknown": 2
+    },
+    "phrases": {
+      "shared": 21,
+      "related": 9,
+      "direct": 0,
+      "unknown": 2
+    },
+    "specter": {
+      "shared": 21,
+      "related": 10,
+      "direct": 0,
+      "unknown": 3
+    }
+  },
+  "order": [
+    "specter",
+    "words",
+    "phrases"
+  ],
+  "winner": "specter",
+  "scores_sha256": "7588bfce144e9f66fa4f2536df3be16aebb5299c001bb2ecc28df48b6c71faa2"
+}

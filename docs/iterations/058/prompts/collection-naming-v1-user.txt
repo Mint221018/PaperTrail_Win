@@ -1,0 +1,25 @@
+请为以下论文集提出中文名称和简介。
+
+现有名称：{{current_name}}
+集合论文总数：{{member_count}}
+本次提供样本数：{{sample_count}}
+抽样说明：{{sampling_description}}
+聚类关键词：{{keywords}}
+
+论文样本：
+{{papers_with_id_title_abstract_and_sample_type}}
+
+注意：
+- 现有名称和聚类关键词仅供参考，可能不准确。
+- 样本不能代表已审阅全部论文。
+- 缺失摘要不等于论文内容不相关。
+- 请检查中心样本与边界样本是否存在明显主题差异。
+
+返回JSON：
+{
+  "status": "ready或needs_review或insufficient_evidence",
+  "suggested_name": "建议中文名称，证据不足时为null",
+  "suggested_summary": "建议中文简介，证据不足时为null",
+  "evidence_paper_ids": ["支撑命名的论文标识"],
+  "review_note": "材料限制或需要人工核对的问题，无则为空字符串"
+}

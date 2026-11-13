@@ -82,6 +82,28 @@ class CitationTests(unittest.TestCase):
             db.execute("BEGIN")
             return CitationGraphService(db, user or self.user).graph(filters)
 
+    def test_dense_outgoing_does_not_starve_incoming_on_first_page(self):
+        with connect(self.path) as db:
+            for i in range(60):
+                key = "out" + str(i)
+                db.execute(
+                    "INSERT INTO papers(paper_id,title,authors,source_record_id) VALUES(?,?,?,?)",
+                    (key, "Outgoing " + str(i), "[]", "https://example.org/" + key),
+                )
+                db.execute(
+                    "INSERT INTO paper_references VALUES(?,?,?,?)",
+                    ("a", "https://example.org/" + key, key, "now"),
+                )
+        graph = self.graph(paper_id="a", limit=10)
+        self.assertTrue(
+            any(e["source"] == "c" and e["target"] == "a" for e in graph["edges"])
+        )
+        self.assertTrue(any(e["source"] == "a" for e in graph["edges"]))
+        self.assertLessEqual(len(graph["nodes"]), 10)
+        self.assertIsNotNone(graph["pages"]["outgoing"]["next_offset"])
+        incoming = self.graph(paper_id="a", direction="incoming", limit=10)
+        self.assertTrue(all(e["target"] == "a" for e in incoming["edges"]))
+
     def test_real_directions_dedup_and_external_books(self):
         value = self.graph(paper_id="a")
         self.assertEqual(

@@ -1,5 +1,6 @@
+import {projectGraph,directionalPositions,timelinePositions} from './citation-view.js';
 import {admissionDialog,onAdmissionCreated,admissionState,promoteGraphNode} from './admission.js';
-import {watchCitationJob} from './citation-live.js';
+import {watchCitationJob,refreshCitationNeighborhood} from './citation-live.js';
 import {citationTaskDialog,onCitationCreated,citationState} from './citation-tasks.js';
 /** 真实局部引用图：有界邻接展开，服务器分页，列表与图共享同一份数据。 */
 import {request,api} from './api.js';
@@ -14,16 +15,24 @@ const endpoint=filters=>'/api/citation-graph?'+new URLSearchParams(Object.fromEn
 const select=(label,options)=>h('select',{'aria-label':label},...options.map(([value,text])=>h('option',{value},text)));
 /** 先读取真实数据；绘图库加载失败仍提供完整的本次结果列表和重试入口。 */
 export async function citationPanel(initial){
-  let filters={limit:50,...initial},data=await request(endpoint(filters)),cy=null,observer=null,dead=false,sequence=0,busy=false,liveRefreshing=false;
+  let filters={limit:50,direction:'both',...initial},data=await request(endpoint(filters)),cy=null,observer=null,dead=false,sequence=0,busy=false,liveRefreshing=false;
   const collectionContext=data.collection;
+  const focus=h('input',{type:'checkbox','aria-label':'只看选中论文的一层关系'});
+  const viewDirection=select('聚焦关系方向',[['both','引用与被引'],['outgoing','它引用的'],['incoming','引用它的']]);
+  const viewBudget=select('画布显示数量',[['60','精选60篇'],['120','最多120篇'],['500','全部已载入（最多500篇）']]);
+  const viewStatus=h('p',{class:'small muted',role:'status'});
+  const autoNames=h('input',{type:'checkbox',checked:true,'aria-label':'缩小时收起论文名'});
+  for(const control of [focus,viewDirection,viewBudget])control.addEventListener('change',()=>{if(focus.checked&&!selected){notify('请先点击图或列表中的一篇论文。');focus.checked=false;}draw();});
+  autoNames.addEventListener('change',()=>draw(true));
   const showNames=h('input',{type:'checkbox',checked:true,'aria-label':'显示论文名'});
   const findNode=h('input',{type:'search',placeholder:'在当前图中查找论文名或作者','aria-label':'查找图中论文'});
   const matches=h('div',{class:'citation-find-results'}),liveStatus=h('div',{class:'citation-live-status','aria-live':'polite'});
-  const watchers=new Map();let selected=null;
+  const watchers=new Map();let selected=initial.collection_id?null:data.nodes.find(n=>n.seed)?.id||null;let drawSequence=0;
   const admissionStops=[];
-  showNames.addEventListener('change',()=>{if(cy)cy.style().selector('node').style('label',showNames.checked?'data(label)':'').update();});
+  showNames.addEventListener('change',()=>{draw(true);});
   findNode.addEventListener('input',()=>searchNodes());
-  const layoutMode=select('图布局',[['cose','力导向布局'],['breadthfirst','分层布局']]);
+  const layoutMode=select('图布局',[['cose','力导向布局'],['directional','引用方向布局'],['timeline','发表年份布局'],['breadthfirst','分层布局']]);
+  layoutMode.value=initial.collection_id?'cose':'directional';
   const capSelect=select('图节点上限',[['100','100篇'],['300','300篇'],['500','500篇']]);capSelect.value=String(GRAPH_CAP);
   const expansion=h('p',{role:'status',class:'small muted'});
   const stopExpand=button('停止展开',()=>{sequence++;busy=false;stopExpand.disabled=true;paint();expansion.textContent='已停止；已展示关系保留。';},'quiet');stopExpand.disabled=true;
@@ -59,16 +68,17 @@ export async function citationPanel(initial){
     const token=++sequence;busy=false;stopExpand.disabled=true;expansion.textContent='';error.textContent='';status.textContent='正在读取引用关系…';
     try{
       const value=await request(endpoint(next));if(dead||token!==sequence)return;
-      data=append?mergeGraph(data,value):value;filters=next;paint();
+      data=append?{...mergeGraph(data,value,Number(capSelect.value)),pages:{...data.pages,...value.pages}}:value;filters=next;if(!append){selected=null;focus.checked=false;}paint(append);
     }catch(problem){if(!dead&&token===sequence){error.textContent=problem.message;status.textContent='读取未成功，保留上一次结果。';}}
   }
-  async function expandNodes(roots,recursive){
+  async function expandNodes(roots,recursive,way=direction.value){
+    const keepView=focus.checked&&selected===roots[0]?.id&&viewDirection.value===way;
     if(busy)return;if(data.nodes.length>Number(capSelect.value)){notify('当前节点数超过所选上限，请选择更大的上限或重置视图。',true);return;}busy=true;stopExpand.disabled=false;error.textContent='';const token=++sequence;
     const cap=Number(capSelect.value),base={...data,nodes:[...data.nodes,...(data.isolated_items||[]).slice(0,Math.max(0,cap-data.nodes.length))],isolated_items:[]};
     expansion.textContent='正在展开已入库引用关系…';
     try{
-      const result=await expandGraph(base,(node,way,offset)=>request(endpoint({...(node.paper_id?{paper_id:node.paper_id}:{source_id:node.reference_source_id}),direction:way,year_from:first.value,year_to:last.value,offset,limit:100})),{roots,recursive,direction:direction.value,cap,maxRequests:cap*4,cancelled:()=>dead||token!==sequence,progress:part=>{if(token!==sequence||dead)return;data=part.graph;expansion.textContent='已读取'+part.calls+'批；当前'+data.nodes.length+'篇论文。';}});
-      if(dead||token!==sequence)return;data=result.graph;paint();
+      const result=await expandGraph(base,(node,way,offset)=>request(endpoint({...(node.paper_id?{paper_id:node.paper_id}:{source_id:node.reference_source_id}),direction:way,year_from:first.value,year_to:last.value,offset,limit:100})),{roots,recursive,direction:way,cap,maxRequests:cap*4,cancelled:()=>dead||token!==sequence,progress:part=>{if(token!==sequence||dead)return;data=part.graph;expansion.textContent='已读取'+part.calls+'批；当前'+data.nodes.length+'篇论文。';}});
+      if(dead||token!==sequence)return;data={...result.graph,pages:{}};if(!recursive&&roots[0]){selected=roots[0].id;focus.checked=true;viewDirection.value=way;}paint(keepView);
       expansion.textContent=(result.limited?'达到本次'+cap+'节点或'+(cap*4)+'批读取预算；可提高节点上限或从单篇继续。':recursive?'当前可达且符合条件的已入库关系已展开。':'已展开该节点的已入库邻居。')+' 共'+data.nodes.length+'篇、'+data.edges.length+'条关系；未抓取外部来源。';
     }catch(problem){if(!dead&&token===sequence){paint();error.textContent=problem.message;}}
     finally{if(token===sequence){busy=false;stopExpand.disabled=true;}}
@@ -79,7 +89,7 @@ export async function citationPanel(initial){
     if(job.params?.direction==='incoming'&&direction.value==='outgoing')direction.value='both';
     const line=h('p'),link=h('a',{href:'#citation-jobs?id='+job.id,class:'text-link'},'任务详情'),item=h('div',{},line,link);liveStatus.append(item);
     const entry={stop:()=>{}};watchers.set(job.id,entry);
-    entry.stop=watchCitationJob(job.id,{read:id=>request('/api/citation-job?id='+encodeURIComponent(id)),status:(current,problem)=>{line.textContent=problem?'进度暂时读取失败，稍后重试：'+problem.message:citationState(current.state)+' · '+current.new_edges+'条新增关系'+(current.message?' · '+current.message:'')+(current.next_run>Date.now()/1000?' · 下次尝试：'+new Date(current.next_run*1000).toLocaleString('zh-CN'):'');},refresh:async()=>{
+    entry.stop=watchCitationJob(job.id,{read:id=>request('/api/citation-job?id='+encodeURIComponent(id)),status:(current,problem)=>{line.textContent=problem?'进度暂时读取失败，稍后重试：'+problem.message:citationState(current.state)+' · '+current.new_edges+'条新增关系'+(current.message?' · '+current.message:'')+(current.next_run>Date.now()/1000?' · 下次尝试：'+new Date(current.next_run*1000).toLocaleString('zh-CN'):'');},refresh:async current=>{
       if(dead)return false;if(busy||liveRefreshing)return false;liveRefreshing=true;
       try{
       const token=sequence;
@@ -89,9 +99,9 @@ export async function citationPanel(initial){
       const root=data.nodes.find(n=>target.paper_id?n.paper_id===target.paper_id:n.reference_source_id===target.source_id)||data.nodes.find(n=>n.seed);
       if(!root)return true;
       const cap=Number(capSelect.value);
-      const result=await expandGraph(data,(node,way,offset)=>request(endpoint({...(node.paper_id?{paper_id:node.paper_id}:{source_id:node.reference_source_id}),direction:way,year_from:first.value,year_to:last.value,offset,limit:100})),{roots:[root],direction:direction.value,cap,maxRequests:cap*4,cancelled:()=>dead||token!==sequence||busy});
-      if(dead||token!==sequence||busy)return false;data=result.graph;paint(true);
-      expansion.textContent='引用图已随入库结果更新。'+(result.limited?'已达到展示预算，可提高上限或从单篇继续。':'')+'自动更新不会下载PDF或改变集合成员。';return true;
+      const result=await refreshCitationNeighborhood(data,(node,way,offset)=>request(endpoint({...(node.paper_id?{paper_id:node.paper_id}:{source_id:node.reference_source_id}),direction:way,year_from:first.value,year_to:last.value,offset,limit:100})),{root,direction:current.params?.direction||job.params?.direction||direction.value,cap,cancelled:()=>dead||token!==sequence||busy});
+      if(dead||token!==sequence||busy)return false;data={...result.graph,pages:{}};paint(true);
+      expansion.textContent='已重新读取该论文的一层'+(job.params?.direction==='incoming'?'引用者':job.params?.direction==='outgoing'?'参考文献':'引用关系')+'；本次任务新增'+(current.new_edges??0)+'条关系。退出重进会回到默认首屏，展开层次不会自动保存。'+(result.limited?'已达到展示预算，可提高上限或从单篇继续。':'')+'自动更新不会下载PDF或改变集合成员。';return true;
       }finally{liveRefreshing=false;}
     }});
   }
@@ -110,29 +120,50 @@ export async function citationPanel(initial){
       detail.append(h('div',{class:'form-stack'},h('label',{},'目标论文集',target),add));
     }catch(p){notify(p.status===401?'请先通过右上角头像登录，再加入论文集。':p.message,true);}
   }
-  function inspect(node){
+  function inspect(node,redraw=true){
     selected=node.id;
     detail.replaceChildren(h('h3',{},node.title),h('p',{class:'small muted'},[node.year||'年份暂缺',node.venue||'发表信息暂缺',node.kind==='paper'?'本库论文':node.identity_status==='needs_review'?'身份待核对':'库外参考文献'].join(' · ')),
       h('p',{},(node.authors||[]).slice(0,4).join('、')||'作者信息暂缺'),
-      h('div',{class:'demo-toolbar'},node.kind==='paper'?button('查看详情',()=>showPaperDialog(node),'quiet'):null,button('展开这篇论文',()=>expandNodes([node],false),'quiet'),...['outgoing','incoming'].map(way=>button(way==='incoming'?'补齐引用它的论文':'补齐它引用的论文',()=>citationTaskDialog({...node.paper_id?{paper_id:node.paper_id}:{source_id:node.reference_source_id},title:node.title,year:node.year,direction:way}),'quiet')),node.kind==='paper'?button('加入我的论文集',()=>adopt(node)):h('div',{},button('申请收录到主库',()=>admissionDialog(node)),h('span',{class:'small muted'},'管理员核对后按标准流程收录'))),
+      h('div',{class:'demo-toolbar'},node.kind==='paper'?button('查看详情',()=>showPaperDialog(node),'quiet'):null,button('展开这篇论文',()=>expandNodes([node],false),'quiet'),button('聚焦这篇论文',()=>{focus.checked=true;viewDirection.value='both';draw();},'quiet'),...['outgoing','incoming'].map(way=>button(way==='outgoing'?'展开它引用的':'展开引用它的',()=>expandNodes([node],false,way),'quiet')),...['outgoing','incoming'].map(way=>button(way==='incoming'?'补齐引用它的论文':'补齐它引用的论文',()=>citationTaskDialog({...node.paper_id?{paper_id:node.paper_id}:{source_id:node.reference_source_id},title:node.title,year:node.year,direction:way}),'quiet')),node.kind==='paper'?button('加入我的论文集',()=>adopt(node)):h('div',{},button('申请收录到主库',()=>admissionDialog(node)),h('span',{class:'small muted'},'管理员核对后按标准流程收录'))),
       externalLink('查看来源',node.source_record_id),
-      h('h4',{},'当前图中的引用关系'),...data.edges.filter(e=>e.source===node.id||e.target===node.id).map(e=>h('details',{},h('summary',{},(data.nodes.find(n=>n.id===e.source)?.title||'论文')+' → '+(data.nodes.find(n=>n.id===e.target)?.title||'论文')),...e.evidence.map(v=>h('p',{class:'small'},'目标来源标识：'+v.target_source_id+'；观测时间：'+(v.observed_at||'未记录'))))));
-    cy?.elements().removeClass('chosen');cy?.getElementById(node.id).addClass('chosen');
+      h('h4',{},'当前图中的引用关系'),h('p',{class:'small muted'},'已载入：它引用'+data.edges.filter(e=>e.source===node.id).length+'篇；引用它的'+data.edges.filter(e=>e.target===node.id).length+'篇。下面最多列出30条依据，完整已载入关系可在图与列表查看。'),...data.edges.filter(e=>e.source===node.id||e.target===node.id).slice(0,30).map(e=>h('details',{},h('summary',{},(data.nodes.find(n=>n.id===e.source)?.title||'论文')+' → '+(data.nodes.find(n=>n.id===e.target)?.title||'论文')),...e.evidence.map(v=>h('p',{class:'small'},'目标来源标识：'+v.target_source_id+'；观测时间：'+(v.observed_at||'未记录'))))));
+    if(redraw&&(focus.checked||!cy?.getElementById(node.id).length))draw();else highlight();
   }
+  function highlight(){
+    if(!cy)return;
+    cy.elements().removeClass('chosen neighbor dimmed');cy.nodes().removeStyle('min-zoomed-font-size font-size text-max-width');
+    if(!selected)return;
+    const node=cy.getElementById(selected);if(!node.length)return;
+    cy.elements().addClass('dimmed');node.closedNeighborhood().removeClass('dimmed').addClass('neighbor');node.addClass('chosen');activeLabel(node);
+  }
+  function activeLabel(node){if(showNames.checked)node.style({'min-zoomed-font-size':0,'font-size':14/cy.zoom(),'text-max-width':180/cy.zoom()});}
   async function draw(preserve=false){
     if(dead||!canvas.isConnected||!data.edges.length)return;
+    const drawToken=++drawSequence;
     try{
-      const {default:cytoscape}=await import('./vendor/cytoscape.esm.min.mjs');if(dead)return;
+      const {default:cytoscape}=await import('./vendor/cytoscape.esm.min.mjs');if(dead||drawToken!==drawSequence)return;
+      const view=projectGraph(data,{selected,focus:focus.checked,direction:viewDirection.value,budget:Number(viewBudget.value)});
+      viewStatus.textContent='画布显示'+view.nodes.length+'/'+data.nodes.length+'篇已载入论文、'+view.edges.length+'/'+data.edges.length+'条关系'+(view.hiddenNodes?'；其余已载入论文仍可搜索或从列表选择':'')+(focus.checked?'。正在聚焦选中论文；恢复总览可返回。':'。点击节点高亮一层关系，缩放或拖动查看。');
+      const anchor=selected||(!initial.collection_id?view.nodes.find(n=>n.seed)?.id:null);
+      const arranged=layoutMode.value==='timeline'?timelinePositions(view):(layoutMode.value==='directional'||focus.checked)&&anchor?directionalPositions(view,anchor):null;
       const old=preserve&&cy?{zoom:cy.zoom(),pan:cy.pan(),positions:new Map(cy.nodes().map(n=>[n.id(),n.position()]))}:null;
+      const positions=!old&&arranged?arranged:Object.fromEntries(view.nodes.map((n,i)=>{const oldPosition=old?.positions.get(n.id);if(oldPosition)return [n.id,oldPosition];if(arranged?.[n.id])return [n.id,arranged[n.id]];const center=old?.positions.get(selected)||{x:0,y:0};return [n.id,{x:center.x+230*Math.cos(i*2.399),y:center.y+230*Math.sin(i*2.399)}];}));
+      const layout=arranged||old?{name:'preset',fit:!old,padding:45}:graphLayout(layoutMode.value,view.nodes.length);
       cy?.destroy();
-      cy=cytoscape({container:canvas,elements:[...data.nodes.map(n=>({position:old?.positions.get(n.id),data:{id:n.id,label:n.title.length>65?n.title.slice(0,65)+'…':n.title,kind:n.kind,seed:n.seed?'yes':'no'}})),...data.edges.map(e=>({data:{id:e.id,source:e.source,target:e.target}}))],
-        style:[{selector:'node',style:{label:showNames.checked?'data(label)':'','font-size':12,'font-family':'Songti SC, SimSun, serif','text-wrap':'wrap','text-max-width':145,'text-valign':'bottom','text-halign':'center','text-margin-y':8,'text-background-color':'#fff','text-background-opacity':0.85,'text-background-padding':2,'text-overflow-wrap':'anywhere','min-zoomed-font-size':0,'background-color':'#fff','border-width':2,'border-color':'#333',shape:'ellipse',width:26,height:26}},
+      cy=cytoscape({container:canvas,elements:[...view.nodes.map(n=>({position:positions[n.id],data:{id:n.id,size:26+Math.min(16,Math.log2(1+(view.degree.get(n.id)||0))*3),label:n.title.length>65?n.title.slice(0,65)+'…':n.title,kind:n.kind,seed:n.seed?'yes':'no'}})),...view.edges.map(e=>({data:{id:e.id,source:e.source,target:e.target}}))],
+        style:[{selector:'node',style:{label:showNames.checked?'data(label)':'','font-size':12,'font-family':'Songti SC, SimSun, serif','text-wrap':'wrap','text-max-width':145,'text-valign':'bottom','text-halign':'center','text-margin-y':8,'text-background-color':'#fff','text-background-opacity':0.85,'text-background-padding':2,'text-overflow-wrap':'anywhere','min-zoomed-font-size':autoNames.checked?9:0,'background-color':'#fff','border-width':2,'border-color':'#333',shape:'ellipse',width:'data(size)',height:'data(size)'}},
           {selector:'node[kind="external"]',style:{shape:'diamond','border-style':'dashed','background-color':'#eee'}},
           {selector:'node[seed="yes"]',style:{'border-color':'#225f9a','border-width':3}},
           {selector:'edge',style:{width:1.5,'line-color':'#777','target-arrow-color':'#777','target-arrow-shape':'triangle','curve-style':'bezier'}},
-          {selector:'.chosen',style:{'background-color':'#bad6ee','border-color':'#225f9a'}}],
-        minZoom:.05,maxZoom:3,layout:graphLayout(layoutMode.value,data.nodes.length),wheelSensitivity:.25});
-      if(old){cy.zoom(old.zoom);cy.pan(old.pan);}if(selected)cy.getElementById(selected).addClass('chosen');
+          {selector:'.dimmed',style:{opacity:0.12}},
+          {selector:'edge.neighbor',style:{width:2.5,'line-color':'#225f9a','target-arrow-color':'#225f9a'}},
+          {selector:'node.chosen',style:{label:showNames.checked?'data(label)':'','min-zoomed-font-size':0,'background-color':'#bad6ee','border-color':'#225f9a','z-index':10}}],
+        minZoom:.05,maxZoom:3,layout,wheelSensitivity:.25});
+      if(old){cy.zoom(old.zoom);cy.pan(old.pan);}highlight();
+      cy.on('zoom',()=>{if(selected){const node=cy.getElementById(selected);if(node.length)activeLabel(node);}});
+      cy.on('tap',event=>{if(event.target===cy){selected=null;highlight();}});
+      cy.on('mouseover','node',event=>{activeLabel(event.target);});
+      cy.on('mouseout','node',event=>{if(event.target.id()!==selected)event.target.removeStyle('min-zoomed-font-size font-size text-max-width');});
       cy.on('tap','node',event=>{const node=data.nodes.find(n=>n.id===event.target.id());if(node)inspect(node);});
       cy.on('dbltap','node',event=>{const node=data.nodes.find(n=>n.id===event.target.id());if(node)expandNodes([node],false);});
       observer?.disconnect();if(typeof ResizeObserver!=='undefined'){observer=new ResizeObserver(()=>cy?.resize());observer.observe(canvas);}
@@ -146,13 +177,14 @@ export async function citationPanel(initial){
       (data.truncated?' 部分关系尚未展示，请继续翻页或选中节点展开。':'')+(data.client_clipped?' 部分节点超出展示上限；可提高节点上限或从单篇继续。':'')+
       (data.hidden_by_year?' 当前批次有'+data.hidden_by_year+'条关系因年份条件隐藏（含年份未知）。':'')+
       (data.identity_conflicts?' 有身份冲突的反向候选未合并。':'')+(data.alias_lookup_limited?' 身份别名较多，当前反向结果可能不完整。':'');
-    if(!preserve||!selected)detail.replaceChildren(h('p',{},'缩放查看题名，单击查看完整题名与依据；双击节点展开一层已入库关系。'));
+    if(selected){const current=data.nodes.find(n=>n.id===selected);if(current)inspect(current,false);}
+    if(!selected)detail.replaceChildren(h('p',{},'缩放查看题名，单击查看完整题名与依据；双击节点展开一层已入库关系。'));
     const nodeList=h('ol',{},...[...data.nodes,...(data.isolated_items||[])].map(n=>h('li',{},button(n.title,()=>inspect(n),'quiet'),h('span',{class:'small muted'},' '+(n.year||'年份暂缺')+' · '+(n.kind==='paper'?'本库论文':'库外/待核对')))));
     list.replaceChildren(h('details',{open:data.edges.length===0},h('summary',{},'论文与关系列表（显示'+(data.nodes.length+(data.isolated_items||[]).length)+'篇）'),nodeList,
       ...data.edges.map(e=>h('p',{class:'small'},(data.nodes.find(n=>n.id===e.source)?.title||'论文')+' → '+(data.nodes.find(n=>n.id===e.target)?.title||'论文')))));
     searchNodes();
     pages.replaceChildren();
-    for(const [kind,page] of Object.entries(data.pages||{}))if(page.next_offset!==null)pages.append(button(kind==='relations'?'继续查看内部引用':'继续查看'+(kind==='outgoing'?'参考文献':'本库引用者'),()=>load({...filters,...(kind==='relations'?{}:{direction:kind}),offset:page.next_offset},false),'quiet'));
+    for(const [kind,page] of Object.entries(data.pages||{}))if(page.next_offset!==null)pages.append(button(kind==='relations'?'继续查看内部引用':'继续查看'+(kind==='outgoing'?'参考文献':'本库引用者'),()=>load({...filters,...(kind==='relations'?{}:{direction:kind}),offset:page.next_offset},true),'quiet'));
     if(data.scope==='collection_relations'){if(data.isolated_offset>0)pages.append(button('上一页未连通论文',()=>load({...filters,isolated_offset:Math.max(0,data.isolated_offset-100)}),'quiet'));if(data.next_isolated_offset!==null)pages.append(button('下一页未连通论文',()=>load({...filters,isolated_offset:data.next_isolated_offset}),'quiet'));}if(data.collection&&data.scope!=='collection_relations'){const current=Number(data.offset)||0;if(current>0)pages.append(button('上一页成员',()=>load({...initial,limit:50,offset:Math.max(0,current-50)}),'quiet'));if(data.has_next_members)pages.append(button('下一页成员',()=>load({...initial,limit:50,offset:current+50}),'quiet'));}
     canvas.hidden=!data.edges.length;
     if(!data.nodes.length&&!data.isolated_items?.length)detail.replaceChildren(h('p',{},'当前范围没有可显示的论文，请放宽年份或返回论文列表。'));
@@ -161,9 +193,14 @@ export async function citationPanel(initial){
   }
   const form=h('form',{class:'panel search-filter-grid',onSubmit:event=>{event.preventDefault();load({...initial,limit:50,direction:direction.value,year_from:first.value,year_to:last.value});}},
     initial.collection_id?null:h('label',{},'关系方向',direction),h('label',{},'开始年份',first),h('label',{},'结束年份',last),h('button',{type:'submit'},'应用条件'));
-  const root=h('div',{class:'citation-panel'},form,h('p',{class:'notice'},data.meaning+' 库外文献使用虚线菱形；蓝色边框表示查询起点。双击节点展开；全部展开只读取已入库关系。'),status,error,
-    h('div',{class:'demo-toolbar'},...(initial.collection_id?[button('补齐本集合引用资料',()=>citationTaskDialog({collection_id:initial.collection_id,collection:collectionContext}))]:['outgoing','incoming'].map(way=>button(way==='incoming'?'补齐引用它的论文':'补齐它引用的论文',()=>citationTaskDialog({...initial,title:data.nodes.find(n=>n.seed)?.title,year:data.nodes.find(n=>n.seed)?.year,direction:way})))),h('a',{href:'#citation-jobs',class:'text-link'},'引用补全任务'),button('重置视图',()=>{first.value='';last.value='';direction.value='both';load({...initial,limit:50});},'quiet'),button('全部展开',()=>expandNodes([...data.nodes,...(data.isolated_items||[])],true)),stopExpand,h('label',{},'节点上限',capSelect),h('label',{},'布局',layoutMode),h('label',{},showNames,'显示论文名'),button('重新布局',()=>draw(),'quiet'),button('适合画布',()=>cy?.fit(undefined,40),'quiet')),
-    h('div',{class:'panel form-stack'},h('label',{},'在图中查找论文',findNode),matches),liveStatus,h('div',{class:'citation-layout'},canvas,detail),expansion,pages,list);
+  const root=h('div',{class:'citation-panel'},
+    h('details',{class:'panel citation-filter-options'},h('summary',{},'筛选年份与关系方向'),form),
+    h('p',{class:'notice'},data.meaning+' 圆形为本库论文，虚线菱形为库外文献。双击展开本地一层关系。'),status,error,
+    h('div',{class:'demo-toolbar'},...(initial.collection_id?[button('补齐本集合引用资料',()=>citationTaskDialog({collection_id:initial.collection_id,collection:collectionContext}))]:['outgoing','incoming'].map(way=>button(way==='incoming'?'补齐引用它的论文':'补齐它引用的论文',()=>citationTaskDialog({...initial,title:data.nodes.find(n=>n.seed)?.title,year:data.nodes.find(n=>n.seed)?.year,direction:way})))),h('a',{href:'#citation-jobs',class:'text-link'},'引用补全任务'),
+      button('重置视图',()=>{first.value='';last.value='';direction.value='both';selected=null;focus.checked=false;load({...initial,limit:50,direction:'both'});},'quiet'),button('适合画布',()=>cy?.fit(undefined,40),'quiet')),
+    h('details',{class:'panel citation-advanced'},h('summary',{},'布局、显示与批量展开'),h('div',{class:'demo-toolbar'},button('全部展开',()=>expandNodes([...data.nodes,...(data.isolated_items||[])],true)),stopExpand,h('label',{},'节点上限',capSelect),h('label',{},'布局',layoutMode),h('label',{},showNames,'显示论文名'),h('label',{},autoNames,'缩小时收起论文名'),button('重新布局',()=>draw(),'quiet'))),
+    h('div',{class:'panel citation-view-controls'},h('label',{},focus,'只看选中论文的一层关系'),viewDirection,viewBudget,button('恢复总览',()=>{focus.checked=false;selected=null;draw();},'quiet'),initial.collection_id?button('返回集合内部关系',()=>{focus.checked=false;selected=null;load({...initial,limit:50,direction:'both'});},'quiet'):null,h('label',{class:'citation-inline-search'},'查找论文',findNode),viewStatus,matches),
+    liveStatus,h('div',{class:'citation-layout'},canvas,detail),expansion,pages,list);
   paint();return root;
 }
 export async function citationPage(params){

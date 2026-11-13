@@ -410,7 +410,7 @@ class MonthlyHotspots:
             series=series,
             job=job_summary(job),
             topic_no=topic,
-            topic=dict(label=label["label"], keywords=json.loads(label["keywords"])),
+            topic=dict(label=label["label"], summary=label["summary"], keywords=json.loads(label["keywords"])),
             year_from=int(first[:4]),
             year_to=int(last[:4]),
             month_from=first,

@@ -1,0 +1,6 @@
+{
+  "mode": "read-only; no API requests; no training",
+  "member_count": 155398,
+  "sample_count": 24,
+  "sample_query_seconds": 0.013
+}

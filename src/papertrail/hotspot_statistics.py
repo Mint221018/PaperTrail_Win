@@ -32,7 +32,7 @@ def validate_annual(report, manifest, params):
     width = params["year_to"] - params["year_from"] + 1
     if not isinstance(years, list) or not 1 <= len(years) <= width:
         raise ValueError("年度统计缺失或超出范围")
-    if not isinstance(groups, list) or len(groups) > width * params["k"]:
+    if not isinstance(groups, list) or len(groups) > width * len(report["topics"]):
         raise ValueError("年度主题统计超出范围")
     lookup = {}
     for row in years:

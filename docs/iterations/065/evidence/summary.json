@@ -1,0 +1,40 @@
+{
+  "fit_count": 12000,
+  "test_count": 12000,
+  "fit_sha": "5edaa7ef49171952c16e88ed2124156aec389db6a17765fe4b473cc118966422",
+  "test_sha": "bc1fc2fc7e58db768db52ff900b6b816e18e445236c64dde64e495ee561e63b1",
+  "comparable_fresh_anchors": 11653,
+  "metrics": {
+    "words": {
+      "assigned": 11812,
+      "covered_by_cohort": {
+        "natural": 5923,
+        "balanced": 5889
+      },
+      "topics": 24,
+      "weak_source_nmi": 0.38753180817783806,
+      "feature_fit_predict_seconds": 9.933725707999656
+    },
+    "phrases": {
+      "assigned": 11806,
+      "covered_by_cohort": {
+        "natural": 5918,
+        "balanced": 5888
+      },
+      "topics": 24,
+      "weak_source_nmi": 0.3729445893130116,
+      "feature_fit_predict_seconds": 10.90299854199975
+    },
+    "specter": {
+      "assigned": 11885,
+      "covered_by_cohort": {
+        "natural": 5966,
+        "balanced": 5919
+      },
+      "topics": 24,
+      "weak_source_nmi": 0.44807394084539354,
+      "feature_fit_predict_seconds": 6.013589249999768
+    }
+  },
+  "protocol_sha": "a3ba11eff47191648c4f5cbaeb499a4013257fd2dd7e6d66b66689428edaec0c"
+}

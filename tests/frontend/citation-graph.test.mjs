@@ -55,3 +55,19 @@ test('离开图页后迟到任务响应不刷新页面',async()=>{
 test('用户交互繁忙时不会吞掉任务最终刷新',async()=>{
  let tick,refreshes=0;watchCitationJob('j',{read:async()=>({job:{state:'complete',new_edges:2}}),refresh:async()=>++refreshes===1?false:true,status:()=>{},schedule:fn=>{tick=fn;return 1;}});await flush();assert.equal(refreshes,1);await tick();assert.equal(refreshes,2);
 });
+
+import {refreshCitationNeighborhood} from '../../src/papertrail/static/citation-live.js';
+test('补全后的自动刷新只查询目标一层，不递归扩展已有参考文献',async()=>{
+ const base=page('a','b');const calls=[];
+ const value=await refreshCitationNeighborhood(base,async(n,way,offset)=>{calls.push([n.id,way,offset]);return n.id==='a'?page('a','b'):page('b','unrequested-grandchild');},{root:node('a')});
+ assert.deepEqual(calls,[['a','outgoing',0],['a','incoming',0]]);
+ assert.deepEqual(new Set(value.graph.nodes.map(n=>n.id)),new Set(['a','b']));
+ assert.equal(value.graph.edges.length,1);
+});
+test('引用者补全新增为零时不把旧参考文献展开成新成果，分页只限目标引用者',async()=>{
+ const base=page('a','b');let reads=0;
+ const unchanged=await refreshCitationNeighborhood(base,async(n,way)=>{reads++;assert.equal(n.id,'a');assert.equal(way,'incoming');return {nodes:[node('a')],edges:[],pages:{incoming:{next_offset:null}}};},{root:node('a'),direction:'incoming'});
+ assert.equal(reads,1);assert.equal(unchanged.graph.edges.length,1);assert.equal(unchanged.graph.nodes.length,2);
+ const calls=[];const withIncoming=await refreshCitationNeighborhood(base,async(n,way,offset)=>{calls.push([n.id,way,offset]);return {nodes:[node('a'),node('c'+offset)],edges:[{id:'c'+offset+'>a',source:'c'+offset,target:'a'}],pages:{incoming:{next_offset:offset?null:1}}};},{root:node('a'),direction:'incoming'});
+ assert.deepEqual(calls,[['a','incoming',0],['a','incoming',1]]);assert.equal(withIncoming.graph.edges.length,3);
+});

@@ -38,6 +38,10 @@ def initialize(db):
     ):
         db.execute(sql)
 
+    from .naming_repository import initialize as initialize_naming
+
+    initialize_naming(db)
+
     from .monthly_hotspots import initialize as initialize_monthly
 
     initialize_monthly(db)
@@ -189,9 +193,9 @@ class TopicRepository:
 
     def topics(self, job_id):
         return [
-            dict(r)
+            {**dict(r), "label": r["display_label"]}
             for r in self.db.execute(
-                "SELECT * FROM analysis_topics WHERE job_id=? ORDER BY member_count DESC,topic_no",
+                "SELECT t.*,t.label AS original_label,COALESCE(n.label,t.label) AS display_label,COALESCE(n.summary,'') AS summary FROM analysis_topics t LEFT JOIN naming_publications n ON n.job_id=t.job_id AND n.topic_no=t.topic_no WHERE t.job_id=? ORDER BY t.member_count DESC,t.topic_no",
                 (job_id,),
             )
         ]
@@ -199,7 +203,7 @@ class TopicRepository:
     def topic(self, job_id, topic):
         """Return the label and keywords for one topic in a fixed release."""
         return self.db.execute(
-            "SELECT label,keywords FROM analysis_topics WHERE job_id=? AND topic_no=?",
+            "SELECT COALESCE(n.label,t.label) AS label,t.keywords,COALESCE(n.summary,'') AS summary FROM analysis_topics t LEFT JOIN naming_publications n ON n.job_id=t.job_id AND n.topic_no=t.topic_no WHERE t.job_id=? AND t.topic_no=?",
             (job_id, topic),
         ).fetchone()
 

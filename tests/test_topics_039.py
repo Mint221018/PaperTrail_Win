@@ -208,6 +208,45 @@ class TopicTests(unittest.TestCase):
                 self.generate(**change)
         self.assertEqual(self.service("settings")["default_year"], 2025)
 
+    def test_automatic_group_count_and_legacy_defaults(self):
+        implicit = self.service("parameters", {})
+        automatic = self.service("parameters", {"k": "auto"})
+        manual = self.service("parameters", {"k": 12})
+        self.assertEqual((implicit["k"], automatic["k"], manual["k"]), (6, "auto", 12))
+        job = self.generate(k="auto")
+        params = self.detail(job["id"])["job"]["params"]
+        self.assertEqual(params["k"], "auto")
+        self.assertEqual(params["k_selection_method"], "sample-cosine-silhouette-v2")
+
+    def test_automatic_selection_report_must_match_the_sample_scores(self):
+        from papertrail.topic_quality import validate_selection
+        from papertrail.topic_selection import (
+            SELECTION_METHOD, LEGACY_SELECTION_METHOD, selection_sample_size,
+        )
+
+        for count, expected in ((300, 300), (15000, 1200), (604046, 6041), (900000, 8000)):
+            self.assertEqual(selection_sample_size(count, SELECTION_METHOD), expected)
+        self.assertEqual(selection_sample_size(604046, LEGACY_SELECTION_METHOD), 1200)
+
+        selection = dict(
+            method=SELECTION_METHOD,
+            sample_size=30,
+            candidates=[
+                dict(k=2, silhouette=0.2),
+                dict(k=3, silhouette=0.405),
+                dict(k=4, silhouette=0.41),
+            ],
+            selected_k=3,
+        )
+        report = dict(usable_count=30, k_requested=3, k_selection=selection)
+        self.assertEqual(validate_selection(report, "auto", SELECTION_METHOD), 3)
+        with self.assertRaisesRegex(ValueError, "候选得分不符"):
+            validate_selection({**report, "k_requested": 4}, "auto", SELECTION_METHOD)
+        with self.assertRaisesRegex(ValueError, "样本或候选得分无效"):
+            validate_selection({**report, "usable_count": 40}, "auto", SELECTION_METHOD)
+        with self.assertRaisesRegex(ValueError, "依据缺失"):
+            validate_selection({}, "auto")
+
     def test_freeze_uses_effective_text_and_does_not_rewrite_source(self):
         with connect(self.path) as db:
             db.execute(

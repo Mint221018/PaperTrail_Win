@@ -11,8 +11,13 @@ from .collection_service import CollectionService, CollectionConflict, text, int
 from .data_lifecycle import require_idle
 from .topic_repository import TopicRepository
 from .topic_quality import review_flags
+from .topic_selection import (
+    AUTO_K, MIN_K, MAX_K, SAMPLE_MINIMUM, SAMPLE_MAXIMUM, SAMPLE_RATE_PERCENT,
+    SELECTION_METHOD,
+)
 
-from .topic_model import ALGORITHM, PHRASE_ALGORITHM
+from .topic_model import ALGORITHM, PHRASE_ALGORITHM, TOPIC_ALGORITHMS
+from .topic_semantic import SEMANTIC_ALGORITHM, semantic_available, semantic_runtime
 
 
 def digest(value):
@@ -95,7 +100,15 @@ class TopicService:
     def settings(self):
         """管理员读取现有年份、来源分类及系统集合系列。"""
         require_admin(self.user)
-        return self.repository.settings()
+        available = semantic_available()
+        return {
+            **self.repository.settings(),
+            "semantic_topics_available": available,
+            "group_sample": dict(
+                minimum=SAMPLE_MINIMUM, maximum=SAMPLE_MAXIMUM,
+                rate_percent=SAMPLE_RATE_PERCENT,
+            ),
+        }
 
     def history(self, offset=0, limit=20):
         """管理员分页查看分析目录与全局运行标记。"""
@@ -135,13 +148,18 @@ class TopicService:
         if first > last or last > date.today().year:
             raise ValueError("请选择有效且不晚于今年的起止年份")
         size = integer(data.get("sample_size", 300), "分析篇数", 0)
-        k = integer(data.get("k", 6), "分组数", 2)
-        if size not in (0, 300, 1000) or k > 30:
-            raise ValueError("请选择300篇、1000篇或全量，分组数为2至30")
+        raw_k = data.get("k", 6)
+        k = AUTO_K if raw_k == AUTO_K else integer(raw_k, "分组数", MIN_K)
+        if size not in (0, 300, 1000):
+            raise ValueError("请选择300篇、1000篇或全量")
+        if k != AUTO_K and k > MAX_K:
+            raise ValueError(f"手动分组数为{MIN_K}至{MAX_K}")
         topic = text(data.get("source_topic", ""), "来源主题", 300)
         algorithm = data.get("algorithm", ALGORITHM)
-        if algorithm not in (ALGORITHM, PHRASE_ALGORITHM):
+        if algorithm not in TOPIC_ALGORITHMS:
             raise ValueError("请选择支持的主题算法")
+        if algorithm == SEMANTIC_ALGORITHM:
+            semantic_runtime()
         return dict(
             year_from=first,
             year_to=last,
@@ -151,6 +169,7 @@ class TopicService:
             algorithm=algorithm,
             seed=39,
             text_rule="topic-text-v1",
+            **({"k_selection_method": SELECTION_METHOD} if k == AUTO_K else {}),
         )
 
     def create(self, data):
@@ -159,7 +178,10 @@ class TopicService:
         require_idle(self.db)
         params = self.parameters(data)
         name = text(data.get("name", "主题论文集"), "系列名称", 100, True)
-        intent = dict(series_id=data.get("series_id"), name=name, params=params)
+        # The server's sampling revision is not part of the user's request.
+        # Keep replay hashes compatible when the default sampling policy changes.
+        intent_params = {key: value for key, value in params.items() if key != "k_selection_method"}
+        intent = dict(series_id=data.get("series_id"), name=name, params=intent_params)
         token, key, prior = self.request(data, "generate", intent)
         if prior is not None:
             return prior
@@ -298,7 +320,7 @@ class TopicService:
             result.append(
                 {
                     **{
-                        k: t[k] for k in ("job_id", "topic_no", "label", "member_count")
+                        k: t[k] for k in ("job_id", "topic_no", "label", "member_count", "summary", "original_label")
                     },
                     "keywords": json.loads(t["keywords"]),
                     "representatives": ids,
@@ -413,7 +435,7 @@ class TopicService:
             limit=limit,
             topic_no=topic,
             topic=dict(
-                label=topic_info["label"], keywords=json.loads(topic_info["keywords"])
+                label=topic_info["label"], summary=topic_info["summary"], keywords=json.loads(topic_info["keywords"])
             ),
             year_from=interval[0],
             year_to=interval[1],

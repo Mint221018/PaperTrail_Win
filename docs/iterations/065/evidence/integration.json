@@ -1,0 +1,25 @@
+{
+  "ready": true,
+  "test_only_published": true,
+  "user_members_read": true,
+  "input_count": 300,
+  "usable_count": 298,
+  "excluded_work_orders": 2,
+  "actual_groups": 6,
+  "annual": [
+    {
+      "year": 2026,
+      "input_count": 300,
+      "abstract_count": 243,
+      "usable_count": 298
+    }
+  ],
+  "encoder": {
+    "model": "sentence-transformers/allenai-specter",
+    "revision": "2c68eeca61259b2dd70c3f2628219f925df7031a",
+    "max_tokens": 512
+  },
+  "spark": "3.5.8",
+  "temporary_hdfs": true,
+  "local_path_has_spaces_and_chinese": true
+}

@@ -89,12 +89,21 @@ class CitationGraphService:
                 if collection
                 else (("outgoing", "incoming") if direction == "both" else (direction,))
             )
+            batches = {
+                way: self.repository.edges(seed, way, offset, 100) for way in directions
+            }
             for current in directions:
                 if raw_budget <= 0:
                     truncated = True
                     break
-                rows, total, limited = self.repository.edges(
-                    seed, current, 0 if collection else offset, min(raw_budget, 100)
+                rows, total, limited = batches[current]
+                # 双向初始视图为引用者预留节点，避免参考文献先耗尽总额度。
+                node_limit = (
+                    (limit + 1) // 2
+                    if current == "outgoing"
+                    and direction == "both"
+                    and batches.get("incoming", ([],))[0]
+                    else limit
                 )
                 raw_budget -= len(rows)
                 alias_limited |= limited
@@ -130,7 +139,7 @@ class CitationGraphService:
                         hidden += 1
                         continue
                     new = {n["id"] for n in (source, target) if n["id"] not in nodes}
-                    if len(nodes) + len(new) > limit:
+                    if len(nodes) + len(new) > node_limit:
                         truncated = True
                         if not collection:
                             pages[current].update(

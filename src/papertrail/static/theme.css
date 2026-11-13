@@ -199,3 +199,14 @@ mark{background:#e1edf8;color:inherit;padding:0 .08em}
 /* 配对占比图强调历史→本期的描述性变化；缺测与质量提示始终可见。 */
 .share-pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px}.share-pair{display:grid;grid-template-columns:1fr auto;gap:6px 12px;min-width:0}.share-pair>strong{font-size:13px;overflow-wrap:anywhere}.share-row{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;align-items:center;grid-column:1/-1}.share-row .direction-track{margin:0;height:9px}.share-row small{font-size:12px}.direction-track>.previous-share{background:#94a9b7}.trend-notice{margin:0}.comparison-gap{font-size:13px;color:var(--muted);margin:0}
 @media(max-width:700px){.share-pairs{grid-template-columns:1fr}.share-pair{gap:6px}}
+
+/* 命名审核材料限定在面板内换行，长论文标识不撑宽移动端。 */
+.naming-evidence { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 32rem; overflow: auto; font-size: .85rem; }
+.topic-summary { line-height: 1.75; overflow-wrap: anywhere; }
+.naming-review label { display: grid; gap: 6px; }
+.naming-review input,.naming-review textarea { width: 100%; }
+
+.citation-view-controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.citation-view-controls p{flex-basis:100%;margin:0}.citation-view-controls label{display:flex;align-items:center;gap:6px}.citation-canvas{height:620px}.citation-detail{max-height:620px}@media(max-width:1000px){.citation-canvas{height:470px}.citation-detail{max-height:none}}
+
+.citation-panel>.panel{margin-bottom:10px}.citation-filter-options,.citation-advanced{padding:10px 16px}.citation-filter-options>form{margin:10px 0 0;border:0;padding:8px}.citation-advanced .demo-toolbar{margin-top:12px}.citation-panel>.notice{padding:10px 14px;margin:8px 0}.citation-inline-search{flex:1 1 240px}.citation-inline-search input{min-width:0;width:100%}.citation-view-controls{padding:12px 16px}.citation-find-results{flex-basis:100%}
+.citation-view-controls .citation-inline-search{display:grid;grid-template-columns:auto minmax(120px,1fr);white-space:nowrap}

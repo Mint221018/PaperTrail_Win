@@ -1,0 +1,33 @@
+test_cache_explicit_regeneration_input_change_and_frozen_record (test_naming_058.NamingTests.test_cache_explicit_regeneration_input_change_and_frozen_record) ... ok
+test_cancel_late_response_records_usage_but_never_applies_result (test_naming_058.NamingTests.test_cancel_late_response_records_usage_but_never_applies_result) ... ok
+test_crash_recovery_requires_explicit_retry (test_naming_058.NamingTests.test_crash_recovery_requires_explicit_retry) ... ok
+test_encrypted_key_environment_precedence_remove_and_revision (test_naming_058.NamingTests.test_encrypted_key_environment_precedence_remove_and_revision) ... ok
+test_foreign_keys_allow_analysis_cleanup (test_naming_058.NamingTests.test_foreign_keys_allow_analysis_cleanup) ... ok
+test_http_routes_permissions_and_safe_settings (test_naming_058.NamingTests.test_http_routes_permissions_and_safe_settings) ... 127.0.0.1 - - [09/Nov/2026 15:09:27] "GET /api/admin/naming/settings HTTP/1.1" 401 -
+127.0.0.1 - - [09/Nov/2026 15:09:27] "GET /api/admin/naming/settings HTTP/1.1" 403 -
+127.0.0.1 - - [09/Nov/2026 15:09:27] "POST /api/admin/naming/generate HTTP/1.1" 401 -
+127.0.0.1 - - [09/Nov/2026 15:09:27] "POST /api/admin/naming/generate HTTP/1.1" 403 -
+127.0.0.1 - - [09/Nov/2026 15:09:27] "GET /api/admin/naming/settings HTTP/1.1" 200 -
+127.0.0.1 - - [09/Nov/2026 15:09:27] "POST /api/admin/naming/settings HTTP/1.1" 200 -
+127.0.0.1 - - [09/Nov/2026 15:09:27] "GET /api/admin/naming/settings HTTP/1.1" 200 -
+127.0.0.1 - - [09/Nov/2026 15:09:27] "POST /api/admin/naming/generate HTTP/1.1" 200 -
+127.0.0.1 - - [09/Nov/2026 15:09:27] "POST /api/admin/naming/cancel HTTP/1.1" 200 -
+127.0.0.1 - - [09/Nov/2026 15:09:27] "GET /api/admin/naming/detail?id=8bbe295617db4e7f9c8852aaaa07339a HTTP/1.1" 200 -
+ok
+test_invalid_and_truncated_output_never_publishes (test_naming_058.NamingTests.test_invalid_and_truncated_output_never_publishes) ... ok
+test_invalidated_input_cannot_generate_or_publish (test_naming_058.NamingTests.test_invalidated_input_cannot_generate_or_publish) ... ok
+test_partial_recycle_removes_frozen_naming_material_and_keeps_key (test_naming_058.NamingTests.test_partial_recycle_removes_frozen_naming_material_and_keeps_key) ... ok
+test_permissions_and_unconfigured_fallback (test_naming_058.NamingTests.test_permissions_and_unconfigured_fallback) ... ok
+test_provider_auth_error_does_not_expose_response_body (test_naming_058.NamingTests.test_provider_auth_error_does_not_expose_response_body) ... ok
+test_publish_edit_version_conflict_and_public_browse (test_naming_058.NamingTests.test_publish_edit_version_conflict_and_public_browse) ... ok
+test_request_uses_fixed_endpoint_json_non_thinking_and_limits (test_naming_058.NamingTests.test_request_uses_fixed_endpoint_json_non_thinking_and_limits) ... ok
+test_retry_limits_and_quota_wait (test_naming_058.NamingTests.test_retry_limits_and_quota_wait) ... ok
+test_same_request_replay_and_no_cross_job_cache (test_naming_058.NamingTests.test_same_request_replay_and_no_cross_job_cache) ... ok
+test_sample_balanced_deterministic_and_validated_abstract (test_naming_058.NamingTests.test_sample_balanced_deterministic_and_validated_abstract) ... ok
+test_single_slot_does_not_hold_database_during_network (test_naming_058.NamingTests.test_single_slot_does_not_hold_database_during_network) ... ok
+test_validation_rejects_hallucinated_evidence_and_insufficient_names (test_naming_058.NamingTests.test_validation_rejects_hallucinated_evidence_and_insufficient_names) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 1.872s
+
+OK

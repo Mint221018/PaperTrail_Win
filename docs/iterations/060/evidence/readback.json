@@ -1,0 +1,41 @@
+{
+  "read_only": true,
+  "latest_task": {
+    "id": "f2f74146fc1545daad9271d2e7e01265",
+    "state": "complete",
+    "params": {
+      "direction": "incoming",
+      "depth": 1,
+      "lookback": 5,
+      "max_nodes": 1000,
+      "max_edges": 10000,
+      "year_from": 2026,
+      "year_to": 2026,
+      "crossref": false
+    },
+    "new_edges": 0,
+    "seen_edges": 0
+  },
+  "fresh_read": {
+    "nodes": 43,
+    "edges": 42,
+    "incoming_edges": 0,
+    "incoming_raw_total": 0
+  },
+  "job_edges": 0,
+  "previous_nonzero_task": {
+    "id": "8b1cc9af1fb144da96bb0f1c57502edb",
+    "state": "completed_with_gaps",
+    "params": {
+      "direction": "outgoing",
+      "depth": 1,
+      "lookback": 1,
+      "max_nodes": 1000,
+      "max_edges": 10000,
+      "crossref": true
+    },
+    "new_edges": 37,
+    "freshly_read_outgoing_edges": 37,
+    "note": "出向任务直接保存citation_edges和paper_references；不能用反向任务的citation_job_edges表判断出向任务是否持久化。"
+  }
+}

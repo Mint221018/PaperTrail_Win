@@ -13,38 +13,16 @@ from .io import write_json, spark_path
 ALGORITHM = "tfidf-kmeans-cosine-v1"
 PHRASE_ALGORITHM = "tfidf-phrases-kmeans-cosine-v2"
 
-CUSTOM_STOPWORDS = [
-    "paper",
-    "papers",
-    "propose",
-    "proposed",
-    "proposes",
-    "method",
-    "methods",
-    "approach",
-    "approaches",
-    "results",
-    "result",
-    "using",
-    "based",
-    "study",
-    "studies",
-    "show",
-    "shows",
-    "shown",
-    "present",
-    "presents",
-    "presented",
-    "however",
-    "also",
-    "can",
-    "may",
-    "new",
-    "novel",
-    "via",
-    "et",
-    "al",
-]
+from .topic_features import CUSTOM_STOPWORDS, add_phrases, lexical_words
+from .topic_selection import (
+    AUTO_K, MIN_K, MAX_K, MIN_PAPERS, SELECTION_METHOD, SELECTION_METHODS, select_k,
+)
+from .topic_semantic import (
+    MODEL_ID, MODEL_REVISION, SEMANTIC_ALGORITHM, semantic_features,
+    semantic_keywords, semantic_rows,
+)
+
+TOPIC_ALGORITHMS = (ALGORITHM, PHRASE_ALGORITHM, SEMANTIC_ALGORITHM)
 
 
 def run(
@@ -55,15 +33,14 @@ def run(
     seed=39,
     input_sha="",
     algorithm=ALGORITHM,
+    k_selection_method=SELECTION_METHOD,
 ):
     """训练固定输入；每次尝试使用新输出目录，失败不得覆盖已发布模型。
 
-    k为候选分组数，seed固定；只collect分组统计及最多20个缺项示例，成员流式写查询侧车。
+    k可手动指定或设为auto。自动选组只在有界样本试训，全量只训练最终模型。
     """
     from pyspark.sql import SparkSession, functions as F, Window, types as T
     from pyspark.ml.feature import (
-        RegexTokenizer,
-        StopWordsRemover,
         CountVectorizer,
         IDF,
         Normalizer,
@@ -71,6 +48,10 @@ def run(
     from pyspark.ml.clustering import KMeans
     from pyspark.ml.evaluation import ClusteringEvaluator
     from pyspark import StorageLevel
+
+    if k != AUTO_K and (type(k) is not int or not MIN_K <= k <= MAX_K):
+        raise ValueError(f"手动分组数为{MIN_K}至{MAX_K}")
+    minimum = MIN_PAPERS if k == AUTO_K else max(MIN_PAPERS, 2 * k)
 
     # 关闭AQE的小分区合并，防止写出大批稀疏向量时压到同一任务。
     spark = (
@@ -92,101 +73,60 @@ def run(
     try:
         schema = "paper_id STRING,title STRING,abstract STRING,year INT,source_topic STRING,metadata_hash STRING,abstract_usable BOOLEAN"
         raw = spark.read.schema(schema).json(spark_path(input_path))
-        weighted = raw.withColumn(
-            "text",
-            F.concat_ws(
-                " ", F.col("title"), F.col("title"), F.coalesce("abstract", F.lit(""))
-            ),
-        )
-        tokens = RegexTokenizer(
-            inputCol="text",
-            outputCol="tokens",
-            pattern=r"[^\p{L}\p{Nd}]+",
-            minTokenLength=3,
-            toLowercase=True,
-        ).transform(weighted)
-        stopwords = StopWordsRemover.loadDefaultStopWords("english") + CUSTOM_STOPWORDS
-        words = StopWordsRemover(
-            inputCol="tokens",
-            outputCol="words",
-            stopWords=list(dict.fromkeys(stopwords)),
-        ).transform(tokens)
-        # 标题重复加权不应把只有一个词的论文误记为具有足够语义证据。
-        usable = words.where(F.size(F.array_distinct("words")) >= 3)
         input_count = raw.count()
         from .topic_resources import partitions
 
         output_partitions = partitions(input_count)
         spark.conf.set("spark.sql.shuffle.partitions", output_partitions)
-        token_count = usable.count()
-        if token_count < max(12, 2 * k):
-            raise ValueError(
-                "有效文本过少：至少需要max(12,2×分组数)篇，每篇至少3个不同有效词"
+        cv = idf = None
+        vocabulary = []
+        excluded_orders = 0
+        semantic = algorithm == SEMANTIC_ALGORITHM
+        if semantic:
+            usable, excluded_orders = semantic_rows(raw)
+            token_count = usable.count()
+            if token_count < minimum:
+                raise ValueError("清洗后有效论文过少，请扩大范围或减少分组数")
+            feature_rows = semantic_features(
+                spark, usable, output_path + "/encoded", output_partitions,
             )
-        if algorithm == PHRASE_ALGORITHM:
-            from pyspark.ml.feature import NGram
-
-            # Generate adjacency on each original field before stop-word removal.
-            # Spark expressions keep this step inside the distributed JVM pipeline.
-            tokenizer = RegexTokenizer(
-                inputCol="phrase_text",
-                outputCol="phrase_tokens",
-                pattern=r"[^\p{L}\p{Nd}]+",
-                minTokenLength=1,
+        else:
+            usable, stopwords = lexical_words(raw)
+            token_count = usable.count()
+            if token_count < minimum:
+                raise ValueError(
+                    "有效文本过少：至少需要max(12,2×分组数)篇，每篇至少3个不同有效词"
+                )
+            if algorithm == PHRASE_ALGORITHM:
+                usable = add_phrases(usable, stopwords)
+            cv = CountVectorizer(
+                inputCol="words", outputCol="tf", minDF=2.0, vocabSize=20000
+            ).fit(usable)
+            # PySpark retrieves the entire JVM vocabulary on each property access.
+            # Cache it once rather than transferring it for every candidate keyword.
+            vocabulary = cv.vocabulary
+            if len(vocabulary) < 5:
+                raise ValueError(
+                    "缺少足够共同词，无法稳定归纳主题；请扩大样本或缩小研究范围"
+                )
+            idf = IDF(inputCol="tf", outputCol="tfidf").fit(cv.transform(usable))
+            transformed = idf.transform(cv.transform(usable))
+            nonzero = F.udf(
+                lambda v: bool(v is not None and v.numNonzeros() > 0), T.BooleanType()
             )
-            ngram = NGram(n=2, inputCol="phrase_tokens", outputCol="phrase_pairs")
-
-            def useful_phrase(pair):
-                first = F.element_at(F.split(pair, " "), 1)
-                second = F.element_at(F.split(pair, " "), 2)
-                return (
-                    (F.length(first) >= 3)
-                    & (F.length(second) >= 3)
-                    & ~first.isin(stopwords)
-                    & ~second.isin(stopwords)
-                )
-
-            for field in ("title", "abstract"):
-                terms = tokenizer.transform(
-                    usable.withColumn(
-                        "phrase_text", F.coalesce(F.col(field), F.lit(""))
-                    )
-                )
-                usable = (
-                    ngram.transform(terms)
-                    .withColumn(
-                        "words",
-                        F.concat("words", F.filter("phrase_pairs", useful_phrase)),
-                    )
-                    .drop("phrase_text", "phrase_tokens", "phrase_pairs")
-                )
-        cv = CountVectorizer(
-            inputCol="words", outputCol="tf", minDF=2.0, vocabSize=20000
-        ).fit(usable)
-        # PySpark retrieves the entire JVM vocabulary on each property access.
-        # Cache it once rather than transferring it for every candidate keyword.
-        vocabulary = cv.vocabulary
-        if len(vocabulary) < 5:
-            raise ValueError(
-                "缺少足够共同词，无法稳定归纳主题；请扩大样本或缩小研究范围"
+            feature_rows = (
+                Normalizer(inputCol="tfidf", outputCol="features", p=2.0)
+                .transform(transformed)
+                .where(nonzero("tfidf"))
+                .select("paper_id", "features")
             )
-        idf = IDF(inputCol="tf", outputCol="tfidf").fit(cv.transform(usable))
-        transformed = idf.transform(cv.transform(usable))
-        nonzero = F.udf(
-            lambda v: bool(v is not None and v.numNonzeros() > 0), T.BooleanType()
-        )
-        features = (
-            Normalizer(inputCol="tfidf", outputCol="features", p=2.0)
-            .transform(transformed)
-            .where(nonzero("tfidf"))
-            .select("paper_id", "features")
-            .persist(StorageLevel.DISK_ONLY)
-        )
+        features = feature_rows.persist(StorageLevel.DISK_ONLY)
         usable_count = features.count()
-        if usable_count < max(12, 2 * k):
+        if semantic and usable_count != token_count:
+            raise ValueError("语义向量未覆盖完整输入")
+        if usable_count < minimum:
             raise ValueError("可区分文本过少，部分论文向量为空；请调整范围或分组数")
-        model = KMeans(
-            k=k,
+        estimator = KMeans(
             seed=seed,
             maxIter=40,
             tol=0.0001,
@@ -196,7 +136,14 @@ def run(
             # Short phrases widen the sparse vectors. The row solver avoids
             # the additional block cache for this candidate feature set.
             solver="row" if algorithm == PHRASE_ALGORITHM else "auto",
-        ).fit(features)
+        )
+        selection = (
+            select_k(features, estimator, seed, usable_count, k_selection_method)
+            if k == AUTO_K else None
+        )
+        if selection is not None:
+            k = selection["selected_k"]
+        model = estimator.setK(k).fit(features)
         centers = [c.tolist() for c in model.clusterCenters()]
         norms = [math.sqrt(sum(x * x for x in c)) for c in centers]
         shared = spark.sparkContext.broadcast((centers, norms))
@@ -237,6 +184,7 @@ def run(
             .toLocalIterator()
         ):
             representative[int(row[0])].append(row[1])
+        semantic_terms = semantic_keywords(raw, predicted, representative) if semantic else {}
         topics = []
         for group in sorted(groups, key=lambda x: x["topic_no"]):
             n = int(group["topic_no"])
@@ -244,7 +192,9 @@ def run(
                 range(len(vocabulary)),
                 key=lambda i: (-centers[n][i], vocabulary[i]),
             )[:8]
-            keywords = [vocabulary[i] for i in indices if centers[n][i] > 0]
+            keywords = semantic_terms[n] if semantic else [
+                vocabulary[i] for i in indices if centers[n][i] > 0
+            ]
             topics.append(
                 dict(
                     topic_no=n,
@@ -263,8 +213,9 @@ def run(
         ).option("parquet.page.size", 1024 * 1024).mode("errorifexists").parquet(
             output_path + "/features"
         )
-        cv.write().save(output_path + "/count-vectorizer")
-        idf.write().save(output_path + "/idf")
+        if cv is not None:
+            cv.write().save(output_path + "/count-vectorizer")
+            idf.write().save(output_path + "/idf")
         model.write().save(output_path + "/kmeans")
         excluded = raw.select("paper_id").join(
             features.select("paper_id"), "paper_id", "left_anti"
@@ -346,7 +297,7 @@ def run(
             input_count=input_count,
             usable_count=usable_count,
             skipped_count=input_count - usable_count,
-            insufficient_tokens=input_count - token_count,
+            insufficient_tokens=input_count - token_count - excluded_orders,
             zero_vectors=token_count - usable_count,
             title_only_count=raw.where(~F.col("abstract_usable")).count(),
             vocabulary_size=len(vocabulary),
@@ -363,6 +314,11 @@ def run(
             excluded_examples=skipped,
             topics=topics,
         )
+        if selection is not None:
+            report["k_selection"] = selection
+        if semantic:
+            report["encoder"] = dict(model=MODEL_ID, revision=MODEL_REVISION, max_tokens=512)
+            report["excluded_work_orders"] = excluded_orders
         write_json(root / "result.json", report)
         return report
     finally:
@@ -387,11 +343,14 @@ if __name__ == "__main__":
     parser.add_argument("--input-sha", required=True)
     parser.add_argument(
         "--algorithm",
-        choices=(ALGORITHM, PHRASE_ALGORITHM),
+        choices=TOPIC_ALGORITHMS,
         default=ALGORITHM,
     )
-    parser.add_argument("--k", type=int, default=6)
+    parser.add_argument("--k", type=lambda value: AUTO_K if value == AUTO_K else int(value), default=6)
     parser.add_argument("--seed", type=int, default=39)
+    parser.add_argument(
+        "--k-selection-method", choices=SELECTION_METHODS, default=SELECTION_METHOD,
+    )
     args = parser.parse_args()
     try:
         run(
@@ -402,6 +361,7 @@ if __name__ == "__main__":
             args.seed,
             args.input_sha,
             args.algorithm,
+            args.k_selection_method,
         )
     except ImportError as error:
         write_json(

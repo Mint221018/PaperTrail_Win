@@ -18,6 +18,7 @@ from . import managed_storage as storage
 from .topic_repository import TopicRepository
 from .topic_service import digest
 from .topic_quality import validate_report
+from .topic_selection import AUTO_K, LEGACY_SELECTION_METHOD
 from .text import clean_abstract, ABSTRACT_RULE_VERSION
 
 
@@ -232,6 +233,11 @@ class TopicWorker:
                 "--algorithm",
                 params["algorithm"],
             ]
+            if params["k"] == AUTO_K:
+                command.extend([
+                    "--k-selection-method",
+                    params.get("k_selection_method", LEGACY_SELECTION_METHOD),
+                ])
             with (result / "spark.log").open("w") as log:
                 process = subprocess.Popen(
                     command,

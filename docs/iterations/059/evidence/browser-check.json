@@ -1,0 +1,56 @@
+{
+  "fixture": "124 synthetic papers; no collection or network crawling",
+  "single": {
+    "nodes": 50,
+    "edges": 49,
+    "error": "",
+    "focus": false,
+    "layout": "directional",
+    "overflow": false
+  },
+  "directions": {
+    "incoming": 25,
+    "outgoing": 24
+  },
+  "focused": {
+    "nodes": 52,
+    "edges": 51,
+    "error": "",
+    "focus": true,
+    "layout": "directional",
+    "overflow": false
+  },
+  "overview": {
+    "nodes": 60,
+    "edges": 59,
+    "error": "",
+    "focus": false,
+    "layout": "directional",
+    "overflow": false
+  },
+  "collection": {
+    "nodes": 47,
+    "edges": 46,
+    "error": "",
+    "focus": false,
+    "layout": "cose",
+    "overflow": false
+  },
+  "collectionFocus": {
+    "nodes": 47,
+    "edges": 46,
+    "error": "",
+    "focus": true,
+    "layout": "cose",
+    "overflow": false
+  },
+  "mobile": {
+    "nodes": 47,
+    "edges": 46,
+    "error": "",
+    "focus": true,
+    "layout": "cose",
+    "overflow": false
+  },
+  "errors": []
+}

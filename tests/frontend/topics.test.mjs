@@ -89,7 +89,7 @@ test('管理员打开页面不启动任务，默认小样本，表单失败后�
  const panel=await topicAdminPanel(()=>{});assert.equal(calls.length,2);assert.ok(calls.every(c=>!c.body));assert.equal(panel.hasRunning,true);
  const form=all(panel.node).find(n=>n.tag==='form');assert.equal(input(form,'分析规模').value,'300');
  await form.listeners.submit({preventDefault(){}});await form.listeners.submit({preventDefault(){}});
- assert.equal(calls[2].body.year_from,2025);assert.equal(calls[2].body.sample_size,300);assert.equal(calls[2].body.request_token,calls[3].body.request_token);
+ assert.equal(calls[2].body.year_from,2025);assert.equal(calls[2].body.sample_size,300);assert.equal(calls[2].body.k,'auto');assert.equal(calls[2].body.request_token,calls[3].body.request_token);
 }));
 
 test('管理员必须先打开预览，修改命名与核对说明绑定同一发布意图',async()=>setup(async({dialog})=>{
@@ -154,4 +154,48 @@ test('月度排队自动刷新局部状态，完成后停止，关闭弹框后�
    phase=0;await topicReview(job.id,()=>{});connectPanel();dialog.close();await timers.shift()();
    assert.equal(statusCalls,4);
  } finally {globalThis.setTimeout=originalTimer;}
+}));
+
+test('已配置SPECTER时生成表单默认提交语义算法',async()=>setup(async()=>{
+ const calls=[];
+ globalThis.fetch=async(path,options={})=>{
+  if(options.body){calls.push(JSON.parse(options.body));throw Error('响应中断');}
+  return response(path.endsWith('settings')?{
+   default_year:2026,years:[{year:2026,count:300}],topics:[],series:[],
+   semantic_topics_available:true
+  }:{items:[],total:0,has_running:false});
+ };
+ const panel=await topicAdminPanel(()=>{});
+ const form=all(panel.node).find(n=>n.tag==='form');
+ const algorithm=input(form,'主题算法'), mode=input(form,'分组方式'), count=input(form,'手动分组数');
+ assert.deepEqual(algorithm.children.map(x=>x.value),[
+  'specter-kmeans-cosine-v1','tfidf-kmeans-cosine-v1','tfidf-phrases-kmeans-cosine-v2'
+ ]);
+ assert.equal(algorithm.value,'specter-kmeans-cosine-v1');
+ assert.equal(mode.value,'auto');
+ await form.listeners.submit({preventDefault(){}});
+ assert.equal(calls[0].algorithm,'specter-kmeans-cosine-v1');
+ assert.equal(calls[0].k,'auto');
+ algorithm.value='tfidf-phrases-kmeans-cosine-v2';
+ mode.value='manual';mode.listeners.change();count.value='12';
+ assert.equal(count.disabled,false);assert.equal(count.required,true);
+ await form.listeners.submit({preventDefault(){}});
+ assert.equal(calls[1].algorithm,'tfidf-phrases-kmeans-cosine-v2');
+ assert.equal(calls[1].k,12);
+ mode.value='auto';mode.listeners.change();
+ assert.equal(count.disabled,true);assert.equal(count.required,false);
+ await form.listeners.submit({preventDefault(){}});
+ assert.equal(calls[2].k,'auto');
+}));
+
+test('分析预览显示自动选定的组数、样本依据和实际组数',async()=>setup(async({dialog})=>{
+ globalThis.fetch=async()=>response({...detail,job:{...job,params:{...job.params,k:'auto'},
+  report:{...job.report,k_actual:2,k_selection:{sample_size:30,selected_k:3,candidates:[
+   {k:2,silhouette:0.15},{k:3,silhouette:0.33},{k:4,silhouette:null}
+  ]}}}});
+ await topicReview(job.id,()=>{});
+ assert.match(text(dialog),/自动选定3组/);
+ assert.match(text(dialog),/实际形成2组/);
+ assert.match(text(dialog),/30篇的样本区分度/);
+ assert.match(text(dialog),/4组 存在过小或空组/);
 }));

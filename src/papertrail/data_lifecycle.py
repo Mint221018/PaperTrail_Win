@@ -173,6 +173,8 @@ def cancel_all(db):
             "UPDATE citation_jobs SET state='cancelled',message='数据管理已停止引用补全',updated=? WHERE state NOT IN ('complete','completed_with_gaps','cancelled')",
             (time.time(),),
         )
+    if "naming_tasks" in retention.tables(db):
+        db.execute("UPDATE naming_tasks SET state='cancelled',error='数据管理已停止命名任务',updated=? WHERE state IN ('queued','processing','waiting')", (time.time(),))
     db.execute("UPDATE sync_plans SET schedule_enabled=0")
     if "analysis_jobs" in retention.tables(db):
         db.execute(

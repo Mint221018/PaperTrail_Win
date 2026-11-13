@@ -1,0 +1,53 @@
+test_collection_current_members_owner_empty_and_no_fake_relations (test_citations_042.CitationTests.test_collection_current_members_owner_empty_and_no_fake_relations) ... ok
+test_corrections_and_year_filter_apply_to_nodes (test_citations_042.CitationTests.test_corrections_and_year_filter_apply_to_nodes) ... ok
+test_dense_outgoing_does_not_starve_incoming_on_first_page (test_citations_042.CitationTests.test_dense_outgoing_does_not_starve_incoming_on_first_page) ... ok
+test_http_real_graph_and_static_vendor (test_citations_042.CitationTests.test_http_real_graph_and_static_vendor) ... 127.0.0.1 - - [10/Nov/2026 20:27:16] "GET /api/citation-graph?paper_id=a HTTP/1.1" 200 -
+127.0.0.1 - - [10/Nov/2026 20:27:16] "GET /static/vendor/cytoscape.esm.min.mjs HTTP/1.1" 200 -
+127.0.0.1 - - [10/Nov/2026 20:27:16] "GET /api/citation-graph?paper_id=missing HTTP/1.1" 404 -
+127.0.0.1 - - [10/Nov/2026 20:27:16] "GET /api/citation-graph?collection_id=1 HTTP/1.1" 404 -
+ok
+test_incoming_doi_and_canonical_metadata_alias (test_citations_042.CitationTests.test_incoming_doi_and_canonical_metadata_alias) ... ok
+test_invalid_parameters_and_deleted_paper (test_citations_042.CitationTests.test_invalid_parameters_and_deleted_paper) ... ok
+test_node_limit_paging_does_not_skip_unshown_edges (test_citations_042.CitationTests.test_node_limit_paging_does_not_skip_unshown_edges) ... ok
+test_real_directions_dedup_and_external_books (test_citations_042.CitationTests.test_real_directions_dedup_and_external_books) ... ok
+test_title_similarity_does_not_merge_and_identity_conflict_is_retained (test_citations_042.CitationTests.test_title_similarity_does_not_merge_and_identity_conflict_is_retained) ... ok
+test_cached_reuse_does_not_extend_source_freshness (test_citation_tasks_043.CitationTaskTests.test_cached_reuse_does_not_extend_source_freshness) ... ok
+test_collection_edges_across_pages_and_after_many_external_refs (test_citation_tasks_043.CitationTaskTests.test_collection_edges_across_pages_and_after_many_external_refs) ... ok
+test_crossref_fallback_does_not_download_pdf (test_citation_tasks_043.CitationTaskTests.test_crossref_fallback_does_not_download_pdf) ... ok
+test_deleting_processed_source_cancels_job_and_unlinks_targets (test_citation_tasks_043.CitationTaskTests.test_deleting_processed_source_cancels_job_and_unlinks_targets) ... ok
+test_existing_complete_source_snapshot_reused_and_invalid_args (test_citation_tasks_043.CitationTaskTests.test_existing_complete_source_snapshot_reused_and_invalid_args) ... ok
+test_http_owns_task_and_never_exposes_raw_source_or_credentials (test_citation_tasks_043.CitationTaskTests.test_http_owns_task_and_never_exposes_raw_source_or_credentials) ... 127.0.0.1 - - [10/Nov/2026 20:27:18] "POST /api/citation-jobs HTTP/1.1" 401 -
+127.0.0.1 - - [10/Nov/2026 20:27:18] "POST /api/citation-jobs HTTP/1.1" 200 -
+127.0.0.1 - - [10/Nov/2026 20:27:18] "GET /api/citation-job?id=9866748882b34f94a8725f0d221ceab0 HTTP/1.1" 404 -
+127.0.0.1 - - [10/Nov/2026 20:27:18] "POST /api/citation-jobs HTTP/1.1" 404 -
+127.0.0.1 - - [10/Nov/2026 20:27:18] "GET /api/citation-job?id=9866748882b34f94a8725f0d221ceab0 HTTP/1.1" 200 -
+127.0.0.1 - - [10/Nov/2026 20:27:18] "POST /api/citation-jobs/control HTTP/1.1" 200 -
+ok
+test_identity_conflict_is_not_published (test_citation_tasks_043.CitationTaskTests.test_identity_conflict_is_not_published) ... ok
+test_limits_resume_and_no_repeat_network_for_partial_relationships (test_citation_tasks_043.CitationTaskTests.test_limits_resume_and_no_repeat_network_for_partial_relationships) ... ok
+test_mirrored_edge_counts_once_and_frozen_archive_includes_external_edges (test_citation_tasks_043.CitationTaskTests.test_mirrored_edge_counts_once_and_frozen_archive_includes_external_edges) ... ok
+test_one_layer_only_and_shared_reference_catalog_not_main_papers (test_citation_tasks_043.CitationTaskTests.test_one_layer_only_and_shared_reference_catalog_not_main_papers) ... ok
+test_pause_cancel_permission_and_collection_branch_freeze (test_citation_tasks_043.CitationTaskTests.test_pause_cancel_permission_and_collection_branch_freeze) ... ok
+test_quota_wait_restart_and_failure_preserve_progress (test_citation_tasks_043.CitationTaskTests.test_quota_wait_restart_and_failure_preserve_progress) ... ok
+test_recycle_waits_for_citation_worker_lock (test_citation_tasks_043.CitationTaskTests.test_recycle_waits_for_citation_worker_lock) ... ok
+test_repeated_task_scope_reuses_active_job_and_completed_cache (test_citation_tasks_043.CitationTaskTests.test_repeated_task_scope_reuses_active_job_and_completed_cache) ... ok
+test_retry_missing_bypasses_negative_cache_and_rebuilds_archive (test_citation_tasks_043.CitationTaskTests.test_retry_missing_bypasses_negative_cache_and_rebuilds_archive) ... ok
+test_two_layers_year_boundary_cycles_and_global_external_root (test_citation_tasks_043.CitationTaskTests.test_two_layers_year_boundary_cycles_and_global_external_root) ... ok
+test_unknown_year_stops_expansion_and_reports_gap (test_citation_tasks_043.CitationTaskTests.test_unknown_year_stops_expansion_and_reports_gap) ... ok
+test_bad_year_range_rejected_and_depth_bounded (test_citation_incoming_046.IncomingTests.test_bad_year_range_rejected_and_depth_bounded) ... ok
+test_expired_cursor_can_explicitly_restart (test_citation_incoming_046.IncomingTests.test_expired_cursor_can_explicitly_restart) ... ok
+test_limits_resume_cursor_and_no_duplicate_publish (test_citation_incoming_046.IncomingTests.test_limits_resume_cursor_and_no_duplicate_publish) ... ok
+test_multi_layer_and_archive_contains_reverse_edges (test_citation_incoming_046.IncomingTests.test_multi_layer_and_archive_contains_reverse_edges) ... ok
+test_new_source_same_doi_title_conflict_is_not_linked (test_citation_incoming_046.IncomingTests.test_new_source_same_doi_title_conflict_is_not_linked) ... ok
+test_node_limit_resumes_within_cached_page (test_citation_incoming_046.IncomingTests.test_node_limit_resumes_within_cached_page) ... ok
+test_one_layer_pages_and_real_edge_direction (test_citation_incoming_046.IncomingTests.test_one_layer_pages_and_real_edge_direction) ... ok
+test_out_of_range_citer_not_published (test_citation_incoming_046.IncomingTests.test_out_of_range_citer_not_published) ... ok
+test_page_cache_reused_and_direction_not_shared_with_outgoing (test_citation_incoming_046.IncomingTests.test_page_cache_reused_and_direction_not_shared_with_outgoing) ... ok
+test_quota_wait_preserves_cursor (test_citation_incoming_046.IncomingTests.test_quota_wait_preserves_cursor) ... ok
+test_retry_rechecks_rejected_pages (test_citation_incoming_046.IncomingTests.test_retry_rechecks_rejected_pages) ... ok
+test_unproven_reverse_claim_not_published (test_citation_incoming_046.IncomingTests.test_unproven_reverse_claim_not_published) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 4.885s
+
+OK

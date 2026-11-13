@@ -1,0 +1,33 @@
+{
+  "fixture": "100 synthetic papers; fake provider; no external API requests",
+  "settings": {
+    "keyEmpty": true,
+    "hasModel": true,
+    "overflow": false
+  },
+  "ready": {
+    "name": "图结构上的文献检索方法",
+    "body": true
+  },
+  "published": {
+    "label": "图结构与文献检索",
+    "summary": "本集合围绕图结构与文献检索展开，涵盖图表示、文献组织和检索排序方法。以上概括基于系统提供的论文样本，具体研究内容请结合各篇论文核对。",
+    "count": 100
+  },
+  "parent": {
+    "newName": true,
+    "hasAI": true
+  },
+  "publicPage": {
+    "title": "图结构与文献检索",
+    "summary": "本集合围绕图结构与文献检索展开，涵盖图表示、文献组织和检索排序方法。以上概括基于系统提供的论文样本，具体研究内容请结合各篇论文核对。",
+    "overflow": false
+  },
+  "mobile": {
+    "visibleNull": false,
+    "overflow": false,
+    "dialogOverflow": false,
+    "keptManual": true
+  },
+  "errors": []
+}

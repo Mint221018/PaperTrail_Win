@@ -2,6 +2,11 @@
 
 import math
 
+from .topic_selection import (
+    AUTO_K, LEGACY_SELECTION_METHOD, best_candidate, candidate_counts,
+    selection_sample_size,
+)
+
 REVIEW_POLICY = "topic-review-v1"
 
 
@@ -25,6 +30,43 @@ def review_flags(report):
     return dict(policy=REVIEW_POLICY, requires_review=bool(reasons), reasons=reasons)
 
 
+def valid_silhouette(score):
+    return (
+        type(score) in (int, float)
+        and math.isfinite(score)
+        and -1.000001 <= score <= 1.000001
+    )
+
+
+def validate_selection(report, requested, method=LEGACY_SELECTION_METHOD):
+    """Check that automatic reports explain and reproduce their recorded choice."""
+    if requested != AUTO_K:
+        return requested
+
+    selection = report.get("k_selection")
+    if not isinstance(selection, dict) or selection.get("method") != method:
+        raise ValueError("自动分组依据缺失")
+    expected_size = selection_sample_size(report["usable_count"], method)
+    candidates = selection.get("candidates")
+    if (
+        selection.get("sample_size") != expected_size
+        or not isinstance(candidates, list)
+        or any(
+            not isinstance(row, dict)
+            or type(row.get("k")) is not int
+            or "silhouette" not in row
+            or (row["silhouette"] is not None and not valid_silhouette(row["silhouette"]))
+            for row in candidates
+        )
+        or [row["k"] for row in candidates] != candidate_counts(expected_size)
+    ):
+        raise ValueError("自动分组样本或候选得分无效")
+    chosen = best_candidate(candidates)
+    if selection.get("selected_k") != chosen or report.get("k_requested") != chosen:
+        raise ValueError("自动分组数量与候选得分不符")
+    return chosen
+
+
 def validate_report(report, manifest, params, input_sha):
     """拒绝缺项、虚构计数和损坏主题结构，事务导入前不读取大规模成员到内存。"""
     if (
@@ -40,13 +82,16 @@ def validate_report(report, manifest, params, input_sha):
         or report["usable_count"] + report["skipped_count"] != report["input_count"]
     ):
         raise ValueError("分析计数不完整，拒绝发布部分产物")
+    k = validate_selection(
+        report, params["k"], params.get("k_selection_method", LEGACY_SELECTION_METHOD)
+    )
     topics = report.get("topics")
     seen = set()
-    if not isinstance(topics, list) or not 2 <= len(topics) <= params["k"]:
+    if not isinstance(topics, list) or not 2 <= len(topics) <= k:
         raise ValueError("主题数量不符")
     for topic in topics:
         n = topic.get("topic_no")
-        if type(n) is not int or not 0 <= n < params["k"] or n in seen:
+        if type(n) is not int or not 0 <= n < k or n in seen:
             raise ValueError("主题编号不符")
         seen.add(n)
         if (
@@ -75,9 +120,5 @@ def validate_report(report, manifest, params, input_sha):
     if sum(t["member_count"] for t in topics) != report["usable_count"]:
         raise ValueError("主题合计与成员数不符")
     score = report.get("silhouette")
-    if score is not None and (
-        type(score) not in (int, float)
-        or not math.isfinite(score)
-        or not -1.000001 <= score <= 1.000001
-    ):
+    if score is not None and not valid_silhouette(score):
         raise ValueError("分组区分度指标无效")

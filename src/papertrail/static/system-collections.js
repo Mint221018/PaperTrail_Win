@@ -168,6 +168,7 @@ export async function systemCollectionPage(params) {
     h('div', {class: 'page-heading'}, h('div', {}, h('h1', {}, first.topic.label),
       h('p', {}, first.series.name + ' · ' + systemRange(first.job))),
       h('a', {class: 'text-link', href: '#explore?' + back}, '返回选题探索')),
+    first.topic.summary?h('p',{class:'topic-summary'},first.topic.summary):null,
     h('p', {class: 'small muted'}, '归组关键词：' + first.topic.keywords.join('、')),
     form, slot);
 }
@@ -190,6 +191,7 @@ export async function publishedThemes(preferences = new URLSearchParams()) {
   const groups = catalog.items.map(data => {
     const cards = data.topics.map(topic => h('article', {class: 'card'},
       h('h3', {}, topic.label),
+      topic.summary?h('p',{class:'topic-summary'},topic.summary):null,
       h('p', {}, topic.member_count + '篇 · ' + topic.keywords.join('、')),
       h('a', {href: topicLink(data, topic), class: 'text-link'}, '打开系统论文集')));
     return h('section', {class: 'stack'}, h('h3', {}, data.series.name),
