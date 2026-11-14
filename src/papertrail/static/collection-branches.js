@@ -4,7 +4,7 @@ import {h,button,openDialog,notify} from './ui.js';
 
 const replace=(node,...children)=>node.replaceChildren(...children.flat().filter(x=>x!==null&&x!==undefined&&x!==false));
 const stage=c=>c?'K'+c.number:'尚无保存阶段';
-const labels={note:'备注',version:'文件版本',membership:'移出与修改',question:'研究问题',scope:'范围条件',origin:'来源说明'};
+const labels={note:'备注',version:'文件版本',membership:'移出与修改',question:'研究问题',scope:'范围条件',origin:'来源说明',description:'论文集简介'};
 function action(label,operation,kind='quiet') {
   const node=button(label,async()=>{node.disabled=true;try{await operation();}catch(e){notify(e.message,true);}finally{node.disabled=false;}},kind);return node;
 }
@@ -113,7 +113,7 @@ export async function mergeDialog(collection,onSaved) {
     const select=h('select',{'aria-label':'冲突选择：'+c.title+'／'+(labels[c.field]||c.field)},
       h('option',{value:'',selected:!resolutions[c.id]},'请选择处理方式'),
       ...[['ours','采用当前分支'],['theirs','采用合入分支'],['base','采用共同起点'],...(c.custom_allowed?[['custom','自行填写']]:[])].map(([value,label])=>h('option',{value,selected:resolutions[c.id]?.choice===value},label)));
-    const maximum={question:4000,scope:2000,origin:1000}[c.field]||2000;
+    const maximum={question:4000,scope:2000,origin:1000,description:1000}[c.field]||2000;
     const custom=h('textarea',{rows:3,maxlength:maximum,'aria-label':'自定义：'+c.title+'／'+(labels[c.field]||c.field)},resolutions[c.id]?.value||'');custom.hidden=select.value!=='custom';
     const remember=()=>{if(!select.value)delete resolutions[c.id];else resolutions[c.id]={choice:select.value,...(select.value==='custom'?{value:custom.value}:{})};custom.hidden=select.value!=='custom';};
     select.addEventListener('change',remember);custom.addEventListener('input',remember);

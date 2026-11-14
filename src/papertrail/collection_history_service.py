@@ -11,7 +11,7 @@ from .collection_service import CollectionService, CollectionConflict, integer, 
 from .collection_history_repository import CollectionHistoryRepository
 
 MAX_ITEMS = 10000
-PROFILE = ("name", "question", "scope", "origin")
+PROFILE = ("name", "question", "scope", "origin", "description")
 BIB_FIELDS = (
     "paper_id",
     "title",
@@ -35,11 +35,16 @@ def fingerprint(value):
     return hashlib.sha256(canonical(value).encode()).hexdigest()
 
 
+def digest_profile(profile):
+    """An empty description has the same meaning as a pre-upgrade profile."""
+    return {k: v for k, v in profile.items() if k != "description" or v}
+
+
 def content_digest(profile, items):
     """加入时间不参与内容比较；同成员/备注/版本/书目不因重加或重试产生无意义提交。"""
     return fingerprint(
         dict(
-            profile=profile,
+            profile=digest_profile(profile),
             items=[
                 {k: v for k, v in p.items() if k != "added_at"}
                 for p in sorted(items, key=lambda p: p["paper_id"])
@@ -52,7 +57,7 @@ def private_digest(profile, items):
     """恢复只比较私人整理；公共书目更正不能被误报为可回滚的个人修改。"""
     return fingerprint(
         dict(
-            profile=profile,
+            profile=digest_profile(profile),
             items=[
                 {k: p[k] for k in ("paper_id", "note", "selected_version", "version")}
                 for p in sorted(items, key=lambda p: p["paper_id"])
@@ -211,7 +216,8 @@ class CollectionHistoryService:
         offset, limit = self.page(offset, limit)
         changes, counts = self.changes(a, b)
         names = dict(
-            name="论文集名称", question="研究问题", scope="范围条件", origin="来源说明"
+            name="论文集名称", question="研究问题", scope="范围条件", origin="来源说明",
+            description="论文集简介",
         )
         return dict(
             collection=row,
@@ -219,9 +225,9 @@ class CollectionHistoryService:
             target=target,
             counts=counts,
             profile_changes=[
-                dict(field=k, label=names[k], before=a_profile[k], after=b_profile[k])
+                dict(field=k, label=names[k], before=a_profile.get(k, ""), after=b_profile.get(k, ""))
                 for k in PROFILE
-                if a_profile[k] != b_profile[k]
+                if a_profile.get(k, "") != b_profile.get(k, "")
             ],
             items=changes[offset : offset + limit],
             total=len(changes),
@@ -399,7 +405,7 @@ class CollectionHistoryService:
             and not no_change,
             no_change=no_change,
             metadata_differences=book_differences,
-            profile_changed=profile != json.loads(target["profile_json"]),
+            profile_changed=digest_profile(profile) != digest_profile(json.loads(target["profile_json"])),
         )
 
     def restore(self, data):

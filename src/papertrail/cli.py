@@ -43,6 +43,8 @@ def main():
             command.add_argument("--cutoff", required=True)
         else:
             command.add_argument("--database", default="data/app/papertrail.db")
+    search = commands.add_parser("opensearch-rebuild", help="重建OpenSearch公共论文索引")
+    search.add_argument("--database", default="data/app/papertrail.db")
     web = commands.add_parser("serve")
     web.add_argument("--database", default="data/app/papertrail.db")
     web.add_argument("--port", type=int, default=8765)
@@ -198,6 +200,18 @@ def main():
             "查询投影写入条数：",
             load_projection(args.input, args.database, args.report),
         )
+    elif args.command == "opensearch-rebuild":
+        from .opensearch_index import configured, rebuild
+
+        try:
+            node = configured()
+        except ValueError as error:
+            parser.error(str(error))
+        if not node:
+            parser.error("OpenSearch已禁用，请检查PAPERTRAIL_OPENSEARCH_ENABLED")
+        if not Path(args.database).is_file():
+            parser.error("请先初始化论文数据库")
+        print(json.dumps(rebuild(args.database, node, progress=lambda count: print(count, flush=True))))
     else:
         from .server import serve
 

@@ -16,6 +16,7 @@ def initialize(db):
         """CREATE TABLE IF NOT EXISTS collection_workspaces(
         collection_id INTEGER PRIMARY KEY REFERENCES collections(id),
         question TEXT NOT NULL DEFAULT '',scope TEXT NOT NULL DEFAULT '',origin TEXT NOT NULL DEFAULT '',
+        description TEXT NOT NULL DEFAULT '',
         revision INTEGER NOT NULL DEFAULT 0 CHECK(revision>=0),updated TEXT NOT NULL)""",
         """CREATE TABLE IF NOT EXISTS collection_entry_settings(
         collection_id INTEGER NOT NULL,paper_id TEXT NOT NULL,
@@ -38,6 +39,10 @@ def initialize(db):
         UPDATE collection_workspaces SET revision=revision+1,
         updated=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE collection_id={ref}.collection_id; END"""
         )
+
+    # A partially upgraded workspace can also reach the full migration.
+    if "description" not in {r[1] for r in db.execute("PRAGMA table_info(collection_workspaces)")}:
+        db.execute("ALTER TABLE collection_workspaces ADD COLUMN description TEXT NOT NULL DEFAULT ''")
 
     from .collection_history_repository import initialize as initialize_history
 
@@ -66,6 +71,12 @@ def migrate(database_path):
         }
         names = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         if required <= names:
+            # Adding a defaulted text column is a metadata-only migration. Acquire
+            # the write lock before rechecking in case another server starts too.
+            if "description" not in {r[1] for r in db.execute("PRAGMA table_info(collection_workspaces)")}:
+                db.execute("BEGIN IMMEDIATE")
+                if "description" not in {r[1] for r in db.execute("PRAGMA table_info(collection_workspaces)")}:
+                    db.execute("ALTER TABLE collection_workspaces ADD COLUMN description TEXT NOT NULL DEFAULT ''")
             return None
         backup_path = None
         if db.execute("SELECT 1 FROM collections LIMIT 1").fetchone():
@@ -105,7 +116,7 @@ class CollectionRepository:
     def get(self, identity):
         """按集合ID返回含工作区修订与成员数的记录；不存在时返回None，不做授权判断。"""
         row = self.db.execute(
-            """SELECT c.*,w.question,w.scope,w.origin,w.revision,w.updated,
+            """SELECT c.*,w.question,w.scope,w.origin,w.description,w.revision,w.updated,
         a.branch_id AS active_branch_id,a.generation AS branch_generation,b.name AS active_branch_name,
         (SELECT count(*) FROM collection_items i WHERE i.collection_id=c.id) AS paper_count
         FROM collections c JOIN collection_workspaces w ON w.collection_id=c.id
@@ -124,14 +135,14 @@ class CollectionRepository:
         ).fetchall()
         return [self.get(row[0]) for row in rows]
 
-    def create(self, owner, name, question, scope, origin, now):
+    def create(self, owner, name, question, scope, origin, now, *, description=""):
         """创建集合及初始研究信息，返回完整工作区；调用方负责校验和事务。"""
         cursor = self.db.execute(
             "INSERT INTO collections(name,created_at,owner_id) VALUES(?,?,?)", (name, now, owner)
         )
         self.db.execute(
-            "UPDATE collection_workspaces SET question=?,scope=?,origin=? WHERE collection_id=?",
-            (question, scope, origin, cursor.lastrowid),
+            "UPDATE collection_workspaces SET question=?,scope=?,origin=?,description=? WHERE collection_id=?",
+            (question, scope, origin, description, cursor.lastrowid),
         )
         from .collection_branch_repository import ensure_default
 
@@ -192,12 +203,12 @@ class CollectionRepository:
             (f"collection-deletion:{owner}:{identity}", preview),
         )
 
-    def edit(self, identity, name, question, scope, now):
+    def edit(self, identity, name, question, scope, description, now):
         """更新研究信息并推进修订号；必须在服务完成并发核对的写事务内调用。"""
         self.db.execute("UPDATE collections SET name=? WHERE id=?", (name, identity))
         self.db.execute(
-            "UPDATE collection_workspaces SET question=?,scope=?,revision=revision+1,updated=? WHERE collection_id=?",
-            (question, scope, now, identity),
+            "UPDATE collection_workspaces SET question=?,scope=?,description=?,revision=revision+1,updated=? WHERE collection_id=?",
+            (question, scope, description, now, identity),
         )
 
     def entry(self, collection_id, paper_id):
@@ -223,6 +234,23 @@ class CollectionRepository:
         WHERE i.collection_id=? ORDER BY i.added_at DESC,i.paper_id"""
                 + (" LIMIT ? OFFSET ?" if limit else ""),
                 (identity, limit, offset) if limit else (identity,),
+            )
+        ]
+
+    def summary_sample(self, identity, count, limit):
+        """Sample evenly by stable member ID so the latest additions don't dominate."""
+        size = min(count, limit)
+        positions = [(2 * i + 1) * count // (2 * size) for i in range(size)]
+        return [
+            dict(row)
+            for row in self.db.execute(
+                """WITH ordered AS (
+                    SELECT paper_id, row_number() OVER (ORDER BY paper_id) - 1 AS position
+                    FROM collection_items WHERE collection_id=?
+                )
+                SELECT p.paper_id,p.title,p.abstract FROM ordered o JOIN papers p ON p.paper_id=o.paper_id
+                WHERE o.position IN (SELECT value FROM json_each(?)) ORDER BY o.position""",
+                (identity, json.dumps(positions)),
             )
         ]
 

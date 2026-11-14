@@ -2,9 +2,12 @@
 
 from copy import deepcopy
 from .collection_history_service import fingerprint
-from .collection_service import text
+from .collection_service import DESCRIPTION_LIMIT, text
 
-PROFILE_LIMITS = {"question": 4000, "scope": 2000, "origin": 1000}
+PROFILE_FIELDS = {
+    "question": ("研究问题", 4000), "scope": ("范围条件", 2000),
+    "origin": ("来源说明", 1000), "description": ("论文集简介", DESCRIPTION_LIMIT),
+}
 
 
 def ancestors(graph, start):
@@ -99,14 +102,14 @@ def three_way(
         return deepcopy(result)
 
     profile = deepcopy(ours_profile)
-    for field, limit in PROFILE_LIMITS.items():
+    for field, (label, limit) in PROFILE_FIELDS.items():
         profile[field] = scalar(
             "profile",
             field,
-            base_profile[field],
-            ours_profile[field],
-            theirs_profile[field],
-            {"question": "研究问题", "scope": "范围条件", "origin": "来源说明"}[field],
+            base_profile.get(field, ""),
+            ours_profile.get(field, ""),
+            theirs_profile.get(field, ""),
+            label,
             limit,
         )
     bmap = {p["paper_id"]: p for p in base_items}

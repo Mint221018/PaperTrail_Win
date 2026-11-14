@@ -15,7 +15,7 @@ export function pageNavigation(total, offset, limit, navigate) {
       error.textContent=pages?'请输入1至'+pages+'之间的整数页码。':'当前没有可跳转的结果。';return;
     }
     error.textContent='';
-    if(page!==current)return navigate((page-1)*limit);
+    if(page!==current)return navigate((page-1)*limit, {jump:true});
   }},h('label',{},'跳至',target),h('span',{},'页'),h('button',{type:'submit',class:'quiet',disabled:!pages},'跳转'),error);
   return h('nav',{class:'pagination','aria-label':'论文结果分页'},previous,
     h('span',{class:'page-position'},total?'第'+current+'/'+pages+'页':'暂无结果'),jump,next);

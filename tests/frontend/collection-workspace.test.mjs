@@ -10,6 +10,7 @@ class Element {
   replaceChildren(...values){this.children=values;}
   showModal(){this.open=true;}
   close(){this.open=false;}
+  focus(){}
 }
 const all=node=>[node,...(node.children||[]).flatMap(all)];
 const text=node=>all(node).filter(n=>n.tag==='#text').map(n=>n.text).join(' ');
@@ -85,4 +86,22 @@ test('论文集页可返回列表、继续检索或导出',async()=>setup(async(
  find(bar,'返回我的论文集').listeners.click();find(bar,'继续检索论文').listeners.click();find(bar,'导出研究资料').listeners.click();
  assert.deepEqual(actions,['collections','search','export']);
  const demo=collectionNavigation({onBack(){},onExport(){}});assert.ok(find(demo,'返回我的论文集'));assert.equal(find(demo,'继续检索论文'),undefined);
+}));
+
+test('DeepSeek 草稿先预览，可继续编辑后才保存',async()=>setup(async({dialog})=>{
+ const calls=[];
+ globalThis.fetch=async(path,options)=>{
+   calls.push([path,JSON.parse(options.body)]);
+   return {ok:true,json:async()=>({description:'AI 初稿',sample_count:4,paper_count:7})};
+ };
+ editCollectionDialog({...c,description:'已有简介',paper_count:7},()=>{});
+ const input=all(dialog).find(n=>n.attributes.name==='description');
+ await find(dialog,'用 DeepSeek 生成草稿').listeners.click();
+ assert.equal(input.value,'已有简介');
+ assert.deepEqual(calls,[['/api/collection-description/generate',{collection_id:7,expected_revision:4}]]);
+ await find(dialog,'使用草稿').listeners.click();
+ assert.equal(input.value,'AI 初稿');
+ input.value='核对后的简介';
+ await all(dialog).find(n=>n.tag==='form').listeners.submit({preventDefault(){}});
+ assert.equal(calls[1][1].description,'核对后的简介');
 }));

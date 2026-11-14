@@ -338,3 +338,13 @@ dialog {
 @media (prefers-reduced-motion: reduce) {
   button { transition: none; }
 }
+
+/* Match facets narrow the current result; the global category browser remains separate. */
+.match-facets { margin: 12px 0; }
+.match-facets > section { margin-top: 14px; }
+.match-facets h3 { font-size: 14px; margin-bottom: 6px; }
+
+.collection-intro { margin-top: 16px; }
+.collection-intro .section-heading { margin-bottom: 10px; }
+.collection-description { white-space: pre-wrap; overflow-wrap: anywhere; }
+.collection-card-description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }

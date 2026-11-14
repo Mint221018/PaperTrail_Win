@@ -133,6 +133,13 @@
 | [071](iterations/071/README.md) | 技术报告V1.1与对照补测 | 六段伪代码、60万篇索引的分步性能对照及三份热点快照回放 |
 | [072](iterations/072/README.md) | 统一热点统计与论文标签 | 默认版本固定、统一活跃/升温口径、真实库只读核验 |
 | [073](iterations/073/README.md) | 论文集删除与界面统一 | 删除预览、所有者权限、全站控件和窄屏浏览器核验 |
+| [074](iterations/074/README.md) | 接入前检索基线与OpenSearch选型 | 60万篇真实库，单请求与5并发HTTP对照协议 |
+| [075](iterations/075/README.md) | OpenSearch试用、搜索联想与中文术语扩展 | 604,047篇真实HTTP对照，保留SQLite默认与回退 |
+| [076](iterations/076/README.md) | 论文检索引擎切换 | 用户按次选择，显示实际引擎与回退原因 |
+| [077](iterations/077/README.md) | OpenSearch随工作台启动 | 后台建索引、重启复用和缺失恢复 |
+| [078](iterations/078/README.md) | 题名显示修复与双引擎衔接 | 真实检索核对、结构化浏览与相关性分页回退 |
+| [079](iterations/079/README.md) | 修复作者词首命中提示 | 核对真实排名依据和第2000页行为 |
+| [080](iterations/080/README.md) | 个人论文集简介与 DeepSeek 草稿 | 手工编辑、分支与历史、授权和数据边界 |
 
 每轮默认维护一份主记录，讲清目标、结果、问题与下一步；必要时再拆分材料，详细日志集中放在evidence。下一轮新建目录，保留已有结论。
 

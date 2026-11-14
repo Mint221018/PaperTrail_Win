@@ -16,6 +16,8 @@ SYSTEM_TABLES = {
     "search_documents",
     "search_dirty",
     "search_state",
+    "os_index_state",
+    "os_index_dirty",
     "accounts",
     "sessions",
     "login_throttles",

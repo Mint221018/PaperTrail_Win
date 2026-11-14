@@ -20,6 +20,7 @@ export const api = {
   createCollection: (name, details={}) => request('/api/collections', {...details,name}),
   collectionWorkspace: (id, offset=0, limit=20) => request('/api/collection-workspace?' + new URLSearchParams({id,offset,limit})),
   editCollection: data => request('/api/collection-workspace', data),
+  generateCollectionDescription: data => request('/api/collection-description/generate', data),
   editEntry: data => request('/api/collection-entry', data),
   collectionItems: id => request('/api/collection-items?id=' + encodeURIComponent(id)),
   addPaper: (collectionId, paperId, context=null) => request('/api/collection-items', {collection_id: Number(collectionId), paper_id: paperId,...(context?{expected_branch_id:context.active_branch_id,expected_branch_generation:context.branch_generation}:{})}),

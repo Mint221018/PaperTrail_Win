@@ -1,3 +1,4 @@
+import {attachSuggestions} from './search-suggestions.js';
 import {admissionPage,disposeAdmissions} from './admission.js';
 import {citationJobsPage,citationTaskDialog,disposeCitationTasks} from './citation-tasks.js';
 import {citationPanel,citationPage,disposeGraphs} from './citation-graph.js';
@@ -10,9 +11,9 @@ import {buildBibliography} from './bibliography-export.js';
 import {paperBadges, topicLabel} from './search-presentation.js';
 import {highlighted} from './search-highlight.js';
 import {pageNavigation} from './pagination.js';
-import {searchFilters,searchControls,sortLabel} from './search-controls.js';
+import {searchFilters,searchControls,searchPageOptions,searchBackendNotice,sortLabel} from './search-controls.js';
 import {h, pill, button, externalLink, openDialog, notify} from './ui.js';
-import {workspacePanel, collectionNavigation, deleteCollectionDialog} from './collection-workspace.js';
+import {workspacePanel, collectionNavigation, deleteCollectionDialog, editCollectionDialog} from './collection-workspace.js';
 import {historyPanel} from './collection-history.js';
 import {branchToolbar} from './collection-branches.js';
 
@@ -38,12 +39,13 @@ function createCollection() {
   const name = h('input', {name: 'name', maxlength: 100, required: true, placeholder: '例如：可解释机器学习文献整理'});
   const question = h('textarea', {name: 'question', rows: 3, placeholder: '你想研究或解决什么问题？'});
   const scope = h('input', {name: 'scope', maxlength: 2000, placeholder: '例如：人工智能，2025年至今；也可以稍后填写'});
+  const description = h('textarea', {name: 'description', rows: 3, maxlength: 1000});
   const submit = h('button', {type: 'submit'}, '创建并进入论文集');
   const form = h('form', {class: 'form-stack', onSubmit: async event => {
     event.preventDefault(); submit.disabled = true;
     try {
       const result = await api.createCollection(name.value.trim(), {question:question.value.trim(), scope:scope.value.trim(),
-        origin:'用户填写'});
+        description:description.value.trim(), origin:'用户填写'});
       await refreshCollections();
       state.targetId = String(result.id);
       document.getElementById('dialog').close();
@@ -52,7 +54,7 @@ function createCollection() {
     } catch (error) { notify(error.message, true); }
     finally { submit.disabled = false; }
   }},
-  h('label', {}, '论文集名称', name), h('label', {}, '研究问题', question),
+  h('label', {}, '论文集名称', name), h('label', {}, '论文集简介（可选）', description), h('label', {}, '研究问题', question),
   h('label', {}, '范围条件', scope), h('div', {class: 'dialog-actions'}, submit));
   openDialog('建立你的研究论文集', form);
 }
@@ -66,16 +68,20 @@ function signalDialog(paper) {
     ccf.source_url ? externalLink('查看CCF目录说明', ccf.source_url) : null));
 }
 function paperRow(paper, selectable = false) {
-  const checkbox = selectable ? h('input', {type: 'checkbox', 'aria-label': '选择论文：' + paper.title,
+  const title = paper.title?.trim() ? paper.title : '题名待补充';
+  const checkbox = selectable ? h('input', {type: 'checkbox', 'aria-label': '选择论文：' + title,
     checked: state.selected.has(paper.paper_id), onChange: event => {
       if (event.target.checked) state.selected.add(paper.paper_id); else state.selected.delete(paper.paper_id);
       const counter = document.getElementById('selection-count');
       if (counter) counter.textContent = '已选择' + state.selected.size + '篇';
     }}) : null;
   return h('article', {class: 'paper-row'}, checkbox, h('div', {class: 'paper-content'},
-    h('h3', {}, highlighted(paper.search_match?.title,paper.title)), h('div', {class: 'paper-badges'}, ...paperBadges(paper).filter(b=>!b.detailOnly).map(b => h(b.href?'a':'span', {class: 'pill ' + b.kind, title: b.reason,...(b.href?{href:b.href}: {})}, b.text))),
+    h('h3', {}, highlighted(paper.search_match?.title,title)), h('div', {class: 'paper-badges'}, ...paperBadges(paper).filter(b=>!b.detailOnly).map(b => h(b.href?'a':'span', {class: 'pill ' + b.kind, title: b.reason,...(b.href?{href:b.href}: {})}, b.text))),
     h('div', {class: 'meta'}, (paper.year || '年份暂缺') + ' · ' + (paper.venue || '发表场所待补充')),
-    paper.search_match?.fields?.length?h('p',{class:'small muted'},paper.search_match.reason):null,
+    paper.search_match?.mode==='keywords'
+      ?h('p',{class:'small muted'},paper.search_match.reason,
+        paper.search_match.authors?.length?h('span',{},' · ',highlighted(paper.search_match.authors)):null)
+      :null,
     h('p', {class: 'excerpt'}, highlighted(paper.search_match?.excerpt,paper.abstract || '摘要暂缺，可以查看来源信息。')),
     h('div', {class: 'paper-links'}, button('查看详情', () => paperDialog(paper), 'quiet'),
       h('a',{href:'#graph?paper='+encodeURIComponent(paper.paper_id),class:'text-link'},'引用关系'),
@@ -87,7 +93,7 @@ function explore(params) {
   const input=h('input',{type:'search',placeholder:'试试：retrieval、privacy、distributed','aria-label':'研究兴趣'});
   const hero=h('section',{class:'hero explore-hero'},h('div',{},h('h1',{},'发现方向，读懂研究脉络'),
     h('p',{},'从热点方向找到论文，收藏到自己的研究空间。')),
-    h('form',{onSubmit:event=>{event.preventDefault();routeTo('search?q='+encodeURIComponent(input.value));}},input,h('button',{type:'submit'},'检索论文 →')));
+    h('form',{onSubmit:event=>{event.preventDefault();routeTo('search?q='+encodeURIComponent(input.value));}},input,attachSuggestions(input,'title','explore-title-suggestions'),h('button',{type:'submit'},'检索论文 →')));
   const themes = h('div', {'aria-live': 'polite'}, h('p', {}, '正在读取已发布的研究方向…'));
   void publishedThemes(params).then(page => themes.replaceChildren(page)).catch(error => {
     themes.replaceChildren(notice('主题结果暂时无法读取：' + error.message + '。仍可检索论文。'));
@@ -97,8 +103,17 @@ function explore(params) {
 async function searchPage(params, token) {
   const filters = searchFilters(params);
   const offset = Math.max(0, Number(params.get('offset')) || 0);
-  const result = await api.papers({...filters, limit: 10, offset});
+  const result = await api.papers({...filters, page_backend:params.get('page_backend')||'',
+    page_jump:params.get('page_jump')||'', limit:10, offset});
   if (token !== renderSequence) return null;
+  if (result.ranking_restarted) {
+    const resumed = new URLSearchParams(params);
+    // Keep a refresh or copied link on the same first page after recovery.
+    resumed.set('offset', String(result.offset));
+    resumed.set('page_backend', 'sqlite');
+    resumed.delete('page_jump');
+    history.replaceState(history.state, '', '#search?' + resumed);
+  }
   state.papers = result.items;
   // 同一条件下翻页保留勾选；条件改变时清空，避免把旧查询中不可见的论文误加入。
   const selectionScope = JSON.stringify(filters);
@@ -115,7 +130,23 @@ async function searchPage(params, token) {
   const list = h('div', {class: 'paper-list'});
   list.replaceChildren(...state.papers.map(p => paperRow(p, true)));
   if (!state.papers.length) list.append(empty('本库没有匹配结果', '可以放宽主题、CCF等级、年份或关键词条件。'));
-  const pagination = pageNavigation(result.total,offset,10,offset=>navigate({offset}));
+  const pagination = pageNavigation(result.total,result.offset,10,
+    (targetOffset,{jump}={})=>navigate({
+      ...searchPageOptions(result,targetOffset), ...(jump?{page_jump:'1'}:{}),
+    }));
+  const backendNotice = searchBackendNotice(result);
+  const names = {year:'发表年份',topic:'研究主题',ccf:'CCF等级'};
+  const ccfName = value => value==='unconfirmed'?'CCF未匹配':'CCF '+value+'类';
+  const matched = Object.entries(result.matched_facets||{}).filter(([,buckets])=>buckets.length);
+  const matchFacets = matched.length ? h('details',{class:'panel match-facets'},
+    h('summary',{},'本次结果的分布'),h('p',{class:'small muted'},'各项最多显示10个分类。'),
+    ...matched.map(([field,buckets]) => h('section',{},h('h3',{},names[field]),
+      h('div',{class:'category-chips'},...buckets.slice(0,10).map(({value,count}) => {
+        const change = field==='year'?{year_from:value,year_to:value}:{[field]:value};
+        return button((field==='topic'?topicLabel(value):field==='ccf'?ccfName(value):value+'年')+' · '+count,
+          ()=>navigate({...change,offset:0}), 'quiet');
+      }))))
+  ) : null;
   const target = h('select', {'aria-label': '目标论文集', onChange: event => { state.targetId = event.target.value; }},
     h('option', {value: ''}, '请选择论文集'), ...state.collections.map(c =>
       h('option', {value: c.id, selected: String(c.id) === state.targetId}, c.name+' · '+(c.active_branch_name||'主线'))));
@@ -133,9 +164,12 @@ async function searchPage(params, token) {
     finally { save.disabled = false; }
   }));
   return h('div', {}, pageHeading('论文检索', '按主题、关键词和发表年份查找论文。'),
-    form, result.facets.some(f=>f.value!=='__missing__')?categoryNav:null,
+    form, matchFacets,
+    backendNotice?h('p',{class:'notice',role:'status'},backendNotice):null,
+    result.facets.some(f=>f.value!=='__missing__')?categoryNav:null,
     h('div', {class: 'section-heading'}, h('p', {}, '找到' + result.total + '篇' + (filters.topic ? ' · 当前主题：' + topicLabel(filters.topic) : '')),
-      h('span', {class: 'muted small'}, sortLabel(result.sort,result.engine)+' · 每页10篇')),
+      h('span', {class:'muted small'}, (result.result_backend==='opensearch'?'OpenSearch':'SQLite')
+        +' · '+sortLabel(result.sort,result.engine)+' · 每页10篇')),
     h('div', {class: 'results-layout'}, h('div', {}, list, pagination),
       h('aside', {class: 'panel sticky stack'}, h('h3', {}, '整理到论文集'),
         h('p', {id: 'selection-count', class: 'muted'}, '已选择' + state.selected.size + '篇'), target, save,
@@ -159,7 +193,8 @@ function collectionsPage() {
     h('div', {class: 'collection-card-meta'}, pill(c.paper_count + '篇'),
       h('span', {class:'small muted'}, c.active_branch_name || '主线')),
     h('h2', {}, h('a', {href:'#collection/' + c.id}, c.name)),
-    c.question ? h('p', {}, c.question) : null,
+    c.description ? h('p', {class:'collection-card-description'}, c.description)
+      : c.question ? h('p', {}, c.question) : null,
     c.scope ? h('p', {class:'small'}, c.scope) : null,
     h('div', {class:'card-actions'}, h('a', {class:'action-link', href:'#collection/' + c.id}, '进入论文集'),
       button('删除', guarded(() => deleteCollection(c)), 'quiet destructive'))));
@@ -238,7 +273,13 @@ async function collectionPage(id, tab, token, offset = 0, historyScope = 'all') 
       onReferences: () => citationTaskDialog({collection_id: collection.id, collection})
     })),
     collection.scope ? h('div', {class: 'collection-meta'}, '范围：' + collection.scope) : null,
-    branchToolbar(collection, render), tabs, content,
+    branchToolbar(collection, render),
+    h('section',{class:'panel collection-intro'},
+      h('div',{class:'section-heading'}, h('h2',{},'论文集简介'),
+        button('编辑简介与研究信息',()=>editCollectionDialog(collection,render),'quiet')),
+      collection.description ? h('p',{class:'collection-description'},collection.description)
+        : h('p',{class:'small muted'},'当前分支还没有简介。')),
+    tabs, content,
     h('div',{class:'collection-settings'},button('删除论文集',guarded(() => deleteCollection(collection)),'quiet destructive')));
 }
 

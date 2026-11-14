@@ -227,12 +227,13 @@ class CollectionHistoryRepository:
             "UPDATE collections SET name=? WHERE id=?", (profile["name"], collection_id)
         )
         self.db.execute(
-            """UPDATE collection_workspaces SET question=?,scope=?,origin=?,revision=revision+1,updated=?
+            """UPDATE collection_workspaces SET question=?,scope=?,origin=?,description=?,revision=revision+1,updated=?
         WHERE collection_id=?""",
             (
                 profile["question"],
                 profile["scope"],
                 profile["origin"],
+                profile.get("description", ""),
                 now,
                 collection_id,
             ),

@@ -1,0 +1,4257 @@
+{
+  "commit": "7bbb73a2249854eeb0c4060acc9c3e099fc5e80c",
+  "snapshot": {
+    "papers": 604047,
+    "years": [
+      [
+        2022,
+        1
+      ],
+      [
+        2023,
+        125668
+      ],
+      [
+        2026,
+        478378
+      ]
+    ],
+    "doc_identity_sha256": "f36c5ef979c5cc4b27d104f9fdbf2e15a7699e05fc629135f7aebc91035a61a9",
+    "index": {
+      "ready": true,
+      "state": "ready",
+      "processed": 604088,
+      "updated": 1794066163.752918
+    },
+    "file_sha256": "168e59b82b08f07aef444307edbf4a63273069213c692c5cfb18c73e0d0e8b4d",
+    "file_bytes": 25703108608
+  },
+  "sqlite": "3.53.4",
+  "query_seed": 74,
+  "queries": {
+    "browse": {},
+    "model": {
+      "q": "model"
+    },
+    "model-ccf-b": {
+      "q": "model",
+      "ccf": "B"
+    },
+    "model-ccf-b-page100": {
+      "q": "model",
+      "ccf": "B",
+      "offset": 990
+    },
+    "model-deep-page": {
+      "q": "model",
+      "offset": 12000
+    },
+    "model-ccf-b-2026": {
+      "q": "model",
+      "ccf": "B",
+      "year_from": 2026
+    },
+    "phrase": {
+      "q": "\"knowledge graph\" retrieval"
+    },
+    "chinese": {
+      "q": "物联网入侵检测"
+    },
+    "ccf-unconfirmed": {
+      "q": "quantum error correction",
+      "ccf": "unconfirmed"
+    },
+    "cited": {
+      "q": "model",
+      "ccf": "B",
+      "sort": "cited"
+    },
+    "doi": {
+      "q": "10.48550/arxiv.1706.03762"
+    },
+    "zero": {
+      "q": "noresultpt074abcdefghijk"
+    }
+  },
+  "first_pass": {
+    "browse": {
+      "ms": 513.72,
+      "bytes": 69476,
+      "total": 604047,
+      "items": 10,
+      "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+      "engine": "browse"
+    },
+    "model": {
+      "ms": 972.63,
+      "bytes": 63994,
+      "total": 185043,
+      "items": 10,
+      "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+      "engine": "fts5_bm25"
+    },
+    "model-ccf-b": {
+      "ms": 1524.86,
+      "bytes": 63053,
+      "total": 3570,
+      "items": 10,
+      "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+      "engine": "fts5_bm25"
+    },
+    "model-ccf-b-page100": {
+      "ms": 166.58,
+      "bytes": 82076,
+      "total": 3570,
+      "items": 10,
+      "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+      "engine": "fts5_bm25"
+    },
+    "model-deep-page": {
+      "ms": 660.95,
+      "bytes": 77090,
+      "total": 185043,
+      "items": 10,
+      "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+      "engine": "fts5_bm25"
+    },
+    "model-ccf-b-2026": {
+      "ms": 152.4,
+      "bytes": 63104,
+      "total": 3078,
+      "items": 10,
+      "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+      "engine": "fts5_bm25"
+    },
+    "phrase": {
+      "ms": 85.57,
+      "bytes": 63652,
+      "total": 1208,
+      "items": 10,
+      "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+      "engine": "fts5_bm25"
+    },
+    "chinese": {
+      "ms": 132.85,
+      "bytes": 75191,
+      "total": 3382,
+      "items": 10,
+      "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+      "engine": "fts5_bm25"
+    },
+    "ccf-unconfirmed": {
+      "ms": 1976.78,
+      "bytes": 67074,
+      "total": 2198,
+      "items": 10,
+      "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+      "engine": "fts5_bm25"
+    },
+    "cited": {
+      "ms": 532.23,
+      "bytes": 81988,
+      "total": 3570,
+      "items": 10,
+      "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+      "engine": "fts5_bm25"
+    },
+    "doi": {
+      "ms": 49.12,
+      "bytes": 33757,
+      "total": 0,
+      "items": 0,
+      "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "engine": "exact_doi"
+    },
+    "zero": {
+      "ms": 49.71,
+      "bytes": 33815,
+      "total": 0,
+      "items": 0,
+      "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "engine": "fts5_bm25"
+    }
+  },
+  "runs": [
+    {
+      "workers": 1,
+      "attempts": 240,
+      "repetitions": 20,
+      "seconds": 61.5,
+      "successful_rps": 3.9,
+      "queries": {
+        "browse": {
+          "median_ms": 56.1,
+          "p95_ms": 491.82,
+          "errors": 0,
+          "total_matches_expected": true,
+          "ordering_matches_expected": true,
+          "samples": [
+            {
+              "ms": 491.82,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 494.07,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 56.06,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 56.09,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 60.77,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 56.41,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 386.08,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 56.22,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 56.02,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 55.77,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 55.95,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 56.03,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 55.27,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 55.77,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 55.88,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 54.98,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 263.06,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 56.2,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 56.11,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 56.28,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            }
+          ]
+        },
+        "model": {
+          "median_ms": 617.08,
+          "p95_ms": 1356.99,
+          "errors": 0,
+          "total_matches_expected": true,
+          "ordering_matches_expected": true,
+          "samples": [
+            {
+              "ms": 627.77,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 614.52,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 613.71,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 1311.52,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 650.06,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 616.44,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 615.54,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 621.72,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 620.84,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 1448.8,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 648.3,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 617.24,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 615.22,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 1356.99,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 623.61,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 613.33,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 616.91,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 614.64,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 613.69,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 613.69,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            }
+          ]
+        },
+        "model-ccf-b": {
+          "median_ms": 148.44,
+          "p95_ms": 203.46,
+          "errors": 0,
+          "total_matches_expected": true,
+          "ordering_matches_expected": true,
+          "samples": [
+            {
+              "ms": 162.11,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 148.27,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 147.47,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 148.07,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 147.43,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 161.7,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 160.07,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 150.17,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 183.63,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 147.52,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 146.96,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 147.48,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 148.42,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 147.82,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 203.46,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 495.93,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 178.79,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 148.58,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 147.56,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 148.45,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            }
+          ]
+        },
+        "model-ccf-b-page100": {
+          "median_ms": 148.66,
+          "p95_ms": 162.11,
+          "errors": 0,
+          "total_matches_expected": true,
+          "ordering_matches_expected": true,
+          "samples": [
+            {
+              "ms": 161.91,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 148.4,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 149.31,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 152.69,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 148.64,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 1135.06,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 149.16,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 149.65,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 162.11,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 150.98,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 147.83,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 149.38,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 148.69,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 147.97,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 148.22,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 148.59,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 148.17,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 148.11,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 148.3,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 148.6,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            }
+          ]
+        },
+        "model-deep-page": {
+          "median_ms": 643.03,
+          "p95_ms": 842.91,
+          "errors": 0,
+          "total_matches_expected": true,
+          "ordering_matches_expected": true,
+          "samples": [
+            {
+              "ms": 1145.03,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 656.35,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 641.31,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 645.19,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 644.12,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 650.92,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 648.38,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 650.4,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 641.46,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 637.53,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 640.15,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 637.95,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 641.94,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 639.24,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 842.91,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 645.17,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 641.35,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 637.94,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 637.8,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 644.74,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            }
+          ]
+        },
+        "model-ccf-b-2026": {
+          "median_ms": 148.05,
+          "p95_ms": 151.42,
+          "errors": 0,
+          "total_matches_expected": true,
+          "ordering_matches_expected": true,
+          "samples": [
+            {
+              "ms": 153.31,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 148.43,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 151.42,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 150.61,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 147.9,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 148.13,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 147.31,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 147.9,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 148.51,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 150.14,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 147.17,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 147.19,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 150.14,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 147.44,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 148.03,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 148.07,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 147.6,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 147.61,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 147.63,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 148.49,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            }
+          ]
+        },
+        "phrase": {
+          "median_ms": 62.73,
+          "p95_ms": 82.46,
+          "errors": 0,
+          "total_matches_expected": true,
+          "ordering_matches_expected": true,
+          "samples": [
+            {
+              "ms": 81.14,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 64.19,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 62.95,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 62.13,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 82.46,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 65.0,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 67.2,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 83.39,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 62.5,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 65.93,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 62.35,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 62.15,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 62.06,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 61.99,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 62.07,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 61.85,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 62.48,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 65.21,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 65.41,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 62.48,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            }
+          ]
+        },
+        "chinese": {
+          "median_ms": 80.27,
+          "p95_ms": 109.87,
+          "errors": 0,
+          "total_matches_expected": true,
+          "ordering_matches_expected": true,
+          "samples": [
+            {
+              "ms": 182.86,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 81.63,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 106.46,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 80.23,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 79.67,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 81.07,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 79.63,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 105.64,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 80.4,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 109.87,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 79.91,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 80.18,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 80.28,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 79.5,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 81.15,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 80.26,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 80.17,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 79.67,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 80.21,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 80.72,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            }
+          ]
+        },
+        "ccf-unconfirmed": {
+          "median_ms": 270.61,
+          "p95_ms": 2137.84,
+          "errors": 0,
+          "total_matches_expected": true,
+          "ordering_matches_expected": true,
+          "samples": [
+            {
+              "ms": 301.06,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 315.15,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 271.55,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 270.43,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 1538.53,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 2474.81,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 270.72,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 271.22,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 2137.84,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 270.23,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 272.44,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 270.25,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 270.23,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 270.81,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 270.49,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 270.29,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 269.13,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 269.45,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 270.35,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 270.47,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            }
+          ]
+        },
+        "cited": {
+          "median_ms": 146.66,
+          "p95_ms": 346.81,
+          "errors": 0,
+          "total_matches_expected": true,
+          "ordering_matches_expected": true,
+          "samples": [
+            {
+              "ms": 1134.27,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 147.63,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 147.55,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 146.59,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 146.39,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 146.34,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 344.57,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 151.88,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 346.81,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 146.7,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 145.98,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 148.21,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 146.61,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 145.72,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 154.51,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 145.74,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 146.07,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 145.58,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 146.39,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 147.88,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            }
+          ]
+        },
+        "doi": {
+          "median_ms": 48.52,
+          "p95_ms": 52.43,
+          "errors": 0,
+          "total_matches_expected": true,
+          "ordering_matches_expected": true,
+          "samples": [
+            {
+              "ms": 48.34,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 48.35,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 48.35,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 48.59,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 48.77,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 48.73,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 47.85,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 52.43,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 48.53,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 48.14,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 47.66,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 48.68,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 48.02,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 48.5,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 48.57,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 52.64,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 49.43,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 52.24,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 48.5,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 48.42,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            }
+          ]
+        },
+        "zero": {
+          "median_ms": 48.59,
+          "p95_ms": 51.57,
+          "errors": 0,
+          "total_matches_expected": true,
+          "ordering_matches_expected": true,
+          "samples": [
+            {
+              "ms": 51.57,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 48.61,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 48.22,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 49.23,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 48.51,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 48.58,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 48.99,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 52.67,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 48.35,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 48.82,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 48.64,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 48.82,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 48.37,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 47.84,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 48.41,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 49.06,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 48.86,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 48.4,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 48.29,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 48.58,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "workers": 5,
+      "attempts": 240,
+      "repetitions": 20,
+      "seconds": 56.6,
+      "successful_rps": 4.24,
+      "queries": {
+        "browse": {
+          "median_ms": 182.55,
+          "p95_ms": 241.35,
+          "errors": 0,
+          "total_matches_expected": true,
+          "ordering_matches_expected": true,
+          "samples": [
+            {
+              "ms": 198.1,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 165.01,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 182.8,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 200.56,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 171.89,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 169.38,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 188.52,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 173.9,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 182.29,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 183.07,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 197.64,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 186.3,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 241.35,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 175.1,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 179.7,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 170.69,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 257.9,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 183.45,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 179.84,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            },
+            {
+              "ms": 167.4,
+              "bytes": 69476,
+              "total": 604047,
+              "items": 10,
+              "order_digest": "4f3234a980c2619dcbe819065896e516f87bf1b36aa6b72d580d4c2e95a6b995",
+              "engine": "browse"
+            }
+          ]
+        },
+        "model": {
+          "median_ms": 4735.05,
+          "p95_ms": 5229.29,
+          "errors": 0,
+          "total_matches_expected": true,
+          "ordering_matches_expected": true,
+          "samples": [
+            {
+              "ms": 4764.1,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 4658.71,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 4806.7,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 4740.22,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 5229.29,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 5284.46,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 5227.13,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 4592.97,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 4768.06,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 4729.87,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 4577.34,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 4583.78,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 4573.74,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 5004.72,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 4697.7,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 4599.77,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 4827.38,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 4801.56,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 4290.94,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 3010.99,
+              "bytes": 63994,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "6a2774d21fc14b9a2face1acd14de8ead5ddcc0f214a3800aa388feefc134b3a",
+              "engine": "fts5_bm25"
+            }
+          ]
+        },
+        "model-ccf-b": {
+          "median_ms": 567.16,
+          "p95_ms": 588.83,
+          "errors": 0,
+          "total_matches_expected": true,
+          "ordering_matches_expected": true,
+          "samples": [
+            {
+              "ms": 543.77,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 546.98,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 584.72,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 546.37,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 602.49,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 562.71,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 565.7,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 538.65,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 574.45,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 582.12,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 554.34,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 588.83,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 577.49,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 523.2,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 582.98,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 565.5,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 582.69,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 577.69,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 559.81,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 568.62,
+              "bytes": 63053,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "543234720b472319fd2802b182a7e31f29976ebd815d6991adc05ba7ef8b5517",
+              "engine": "fts5_bm25"
+            }
+          ]
+        },
+        "model-ccf-b-page100": {
+          "median_ms": 545.2,
+          "p95_ms": 579.3,
+          "errors": 0,
+          "total_matches_expected": true,
+          "ordering_matches_expected": true,
+          "samples": [
+            {
+              "ms": 485.91,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 475.81,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 545.56,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 535.95,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 545.87,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 557.26,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 538.25,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 511.56,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 562.47,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 544.84,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 564.33,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 531.28,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 539.75,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 625.54,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 557.6,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 568.21,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 579.3,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 563.85,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 543.47,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 480.88,
+              "bytes": 82076,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "e6eed8ac686da82c0a12615b486aa18de1adeb82e306e57c5e25499b35ae35bf",
+              "engine": "fts5_bm25"
+            }
+          ]
+        },
+        "model-deep-page": {
+          "median_ms": 4943.87,
+          "p95_ms": 5316.73,
+          "errors": 0,
+          "total_matches_expected": true,
+          "ordering_matches_expected": true,
+          "samples": [
+            {
+              "ms": 4505.63,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 4907.54,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 4978.77,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 4957.27,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 4867.01,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 5533.62,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 5032.71,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 4752.93,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 4710.6,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 4681.82,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 5315.84,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 5316.73,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 5236.66,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 4930.47,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 5254.48,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 5251.02,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 4965.06,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 4924.07,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 4344.47,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 1176.36,
+              "bytes": 77090,
+              "total": 185043,
+              "items": 10,
+              "order_digest": "64cc238ea8d69dca8b2add9cf7219a570f4fd830f3db9db6c69e16dde517c0f2",
+              "engine": "fts5_bm25"
+            }
+          ]
+        },
+        "model-ccf-b-2026": {
+          "median_ms": 553.95,
+          "p95_ms": 600.62,
+          "errors": 0,
+          "total_matches_expected": true,
+          "ordering_matches_expected": true,
+          "samples": [
+            {
+              "ms": 554.5,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 553.4,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 554.82,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 593.3,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 560.07,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 614.07,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 529.58,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 529.3,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 542.6,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 491.31,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 468.98,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 576.22,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 493.89,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 509.46,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 555.5,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 584.16,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 570.92,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 600.62,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 494.18,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 527.44,
+              "bytes": 63104,
+              "total": 3078,
+              "items": 10,
+              "order_digest": "18dd4b1d7cc3e96364d0302dd531c249e058711c0d10020ba0799f1a074912d9",
+              "engine": "fts5_bm25"
+            }
+          ]
+        },
+        "phrase": {
+          "median_ms": 220.1,
+          "p95_ms": 244.33,
+          "errors": 0,
+          "total_matches_expected": true,
+          "ordering_matches_expected": true,
+          "samples": [
+            {
+              "ms": 199.19,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 225.63,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 222.38,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 228.81,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 225.33,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 217.82,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 211.05,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 215.88,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 231.64,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 223.46,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 199.75,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 192.41,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 225.43,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 261.45,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 213.65,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 214.2,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 244.33,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 200.73,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 214.11,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 241.55,
+              "bytes": 63652,
+              "total": 1208,
+              "items": 10,
+              "order_digest": "45678192e0eef7d4e970544391b0d32057e6bac2c68d40415ee1d8d535f1e89e",
+              "engine": "fts5_bm25"
+            }
+          ]
+        },
+        "chinese": {
+          "median_ms": 322.92,
+          "p95_ms": 342.22,
+          "errors": 0,
+          "total_matches_expected": true,
+          "ordering_matches_expected": true,
+          "samples": [
+            {
+              "ms": 292.36,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 293.29,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 334.04,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 342.18,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 319.13,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 326.15,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 324.11,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 321.72,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 350.07,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 329.45,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 342.22,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 314.13,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 325.74,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 312.38,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 279.16,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 271.45,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 330.22,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 317.31,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 336.1,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 307.14,
+              "bytes": 75191,
+              "total": 3382,
+              "items": 10,
+              "order_digest": "5dc39c583c28c9d0a246d63c909214743444e3481ed5a9050d3314cfe243c177",
+              "engine": "fts5_bm25"
+            }
+          ]
+        },
+        "ccf-unconfirmed": {
+          "median_ms": 1303.74,
+          "p95_ms": 1383.84,
+          "errors": 0,
+          "total_matches_expected": true,
+          "ordering_matches_expected": true,
+          "samples": [
+            {
+              "ms": 1175.96,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 1241.36,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 1258.0,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 1334.58,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 1333.62,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 1310.57,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 1358.1,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 1339.63,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 1376.51,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 1387.51,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 1334.61,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 1383.84,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 1296.91,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 1243.33,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 1226.05,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 1233.64,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 1203.11,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 1120.35,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 1314.8,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 1115.97,
+              "bytes": 67074,
+              "total": 2198,
+              "items": 10,
+              "order_digest": "6a5ff535d2a19b7c865371638214e6efe539badebe69b66a935a9bdeebd82980",
+              "engine": "fts5_bm25"
+            }
+          ]
+        },
+        "cited": {
+          "median_ms": 521.9,
+          "p95_ms": 584.08,
+          "errors": 0,
+          "total_matches_expected": true,
+          "ordering_matches_expected": true,
+          "samples": [
+            {
+              "ms": 485.08,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 489.55,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 501.54,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 546.4,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 584.08,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 556.82,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 522.67,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 515.47,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 542.51,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 498.53,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 478.74,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 504.84,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 533.86,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 577.06,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 539.33,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 605.18,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 535.46,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 521.13,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 501.16,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 469.7,
+              "bytes": 81988,
+              "total": 3570,
+              "items": 10,
+              "order_digest": "b84e25ac99c2c87700b35a51f4567f60260ddd1881c7f44781de47830671f8c8",
+              "engine": "fts5_bm25"
+            }
+          ]
+        },
+        "doi": {
+          "median_ms": 157.77,
+          "p95_ms": 181.05,
+          "errors": 0,
+          "total_matches_expected": true,
+          "ordering_matches_expected": true,
+          "samples": [
+            {
+              "ms": 189.65,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 164.27,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 174.5,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 171.93,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 160.66,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 168.12,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 165.72,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 139.68,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 151.87,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 149.35,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 153.27,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 153.89,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 149.88,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 142.36,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 167.79,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 181.05,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 176.12,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 154.88,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 149.92,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            },
+            {
+              "ms": 147.12,
+              "bytes": 33757,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "exact_doi"
+            }
+          ]
+        },
+        "zero": {
+          "median_ms": 157.09,
+          "p95_ms": 177.25,
+          "errors": 0,
+          "total_matches_expected": true,
+          "ordering_matches_expected": true,
+          "samples": [
+            {
+              "ms": 138.47,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 160.07,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 174.17,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 154.28,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 152.62,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 159.9,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 153.94,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 158.91,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 165.65,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 150.45,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 177.25,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 138.8,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 178.52,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 149.77,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 167.72,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 159.06,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 158.49,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 155.7,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 148.02,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            },
+            {
+              "ms": 147.0,
+              "bytes": 33815,
+              "total": 0,
+              "items": 0,
+              "order_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "engine": "fts5_bm25"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "environment": {
+    "machine": "MacBook Pro",
+    "chip": "Apple M5 Pro",
+    "memory_gb": 24,
+    "protocol_date": "2026-11-14",
+    "server": "isolated ThreadingHTTPServer, no workers"
+  }
+}

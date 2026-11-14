@@ -8,6 +8,8 @@ from datetime import datetime, timezone
 from .auth import AccessError
 from .collection_repository import CollectionRepository
 
+DESCRIPTION_LIMIT = 1000
+
 
 class CollectionConflict(ValueError):
     """工作区已被其他请求修改，HTTP返回409而不是覆盖较新整理。"""
@@ -101,8 +103,10 @@ class CollectionService:
         question = text(data.get("question", ""), "研究问题", 4000)
         scope = text(data.get("scope", ""), "范围条件", 2000)
         origin = text(data.get("origin", ""), "来源说明", 1000)
+        description = text(data.get("description", ""), "论文集简介", DESCRIPTION_LIMIT)
         row = self.repository.create(
-            self.user["id"] if self.user else None, name, question, scope, origin, self.now()
+            self.user["id"] if self.user else None, name, question, scope, origin, self.now(),
+            description=description,
         )
         return {"id": row["id"], "collection": row}
 
@@ -147,8 +151,9 @@ class CollectionService:
             text(data.get("name"), "论文集名称", 100, True),
             text(data.get("question", ""), "研究问题", 4000),
             text(data.get("scope", ""), "范围条件", 2000),
+            text(data.get("description", row["description"]), "论文集简介", DESCRIPTION_LIMIT),
         )
-        changed = values != (row["name"], row["question"], row["scope"])
+        changed = values != (row["name"], row["question"], row["scope"], row["description"])
         if changed:
             self.repository.edit(row["id"], *values, self.now())
         return {"saved": True, "changed": changed, "collection": self.repository.get(row["id"])}

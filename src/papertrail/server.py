@@ -1,6 +1,7 @@
 """本机研究工作台：公共检索、账户隔离、管理员审核和持久化后台更新任务。"""
 
 import json
+import logging
 import sqlite3
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -19,14 +20,17 @@ from .collection_branch_service import CollectionBranchService
 
 
 def make_handler(
-    database_path, catalog_path=None, document_root=None, enforce_auth=True
+    database_path, catalog_path=None, document_root=None, enforce_auth=True, *, opensearch=None
 ):
     # 测试兼容旧的匿名单用户夹具；正常serve始终启用身份隔离。
     with connect(database_path) as db:
         auth.initialize(db)
         admin_store.initialize(db)
+        if opensearch is not None:
+            from .opensearch_index import initialize
+            initialize(db)
     migration_backup = migrate_collections(database_path)
-    search_service = PaperSearchService(catalog_path)
+    search_service = PaperSearchService(catalog_path, opensearch=opensearch, database_path=database_path)
 
     class Handler(BaseHTTPRequestHandler):
         collection_migration_backup = migration_backup
@@ -75,6 +79,7 @@ def make_handler(
                         "history-graph.js",
                         "collection-branches.js",
                         "search-controls.js",
+                        "search-suggestions.js",
                         "pagination.js",
                         "search-highlight.js",
                         "citation-graph.js",
@@ -152,6 +157,7 @@ def make_handler(
 
                     if route.path in (
                         "/api/papers",
+                        "/api/search-suggestions",
                         "/api/citation-graph",
                         "/api/paper-details",
                         "/api/paper-file",
@@ -321,6 +327,15 @@ def make_handler(
                                 filters={k: v[0] for k, v in query.items()},
                             ),
                         )
+                    if route.path == "/api/search-suggestions":
+                        from .search_suggestions import suggestions
+
+                        database.execute("BEGIN")
+                        node = None if query.get("backend", [""])[0] == "sqlite" else opensearch
+                        return self.reply(200, suggestions(
+                            database, node, database_path, query.get("q", [""])[0],
+                            query.get("kind", ["title"])[0],
+                        ))
                     if route.path == "/api/papers":
                         # 总数、当前页和分类读取同一快照，避免采集发布时本页统计自相矛盾。
                         database.execute("BEGIN")
@@ -483,6 +498,10 @@ def make_handler(
                         + token
                         + "; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200",
                     )
+                if self.path == "/api/collection-description/generate":
+                    from .collection_description import generate
+
+                    return self.reply(200, generate(database_path, self.headers.get("Cookie"), data))
                 with connect(database_path) as database:
                     if self.path == "/api/register":
                         user = auth.create_account(
@@ -656,7 +675,15 @@ def serve(database_path, port=8765):
     from .admin_tasks import UpdateWorker
 
     credential = auth.bootstrap(database_path)
-    handler = make_handler(database_path, enforce_auth=True)
+    from .opensearch_index import configured
+    from .opensearch_worker import SearchWorker
+
+    try:
+        node = configured()
+    except ValueError as error:
+        logging.warning("OpenSearch配置无效，使用SQLite：%s", error)
+        node = None
+    handler = make_handler(database_path, enforce_auth=True, opensearch=node)
     if handler.collection_migration_backup:
         print("集合结构升级前备份：" + handler.collection_migration_backup, flush=True)
     worker = UpdateWorker(database_path)
@@ -666,6 +693,7 @@ def serve(database_path, port=8765):
 
     index_worker = SearchIndexWorker(database_path, worker.stop_event)
     index_worker.start()
+    search_sync = SearchWorker(database_path, node, worker.stop_event).start() if node else None
     from .citation_worker import CitationWorker
 
     citation_worker = CitationWorker(database_path, worker.stop_event)
@@ -686,6 +714,8 @@ def serve(database_path, port=8765):
         # 给独立Spark进程组留出取消与退出时间，避免服务退出后遗留Java进程。
         if worker.thread:
             worker.thread.join(timeout=20)
+        if search_sync:
+            search_sync.join(timeout=5)
         if index_worker.thread:
             index_worker.thread.join(timeout=12)
         if citation_worker.thread:

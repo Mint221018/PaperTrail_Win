@@ -11,10 +11,10 @@ const text=n=>all(n).filter(x=>x.tag==='#text').map(x=>x.text).join('');
 function setup(fn){const saved={Node:globalThis.Node,document:globalThis.document};globalThis.Node=Element;globalThis.document={createElement:t=>new Element(t),createTextNode:t=>Object.assign(new Element('#text'),{text:String(t)})};try{fn();}finally{Object.assign(globalThis,saved);}}
 
 test('页码跳转换算offset，不更改调用方筛选，末页上限正确',()=>setup(()=>{
- const offsets=[],node=pageNavigation(604047,10,10,x=>offsets.push(x));
+ const offsets=[],node=pageNavigation(604047,10,10,(offset,info)=>offsets.push([offset,info]));
  const input=all(node).find(n=>n.tag==='input'),form=all(node).find(n=>n.tag==='form');
  assert.match(text(node),/第2\/60405页/);assert.equal(input.attributes.max,60405);
- input.value='60405';form.listeners.submit({preventDefault(){}});assert.deepEqual(offsets,[604040]);
+ input.value='60405';form.listeners.submit({preventDefault(){}});assert.deepEqual(offsets,[[604040,{jump:true}]]);
 }));
 test('无效或超范围页码不触发请求，当前页不重复读取',()=>setup(()=>{
  const offsets=[],node=pageNavigation(21,10,10,x=>offsets.push(x));

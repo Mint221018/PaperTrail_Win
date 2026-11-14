@@ -79,6 +79,7 @@ function pager(data,onPage) {
 export function snapshotDialog(collection,commit,onExport) {
   return pagedDialog(number(commit)+' · 保存内容',offset=>api.historySnapshot(collection.id,commit.id,offset),(data,refresh)=>[
     h('p',{},data.commit.message+' · '+time(data.commit.created)),
+    data.collection.description?h('p',{class:'collection-description'},'论文集简介：'+data.collection.description):null,
     h('p',{},'研究问题：'+(data.collection.question||'未填写')),
     h('p',{},'范围：'+(data.collection.scope||'未填写')),
     h('p',{class:'small muted'},'以下是保存时的书目与备注；公开来源后续更正不会改变这里。文件可能已被回收。'),

@@ -1,6 +1,7 @@
 """分类检索应用服务：读取查询投影，附加可解释标签，不推测缺失指标。"""
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 from .ccf import catalog_rows, venue_key
@@ -13,7 +14,8 @@ class PaperSearchService:
     在线匹配仅复用既有全名规则；正式大规模系统应发布Spark关联结果及标签索引。
     """
 
-    def __init__(self, catalog_path=None):
+    def __init__(self, catalog_path=None, *, opensearch=None, database_path=None):
+        self.opensearch, self.database_path = opensearch, database_path
         path = (
             Path(catalog_path)
             if catalog_path is not None
@@ -149,15 +151,20 @@ class PaperSearchService:
         relevance/newest/cited。年份范围含两端，仅按年份精度，不虚构月日。
         """
         from .search_query import SearchQuery, pattern
+        from .text import clean_abstract
         from .publication_dates import annotate
         from .search_repository import PaperSearchRepository
 
         query = SearchQuery.parse(filters)
+        requested_backend = filters.get("backend") or "auto"
+        if requested_backend not in ("auto", "sqlite", "opensearch"):
+            raise ValueError("搜索引擎选项无效")
         repository = PaperSearchRepository(database)
         from .search_index import status, query_expression, fragments
 
         index_status = status(database)
-        fts_expression, expansions = query_expression(query) if index_status["ready"] else (None, ())
+        text_expression, expansions = query_expression(query)
+        fts_expression = text_expression if index_status["ready"] else None
         where, args = query.conditions(include_text=not bool(fts_expression))
         if filters.get("venue"):
             where.append("COALESCE(venue,'') LIKE ? ESCAPE '!'")
@@ -171,14 +178,44 @@ class PaperSearchService:
         grade = filters.get("ccf", "")
         if grade not in ("", "A", "B", "C", "unconfirmed"):
             raise ValueError("CCF条件无效")
+        candidate, backend_fallback = None, None
+        # Structured browsing can use the authoritative SQLite indexes directly.
+        auto_browse = requested_backend == "auto" and not (query.term or grade or filters.get("venue"))
+        if requested_backend != "sqlite" and not auto_browse:
+            if self.opensearch:
+                from .opensearch_query import page
+
+                candidate, backend_fallback = page(
+                    database, self.opensearch, self.database_path, query, filters,
+                    expansions, include_facets, text_indexable=bool(text_expression),
+                )
+            elif requested_backend == "opensearch":
+                backend_fallback = "not_configured"
+        using_opensearch = candidate is not None
+        if not using_opensearch and not fts_expression:
+            expansions = ()
+        ranking_restarted = (
+            not using_opensearch and filters.get("page_backend") == "opensearch"
+            and query.offset > 0 and query.sort == "relevance" and text_expression is not None
+            # A deliberate jump outside the OpenSearch window keeps the page
+            # the user requested and reports that the ranking changed.
+            and not (backend_fallback == "deep_page" and filters.get("page_jump") == "1")
+        )
+        if ranking_restarted:
+            # BM25 scores are engine-specific. Resume at page one of the complete
+            # SQLite ranking rather than skipping its first candidates.
+            query = replace(query, offset=0)
+        matched_facets = {}
         grade_venues = None
-        if grade:
+        if grade and not using_opensearch:
             # For the unconfirmed group, exclude the much smaller set of known venues.
             ranks = ("A", "B", "C") if grade == "unconfirmed" else (grade,)
             grade_venues = [
                 venue for venue in repository.venues() if self.ccf(venue)["rank"] in ranks
             ]
-        if fts_expression:
+        if using_opensearch:
+            total, rows, matched_facets = candidate
+        elif fts_expression:
             total, rows = repository.indexed_page(
                 query, where, args, fts_expression, grade_venues=grade_venues,
                 exclude_venues=grade == "unconfirmed",
@@ -200,7 +237,7 @@ class PaperSearchService:
             author_fragment = data.pop("_authors", None)
             paper = self.enrich_paper(annotate(database, data))
             paper["search_match"] = query.evidence(paper)
-            if fts_expression:
+            if fts_expression or (using_opensearch and query.tokens):
                 matched = [
                     name
                     for name, value in (
@@ -211,12 +248,16 @@ class PaperSearchService:
                     if "\x01" in (value or "")
                 ]
                 paper["search_match"].update(
-                    method="fts5_bm25",
+                    method="opensearch_bm25" if using_opensearch else "fts5_bm25",
                     fields=matched,
-                    reason="索引命中" + "、".join(matched),
-                    title=fragments(title_fragment),
+                    reason="索引命中" + ("、".join(matched) if matched else "，暂无字段高亮"),
+                    # OpenSearch may match the abstract or author without a title
+                    # fragment. SQLite supplies the full display text in that case.
+                    title=fragments(title_fragment or paper.get("title")),
+                    authors=fragments(author_fragment) if "作者" in matched else [],
                     excerpt=fragments(
-                        excerpt_fragment or "摘要暂缺或未通过摘要核验，可查看来源信息。"
+                        excerpt_fragment or clean_abstract(paper.get("abstract"), paper.get("title"))
+                        or "摘要暂缺或未通过摘要核验，可查看来源信息。"
                     ),
                 )
             items.append(paper)
@@ -233,13 +274,19 @@ class PaperSearchService:
             limit=query.limit,
             facets=self.facets(database) if include_facets else [],
             facet_scope="published_sample",
+            matched_facets=matched_facets,
+            result_backend="opensearch" if using_opensearch else "sqlite",
+            requested_backend=requested_backend,
+            backend_fallback=backend_fallback,
+            ranking_restarted=ranking_restarted,
+            search_backend_configured=bool(self.opensearch),
             ccf_edition=self.edition,
             available_years=years,
             sort=query.sort,
             query_mode="doi" if query.doi else "keywords" if query.term else "browse",
             index_status=index_status,
             engine=(
-                "fts5_bm25"
+                "opensearch_bm25" if using_opensearch else "fts5_bm25"
                 if fts_expression
                 else (
                     "exact_doi"
@@ -250,6 +297,8 @@ class PaperSearchService:
             match=query.match,
             query_expansion=list(expansions),
             search_method=(
+                "OpenSearch全文索引与BM25排序，优先匹配题名与连续短语。"
+                if using_opensearch else
                 "FTS5全文索引与BM25排序，题名权重高于摘要；完整题名精确命中优先。"
                 if fts_expression
                 else (
@@ -263,6 +312,6 @@ class PaperSearchService:
                 if query.match == "any"
                 else "多个关键词须全部匹配。"
             )
-            + ("本次检索已加入常见中文术语的英文写法。" if expansions else "")
+            + ("本次检索已扩展常见中文术语的同义写法与英文名称。" if expansions else "")
             + "双引号表示连续短语。",
         )
