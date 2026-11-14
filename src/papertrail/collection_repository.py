@@ -138,6 +138,60 @@ class CollectionRepository:
         ensure_default(self.db, cursor.lastrowid, now)
         return self.get(cursor.lastrowid)
 
+    def deletion_state(self, identity):
+        """Read short branch and history summaries for a consistent delete preview."""
+        branches = self.db.execute(
+            """SELECT b.id,b.head_id,b.updated,b.draft_dirty,d.deleted_at
+            FROM collection_branches b LEFT JOIN collection_branch_deletions d ON d.branch_id=b.id
+            WHERE b.collection_id=? ORDER BY b.id""",
+            (identity,),
+        ).fetchall()
+        history = self.db.execute(
+            "SELECT count(*),max(number) FROM collection_commits WHERE collection_id=?",
+            (identity,),
+        ).fetchone()
+        return [tuple(branch) for branch in branches], tuple(history)
+
+    def deleted_preview(self, owner, identity):
+        """Read the owner-scoped receipt without retaining the deleted bibliography."""
+        row = self.db.execute(
+            "SELECT value FROM metadata WHERE key=?",
+            (f"collection-deletion:{owner}:{identity}",),
+        ).fetchone()
+        return row[0] if row else None
+
+    def delete(self, owner, identity, preview):
+        """Delete the private aggregate in foreign-key order within one write transaction."""
+        # Citation jobs have frozen roots and shared results. Detach their old
+        # navigation link while keeping task progress and public citation data.
+        if self.db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='citation_jobs'"
+        ).fetchone():
+            self.db.execute(
+                "UPDATE citation_jobs SET collection_id=NULL,branch_id=NULL,branch_generation=NULL "
+                "WHERE collection_id=?", (identity,),
+            )
+        branches = "SELECT id FROM collection_branches WHERE collection_id=?"
+        commits = "SELECT id FROM collection_commits WHERE collection_id=?"
+        # Remove pointers to the commit graph before removing the whole graph.
+        self.db.execute("DELETE FROM collection_branch_active WHERE collection_id=?", (identity,))
+        self.db.execute("DELETE FROM collection_history_heads WHERE collection_id=?", (identity,))
+        self.db.execute("DELETE FROM collection_history_requests WHERE collection_id=?", (identity,))
+        self.db.execute(f"DELETE FROM collection_commit_links WHERE commit_id IN ({commits})", (identity,))
+        self.db.execute(f"DELETE FROM collection_snapshot_items WHERE commit_id IN ({commits})", (identity,))
+        self.db.execute(f"DELETE FROM collection_branch_items WHERE branch_id IN ({branches})", (identity,))
+        self.db.execute(f"DELETE FROM collection_branch_deletions WHERE branch_id IN ({branches})", (identity,))
+        self.db.execute("DELETE FROM collection_branches WHERE collection_id=?", (identity,))
+        self.db.execute("DELETE FROM collection_commits WHERE collection_id=?", (identity,))
+        # Existing foreign-key cascade cleans up each item's note and version choice.
+        self.db.execute("DELETE FROM collection_items WHERE collection_id=?", (identity,))
+        self.db.execute("DELETE FROM collection_workspaces WHERE collection_id=?", (identity,))
+        self.db.execute("DELETE FROM collections WHERE id=? AND owner_id=?", (identity, owner))
+        self.db.execute(
+            "INSERT INTO metadata(key,value) VALUES(?,?)",
+            (f"collection-deletion:{owner}:{identity}", preview),
+        )
+
     def edit(self, identity, name, question, scope, now):
         """更新研究信息并推进修订号；必须在服务完成并发核对的写事务内调用。"""
         self.db.execute("UPDATE collections SET name=? WHERE id=?", (name, identity))

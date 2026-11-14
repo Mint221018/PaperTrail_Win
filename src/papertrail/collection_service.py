@@ -106,6 +106,39 @@ class CollectionService:
         )
         return {"id": row["id"], "collection": row}
 
+    def delete_preview(self, identity):
+        """Return the impact of deleting an owned collection and pin it for confirmation."""
+        if not self.user:
+            raise AccessError()
+        row = self.owned(identity)
+        if row["owner_id"] != self.user["id"]:
+            raise AccessError("论文集不存在或无权访问", 404)
+        branches, history = self.repository.deletion_state(row["id"])
+        values = [row["id"], row["owner_id"], row["revision"], row["branch_generation"],
+                  branches, history]
+        token = hashlib.sha256(json.dumps(values).encode("utf-8")).hexdigest()
+        return dict(
+            id=row["id"], name=row["name"], paper_count=row["paper_count"],
+            branch_count=sum(branch[-1] is None for branch in branches),
+            history_count=history[0], preview_token=token,
+        )
+
+    def delete(self, data):
+        """Recheck the preview under the write lock and support an identical retry."""
+        if not self.user:
+            raise AccessError()
+        identity = integer(data.get("collection_id"), "论文集ID")
+        owner = self.user["id"]
+        token = data.get("preview_token")
+        deleted = self.repository.deleted_preview(owner, identity)
+        if deleted and token == deleted:
+            return dict(deleted=True, collection_id=identity)
+        preview = self.delete_preview(identity)
+        if token != preview["preview_token"]:
+            raise CollectionConflict("论文集已发生变化，请重新查看删除范围")
+        self.repository.delete(owner, identity, token)
+        return dict(deleted=True, collection_id=identity)
+
     def edit(self, data):
         """按预期修订编辑研究信息；内容未变时不产生新修订。"""
         row = self.owned(data.get("collection_id"))

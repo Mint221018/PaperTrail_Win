@@ -154,10 +154,10 @@ class PaperSearchService:
 
         query = SearchQuery.parse(filters)
         repository = PaperSearchRepository(database)
-        from .search_index import status, expression, fragments
+        from .search_index import status, query_expression, fragments
 
         index_status = status(database)
-        fts_expression = expression(query) if index_status["ready"] else None
+        fts_expression, expansions = query_expression(query) if index_status["ready"] else (None, ())
         where, args = query.conditions(include_text=not bool(fts_expression))
         if filters.get("venue"):
             where.append("COALESCE(venue,'') LIKE ? ESCAPE '!'")
@@ -171,25 +171,27 @@ class PaperSearchService:
         grade = filters.get("ccf", "")
         if grade not in ("", "A", "B", "C", "unconfirmed"):
             raise ValueError("CCF条件无效")
+        grade_venues = None
         if grade:
-            venues = repository.venues()
-            selected = [
-                v
-                for v in venues
-                if (
-                    self.ccf(v)["rank"] == grade
-                    if grade != "unconfirmed"
-                    else self.ccf(v)["rank"] is None
-                )
+            # For the unconfirmed group, exclude the much smaller set of known venues.
+            ranks = ("A", "B", "C") if grade == "unconfirmed" else (grade,)
+            grade_venues = [
+                venue for venue in repository.venues() if self.ccf(venue)["rank"] in ranks
             ]
-            # 单个JSON参数避免大库数千场所超过SQLite的绑定参数上限。
-            where.append("COALESCE(venue,'') IN (SELECT value FROM json_each(?))")
-            args.append(json.dumps(selected, ensure_ascii=False))
-        total, rows = (
-            repository.indexed_page(query, where, args, fts_expression)
-            if fts_expression
-            else repository.page(query, where, args)
-        )
+        if fts_expression:
+            total, rows = repository.indexed_page(
+                query, where, args, fts_expression, grade_venues=grade_venues,
+                exclude_venues=grade == "unconfirmed",
+            )
+        else:
+            if grade_venues is not None:
+                where.append(
+                    "COALESCE(venue,'') NOT IN (SELECT value FROM json_each(?))"
+                    if grade == "unconfirmed" else
+                    "venue IN (SELECT value FROM json_each(?))"
+                )
+                args.append(json.dumps(grade_venues, ensure_ascii=False))
+            total, rows = repository.page(query, where, args)
         items = []
         for row in rows:
             data = dict(row)
@@ -246,6 +248,7 @@ class PaperSearchService:
                 )
             ),
             match=query.match,
+            query_expansion=list(expansions),
             search_method=(
                 "FTS5全文索引与BM25排序，题名权重高于摘要；完整题名精确命中优先。"
                 if fts_expression
@@ -260,5 +263,6 @@ class PaperSearchService:
                 if query.match == "any"
                 else "多个关键词须全部匹配。"
             )
-            + "双引号表示连续短语；相关性不代表论文质量或语义理解。",
+            + ("本次检索已加入常见中文术语的英文写法。" if expansions else "")
+            + "双引号表示连续短语。",
         )

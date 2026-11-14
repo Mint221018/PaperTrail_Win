@@ -85,11 +85,11 @@ test('加入已有集合绑定活动分支及修订，未登录不发送加入�
 
 test('管理员打开页面不启动任务，默认小样本，表单失败后仍可重试',async()=>setup(async()=>{
  const calls=[];globalThis.fetch=async(path,options={})=>{calls.push({path,body:options.body&&JSON.parse(options.body)});
-  if(options.body)throw Error('网络中断');return response(path.endsWith('settings')?{default_year:2025,years:[{year:2025,count:300}],topics:[],series:[]}:{items:[],total:0,has_running:true});};
- const panel=await topicAdminPanel(()=>{});assert.equal(calls.length,2);assert.ok(calls.every(c=>!c.body));assert.equal(panel.hasRunning,true);
- const form=all(panel.node).find(n=>n.tag==='form');assert.equal(input(form,'分析规模').value,'300');
+  if(options.body)throw Error('网络中断');if(path.endsWith('hotspot-default'))return response({options:[]});return response(path.endsWith('settings')?{default_year:2025,years:[{year:2025,count:300}],topics:[],series:[]}:{items:[],total:0,has_running:true});};
+ const panel=await topicAdminPanel(()=>{});assert.equal(calls.length,3);assert.ok(calls.every(c=>!c.body));assert.equal(panel.hasRunning,true);
+ const form=all(panel.node).find(n=>n.tag==='form'&&input(n,'分析规模'));assert.equal(input(form,'分析规模').value,'300');
  await form.listeners.submit({preventDefault(){}});await form.listeners.submit({preventDefault(){}});
- assert.equal(calls[2].body.year_from,2025);assert.equal(calls[2].body.sample_size,300);assert.equal(calls[2].body.k,'auto');assert.equal(calls[2].body.request_token,calls[3].body.request_token);
+ assert.equal(calls[3].body.year_from,2025);assert.equal(calls[3].body.sample_size,300);assert.equal(calls[3].body.k,'auto');assert.equal(calls[3].body.request_token,calls[4].body.request_token);
 }));
 
 test('管理员必须先打开预览，修改命名与核对说明绑定同一发布意图',async()=>setup(async({dialog})=>{
@@ -160,13 +160,14 @@ test('已配置SPECTER时生成表单默认提交语义算法',async()=>setup(as
  const calls=[];
  globalThis.fetch=async(path,options={})=>{
   if(options.body){calls.push(JSON.parse(options.body));throw Error('响应中断');}
+  if(path.endsWith('hotspot-default'))return response({options:[]});
   return response(path.endsWith('settings')?{
    default_year:2026,years:[{year:2026,count:300}],topics:[],series:[],
    semantic_topics_available:true
   }:{items:[],total:0,has_running:false});
  };
  const panel=await topicAdminPanel(()=>{});
- const form=all(panel.node).find(n=>n.tag==='form');
+ const form=all(panel.node).find(n=>n.tag==='form'&&input(n,'分析规模'));
  const algorithm=input(form,'主题算法'), mode=input(form,'分组方式'), count=input(form,'手动分组数');
  assert.deepEqual(algorithm.children.map(x=>x.value),[
   'specter-kmeans-cosine-v1','tfidf-kmeans-cosine-v1','tfidf-phrases-kmeans-cosine-v2'
@@ -198,4 +199,21 @@ test('分析预览显示自动选定的组数、样本依据和实际组数',asy
  assert.match(text(dialog),/实际形成2组/);
  assert.match(text(dialog),/30篇的样本区分度/);
  assert.match(text(dialog),/4组 存在过小或空组/);
+}));
+
+test('管理员切换默认热点提交固定分析版、统计版和先前配置',async()=>setup(async()=>{
+ const active={series:'s1',release:'r1',stats_run:'m1',name:'最新热点',period:'month',month_to:'2026-10',months:3};
+ const other={series:'s2',release:'r2',period:'year',name:'历史主题',year_to:2023};
+ const previous={series:'s1',release:'r1',stats_run:'m1',period:'month'};
+ let sent;
+ globalThis.fetch=async(path,options={})=>{
+  if(options.body){sent=JSON.parse(options.body);return response({});}
+  if(path.endsWith('hotspot-default'))return response({options:[active,other],configured:previous,current:{...active,mode:'pinned'}});
+  return response(path.endsWith('settings')?{years:[],topics:[],series:[]}:{items:[],total:0});
+ };
+ const panel=await topicAdminPanel(()=>{});
+ const form=all(panel.node).find(n=>n.tag==='form'&&input(n,'默认热点统计版本'));
+ input(form,'默认热点统计版本').value='r2:year';
+ await form.listeners.submit({preventDefault(){}});
+ assert.deepEqual(sent,{selection:other,expected:previous});
 }));

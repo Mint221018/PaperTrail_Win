@@ -343,26 +343,53 @@ class TopicService:
             raise AccessError("此分析版本未公开", 404)
         return series, row
 
-    def catalog(self):
-        """公共目录只读取有效发布指针；不回退到演示或失败结果。"""
-        result = []
-        for identity in self.repository.published_series():
-            series, job = self.public_job(identity)
-            summary=job_summary(job)
-            row=self.db.execute('SELECT r.id,r.report FROM monthly_publications p JOIN monthly_runs r ON r.id=p.run_id WHERE p.job_id=?',(job['id'],)).fetchone()
+    def catalog(self, context=None):
+        """List current collections and an optional still-public historical hotspot context."""
+        from .hotspot_policy import default_month_window, default_publication
+
+        def entry(series, job, stats_run=None):
+            summary = job_summary(job)
+            if stats_run:
+                row = self.db.execute(
+                    "SELECT id,report FROM monthly_runs WHERE id=? AND job_id=? AND state='ready'",
+                    (stats_run, job["id"]),
+                ).fetchone()
+            else:
+                row = self.db.execute(
+                    "SELECT r.id,r.report FROM monthly_publications p JOIN monthly_runs r "
+                    "ON r.id=p.run_id AND r.state='ready' WHERE p.job_id=?", (job["id"],)
+                ).fetchone()
             if row:
-                monthly=json.loads(row['report'])
-                summary['monthly']=dict(run_id=row['id'],months=[r['month'] for r in monthly['months']])
-            result.append(
-                dict(
-                    series=series,
-                    job=summary,
-                    topics=self.decorate_topics(job["id"]),
-                )
-            )
-        return dict(
-            items=result, note="主题归纳结果，不是热点排名；发布时间不等于论文发表时间"
-        )
+                monthly = json.loads(row["report"])
+                if monthly.get("published_once"):
+                    months = monthly["months"]
+                    summary["monthly"] = dict(
+                        run_id=row["id"], months=[month["month"] for month in months],
+                        default_window=default_month_window(months),
+                    )
+            return dict(series=series, job=summary, topics=self.decorate_topics(job["id"]))
+
+        items = [entry(*self.public_job(identity)) for identity in self.repository.published_series()]
+        source = default_publication(self.db)
+        # Include an explicit historical context only if it is still publicly readable.
+        # The base collection directory continues to list current versions only.
+        extra = None
+        override = context or source
+        if override:
+            try:
+                series, job = self.public_job(override.get("series"), override.get("release"))
+            except AccessError:
+                pass
+            else:
+                requested = override.get("stats_run")
+                extra = next((
+                    item for item in items if item["job"]["id"] == job["id"]
+                    and (not requested or item["job"].get("monthly", {}).get("run_id") == requested)
+                ), None) or entry(series, job, requested)
+                if requested and extra["job"].get("monthly", {}).get("run_id") != requested:
+                    extra = None
+        return dict(items=items, default_hotspot=source, hotspot_context=extra,
+                    note="主题归纳结果，不是热点排名；发布时间不等于论文发表时间")
 
     @staticmethod
     def member_window(job, filters):

@@ -70,7 +70,7 @@ export async function topicReview(id,refresh) {
       semantic?h('p',{},'未参与归组的项目工单 '+(report.excluded_work_orders??'未计算')+' 篇。编码版本 '+(report.encoder?.revision||'待生成')):h('p',{},'有效词不足 '+(report.insufficient_tokens??'未计算')+' 篇，零向量 '+(report.zero_vectors??'未计算')+' 篇。'),
       h('p',{},'轮廓系数：'+(report.silhouette==null?'未计算':Number(report.silhouette).toFixed(3))+'，仅为辅助指标，不能替代人工核对。'),
       h('p',{},'本地：'+(data.storage?.local||'输入尚未冻结')+'；HDFS：'+(data.storage?.hdfs||'尚未上传'))),
-    report.annual?h('section',{class:'panel'},h('h3',{},'年度热点与覆盖核对'),h('ul',{},...report.annual.years.map(y=>h('li',{},y.year+'年：范围内'+(manifest.year_counts?.[String(y.year)]??'未知')+'篇；输入'+y.input_count+'篇，归组'+y.usable_count+'篇，有效摘要'+y.abstract_count+'篇。'))),h('p',{},'已生成同一模型的年度汇总。默认可展示库内论文量与占比；增长比较还需前后完整年度、完整选取及可比收录范围。'),job.state==='ready'?h('div',{},h('label',{class:'system-paper-choice'},coverage,'我已核对各年度收录范围与口径可比（可暂不确认）'),h('label',{},'核对依据（确认时至少10字）',coverageNote)):h('p',{},'覆盖核对依据：'+(report.coverage_review?.note||'未确认，仅展示分布'))):h('p',{class:'notice'},'此旧版无年度汇总；生成并发布新版后可查看热点统计。'),
+    report.annual?h('section',{class:'panel'},h('h3',{},'年度热点与覆盖核对'),h('ul',{},...report.annual.years.map(y=>h('li',{},y.year+'年：范围内'+(manifest.year_counts?.[String(y.year)]??'未知')+'篇；输入'+y.input_count+'篇，归组'+y.usable_count+'篇，有效摘要'+y.abstract_count+'篇。'))),h('p',{},'已生成同一模型的年度汇总。可查看库内论文量和占比变化；未结束年份、采集范围和缺测情况随结果说明。'),job.state==='ready'?h('div',{},h('label',{class:'system-paper-choice'},coverage,'我已核对各年度收录范围与口径可比（可暂不确认）'),h('label',{},'核对依据（确认时至少10字）',coverageNote)):h('p',{},'覆盖核对依据：'+(report.coverage_review?.note||'未确认，前后变化供参考'))):h('p',{class:'notice'},'此旧版无年度汇总；生成并发布新版后可查看热点统计。'),
     monthly,...sections,job.state==='ready'?h('label',{},'人工核对说明（有质量提醒时至少10字）',reviewNote):report.review_note?h('p',{},'已记录核对说明：'+report.review_note):null,error,
     ['ready','published'].includes(job.state)?h('div',{class:'history-actions'},action(job.state==='ready'?'确认发布这一版':'将这一版设为公开版本','publish'),series.published_job?action('撤下本系列公开入口','withdraw'):null):null));
 }
@@ -83,9 +83,33 @@ async function topicMembers(data,topic,refresh,offset=0,parent=dialogState()) {
     button('返回发布预览',()=>restoreDialog(parent),'quiet')));
 }
 
+/** Pin a specific public analysis and statistics pair, separate from collection publishing. */
+function hotspotDefaultPanel(data,refresh){
+  const options=data.options;
+  const key=item=>[item.release,item.stats_run||'year'].join(':');
+  const describe=item=>item.name+' · '+(item.period==='month'?item.month_to+'止 · '+item.months+'个月':'年度 '+item.year_to+'年')+
+    ' · '+(item.stats_run||item.release).slice(0,8);
+  const selected=options.find(item=>data.configured&&key(item)===key(data.configured));
+  const select=h('select',{'aria-label':'默认热点统计版本'},
+    option('','自动选择可用统计',!selected),...options.map(item=>option(key(item),describe(item),item===selected)));
+  const error=h('p',{role:'alert',class:'error-text'});
+  const submit=h('button',{type:'submit'},'保存默认热点');
+  return h('form',{class:'panel form-stack',onSubmit:async event=>{
+    event.preventDefault();submit.disabled=true;error.textContent='';
+    try{
+      await call('hotspot-default',{selection:options.find(item=>key(item)===select.value)||null,expected:data.configured});
+      await refresh();notify('默认热点已更新。');
+    }catch(problem){error.textContent=problem.message;}
+    finally{submit.disabled=false;}
+  }},h('h2',{},'默认热点统计'),
+    h('p',{},data.current?'首页与论文标签正在使用 '+describe(data.current)+(data.current.mode==='fallback'?'（原指定版本不可用，当前为自动回退）':data.current.mode==='pinned'?'（已固定）':'（自动选择）'):'暂无可用的已发布统计。'),
+    h('p',{class:'small muted'},'固定版本后，发布其他论文集或重新发布月度统计需在此切换才会更新默认热点。'),
+    h('label',{},'统计版本',select),error,submit);
+}
+
 /** 轻量任务目录与表单；默认300篇，不因打开页面启动训练或采集。 */
 export async function topicAdminPanel(refresh,filters={offset:0}) {
-  const [settings,history]=await Promise.all([call('settings'),call('history?'+new URLSearchParams({offset:filters.offset,limit:10}))]);
+  const [settings,history,hotspots]=await Promise.all([call('settings'),call('history?'+new URLSearchParams({offset:filters.offset,limit:10})),call('hotspot-default')]);
   const current=settings.default_year;
   const sample=settings.group_sample;
   const sampleNote=sample
@@ -133,7 +157,7 @@ export async function topicAdminPanel(refresh,filters={offset:0}) {
       h('p',{class:'small muted'},'创建：'+stamp(j.created)+'；更新：'+stamp(j.updated)+'；模型执行尝试：'+j.attempt),h('p',{},j.message||''),j.error?h('p',{class:'error-text'},j.error):null,
       h('div',{class:'history-actions'},button('查看分析与发布预览',safe(()=>topicReview(j.id,refresh)),'quiet'),['queued','preparing','processing'].includes(j.state)?control('cancel','取消分析'):null,['failed','cancelled'].includes(j.state)?control('retry','重试固定输入'):null));
   });
-  return {hasRunning:Boolean(history.has_running),node:h('div',{class:'stack'},namingSettingsPanel(),form,h('h2',{},'历史分析与发布结果'),
+  return {hasRunning:Boolean(history.has_running),node:h('div',{class:'stack'},namingSettingsPanel(),hotspotDefaultPanel(hotspots,refresh),form,h('h2',{},'历史分析与发布结果'),
     h('p',{},'生成和发布分开。取消或失败不会替换现有公开版本；重试仍使用原输入，纳入新论文请重新生成。'),...cards,
     h('div',{class:'history-actions'},filters.offset?button('上一页',safe(async()=>{filters.offset=Math.max(0,filters.offset-10);await refresh();}),'quiet'):null,h('span',{},'共'+history.total+'个任务'),filters.offset+history.items.length<history.total?button('下一页',safe(async()=>{filters.offset+=10;await refresh();}),'quiet'):null))};
 }
@@ -146,7 +170,7 @@ async function monthlyControls(job,refresh){
   const generate=button(task?.state==='failed'?'重新生成月度统计':'生成月度热点统计',safe(async()=>{generate.disabled=true;try{await call('monthly-control',{id:job.id,action:'generate',request_token:crypto.randomUUID()});await topicReview(job.id,refresh);}finally{generate.disabled=false;}}),'quiet');
   generate.disabled=['queued','processing'].includes(task?.state);
   const report=task?.report;
-  const panel=h('section',{class:'panel stack','aria-live':'polite'},h('h3',{},'月度热点统计'),h('p',{},'复用本版成员，固定当前发表日期与资料类型快照；无需重新训练主题。生成后核对并单独发布。'),
+  const panel=h('section',{class:'panel stack','aria-live':'polite'},h('h3',{},'月度热点统计'),h('p',{},'用本版成员与当前发表日期生成统计快照。核对后可单独发布，再到默认热点统计切换。'),
     task?h('p',{},data.published_run===task.id?'当前公开统计版':state[task.state]||task.state):null,task?.error?h('p',{role:'alert'},task.error):null,
     report?h('p',{},'输入'+report.input_count+'篇；可分月'+Math.round(report.date_coverage*100)+'%；月份未知'+report.unknown_month_count+'篇；规则排除'+report.excluded_count+'篇。覆盖月份：'+(report.months[0]?.month||'暂无')+'至'+(report.months.at(-1)?.month||'暂无')):null,
     h('div',{class:'history-actions'},generate,['queued','processing'].includes(task?.state)?button('取消这次统计',safe(async()=>{await call('monthly-control',{id:job.id,action:'cancel',run_id:task.id});await topicReview(job.id,refresh);}),'quiet'):null,button('刷新统计状态',safe(()=>topicReview(job.id,refresh)),'quiet'),

@@ -82,7 +82,9 @@ class PaperSearchRepository:
         )
         return total, [rows[identity] for identity in ids]
 
-    def indexed_page(self, query, where, args, expression):
+    def indexed_page(
+        self, query, where, args, expression, *, grade_venues=None, exclude_venues=False
+    ):
         """先索引匹配，再在完整候选上筛选、计数和分页；不截断后再过滤。"""
         # SQLite可能低估宽表随机读取的代价。FTS相关性排序明确走已验证的
         # 题名/年份覆盖索引；审核字段在同一投影覆盖，不能为速度绕过审核值。
@@ -100,19 +102,7 @@ class PaperSearchRepository:
             if use_rank_index and table == "papers"
             else ""
         )
-        source = (
-            table
-            + " p"
-            + hint
-            + " JOIN search_documents sd ON sd.paper_key=p.paper_id JOIN "
-            "(SELECT rowid AS _doc_id,bm25(search_fts,8.0,3.0,1.0) AS _bm25 "
-            "FROM search_fts WHERE search_fts MATCH ?) m ON m._doc_id=sd.doc_id"
-        )
         condition = " AND ".join(where)
-        total = self.db.execute(
-            "SELECT count(*) FROM " + source + " WHERE " + condition,
-            [expression, *args],
-        ).fetchone()[0]
         if query.sort == "relevance":
             # 完整题名精确命中单独提升，BM25负责其余候选排序；同分保持稳定。
             ordering = (
@@ -122,16 +112,34 @@ class PaperSearchRepository:
         else:
             columns = {r[1] for r in self.db.execute("PRAGMA table_info(papers)")}
             ordering, sort_args = query.ranking(columns)
-        selected = self.db.execute(
-            "SELECT p.paper_id,sd.doc_id FROM "
-            + source
-            + " WHERE "
-            + condition
-            + " ORDER BY "
-            + ordering
-            + " LIMIT ? OFFSET ?",
-            [expression, *args, *sort_args, query.limit, query.offset],
-        ).fetchall()
+        if grade_venues is not None and not exclude_venues:
+            total, selected = self._indexed_ccf_page(
+                query, condition, args, expression, grade_venues, table, hint,
+                ordering, sort_args,
+            )
+        else:
+            # 未匹配通常覆盖大部分库，沿用流式候选。排除已确认场所的文档ID，
+            # 仍避免针对每条全文命中回宽表读取venue。
+            index_condition = "search_fts MATCH ?"
+            index_args = [expression]
+            if exclude_venues and grade_venues:
+                index_condition += " AND +search_fts.rowid NOT IN (" + self._venue_doc_ids() + ")"
+                index_args.append(json.dumps(grade_venues, ensure_ascii=False))
+            source = (
+                table + " p" + hint
+                + " JOIN search_documents sd ON sd.paper_key=p.paper_id JOIN "
+                "(SELECT rowid AS _doc_id,bm25(search_fts,8.0,3.0,1.0) AS _bm25 "
+                "FROM search_fts WHERE " + index_condition + ") m ON m._doc_id=sd.doc_id"
+            )
+            bindings = [*index_args, *args]
+            total = self.db.execute(
+                "SELECT count(*) FROM " + source + " WHERE " + condition, bindings,
+            ).fetchone()[0]
+            selected = self.db.execute(
+                "SELECT p.paper_id,sd.doc_id FROM " + source + " WHERE " + condition
+                + " ORDER BY " + ordering + " LIMIT ? OFFSET ?",
+                [*bindings, *sort_args, query.limit, query.offset],
+            ).fetchall()
         if not selected:
             return total, []
         books = {
@@ -161,3 +169,57 @@ class PaperSearchRepository:
             }
             for r in selected
         ]
+
+
+    def _venue_doc_ids(self):
+        # Raw venues can use the existing index. Apply reviewed values separately
+        # so a single correction cannot turn every venue lookup into a full scan.
+        source = (
+            "SELECT sd.doc_id FROM json_each(?) v CROSS JOIN papers p ON p.venue=v.value "
+            "JOIN search_documents sd ON sd.paper_key=p.paper_id"
+        )
+        if not self.db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='corrections'"
+        ).fetchone() or not self.db.execute(
+            "SELECT 1 FROM corrections WHERE field='venue' LIMIT 1"
+        ).fetchone():
+            return source
+        return (
+            "WITH venues AS MATERIALIZED (SELECT value FROM json_each(?)), "
+            "reviewed AS MATERIALIZED ("
+            "SELECT paper_id,json_extract(value,'$') AS venue FROM corrections "
+            "WHERE field='venue' AND json_extract(value,'$') IS NOT NULL"
+            ") SELECT sd.doc_id FROM venues v CROSS JOIN papers p ON p.venue=v.value "
+            "JOIN search_documents sd ON sd.paper_key=p.paper_id "
+            "WHERE p.paper_id NOT IN (SELECT paper_id FROM reviewed) "
+            "UNION ALL SELECT sd.doc_id FROM reviewed r "
+            "JOIN search_documents sd ON sd.paper_key=r.paper_id "
+            "WHERE r.venue IN (SELECT value FROM venues)"
+        )
+
+    def _indexed_ccf_page(
+        self, query, condition, args, expression, venues, table, hint, ordering, sort_args
+    ):
+        """Reuse filtered identities for exact count and ranking, including empty pages."""
+        if not venues:
+            return 0, []
+        score = "bm25(search_fts,8.0,3.0,1.0)" if query.sort == "relevance" else "NULL"
+        # Unary plus keeps SQLite on the FTS posting-list scan while the IN set
+        # filters document IDs. Passing row IDs into FTS can cause repeated seeks.
+        result = self.db.execute(
+            "WITH matched AS MATERIALIZED ("
+            "SELECT rowid AS doc_id," + score + " AS _bm25 FROM search_fts "
+            "WHERE search_fts MATCH ? AND +search_fts.rowid IN (" + self._venue_doc_ids() + ")"
+            "), filtered AS MATERIALIZED ("
+            "SELECT p.paper_id,m.doc_id,m._bm25,p.year,"
+            + ("p.title" if query.sort == "relevance" else "NULL AS title")
+            + (",p.cited_by_count,p.citation_observed_at" if "cited_by_count" in ordering else "")
+            + " FROM matched m JOIN search_documents sd ON sd.doc_id=m.doc_id "
+            "JOIN " + table + " p" + hint + " ON p.paper_id=sd.paper_key WHERE " + condition
+            + ") SELECT (SELECT count(*) FROM filtered),"
+            "(SELECT json_group_array(json_object('paper_id',paper_id,'doc_id',doc_id)) FROM ("
+            "SELECT paper_id,doc_id FROM filtered ORDER BY " + ordering + " LIMIT ? OFFSET ?))",
+            [expression, json.dumps(venues, ensure_ascii=False), *args,
+             *sort_args, query.limit, query.offset],
+        ).fetchone()
+        return result[0], json.loads(result[1])

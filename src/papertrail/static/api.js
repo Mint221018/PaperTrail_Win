@@ -15,6 +15,8 @@ export const api = {
   paperReferences: (id, offset = 0, limit = 20) => request('/api/paper-references?' + new URLSearchParams({id, offset, limit})),
   paperDetails: id => request('/api/paper-details?id=' + encodeURIComponent(id)),
   collections: () => request('/api/collections'),
+  collectionDeletePreview: id => request('/api/collections/delete-preview?' + new URLSearchParams({id})),
+  deleteCollection: data => request('/api/collections/delete', data),
   createCollection: (name, details={}) => request('/api/collections', {...details,name}),
   collectionWorkspace: (id, offset=0, limit=20) => request('/api/collection-workspace?' + new URLSearchParams({id,offset,limit})),
   editCollection: data => request('/api/collection-workspace', data),

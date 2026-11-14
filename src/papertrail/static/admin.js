@@ -177,7 +177,8 @@ export async function adminPage(path, user) {
       'admin/admissions':'收录审核'
     }).map(([key, label]) => h('a', {
       href: '#' + key,
-      class: path === key ? 'active' : ''
+      class: path === key ? 'active' : '',
+      'aria-current': path === key ? 'page' : null
     }, label)));
     return [h('div', {
       class: 'page-heading'

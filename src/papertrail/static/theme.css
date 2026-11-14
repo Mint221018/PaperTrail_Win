@@ -210,3 +210,131 @@ mark{background:#e1edf8;color:inherit;padding:0 .08em}
 
 .citation-panel>.panel{margin-bottom:10px}.citation-filter-options,.citation-advanced{padding:10px 16px}.citation-filter-options>form{margin:10px 0 0;border:0;padding:8px}.citation-advanced .demo-toolbar{margin-top:12px}.citation-panel>.notice{padding:10px 14px;margin:8px 0}.citation-inline-search{flex:1 1 240px}.citation-inline-search input{min-width:0;width:100%}.citation-view-controls{padding:12px 16px}.citation-find-results{flex-basis:100%}
 .citation-view-controls .citation-inline-search{display:grid;grid-template-columns:auto minmax(120px,1fr);white-space:nowrap}
+
+/* Shared control dimensions and responsive spacing across the research and admin pages. */
+:root {
+  --control-height: 42px;
+  --control-compact: 34px;
+  --control-radius: 8px;
+  --panel-pad: clamp(16px, 2vw, 24px);
+  --muted: #5e706a;
+  --focus-ring: #336c78;
+  --danger: #9b3c32;
+}
+
+button,
+.action-link {
+  min-height: var(--control-height);
+  max-width: 100%;
+  padding: 7px 14px;
+  border-radius: var(--control-radius);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.action-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--teal);
+  color: white;
+  border: 1px solid var(--teal);
+}
+.action-link:hover { background: #19483f; }
+button.quiet { border-color: #d3ddd4; }
+button.quiet:hover:not(:disabled) { background: #eef4ee; }
+button.quiet.destructive { color: var(--danger); }
+button.quiet.destructive:hover:not(:disabled) { background: #fff2ef; border-color: #e3bbb3; }
+button.danger:hover:not(:disabled) { background: #7d3028; border-color: #7d3028; }
+button:disabled, input:disabled, select:disabled, textarea:disabled { cursor: not-allowed; }
+button:disabled { opacity: .55; }
+:where(button, a, summary, input, select, textarea):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+input:not([type=checkbox],[type=radio]), select {
+  min-height: var(--control-height);
+  padding: 7px 11px;
+  border-radius: var(--control-radius);
+}
+input:not([type=checkbox],[type=radio]), textarea, select { min-width: 0; }
+textarea { line-height: 1.55; }
+input[type=checkbox], input[type=radio] { width: 17px; height: 17px; accent-color: var(--teal); flex: 0 0 auto; }
+fieldset, .shell, .panel, .card, .page-heading > div, .search-query label, .pagination > * { min-width: 0; }
+h1, h2, h3, .archive-path, .storage-path, .collection-meta, .account-form label { overflow-wrap: anywhere; }
+.panel, .card, .hotspot-chart { padding: var(--panel-pad); }
+.page-heading { flex-wrap: wrap; align-items: flex-start; gap: 12px 18px; }
+.page-heading h1 { letter-spacing: 0; }
+.page-heading > :is(button, .action-link) { flex-shrink: 0; }
+.panel > .section-heading:first-child { margin-top: 0; }
+.panel > :last-child, .card > :last-child { margin-bottom: 0; }
+.stack > .error-text:empty, .form-stack > .error-text:empty { display: none; }
+.stack > .form-stack, .form-stack label, .branch-merge label { min-width: 0; }
+.form-stack { gap: 14px; }
+.form-stack > p, .form-stack > .notice, .form-stack > h3 { margin: 0; }
+.form-stack label :is(input:not([type=checkbox],[type=radio]), textarea, select) { width: 100%; }
+.history-actions, .paper-links, .paper-reading-actions, .demo-toolbar,
+.dialog-actions, .card-actions, .citation-view-controls { flex-wrap: wrap; gap: 8px 10px; }
+.paper-links { column-gap: 12px; }
+.paper-links button, .page-jump button, .category-chips button, .filter-chip,
+.history-selected-actions button {
+  min-height: var(--control-compact);
+  padding: 5px 10px;
+  font-size: 13px;
+}
+.direction-papers button { min-height: 34px; padding: 3px 0; text-align: left; }
+.hero input, .hero button, .search-workbench .search-query input { padding: 7px 14px; }
+.hero button { flex-shrink: 0; }
+.tabs { gap: 5px 16px; }
+.tabs a { min-height: var(--control-height); display: flex; align-items: center; padding: 6px 3px; }
+summary { cursor: pointer; overflow-wrap: anywhere; }
+.sidebar { overflow: auto; }
+#breadcrumb { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#main:focus { outline: none; }
+dialog {
+  width: min(680px, calc(100vw - 32px));
+  max-height: min(88vh, 88dvh);
+  padding: 0 var(--panel-pad) var(--panel-pad);
+  overscroll-behavior: contain;
+}
+.dialog-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  align-items: start;
+  padding: 14px 0;
+  margin-bottom: 16px;
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.dialog-heading h2 { align-self: center; line-height: 1.35; }
+.dialog-heading button { flex-shrink: 0; }
+.collection-grid { grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); }
+.collection-card h2 { margin: 8px 0 10px; font-size: 20px; line-height: 1.35; }
+.collection-card h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.collection-card-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.collection-card p { overflow-wrap: anywhere; margin: 0 0 8px; }
+.collection-card .card-actions { justify-content: space-between; flex-wrap: wrap; }
+.collection-settings { display: flex; justify-content: end; margin-top: 16px; }
+.direction-card-heading, .direction-bar-head { flex-wrap: wrap; }
+.direction-card-heading h3 { flex: 1 1 150px; }
+@media (max-width: 800px) {
+  .sidebar nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .sidebar nav a { min-height: var(--control-height); }
+  .hotspot-filters button { margin-left: 0; }
+  .history-overview .history-actions { flex-shrink: 1; }
+}
+@media (max-width: 460px) {
+  .sidebar { padding: 12px 14px; }
+  .sidebar nav { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 10px; }
+  .page-heading > :is(button, .action-link) { align-self: start; }
+  .search-primary-filters, .search-filter-grid, .setup-fields { grid-template-columns: minmax(0,1fr); }
+  .search-primary-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .pagination { row-gap: 8px; }
+  .paper-row { gap: 8px; }
+  .citation-view-controls .citation-inline-search { grid-template-columns: minmax(0,1fr); }
+  .dialog-actions > button { flex: 0 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none; }
+}

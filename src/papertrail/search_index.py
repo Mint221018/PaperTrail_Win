@@ -158,18 +158,35 @@ def advance(db, size=100):
     return len(ids)
 
 
-def expression(query):
-    """只构造带引号的受控FTS表达式；AND/OR来自枚举，外部输入不成为操作符。"""
+def query_expression(query, *, expand=True, include_acronyms=False):
+    """Return the bound FTS expression and the controlled terms actually expanded."""
     if not query.tokens or query.doi:
-        return None
+        return None, ()
     if any(not re.search(r"[^\W_]", token, re.UNICODE) for token in query.tokens):
-        return None  # 纯标点保留字面检索，不悄悄丢掉条件。
-    parts = ['"' + token.replace('"', '""') + '"' for token in query.tokens]
+        return None, ()  # 纯标点保留字面检索。
+    from .search_terms import equivalents
+
+    def phrase(token):
+        return '"' + token.replace('"', '""') + '"'
+
+    parts, expansions = [], []
+    allow_expansion = expand and query.field != "author" and '"' not in query.term
+    for token in query.tokens:
+        literal = phrase(token)
+        groups = equivalents(token, include_acronyms=include_acronyms) if allow_expansion else ()
+        if groups:
+            alternatives = ["(" + " OR ".join(map(phrase, group)) + ")" for group in groups]
+            literal = "(" + literal + " OR (" + " AND ".join(alternatives) + "))"
+            expansions.append(dict(term=token, alternatives=[list(group) for group in groups]))
+        parts.append(literal)
     value = (" OR " if query.match == "any" else " AND ").join(parts)
-    field = {"title": "title", "abstract": "abstract", "author": "authors"}.get(
-        query.field
-    )
-    return (field + ": (" + value + ")") if field else value
+    field = {"title": "title", "abstract": "abstract", "author": "authors"}.get(query.field)
+    return (field + ": (" + value + ")" if field else value), tuple(expansions)
+
+
+def expression(query):
+    """Return only the FTS expression for callers without explanation metadata."""
+    return query_expression(query)[0]
 
 
 def fragments(value):

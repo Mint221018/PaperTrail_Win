@@ -15,10 +15,16 @@ export function paperBadges(paper) {
   const signals = paper.signals || {}, ccf = signals.ccf || {};
   const hot = signals.hot || {}, citation = signals.citation || {};
   const badges = [{text: topicLabel(paper.topic), kind: 'category', reason: '来源主题：' + (paper.topic || '未提供')}];
-  const hotLabels={not_covered:'未纳入热点统计',not_evaluated:'未纳入热点统计',outside_window:'非本期统计',date_unknown:'月份待补充',excluded:'未参与统计',analyzed:'已纳入统计',not_hot:'未达热点条件'};
-  badges.push(hot.state === 'confirmed' && hot.batch_id ?
-    {text: hot.kind==='rising'?'↑升温方向':hot.kind==='active'?'活跃方向':'热点论文',kind:'hot',reason:hot.reason||'查看标签依据',href:hot.href?.startsWith('#system-collection?')?hot.href:null} :
-    {text:hotLabels[hot.state]||'未纳入热点统计',kind:'gray',reason:hot.reason||'这篇论文尚未关联已发布统计，不代表其研究方向不热门。',href:hot.href?.startsWith('#system-collection?')?hot.href:null});
+  const membership = {included:'该论文计入本期。',outside_window:'该论文的发表时间在本期之外。',date_unknown:hot.period==='year'?'该论文缺少可靠年份。':'该论文缺少可靠月份，未计入本期。',excluded:'该论文因资料类型或重复规则未计入。',not_in_snapshot:'该论文不在本统计快照内。'};
+  const confirmed = hot.state === 'confirmed' && hot.batch_id;
+  badges.push({
+    text: confirmed ? (hot.kind==='rising'?'↑升温方向':'活跃方向') :
+      hot.state==='analyzed'?'本期未达热点条件':'暂无热点判断',
+    kind: confirmed?'hot':'gray',
+    detailOnly: !confirmed,
+    reason: (hot.reason||'暂无默认热点统计依据。') + (membership[hot.membership]||''),
+    href:hot.href?.startsWith('#system-collection?')?hot.href:null
+  });
   if (citation.state === 'confirmed_high' && citation.batch_id) {
     badges.push({text: '高引用', kind: 'citation', reason: citation.reason || '查看比较范围与截止时间'});
   } else if (citation.count !== null && citation.count !== undefined) {

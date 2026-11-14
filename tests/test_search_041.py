@@ -100,6 +100,65 @@ class IndexTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.search(q="graph\x00")
 
+    def test_chinese_terms_expand_without_weakening_strict_search(self):
+        with connect(self.path) as db:
+            for pid, title in (
+                ("g", "Internet of Things Security"),
+                ("h", "Intrusion Detection for IoT Devices"),
+            ):
+                db.execute(
+                    "INSERT INTO papers(paper_id,title,authors,source_record_id) VALUES(?,?,?,?)",
+                    (pid, title, "[]", pid),
+                )
+        self.drain()
+        self.assertEqual(self.ids(q="物联网入侵检测"), ["h"])
+        self.assertEqual(self.ids(q="物联网 入侵检测", field="title"), ["h"])
+        self.assertEqual(self.ids(q="物联网 入侵检测", match="any"), ["h", "g"])
+        self.assertEqual(self.ids(q="物联网 未收录词"), [])
+        self.assertEqual(self.ids(q='"物联网"'), [])
+        self.assertEqual(self.ids(q="物联网", field="author"), [])
+        self.assertEqual(self.ids(q="IoT"), ["h"])
+        first = self.search(q="物联网", limit=1)
+        result = self.search(q="物联网", limit=1, offset=1)
+        self.assertEqual(result["total"], 2)
+        self.assertEqual(
+            [page["items"][0]["paper_id"] for page in (first, result)],
+            self.ids(q="物联网"),
+        )
+        self.assertEqual(result["query_expansion"][0]["term"], "物联网")
+        self.assertEqual(self.search(q="IoT")["query_expansion"], [])
+
+    def test_indexed_ccf_matches_baseline_across_filters_and_reviewed_venues(self):
+        from unittest.mock import patch
+
+        with connect(self.path) as db:
+            db.executemany(
+                "UPDATE papers SET venue=? WHERE paper_id=?",
+                [("Venue B", "a"), ("Venue B", "b"), ("Venue A", "c"), ("Venue C", "f")],
+            )
+            db.execute(
+                "INSERT INTO corrections VALUES('c','venue',?,'1')",
+                (json.dumps("Venue B"),),
+            )
+        self.drain()
+        ranks = {"Venue A": "A", "Venue B": "B", "Venue C": "C"}
+        with patch.object(self.service, "ccf", side_effect=lambda venue: {"rank": ranks.get(venue)}):
+            for sort in ("relevance", "newest", "cited"):
+                full = self.ids(q="graph", sort=sort)
+                expected = [pid for pid in full if pid in {"a", "b", "c"}]
+                for offset in range(len(expected) + 1):
+                    result = self.search(q="graph", ccf="B", sort=sort, limit=1, offset=offset)
+                    self.assertEqual(result["total"], len(expected))
+                    self.assertEqual([p["paper_id"] for p in result["items"]], expected[offset:offset+1])
+            self.assertEqual(
+                set(self.ids(q="graph", ccf="B", venue="Venue B", year_from=2025)),
+                {"a", "b", "c"},
+            )
+            self.assertEqual(self.ids(q="graph", ccf="C"), ["f"])
+            self.assertEqual(self.ids(q="graph", ccf="A"), [])
+            self.assertEqual(self.ids(q="graph", ccf="unconfirmed"), [])
+            self.assertEqual(self.ids(q="retrieval", ccf="unconfirmed"), ["d"])
+
     def test_correction_delete_restore_and_transaction_rollback(self):
         self.drain()
         with connect(self.path) as db:

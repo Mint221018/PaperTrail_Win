@@ -64,6 +64,42 @@ export function editEntryDialog(collection, paper, onSaved) {
     reason:reason.value,selected_version:version ? (version.value||null) : null}),onSaved,'条目整理已保存。');
 }
 
+/** Confirm against a server preview. If another tab changes the collection, review it again. */
+export async function deleteCollectionDialog(collection, onDeleted) {
+  const preview = await api.collectionDeletePreview(collection.id);
+  const error = h('p', {role:'alert', class:'error-text'});
+  const cancel = button('取消', () => document.getElementById('dialog').close(), 'quiet');
+  cancel.setAttribute('autofocus', '');
+  const reload = button('重新核对', async () => {
+    try { await deleteCollectionDialog(collection, onDeleted); }
+    catch (problem) { error.textContent = problem.message; }
+  }, 'quiet');
+  reload.hidden = true;
+  const submit = h('button', {type:'submit', class:'danger'}, '删除论文集');
+  const form = h('form', {class:'form-stack', onSubmit:async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    submit.disabled = true;
+    error.textContent = '';
+    try {
+      await api.deleteCollection({collection_id:preview.id, preview_token:preview.preview_token});
+    } catch (problem) {
+      error.textContent = problem.message;
+      reload.hidden = problem.status !== 409;
+      submit.disabled = problem.status === 409;
+      return;
+    }
+    document.getElementById('dialog').close();
+    await onDeleted(preview.id);
+  }},
+  h('h3', {}, preview.name),
+  h('p', {}, '删除后将移除整个论文集，包括各分支、备注、版本选择和历史记录。此操作无法撤销。'),
+  h('p', {class:'notice'}, '当前分支 '+preview.paper_count+' 篇 · '+preview.branch_count+' 个分支 · '+preview.history_count+' 条历史'),
+  h('p', {class:'small muted'}, '论文与原文仍可在公共库中查找。'),error,
+  h('div', {class:'dialog-actions'}, cancel, reload, submit));
+  openDialog('删除论文集', form);
+}
+
 /** 所有论文集页保留返回入口，与继续检索、导出并列。 */
 export function collectionNavigation({onBack, onSearch, onExport, onReferences}) {
   return h('div',{class:'demo-toolbar'},button('返回我的论文集',onBack,'quiet'),

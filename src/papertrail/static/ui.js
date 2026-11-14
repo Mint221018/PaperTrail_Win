@@ -23,13 +23,18 @@ export function externalLink(text, url) {
 }
 export function openDialog(title, content) {
   const dialog = document.getElementById('dialog');
-  dialog.replaceChildren(h('div', {class: 'dialog-heading'}, h('h2', {}, title),
+  dialog.replaceChildren(h('div', {class: 'dialog-heading'}, h('h2', {id:'dialog-title'}, title),
     button('关闭', () => dialog.close(), 'quiet')), content);
-  dialog.showModal();
+  dialog.setAttribute('aria-labelledby', 'dialog-title');
+  if (!dialog.open) dialog.showModal();
 }
+let toastTimer;
 export function notify(text, error = false) {
   const toast = document.getElementById('toast');
   toast.textContent = text;
   toast.className = error ? 'toast error' : 'toast';
   toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.hidden = true; }, error ? 6500 : 3600);
+  toastTimer?.unref?.();
 }

@@ -307,7 +307,8 @@ def make_handler(
                         database.execute("BEGIN")
                         topics = TopicService(database, user)
                         if route.path == "/api/system-collections":
-                            return self.reply(200, topics.catalog())
+                            context = {key: query[key][0] for key in ("series", "release", "stats_run") if key in query}
+                            return self.reply(200, topics.catalog(context if context.get("release") else None))
                         value = lambda key, default=None: query.get(key, [default])[0]
                         return self.reply(
                             200,
@@ -361,6 +362,11 @@ def make_handler(
                         else:
                             return self.reply(404, {"error": "接口不存在"})
                         return self.reply(200, result)
+                    if route.path == "/api/collections/delete-preview":
+                        database.execute("BEGIN")
+                        return self.reply(200, CollectionService(
+                            database, user, enforce_auth
+                        ).delete_preview(query.get("id", [None])[0]))
                     if route.path.startswith("/api/collection-history"):
                         database.execute("BEGIN")
                         history = CollectionHistoryService(database, user, enforce_auth)
@@ -600,6 +606,7 @@ def make_handler(
                         "/api/collection-items",
                         "/api/collection-workspace",
                         "/api/collection-entry",
+                        "/api/collections/delete",
                     ):
                         # 先取得写槽，再核对权限和修订；整个事务只访问本地结构化数据。
                         database.execute("BEGIN IMMEDIATE")
@@ -607,6 +614,8 @@ def make_handler(
                         service = CollectionService(database, user, enforce_auth)
                         if self.path == "/api/collections":
                             result, status = service.create(data), 201
+                        elif self.path == "/api/collections/delete":
+                            result, status = service.delete(data), 200
                         elif self.path == "/api/collection-items":
                             result, status = service.add(data), 200
                         elif self.path == "/api/collection-workspace":

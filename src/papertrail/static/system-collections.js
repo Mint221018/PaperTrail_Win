@@ -161,7 +161,7 @@ export async function systemCollectionPage(params) {
   }
   paint(first, 0, filters);
   const back = new URLSearchParams({series: identity.series});
-  for (const key of ['from', 'to', 'sort','period','month_to','months','compare_to']) {
+  for (const key of ['from', 'to', 'sort','period','month_to','months','compare_to','stats_run','release']) {
     if (params.has('hot_' + key)) back.set(key, params.get('hot_' + key));
   }
   return h('section', {class: 'stack'},
@@ -174,18 +174,22 @@ export async function systemCollectionPage(params) {
 }
 
 export async function publishedThemes(preferences = new URLSearchParams()) {
-  const catalog = await request('/api/system-collections');
+  const context = new URLSearchParams();
+  if (preferences.has('series') && preferences.has('release')) {
+    for (const key of ['series','release','stats_run']) if(preferences.has(key)) context.set(key,preferences.get(key));
+  }
+  const catalog = await request('/api/system-collections'+(context.has('release')?'?'+context:''));
   if (!catalog.items.length) return h('section', {class: 'panel'},
     h('h2', {}, '热点发现与系统论文集'),
     h('p', {}, '管理员尚未发布主题分析。可先检索论文，或在管理工作台生成并发布年度主题汇总。'));
   const hotspots = await hotspotPanel(catalog, (data, topic, result) => {
-    if(result.period==='month')return h('a',{class:'text-link',href:topicLink(data,topic,{stats_run:result.stats_run,month_to:result.month_to,months:result.months},{hot_compare_to:result.compare_to||'',hot_period:'month',hot_month_to:result.month_to,hot_months:result.months,hot_sort:result.sort})},'查看该时段论文');
+    if(result.period==='month')return h('a',{class:'text-link',href:topicLink(data,topic,{stats_run:result.stats_run,month_to:result.month_to,months:result.months},{hot_release:data.job.id,hot_stats_run:result.stats_run,hot_compare_to:result.compare_to||'',hot_period:'month',hot_month_to:result.month_to,hot_months:result.months,hot_sort:result.sort})},'查看该时段论文');
     const p = data.job.params;
     const whole = p.year_from === result.year_from && p.year_to === result.year_to;
     const canNarrow = whole || data.job.manifest?.frozen_member_years;
     const window = canNarrow ? {year_from: result.year_from, year_to: result.year_to} : {};
     return h('a', {class: 'text-link', href: topicLink(data, topic, window, {
-      hot_from: result.year_from, hot_to: result.year_to, hot_sort: result.sort,hot_compare_to:result.compare_to||''
+      hot_release:data.job.id,hot_period:'year',hot_from: result.year_from, hot_to: result.year_to, hot_sort: result.sort,hot_compare_to:result.compare_to||''
     })}, canNarrow ? '查看该时段论文' : '查看完整主题');
   }, preferences);
   const groups = catalog.items.map(data => {

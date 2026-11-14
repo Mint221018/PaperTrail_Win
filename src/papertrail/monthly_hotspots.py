@@ -10,6 +10,7 @@ from .collection_service import integer
 from .topic_service import TopicService, job_summary
 from .topic_quality import review_flags
 from .admin_store import effective_view
+from .hotspot_policy import RISING_MIN_COUNT, default_month_window, rank_directions
 
 
 def initialize(db):
@@ -88,7 +89,8 @@ def summarize(report, through, width, *, today=None, compare_to=None):
     required = [
         shift(start, i) for start in (prior_first, first) for i in range(int(width))
     ]
-    if any(m not in months or not months[m]["eligible"] for m in required):
+    complete_windows = all(m in months and months[m]["eligible"] for m in required)
+    if not complete_windows:
         reasons.append("前后窗口有月份无可用数据")
     if through >= today.strftime("%Y-%m"):
         reasons.append("所选区间包含尚未结束的自然月")
@@ -123,7 +125,7 @@ def summarize(report, through, width, *, today=None, compare_to=None):
             continue
         a = before / eligible[0] if eligible[0] else None
         b = now / eligible[1] if eligible[1] else None
-        change = changes(before, now, eligible[0], eligible[1], 10)
+        change = changes(before, now, eligible[0], eligible[1], RISING_MIN_COUNT)
         items.append(
             dict(
                 topic_no=t,
@@ -133,7 +135,7 @@ def summarize(report, through, width, *, today=None, compare_to=None):
                 representatives=list(dict.fromkeys(examples.get(t, [])))[:3],
             )
         )
-    return dict(
+    result = dict(
         status="ready",
         period="month",
         month_from=first,
@@ -158,13 +160,14 @@ def summarize(report, through, width, *, today=None, compare_to=None):
         unknown_month_count=report["unknown_month_count"],
         excluded_count=report["excluded_count"],
         timeline=axis,
-        min_topic_count=10,
+        min_topic_count=RISING_MIN_COUNT,
         selection_complete=report["selection_complete"],
         items=items,
         frozen_at=report["frozen_at"],
         denominator="占比分母为该快照中有可靠月份、通过资料类型规则的全部输入，含未归组论文",
         note="库内已收录论文的活跃与占比变化，不代表全领域覆盖或已验证科研前沿",
     )
+    return rank_directions(result, complete_windows=complete_windows and through < today.strftime("%Y-%m"))
 
 
 class MonthlyHotspots:
@@ -298,20 +301,10 @@ class MonthlyHotspots:
                 reason="此统计快照没有可靠月份，可继续查看年度分布",
                 items=[],
             )
-        complete = [
-            r["month"]
-            for r in report["months"]
-            if r["month"] < date.today().strftime("%Y-%m") and r["eligible"]
-        ]
-        through = query.get("month_to") or (
-            max(complete) if complete else report["months"][-1]["month"]
-        )
-        result = summarize(
-            report,
-            through,
-            query.get("months", 1),
-            compare_to=query.get("compare_to") or None,
-        )
+        default = default_month_window(report["months"])
+        through = query.get("month_to") or (default or {}).get("month_to") or report["months"][-1]["month"]
+        width = query.get("months", default["months"] if default and not query.get("month_to") else 1)
+        result = summarize(report, through, width, compare_to=query.get("compare_to") or None)
         sort = query.get("sort", "activity")
         if sort not in ("activity", "growth"):
             raise ValueError("请选择活跃或升温方向")
@@ -327,12 +320,12 @@ class MonthlyHotspots:
             result["items"] = [
                 i
                 for i in result["items"]
-                if i["delta_pp"] is not None and i["delta_pp"] > 0
+                if i["is_rising"]
             ]
         result["items"].sort(
             key=lambda i: (
                 -(i["delta_pp"] if sort == "growth" else i["count"]),
-                i["topic_no"],
+                -i["count"], i["topic_no"],
             )
         )
         result.update(

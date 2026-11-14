@@ -127,6 +127,12 @@
 | [065](iterations/065/README.md) | 三种主题算法对照与SPECTER接入 | 24组同条件选型，真实HDFS/Spark及管理员预览发布验收 |
 | [066](iterations/066/README.md) | 主题算法选择与自动分组 | 样本比较组数，保留手动设置与发布核对 |
 | [067](iterations/067/README.md) | 自动选组与命名按比例取样 | 比例与上下限、两档命名材料、Spark大样本取样验收 |
+| [068](iterations/068/README.md) | 中英文术语检索对照与接入 | 60万篇现有索引，BM25基线与两种扩展对照 |
+| [069](iterations/069/README.md) | 组合筛选与OpenSearch同库对照 | CCF筛选接入SQLite，60万篇真实索引对照 |
+| [070](iterations/070/README.md) | PaperTrail技术报告 | LaTeX与宋体PDF，记录核心算法、对照实验和运行规模 |
+| [071](iterations/071/README.md) | 技术报告V1.1与对照补测 | 六段伪代码、60万篇索引的分步性能对照及三份热点快照回放 |
+| [072](iterations/072/README.md) | 统一热点统计与论文标签 | 默认版本固定、统一活跃/升温口径、真实库只读核验 |
+| [073](iterations/073/README.md) | 论文集删除与界面统一 | 删除预览、所有者权限、全站控件和窄屏浏览器核验 |
 
 每轮默认维护一份主记录，讲清目标、结果、问题与下一步；必要时再拆分材料，详细日志集中放在evidence。下一轮新建目录，保留已有结论。
 

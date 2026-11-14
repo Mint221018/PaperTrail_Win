@@ -9,6 +9,8 @@ from papertrail.search import PaperSearchService
 from papertrail.hotspot_labels import labels
 from papertrail.monthly_worker import MonthlyWorker
 from papertrail.monthly_hotspots import summarize
+from papertrail.hotspot_service import HotspotService
+from papertrail.hotspot_policy import set_default, default_publication
 import test_monthly_051 as monthly_base
 import test_hotspots_040 as annual
 
@@ -48,15 +50,15 @@ class LabelTests(unittest.TestCase):
         with connect(self.path) as db:
             values = labels(db, ["p020", "p010", "p029", "not-in-library"])
             self.assertEqual(values["p020"]["state"], "confirmed")
-            self.assertEqual(values["p020"]["kind"], "rising")
-            self.assertEqual(values["p020"]["count"], 9)
-            self.assertEqual(values["p020"]["window"], "2025-08")
+            self.assertEqual(values["p020"]["kind"], "active")
+            self.assertEqual(values["p020"]["window"], "2025-06至2025-08")
             self.assertEqual(values["p020"]["batch_id"], run)
             query = parse_qs(values["p020"]["href"].split("?", 1)[1])
             self.assertEqual(query["stats_run"], [run])
             self.assertEqual(query["month_to"], ["2025-08"])
-            self.assertEqual(values["p010"]["state"], "outside_window")
-            self.assertEqual(values["p029"]["state"], "date_unknown")
+            self.assertEqual(query["months"], ["3"])
+            self.assertEqual(values["p010"]["membership"], "included")
+            self.assertEqual(values["p029"]["membership"], "date_unknown")
             self.assertEqual(values["not-in-library"]["state"], "not_covered")
             # 来源日期的后续修正不改变已公开快照的标签窗口。
             db.execute(
@@ -108,29 +110,83 @@ class LabelTests(unittest.TestCase):
             self.assertEqual(signal["window"], "2025年")
             self.assertIn("year_from=2025", signal["href"])
 
-    def test_rising_label_uses_same_comparison_rules(self):
+    def test_rising_label_uses_same_rules_and_old_papers_keep_direction(self):
         job, run = self.publish_monthly()
-        # 这里只替换有界聚合输入以验证标签规则，未伪造真实数据指标。
         import json
 
         report = monthly_base.RuleTests.fixture(self)
-        report["groups"][2]["count"] = 60
-        report["groups"][3]["count"] = 20
+        report["published_once"] = True
+        report["months"][:0] = [dict(month=m, eligible=100, grouped=100)
+                                for m in ("2025-02", "2025-03", "2025-04", "2025-05")]
+        report["groups"].insert(0, dict(month="2025-04", topic_no=0, count=10, representatives=[]))
+        report["groups"][-2]["count"] = 60
         with connect(self.path) as db:
-            db.execute(
-                "UPDATE monthly_runs SET report=? WHERE id=?", (json.dumps(report), run)
-            )
-            db.execute(
-                "UPDATE monthly_inputs SET month='2025-07',topic_no=0 WHERE run_id=? AND paper_id='p020'",
-                (run,),
-            )
-            db.execute(
-                "UPDATE analysis_members SET topic_no=0,position=99 WHERE job_id=? AND paper_id='p020'",
-                (job["id"],),
-            )
+            db.execute("UPDATE monthly_runs SET report=? WHERE id=?", (json.dumps(report), run))
+            db.execute("UPDATE monthly_inputs SET month='2025-04' WHERE run_id=? AND paper_id='p020'", (run,))
+            db.execute("UPDATE analysis_members SET topic_no=0,position=99 WHERE job_id=? AND paper_id='p020'", (job["id"],))
             signal = labels(db, ["p020"], today=date(2026, 1, 1))["p020"]
+            result = HotspotService(db).statistics({})
+            expected = next(item for item in result["items"] if item["topic_no"] == 0)
+            self.assertEqual(signal["membership"], "outside_window")
             self.assertEqual(signal["kind"], "rising")
-            self.assertGreater(signal["delta_pp"], 0)
+            self.assertEqual(signal["delta_pp"], expected["delta_pp"])
+            self.assertEqual(signal["activity_rank"], expected["activity_rank"])
+
+    def test_admin_pin_survives_republished_statistics_and_falls_back_on_withdrawal(self):
+        from papertrail.auth import AccessError
+        from papertrail.topic_service import TopicService
+
+        job, run = self.publish_monthly()
+        with connect(self.path) as db:
+            source = default_publication(db)
+            with self.assertRaises(AccessError):
+                set_default(db, self.user, dict(selection=source, expected=None))
+            set_default(db, self.admin, dict(selection=source, expected=None))
+            with self.assertRaises(ValueError):
+                set_default(db, self.admin, dict(selection=None, expected=None))
+        second_run = self.queued(job)
+        MonthlyWorker(self.path, runner=monthly_base.reference).step()
+        with connect(self.path) as db:
+            with self.assertRaises(ValueError):
+                set_default(db, self.admin, dict(selection={**source, "stats_run": second_run},
+                    expected={key: source[key] for key in ("series","release","period","stats_run")}))
+        self.monthly("control", dict(id=job["id"], action="publish", run_id=second_run, expected_run=run))
+        with connect(self.path) as db:
+            self.assertEqual(labels(db, ["p020"])["p020"]["batch_id"], run)
+            self.assertEqual(HotspotService(db).statistics({})["stats_run"], run)
+            catalog = TopicService(db).catalog()
+            self.assertEqual(catalog["items"][0]["job"]["monthly"]["run_id"], second_run)
+            self.assertEqual(catalog["hotspot_context"]["job"]["monthly"]["run_id"], run)
+        with patch.object(self, "fake_runner", annual.PublicationTests.fake_runner.__get__(self)):
+            other = self.ready(name="另一公开分析")
+        self.publish(other)
+        with connect(self.path) as db:
+            self.assertEqual(len(TopicService(db).catalog()["items"]), 2)
+            self.assertEqual(labels(db, ["p020"])["p020"]["batch_id"], run)
+        self.publish(job, action="withdraw")
+        with connect(self.path) as db:
+            fallback = default_publication(db)
+            self.assertEqual(fallback["mode"], "fallback")
+            self.assertEqual(fallback["release"], other["id"])
+            self.assertIsNone(TopicService(db).catalog({"series": job["series_id"], "release": job["id"]})["hotspot_context"])
+
+    def test_configured_annual_selection_and_reset(self):
+        with patch.object(self, "fake_runner", annual.PublicationTests.fake_runner.__get__(self)):
+            job = self.ready()
+        self.publish(job)
+        identity = dict(series=job["series_id"], release=job["id"], period="year")
+        with connect(self.path) as db:
+            configured = set_default(db, self.admin, dict(selection=identity, expected=None))
+            self.assertEqual(configured["current"]["mode"], "pinned")
+            self.assertEqual(HotspotService(db).statistics({})["release"], job["id"])
+            from papertrail.topic_api import admin_get, admin_post
+            endpoint = "/api/admin/topics/hotspot-default"
+            self.assertEqual(admin_get(db, self.admin, endpoint, {})["configured"], identity)
+            self.assertEqual(admin_post(db, self.admin, endpoint, {
+                "selection": identity, "expected": identity,
+            })["current"]["release"], job["id"])
+            restored = set_default(db, self.admin, dict(selection=None, expected=identity))
+            self.assertEqual(restored["current"]["mode"], "automatic")
 
     def test_timeline_preserves_missing_month(self):
         report = monthly_base.RuleTests.fixture(self)

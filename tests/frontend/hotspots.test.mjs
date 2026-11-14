@@ -70,7 +70,7 @@ test('趋势箭头只用于可比占比，零增长和新观察不伪造升温',
 test('仪表盘展示指标、分布与连续缺测轴，升温模式仍保留全部方向分布',async()=>setup(async()=>{
  const {dashboard}=await import('../../src/papertrail/static/hotspots.js');
  const output=dashboard(data,{...result,timeline:[{label:'2024',count:20},{label:'2025',count:null}],comparison_allowed:true,items:[
-   {...result.items[0],delta_pp:5,growth_status:'comparable'},
+   {...result.items[0],delta_pp:5,growth_status:'comparable',is_rising:true,is_active:true},
    {...result.items[0],topic:{topic_no:1,label:'下降方向'},delta_pp:-5,growth_status:'comparable'}]},()=>document.createElement('a'),'growth');
  assert.match(text(output),/本期归组论文/);assert.match(text(output),/活跃方向分布/);assert.match(text(output),/论文量走势/);assert.match(text(output),/下降方向/);
  const chart=all(output).find(n=>n.className==='volume-chart');assert.match(chart.attributes['aria-label'],/2025：缺少数据/);
@@ -81,11 +81,27 @@ test('仪表盘展示指标、分布与连续缺测轴，升温模式仍保留�
 test('质量提示保留参考箭头与配对图，不再隐藏可计算变化',async()=>setup(async()=>{
  const {dashboard}=await import('../../src/papertrail/static/hotspots.js');
  const node=dashboard(data,{...result,comparison_allowed:true,comparison_limited:true,comparison_reasons:['主题区分度偏低'],items:[{...result.items[0],delta_pp:2,previous_share:.48,previous_count:24,count_delta:-4,growth_status:'small_sample'}]},()=>document.createElement('a'),'growth');
- assert.match(text(node),/↑ \+2.00/);assert.match(text(node),/方向占比变化/);assert.match(text(node),/参考趋势/);assert.match(text(node),/-4篇/);
+ assert.match(text(node),/↑ \+2.00/);assert.match(text(node),/方向占比变化/);assert.match(text(node),/参考趋势/);assert.match(text(node),/暂无可排名的升温方向/);
 }));
 test('手动历史比较传递同一快照和选定月份',async()=>setup(async()=>{
  const catalog={items:[{...data,job:{...data.job,monthly:{run_id:'m',months:['2025-05','2025-06','2025-07']}}}]};const urls=[];
  globalThis.fetch=async url=>{urls.push(url);return response({...result,period:'month',month_from:'2025-07',month_to:'2025-07',previous_from:'2025-06',previous_to:'2025-06'});};
  const panel=await hotspotPanel(catalog,()=>document.createElement('a'));input(panel,'比较历史时期').value='2025-05';await input(panel,'比较历史时期').listeners.change();await new Promise(r=>setTimeout(r,0));
  assert.match(urls.at(-1),/compare_to=2025-05/);assert.match(urls.at(-1),/stats_run=m/);
+}));
+
+test('默认版本与历史统计快照可共存，首页按指定快照发请求',async()=>setup(async()=>{
+ const current={...data,job:{...data.job,id:'new-model',monthly:{run_id:'new-stats',months:['2025-05','2025-06','2025-07'],default_window:{month_to:'2025-07',months:3}}}};
+ const historical={...current,job:{...current.job,id:'old-model',monthly:{...current.job.monthly,run_id:'old-stats'}}};
+ const catalog={items:[current],hotspot_context:historical,default_hotspot:{series:current.series.id,release:'old-model',stats_run:'old-stats',period:'month'}};
+ const urls=[];
+ globalThis.fetch=async url=>{urls.push(new URLSearchParams(url.split('?')[1]));return response({status:'needs_dates'});};
+ const panel=await hotspotPanel(catalog,()=>null);
+ assert.equal(urls[0].get('release'),'old-model');
+ assert.equal(urls[0].get('stats_run'),'old-stats');
+ assert.equal(urls[0].get('months'),'3');
+ const picker=input(panel,'热点分析系列');picker.value='new-stats';
+ picker.listeners.change();
+ await new Promise(resolve=>setTimeout(resolve,0));
+ assert.equal(urls.at(-1).get('stats_run'),'new-stats');
 }));

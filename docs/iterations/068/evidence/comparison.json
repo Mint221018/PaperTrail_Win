@@ -1,0 +1,735 @@
+{
+  "development": {
+    "papers": 604047,
+    "repetitions": 5,
+    "judgments": 68,
+    "methods": {
+      "baseline": {
+        "median_ms": 0.63,
+        "p95_ms": 60.632,
+        "cohorts": {
+          "zh": {
+            "queries": 6,
+            "direct_at_5": 1,
+            "slots": 30,
+            "mrr_at_5": 0.167,
+            "nonempty": 1
+          },
+          "abbr": {
+            "queries": 4,
+            "direct_at_5": 18,
+            "slots": 20,
+            "mrr_at_5": 0.875,
+            "nonempty": 4
+          }
+        }
+      },
+      "chinese": {
+        "median_ms": 6.569,
+        "p95_ms": 60.733,
+        "cohorts": {
+          "zh": {
+            "queries": 6,
+            "direct_at_5": 29,
+            "slots": 30,
+            "mrr_at_5": 1.0,
+            "nonempty": 6
+          },
+          "abbr": {
+            "queries": 4,
+            "direct_at_5": 18,
+            "slots": 20,
+            "mrr_at_5": 0.875,
+            "nonempty": 4
+          }
+        }
+      },
+      "bilingual": {
+        "median_ms": 7.841,
+        "p95_ms": 60.828,
+        "cohorts": {
+          "zh": {
+            "queries": 6,
+            "direct_at_5": 29,
+            "slots": 30,
+            "mrr_at_5": 1.0,
+            "nonempty": 6
+          },
+          "abbr": {
+            "queries": 4,
+            "direct_at_5": 17,
+            "slots": 20,
+            "mrr_at_5": 1.0,
+            "nonempty": 4
+          }
+        }
+      }
+    },
+    "queries": [
+      {
+        "number": 1,
+        "kind": "zh",
+        "query": "检索增强生成",
+        "field": "all",
+        "control_top10_equal": null,
+        "results": {
+          "baseline": {
+            "total": 2,
+            "median_ms": 0.277,
+            "direct_at_5": 1,
+            "first_direct": 1
+          },
+          "chinese": {
+            "total": 9067,
+            "median_ms": 48.135,
+            "direct_at_5": 5,
+            "first_direct": 1
+          },
+          "bilingual": {
+            "total": 9067,
+            "median_ms": 48.557,
+            "direct_at_5": 5,
+            "first_direct": 1
+          }
+        }
+      },
+      {
+        "number": 2,
+        "kind": "zh",
+        "query": "物联网入侵检测",
+        "field": "all",
+        "control_top10_equal": null,
+        "results": {
+          "baseline": {
+            "total": 0,
+            "median_ms": 0.112,
+            "direct_at_5": 0,
+            "first_direct": 0
+          },
+          "chinese": {
+            "total": 3382,
+            "median_ms": 29.339,
+            "direct_at_5": 5,
+            "first_direct": 1
+          },
+          "bilingual": {
+            "total": 3382,
+            "median_ms": 29.156,
+            "direct_at_5": 5,
+            "first_direct": 1
+          }
+        }
+      },
+      {
+        "number": 3,
+        "kind": "zh",
+        "query": "联邦学习 差分隐私",
+        "field": "all",
+        "control_top10_equal": null,
+        "results": {
+          "baseline": {
+            "total": 0,
+            "median_ms": 0.128,
+            "direct_at_5": 0,
+            "first_direct": 0
+          },
+          "chinese": {
+            "total": 1740,
+            "median_ms": 16.373,
+            "direct_at_5": 5,
+            "first_direct": 1
+          },
+          "bilingual": {
+            "total": 1740,
+            "median_ms": 16.103,
+            "direct_at_5": 5,
+            "first_direct": 1
+          }
+        }
+      },
+      {
+        "number": 4,
+        "kind": "zh",
+        "query": "量子纠错",
+        "field": "all",
+        "control_top10_equal": null,
+        "results": {
+          "baseline": {
+            "total": 0,
+            "median_ms": 0.092,
+            "direct_at_5": 0,
+            "first_direct": 0
+          },
+          "chinese": {
+            "total": 1521,
+            "median_ms": 11.029,
+            "direct_at_5": 4,
+            "first_direct": 1
+          },
+          "bilingual": {
+            "total": 1521,
+            "median_ms": 10.656,
+            "direct_at_5": 4,
+            "first_direct": 1
+          }
+        }
+      },
+      {
+        "number": 5,
+        "kind": "zh",
+        "query": "实体对齐 知识图谱",
+        "field": "all",
+        "control_top10_equal": null,
+        "results": {
+          "baseline": {
+            "total": 0,
+            "median_ms": 0.108,
+            "direct_at_5": 0,
+            "first_direct": 0
+          },
+          "chinese": {
+            "total": 108,
+            "median_ms": 6.582,
+            "direct_at_5": 5,
+            "first_direct": 1
+          },
+          "bilingual": {
+            "total": 108,
+            "median_ms": 6.624,
+            "direct_at_5": 5,
+            "first_direct": 1
+          }
+        }
+      },
+      {
+        "number": 6,
+        "kind": "zh",
+        "query": "数据流 概念漂移",
+        "field": "all",
+        "control_top10_equal": null,
+        "results": {
+          "baseline": {
+            "total": 0,
+            "median_ms": 0.106,
+            "direct_at_5": 0,
+            "first_direct": 0
+          },
+          "chinese": {
+            "total": 200,
+            "median_ms": 8.93,
+            "direct_at_5": 5,
+            "first_direct": 1
+          },
+          "bilingual": {
+            "total": 200,
+            "median_ms": 8.878,
+            "direct_at_5": 5,
+            "first_direct": 1
+          }
+        }
+      },
+      {
+        "number": 7,
+        "kind": "abbr",
+        "query": "GNN molecular",
+        "field": "all",
+        "control_top10_equal": null,
+        "results": {
+          "baseline": {
+            "total": 38,
+            "median_ms": 1.175,
+            "direct_at_5": 5,
+            "first_direct": 1
+          },
+          "chinese": {
+            "total": 38,
+            "median_ms": 1.048,
+            "direct_at_5": 5,
+            "first_direct": 1
+          },
+          "bilingual": {
+            "total": 54,
+            "median_ms": 5.755,
+            "direct_at_5": 4,
+            "first_direct": 1
+          }
+        }
+      },
+      {
+        "number": 8,
+        "kind": "abbr",
+        "query": "OCR handwritten",
+        "field": "all",
+        "control_top10_equal": null,
+        "results": {
+          "baseline": {
+            "total": 68,
+            "median_ms": 0.869,
+            "direct_at_5": 4,
+            "first_direct": 2
+          },
+          "chinese": {
+            "total": 68,
+            "median_ms": 0.762,
+            "direct_at_5": 4,
+            "first_direct": 2
+          },
+          "bilingual": {
+            "total": 82,
+            "median_ms": 2.454,
+            "direct_at_5": 3,
+            "first_direct": 1
+          }
+        }
+      },
+      {
+        "number": 9,
+        "kind": "abbr",
+        "query": "RAG hallucination",
+        "field": "all",
+        "control_top10_equal": null,
+        "results": {
+          "baseline": {
+            "total": 820,
+            "median_ms": 4.881,
+            "direct_at_5": 4,
+            "first_direct": 1
+          },
+          "chinese": {
+            "total": 820,
+            "median_ms": 4.884,
+            "direct_at_5": 4,
+            "first_direct": 1
+          },
+          "bilingual": {
+            "total": 983,
+            "median_ms": 10.195,
+            "direct_at_5": 5,
+            "first_direct": 1
+          }
+        }
+      },
+      {
+        "number": 10,
+        "kind": "abbr",
+        "query": "IoT intrusion detection",
+        "field": "all",
+        "control_top10_equal": null,
+        "results": {
+          "baseline": {
+            "total": 3227,
+            "median_ms": 18.916,
+            "direct_at_5": 5,
+            "first_direct": 1
+          },
+          "chinese": {
+            "total": 3227,
+            "median_ms": 18.484,
+            "direct_at_5": 5,
+            "first_direct": 1
+          },
+          "bilingual": {
+            "total": 3494,
+            "median_ms": 30.394,
+            "direct_at_5": 5,
+            "first_direct": 1
+          }
+        }
+      },
+      {
+        "number": 11,
+        "kind": "control",
+        "query": "graph neural network retrieval",
+        "field": "all",
+        "control_top10_equal": true,
+        "results": {
+          "baseline": {
+            "total": 119,
+            "median_ms": 6.416
+          },
+          "chinese": {
+            "total": 119,
+            "median_ms": 6.363
+          },
+          "bilingual": {
+            "total": 119,
+            "median_ms": 6.585
+          }
+        }
+      },
+      {
+        "number": 12,
+        "kind": "control",
+        "query": "distributed systems",
+        "field": "all",
+        "control_top10_equal": true,
+        "results": {
+          "baseline": {
+            "total": 12806,
+            "median_ms": 60.677
+          },
+          "chinese": {
+            "total": 12806,
+            "median_ms": 61.02
+          },
+          "bilingual": {
+            "total": 12806,
+            "median_ms": 61.494
+          }
+        }
+      },
+      {
+        "number": 13,
+        "kind": "control",
+        "query": "\"knowledge graph\" retrieval",
+        "field": "all",
+        "control_top10_equal": true,
+        "results": {
+          "baseline": {
+            "total": 1208,
+            "median_ms": 11.271
+          },
+          "chinese": {
+            "total": 1208,
+            "median_ms": 11.387
+          },
+          "bilingual": {
+            "total": 1208,
+            "median_ms": 11.229
+          }
+        }
+      },
+      {
+        "number": 14,
+        "kind": "control",
+        "query": "\"图神经网络\"",
+        "field": "title",
+        "control_top10_equal": true,
+        "results": {
+          "baseline": {
+            "total": 0,
+            "median_ms": 0.081
+          },
+          "chinese": {
+            "total": 0,
+            "median_ms": 0.081
+          },
+          "bilingual": {
+            "total": 0,
+            "median_ms": 0.077
+          }
+        }
+      },
+      {
+        "number": 15,
+        "kind": "control",
+        "query": "C++",
+        "field": "title",
+        "control_top10_equal": true,
+        "results": {
+          "baseline": {
+            "total": 120,
+            "median_ms": 0.902
+          },
+          "chinese": {
+            "total": 120,
+            "median_ms": 0.889
+          },
+          "bilingual": {
+            "total": 120,
+            "median_ms": 0.888
+          }
+        }
+      },
+      {
+        "number": 16,
+        "kind": "control",
+        "query": "graph OR nonexistent",
+        "field": "all",
+        "control_top10_equal": true,
+        "results": {
+          "baseline": {
+            "total": 0,
+            "median_ms": 0.529
+          },
+          "chinese": {
+            "total": 0,
+            "median_ms": 0.523
+          },
+          "bilingual": {
+            "total": 0,
+            "median_ms": 0.545
+          }
+        }
+      },
+      {
+        "number": 17,
+        "kind": "control",
+        "query": "聯合資料語料",
+        "field": "all",
+        "control_top10_equal": true,
+        "results": {
+          "baseline": {
+            "total": 0,
+            "median_ms": 0.074
+          },
+          "chinese": {
+            "total": 0,
+            "median_ms": 0.076
+          },
+          "bilingual": {
+            "total": 0,
+            "median_ms": 0.075
+          }
+        }
+      },
+      {
+        "number": 18,
+        "kind": "control",
+        "query": "llm",
+        "field": "author",
+        "control_top10_equal": true,
+        "results": {
+          "baseline": {
+            "total": 145,
+            "median_ms": 3.325
+          },
+          "chinese": {
+            "total": 145,
+            "median_ms": 3.343
+          },
+          "bilingual": {
+            "total": 145,
+            "median_ms": 3.292
+          }
+        }
+      }
+    ]
+  },
+  "followup": {
+    "papers": 604047,
+    "repetitions": 5,
+    "judgments": 25,
+    "methods": {
+      "baseline": {
+        "median_ms": 0.102,
+        "p95_ms": 18.913,
+        "cohorts": {
+          "zh": {
+            "queries": 5,
+            "direct_at_5": 0,
+            "slots": 25,
+            "mrr_at_5": 0.0,
+            "nonempty": 0
+          }
+        }
+      },
+      "chinese": {
+        "median_ms": 6.157,
+        "p95_ms": 22.833,
+        "cohorts": {
+          "zh": {
+            "queries": 5,
+            "direct_at_5": 22,
+            "slots": 25,
+            "mrr_at_5": 0.9,
+            "nonempty": 5
+          }
+        }
+      },
+      "bilingual": {
+        "median_ms": 6.246,
+        "p95_ms": 22.777,
+        "cohorts": {
+          "zh": {
+            "queries": 5,
+            "direct_at_5": 22,
+            "slots": 25,
+            "mrr_at_5": 0.9,
+            "nonempty": 5
+          }
+        }
+      }
+    },
+    "queries": [
+      {
+        "number": 1,
+        "kind": "zh",
+        "query": "时间序列预测",
+        "field": "all",
+        "control_top10_equal": null,
+        "results": {
+          "baseline": {
+            "total": 0,
+            "median_ms": 0.111,
+            "direct_at_5": 0,
+            "first_direct": 0
+          },
+          "chinese": {
+            "total": 526,
+            "median_ms": 6.157,
+            "direct_at_5": 5,
+            "first_direct": 1
+          },
+          "bilingual": {
+            "total": 526,
+            "median_ms": 6.246,
+            "direct_at_5": 5,
+            "first_direct": 1
+          }
+        }
+      },
+      {
+        "number": 2,
+        "kind": "zh",
+        "query": "云计算资源调度",
+        "field": "all",
+        "control_top10_equal": null,
+        "results": {
+          "baseline": {
+            "total": 0,
+            "median_ms": 0.087,
+            "direct_at_5": 0,
+            "first_direct": 0
+          },
+          "chinese": {
+            "total": 109,
+            "median_ms": 5.492,
+            "direct_at_5": 5,
+            "first_direct": 1
+          },
+          "bilingual": {
+            "total": 109,
+            "median_ms": 5.585,
+            "direct_at_5": 5,
+            "first_direct": 1
+          }
+        }
+      },
+      {
+        "number": 3,
+        "kind": "zh",
+        "query": "文档检索",
+        "field": "all",
+        "control_top10_equal": null,
+        "results": {
+          "baseline": {
+            "total": 0,
+            "median_ms": 0.086,
+            "direct_at_5": 0,
+            "first_direct": 0
+          },
+          "chinese": {
+            "total": 371,
+            "median_ms": 4.219,
+            "direct_at_5": 5,
+            "first_direct": 1
+          },
+          "bilingual": {
+            "total": 371,
+            "median_ms": 4.305,
+            "direct_at_5": 5,
+            "first_direct": 1
+          }
+        }
+      },
+      {
+        "number": 4,
+        "kind": "zh",
+        "query": "自然语言处理",
+        "field": "title",
+        "control_top10_equal": null,
+        "results": {
+          "baseline": {
+            "total": 0,
+            "median_ms": 0.102,
+            "direct_at_5": 0,
+            "first_direct": 0
+          },
+          "chinese": {
+            "total": 2860,
+            "median_ms": 22.814,
+            "direct_at_5": 3,
+            "first_direct": 2
+          },
+          "bilingual": {
+            "total": 2860,
+            "median_ms": 22.648,
+            "direct_at_5": 3,
+            "first_direct": 2
+          }
+        }
+      },
+      {
+        "number": 5,
+        "kind": "zh",
+        "query": "图神经网络 molecular",
+        "field": "all",
+        "control_top10_equal": null,
+        "results": {
+          "baseline": {
+            "total": 0,
+            "median_ms": 0.116,
+            "direct_at_5": 0,
+            "first_direct": 0
+          },
+          "chinese": {
+            "total": 117,
+            "median_ms": 10.634,
+            "direct_at_5": 4,
+            "first_direct": 1
+          },
+          "bilingual": {
+            "total": 117,
+            "median_ms": 11.103,
+            "direct_at_5": 4,
+            "first_direct": 1
+          }
+        }
+      },
+      {
+        "number": 6,
+        "kind": "control",
+        "query": "graph retrieval",
+        "field": "abstract",
+        "control_top10_equal": true,
+        "results": {
+          "baseline": {
+            "total": 2804,
+            "median_ms": 18.816
+          },
+          "chinese": {
+            "total": 2804,
+            "median_ms": 17.845
+          },
+          "bilingual": {
+            "total": 2804,
+            "median_ms": 18.871
+          }
+        }
+      },
+      {
+        "number": 7,
+        "kind": "control",
+        "query": "图神经网络 未收录词元",
+        "field": "all",
+        "control_top10_equal": true,
+        "results": {
+          "baseline": {
+            "total": 0,
+            "median_ms": 0.094
+          },
+          "chinese": {
+            "total": 0,
+            "median_ms": 0.27
+          },
+          "bilingual": {
+            "total": 0,
+            "median_ms": 0.27
+          }
+        }
+      }
+    ]
+  },
+  "review": "model-assisted; method-hidden pool; 0 unrelated, 1 adjacent, 2 directly relevant"
+}

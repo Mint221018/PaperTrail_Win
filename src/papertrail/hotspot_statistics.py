@@ -2,8 +2,10 @@
 
 from collections import Counter
 
+from .hotspot_policy import RISING_MIN_COUNT, rank_directions
+
 SCHEMA = "topic-annual-v1"
-MIN_TOPIC_COUNT = 5
+MIN_TOPIC_COUNT = RISING_MIN_COUNT
 
 
 def coverage_review(value):
@@ -119,9 +121,8 @@ def summarize(
     scope = manifest.get("year_counts")
     if previous[0] < params["year_from"]:
         reasons.append("同一模型未覆盖前一等长年份区间")
-    if missing or any(
-        y not in years or not years[y]["usable_count"] for y in current_range
-    ):
+    complete = not missing and all(y in years and years[y]["usable_count"] for y in current_range)
+    if not complete:
         reasons.append("前后窗口部分年份缺测；只汇总已观测记录，不把缺测当零")
     if last >= current_year:
         reasons.append("所选区间包含尚未结束的自然年")
@@ -164,7 +165,7 @@ def summarize(
                 ],
             )
         )
-    return dict(
+    result = dict(
         status="ready",
         year_from=first,
         year_to=last,
@@ -197,3 +198,5 @@ def summarize(
         items=items,
         denominator="占比的分母是所选年份内参与归组的论文；未参与数量单独列出",
     )
+
+    return rank_directions(result, complete_windows=complete and last < current_year)

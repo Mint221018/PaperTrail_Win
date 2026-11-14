@@ -1,0 +1,445 @@
+% !TeX program = xelatex
+\documentclass[UTF8,fontset=none,11pt,a4paper]{ctexart}
+\usepackage{fontspec}
+\IfFileExists{.build-fonts/Songti.ttc}{%
+  \setmainfont[Path=.build-fonts/,FontIndex=6,BoldFont=Songti.ttc,BoldFeatures={FontIndex=1},ItalicFont=Songti.ttc,ItalicFeatures={FontIndex=6}]{Songti.ttc}
+  \setCJKmainfont[Path=.build-fonts/,FontIndex=6,BoldFont=Songti.ttc,BoldFeatures={FontIndex=1}]{Songti.ttc}
+}{\IfFontExistsTF{SimSun}{\setmainfont[AutoFakeBold=2]{SimSun}\setCJKmainfont[AutoFakeBold=2]{SimSun}}{\setmainfont[AutoFakeBold=2]{Songti SC}\setCJKmainfont[AutoFakeBold=2]{Songti SC}}}
+\renewcommand{\ttdefault}{\rmdefault}
+\renewcommand{\sfdefault}{\rmdefault}
+\usepackage[margin=22mm,headheight=16pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage{booktabs,tabularx,array,enumitem,fancyhdr,graphicx,xcolor,hyperref}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=black,urlcolor=black,pdftitle={文海问津PaperTrail技术报告},pdfauthor={PaperTrail项目组}}
+\urlstyle{same}
+\xeCJKsetup{CJKecglue={\hskip0pt}}
+\ctexset{section/format=\Large\bfseries,subsection/format=\large\bfseries,
+ section/beforeskip=8pt,section/afterskip=9pt,subsection/beforeskip=9pt,subsection/afterskip=5pt}
+\linespread{1.18}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\setlist{nosep,leftmargin=2.2em,topsep=4pt,itemsep=3pt}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\renewcommand{\arraystretch}{1.24}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{{\rmfamily #1}}
+\newcommand{\pathcode}[1]{\nolinkurl{#1}}
+\newcommand{\chapterstart}[1]{\clearpage\section{#1}}
+\newenvironment{reporttable}[1]{\par\smallskip\noindent\small\tabularx{\linewidth}{@{}#1@{}}\toprule}{\bottomrule\endtabularx\normalsize\par\smallskip}
+\newcommand{\evidence}[1]{\par\smallskip{\small\noindent\textbf{证据}\quad #1\par}}
+\newcommand{\flowbox}[2]{\fbox{\parbox[c][13mm][c]{0.196\linewidth}{\centering\small\textbf{#1}\\#2}}}
+
+\newcounter{algorithm}
+\newcounter{algline}
+\newenvironment{algorithmblock}[3]{%
+  \par\medskip\noindent\begin{minipage}{\linewidth}\small\raggedright
+  \refstepcounter{algorithm}\setcounter{algline}{0}%
+  \rule{\linewidth}{0.55pt}\par
+  \textbf{算法\thealgorithm\quad #1}\par
+  \textbf{输入}\quad #2\par
+  \textbf{输出}\quad #3\par
+  \vspace{2pt}\hrule height 0.3pt\vspace{3pt}%
+}{\vspace{3pt}\hrule height 0.55pt\end{minipage}\par\medskip}
+\newcommand{\stepalg}[2]{%
+  \stepcounter{algline}\noindent\makebox[6mm][l]{\textcolor{black!68}{\arabic{algline}}}%
+  \hangindent=\dimexpr6mm+#1mm\relax\hangafter=1\hspace{#1mm}#2\par}
+\newcommand{\metricbar}[4]{%
+  \noindent\makebox[40mm][l]{#1}%
+  {\color{#4}\rule{#2mm}{2mm}}\hspace{2mm}#3\par}
+\newcommand{\latencybar}[3]{\makebox[31mm][l]{#1}\rule{#2mm}{1.7mm}\hspace{2mm}#3\par}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 文海问津PaperTrail}
+\fancyhead[R]{\small 技术报告}
+\fancyfoot[C]{\small \thepage}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{30mm}
+\noindent{\Large 软件产品综合研发实践\par}
+\vspace{9mm}
+\noindent\rule{\linewidth}{0.8pt}
+\vspace{11mm}
+\noindent{\Huge\bfseries 文海问津PaperTrail\par}
+\vspace{6mm}
+\noindent{\Large 论文检索、选题与追踪助手\par}
+\vspace{12mm}
+\noindent{\huge\bfseries 技术报告\par}
+\vspace{7mm}
+\noindent{\large V1.1\quad 2026年11月13日\par}
+\vspace{20mm}
+\noindent\begin{minipage}{0.91\linewidth}
+系统将多来源书目统一入库，通过全文检索、主题归组、热点统计和引用图帮助研究者查找与组织文献。管理员可以核对并发布公共结果，研究者可以用分支和历史记录管理自己的论文集。
+\vspace{5mm}
+
+报告给出六段面向实现的算法伪代码、性能对照图表与复跑入口。新增实验在同一只读论文库上复跑新旧检索实现，在同一已发布月度快照上重放新旧比较规则。
+\end{minipage}
+\vfill
+\noindent{\large PaperTrail项目组\par}
+\vspace{3mm}
+\noindent\rule{\linewidth}{0.4pt}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\setcounter{page}{1}
+
+\section*{摘要}
+PaperTrail面向计算机论文的检索、选题和研究追踪。系统使用Python组织来源适配、任务与业务事务，使用HDFS保存批处理输入及结果，使用PySpark完成清洗、关联、主题聚类和统计，使用SQLite与FTS5提供在线查询。数据在同一规范论文身份下汇合，原始来源、论文文件和用户研究历史可分别核对。
+
+截至本报告的只读快照，全文索引含604,047篇，参考文献登记约743万条。一项已发布的SPECTER主题分析冻结604,046篇输入，603,870篇归入12组。检索方面，在同库对照中，已覆盖中文术语的11条查询，前5位直接相关结果从1/55提高至51/55。修正CCF筛选和热点标签查询后，\code{model}与CCF B类组合检索由约22秒降至热缓存本机HTTP中位数约233毫秒。引用图基于来源登记的有向边，热点按可追溯的年度或月度窗口计算。
+
+系统已完成单机大规模主题生成和查询验证。检索评阅来自小规模模型辅助判断，主题归组适合浏览研究方向，细粒度同任务相关仍有不足。OpenSearch和向量融合已进行独立对照，当前在线检索采用优化后的SQLite。
+
+\noindent\textbf{关键词}\quad HDFS，PySpark，FTS5，BM25，SPECTER，论文聚类，引用图
+
+\noindent\textbf{报告范围}\quad 截至2026年11月13日，代码基准为\code{f2cddd9}及工作区第068、069轮的检索实现。规模来自本机只读快照。课程案例与两份往年材料用来参考技术叙述与展示方式，系统实现和指标由本项目代码及实验记录支持。
+\vspace{5mm}
+{\small\tableofcontents}
+
+\chapterstart{系统分层与数据规模}
+\subsection{从数据到用户操作}
+管理员选择来源、主题和收录窗口。持久任务完成书目收集、清洗、融合和发布后，索引工作器同步检索投影。研究者可从检索列表查看来源、公开原文和引用，或从热点方向打开对应时段的论文。个人论文集承接这两条入口，支持整理、分支、合并、恢复及导出。管理员运行主题分析并核对公共结果，也可单独调整名称、简介和月度统计。
+\begin{figure}[htbp]
+\centering
+\flowbox{来源适配}{拉取与核对}
+\hfill→\hfill
+\flowbox{HDFS}{原始批次与快照}
+\hfill→\hfill
+\flowbox{Spark}{清洗、关联、分析}
+\hfill→\hfill
+\flowbox{SQLite}{发布后供网页查询}
+\caption{论文数据从采集到查询的主路径}
+\end{figure}
+\subsection{各技术承担的职责}
+\begin{reporttable}{p{30mm}YY}
+技术 & 主要职责 & 代表产物或接口 \\\midrule
+Hadoop HDFS与Parquet & 归档批量来源记录、冻结输入及分析结果。Parquet便于按列读取 & 批次原始记录、成员和时间汇总、向量与模型 \\
+PySpark 3.5.8与MLlib & 批次清洗与关联、引用去重与度数、KMeans和热点聚合 & Spark日志、分析报告与Parquet \\
+SQLite、WAL与FTS5 & 在线论文投影及业务事务。FTS5倒排索引提供关键词检索 & 书目、别名、索引待办、引用、集合提交与发布指针 \\
+Python 3.10至3.12 & HTTP服务、来源适配、后台任务、身份融合，pypdf提取PDF文本 & 网页API、受控本地PDF和任务检查点 \\
+Sentence Transformers与PyTorch & SPECTER本地编码，支持CPU或Apple MPS & 768维论文向量。编码与Spark训练分别运行 \\
+JavaScript与Cytoscape.js & 浏览器交互、趋势、引用图和集合历史 & 分页列表、局部有向图和版本浏览 \\
+DeepSeek API & 对已归组论文生成名称和简介候选 & 可编辑建议、论文依据和审核记录 \\
+\end{reporttable}
+\subsection{数据与测量边界}
+当前全文索引604,047篇，参考文献表7,431,630条，包含尚未关联主库目标的登记。全量SPECTER任务冻结604,046篇，其中2023年125,668篇、2026年478,378篇。索引快照与分析输入的用途和时间不同，分析只覆盖已执行的收录范围。性能环境为Apple Silicon Mac和24GB内存，HDFS为本机伪分布式，Spark使用本机执行线程。
+\evidence{第065至069轮、主题任务冻结清单、查询库只读计数。}
+
+\chapterstart{数据采集、质量与批量入库}
+\subsection{来源与字段}
+\begin{reporttable}{p{28mm}YY}
+来源 & 在流程中的用途 & 数据缺口的处理 \\\midrule
+OpenAlex & 主要书目发现，取得题名、作者、日期、主题、摘要索引、引用标识和可访问位置 & 还原摘要顺序，保留缺失。按来源检查点与额度推进 \\
+DBLP & 补充计算机会议和期刊目录，支持本地目录快照独立发现 & 样本目录有范围，记录候选和完成口径 \\
+Crossref与DataCite & 依可靠DOI补出版登记与参考文献。DataCite辅助核对部分预印本登记 & 原始引文与关联结果分别保存，保留无DOI引文 \\
+arXiv与公开发表地址 & 按可访问地址取得预印本或公开正式版候选，登记版本、提取文本 & 分别记录正式发表页面、公开PDF与本地版本 \\
+CCF推荐目录 & 以规范化发表场所全名关联A/B/C类 & 歧义和缺失单独呈现。等级属于场所 \\
+\end{reporttable}
+\subsection{冻结、清洗、核对与发布}
+更新任务按来源和收录范围保存时间窗口、分页位置、已发布批次及等待状态。首次建库按选定起点补历史，日更使用已完成日期。页计数在读取中改变时要求复核当前区间。较大窗口拆成固定大小批次，先保留原始输入，再由Spark生成结构化结果。发布事务保存批次回执，重试优先复用已成功的发布。外部请求和Spark作业在事务外执行，队列按来源预算和\code{Retry-After}记录下一次可运行时间。
+
+摘要处理区分缺失、占位文字、书目模板和可用正文。日期精度保留日、月、年或未知，单有年份的记录可用于年度统计。论文身份优先使用可靠来源标识、规范DOI和已核对别名，题名用于冲突核验。可靠标识相同而题名明显冲突时，按论文隔离并保存证据。一个论文可有多个来源观测和文件版本，PDF和文本以受控路径及指纹登记。
+
+\begin{algorithmblock}{收录批次、身份核验与发布}{来源、范围、持久检查点、已发布回执}{规范书目、来源证据、批次回执、后续检查点}
+\stepalg{0}{\textbf{循环}读取当前窗口的分页。额度不足时保存续跑位置与恢复时间。}
+\stepalg{0}{若来源分页总数变化，将当前区间标为待复核，保留已发布批次。}
+\stepalg{0}{原始批次写入归档。Spark清洗字段，保留日期精度与来源身份。}
+\stepalg{0}{\textbf{对每条书目}按来源ID、可靠DOI或已核对别名寻找现有论文。}
+\stepalg{4}{若同一标识存在明显题名冲突，保存冲突证据并隔离该条。}
+\stepalg{4}{否则合并规范书目，保留来源观测，登记索引待办。}
+\stepalg{0}{同事务写入书目与批次回执。重试读取回执，窗口完整后推进日期。}
+\end{algorithmblock}
+
+\subsection{采集质量与恢复验证}
+第010轮以DBLP快照发现10条，经过HDFS与Spark发布新增10篇，重放新增0篇、复用10篇。Crossref样本保留57条来源引文，42条按DOI补到题名，15条保留原始书目。第028轮在53,506篇旧快照中，21,720篇摘要为空，其中21,472篇来源未提供、248篇为模板或占位语。隔离集成验证3条真实缓存中2条发布、1条冲突隔离，以及重试复用回执。
+\evidence{第010、015、022、026、028轮。第022轮固定0.25秒模拟响应，4个下载操作由1.060降至0.536秒，两批200条引文查名由0.531降至0.279秒。两项为离线并发测试。}
+
+\chapterstart{论文检索算法}
+\subsection{输入、索引与排序}
+输入包括词项或引号短语、字段、年份、主题、CCF和分页。完整DOI使用规范化精确匹配。FTS5索引保存已清洗的题名、作者与摘要。倒排索引把词项映射到文档及位置，使关键词与连续短语查询直接访问命中文档。书目变更在事务中登记索引待办，后台分批同步。索引未就绪时使用字面查询。
+
+BM25根据词频、词项在全库的稀有程度和文档长度计算相关性。SQLite的\code{bm25()}以较小值表示更相关。PaperTrail将题名、作者和摘要的权重设为8、3、1。完整题名精确命中优先，随后按BM25、年份和稳定论文身份排序。用户可改为按年份或被引次数排序，未知引用量排在已观测的0次之后。
+\subsection{中文术语扩展}
+对识别到的中文词项保留原文，并加入对应英文短语或常用缩写。词表有21个计算机概念。相邻中文概念整体能识别时，要求每个概念都满足。含引号查询、作者查询和直接输入的英文缩写保持精确约束。页面显示实际发生的扩展和命中片段。
+\begin{quote}\small
+“物联网入侵检测”可匹配中文原词，也可匹配英文组合\\
+\code{(("internet of things" OR "iot") AND "intrusion detection")}。
+\end{quote}
+\subsection{CCF组合筛选如何提速}
+确认等级先按场所索引取文档ID，再与全文命中求交。计数和当前页排序共享匹配集合。人工场所修订单独补入或剔除，避免少量修订阻断场所索引。页面只读当前页的详情、命中片段和热点标签。热点标签按当页论文ID及公开分析版的复合键查找。跳到末页之外时，仍返回精确总数。
+\begin{algorithmblock}{FTS5候选与场所过滤}{查询词、字段、年份、CCF、排序与分页}{精确命中总数和当前页书目}
+\stepalg{0}{规范化查询。若为完整DOI，使用精确标识查询并返回。}
+\stepalg{0}{生成带字段约束的FTS表达式。对已识别的中文概念加入等价词。}
+\stepalg{0}{已确认CCF等级时，用场所索引和人工修订求允许的文档ID集合。}
+\stepalg{0}{扫描FTS命中。保留在允许集合内的ID；未匹配条件排除已确认ID。}
+\stepalg{0}{应用剩余筛选。CCF已确认等级的匹配集物化一次，供计数与分页使用。}
+\stepalg{0}{优先完整题名命中，再按BM25、年份、稳定ID排序，或按指定规则排序。}
+\stepalg{0}{取当前页，批量读取书目、匹配片段和本页公开热点标签。}
+\end{algorithmblock}
+当前SQL在场所过滤中对\code{search\_fts.rowid}使用一元加号，保留FTS倒排表扫描并用集合检查成员资格。旧路径先回查全文命中的场所，再分别执行计数和排序。新路径避免对宽关键词的每条命中重复读取场所。BM25得分由FTS5在原索引上计算，过滤顺序调整后仍可逐项核对结果。
+\evidence{实现见\pathcode{search.py}、\pathcode{search_index.py}、\pathcode{search_terms.py}、\pathcode{search_repository.py}。}
+
+\chapterstart{检索对照与后端选型}
+\subsection{词法与术语扩展的质量}
+第068轮固定604,047篇索引。每种方法先返回前10篇，取各自前5位合并去重，隐藏方法和名次，以题名及可用摘要前500字符进行模型辅助评阅。直接相关记2分，背景相关记1分，无关记0分。两批共93个查询与论文对，P@5分母包含空位。
+\begin{reporttable}{Yccc}
+评测组（前5位直接相关） & 原BM25 & 中文扩展 & 再扩展英文缩写 \\\midrule
+开发组中文6题 & 1/30 & \textbf{29/30} & 29/30 \\
+复验组中文及混输5题 & 0/25 & \textbf{22/25} & 22/25 \\
+英文缩写4题 & 18/20 & \textbf{18/20} & 17/20 \\
+\end{reporttable}
+系统选择中文扩展。10条应保持原行为的对照查询，其总数和前10位排序一致。评阅集中于词表支持的术语，尚无独立用户标注和全库召回率。第一批索引查询P95从60.63变为60.73毫秒，较冷的物联网查询另观察到约2.8秒。Lab另在五万篇语料的8条查询上比较全词BM25、任一词BM25、E5和BM25＋E5的倒数排名融合，直接相关P@10分别为62.5\%、63.8\%、75.0\%、80.0\%。融合的中文物联网案例仅1/10，故此原型保留为研究对照。
+\subsection{同库回放，定位两次优化的收益}
+第071轮把历史实现和工作区实现放在同一真实数据库、同一SQLite连接中运行。阶段A载入提交\code{f2cddd9}的查询与标签，阶段B只切换场所候选及共享匹配集，阶段C再切换按页查询热点标签。固定\code{model}和CCF B类，因此中文扩展不影响此实验。
+
+每个阶段与用例先预热一次，再以轮换顺序各测5次，记录应用服务时间，含书目、热点标签和分面。下表以毫秒给出中位数与P95。每轮逐项核对命中总数、书目与排序、分页、标签和分面，存储其等价性与时延，不记录论文身份。P95用最近秩，5次复跑时等于最大值，主要展示中位数。
+
+\begin{reporttable}{Yrrrr}
+用例 & 命中 & A旧实现 & B只改场所 & C再改标签 \\\midrule
+首页 & 3,570 & 26,519.16 / 27,928.48 & 1,233.11 / 1,394.22 & 293.71 / 1,142.80 \\
+第100页 & 3,570 & 1,167.81 / 27,364.12 & 320.11 / 947.87 & 226.54 / 238.94 \\
+限定2026年 & 3,078 & 1,084.04 / 1,123.37 & 324.71 / 329.93 & 233.33 / 236.68 \\
+\end{reporttable}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}{0.9\linewidth}\small
+\metricbar{A 原始路径}{79.6}{26,519.16毫秒}{black!45}
+\metricbar{B 场所过滤}{55.6}{1,233.11毫秒}{black!68}
+\metricbar{C 加标签优化}{44.4}{293.71毫秒}{black}
+\end{minipage}
+\caption{同库首页查询中位数。条长按以10为底的毫秒对数绘制，标签为原始毫秒}
+\end{figure}
+
+首页中位延迟降至原来的约1/90。相对于各自的上一阶段，A到B提速约21.5倍，B到C提速约4.2倍。三种实现返回相同业务结果。第100页和年份过滤的中位提速分别约5.2倍、4.6倍。B与C的对照说明，缩小候选查询范围后，发布成员表中的标签查找仍占显著开销。首页C阶段出现一次1,142.80毫秒的较慢样本。每阶段仅5次，缓存状态及运行波动可影响个别计时。与第069轮的HTTP及OpenSearch对照使用不同计时边界，分别报告。
+\evidence{第071轮\pathcode{replay.py}与\pathcode{evidence/replay.json}。}
+
+
+\clearpage
+\subsection{同库SQLite与OpenSearch性能}
+第069轮使用同一604,047篇书目。OpenSearch 3.9.0临时单节点，单主分片，无副本，Docker限2核与4GiB，JVM堆1.5GiB。每个查询预热后各方法轮换12次。下表P95含检索、书目、标签和分面。
+\begin{reporttable}{Yrrr}
+查询 & 命中数 & SQLite P95（毫秒） & OpenSearch P95（毫秒） \\\midrule
+\code{model} & 185,043 & 764 & 154 \\
+\code{model}＋CCF B类 & 3,570 & 239 & 146 \\
+\code{model}＋CCF B类，第100页 & 3,570 & 234 & 154 \\
+物联网入侵检测 & 3,382 & 166 & 153 \\
+量子纠错英文短语＋CCF未匹配 & 2,198 & 375 & 142 \\
+\end{reporttable}
+下图将\code{model}＋CCF B类首页查询的两类后端P95画在相同刻度上，每毫米代表10毫秒。原有约22秒为修复前独立观察。
+\begin{quote}\small
+\latencybar{优化后SQLite}{23.9}{239毫秒}
+\latencybar{OpenSearch}{14.6}{146毫秒}
+\end{quote}
+优化前后同快照的首页及第100页响应一致。另测HTTP全响应各6次，组合查询中位数为SQLite 233.18毫秒、OpenSearch 190.75毫秒。OpenSearch导入77.13秒，索引约1.04GB，容器内存观察值约1.95GiB。10个可比较查询总数一致，组合查询相关性前10篇仅重合2篇。默认窗口拒绝偏移12,000的直跳。当前采用优化后的SQLite，对照未覆盖并发入库或独立排序优劣。
+\subsection{查询计划的关键实现}
+下面节选已确认CCF的查询骨架。为便于阅读，省略审核覆盖、年份、排序及高亮。两个\code{SELECT}使用同一个物化候选，主库书目仅在索引求交后关联。原实现和当前实现均用相同权重计算BM25，排名内容由回放校验。
+\begin{quote}\small\raggedright\setlength{\parindent}{0pt}
+\textbf{WITH} matched \textbf{AS MATERIALIZED} (\\
+\hspace*{4mm}\textbf{SELECT} rowid \textbf{AS} doc\_id, bm25(search\_fts, 8.0, 3.0, 1.0) \textbf{AS} score\\
+\hspace*{4mm}\textbf{FROM} search\_fts \textbf{WHERE} search\_fts \textbf{MATCH} ?\\
+\hspace*{8mm}\textbf{AND} +search\_fts.rowid \textbf{IN} (场所索引与修订得到的文档ID)\\
+), filtered \textbf{AS MATERIALIZED} (关联书目并应用结构化筛选)\\
+\textbf{SELECT} (精确计数 \textbf{FROM} filtered), (稳定排序分页 \textbf{FROM} filtered)
+\end{quote}
+\evidence{第068、069轮的脚本和逐查询JSON。Lab第005至007轮记录向量检索与融合。}
+
+\chapterstart{论文聚类与系统论文集}
+\subsection{三种表示与同一聚类器}
+基础模型对题名与有效摘要分词，去停用词，用CountVectorizer建立最多20,000个词项，再用IDF压低高频通用词的影响。短语版在相同流程中加入相邻词组成的短语，便于保留专有概念。两者均归一化为稀疏向量。SPECTER使用题名和有效摘要编码为768维向量，每篇最多512个模型词元。模型使用论文引用信息进行预训练，PaperTrail在本地加载固定修订的权重，不需要在查询时请求第三方推理。
+
+Spark MLlib以余弦距离进行KMeans分组。向量方向接近表示词项或语义较相近。以中心最近的论文作代表，并提取有区分度的词项辅助识别分组。成员排序稳定后与模型、特征及时间统计一同输出到HDFS。预览通过SQLite投影展示成员，管理员核对后切换公开版本。
+\subsection{自动组数与资源约束}
+手动设置为2至30组。自动模式在有效向量中按论文身份和固定种子选样。样本规模按有效论文数计算
+\begin{quote}
+\code{样本数 = min(有效论文数, 8000, max(1200, 向上取整(有效论文数 × 1\%)))}
+\end{quote}
+同一样本比较2、3、4、6、8、12、16、24、30组，并按样本规模限制候选。试训每个候选最多15轮，空组或小于3篇的组使该候选无效。余弦轮廓系数比较组内接近和组间区分，距最高分0.01以内优先较少组数。选出组数后才对完整特征执行一次正式拟合，最多40轮。规则版本随任务固定，报告保留选组依据。
+
+SPECTER以小批处理并逐分片写特征，Spark将中间特征以磁盘缓存为主，查询用的成员投影仅保存身份、分组、距离和顺序。按输入规模分区，限制Parquet行组大小。60万篇实际任务使用4GiB驱动堆、121个输出分区及16MiB行组。分区使任务以有界批次写文件，行组大小控制单批写入缓冲压力。编码在本机，Spark的拟合与聚合也在本机执行。
+
+\begin{algorithmblock}{余弦KMeans与自动选组}{冻结题名和摘要、特征方案、固定种子、手动组数或自动模式}{成员分组、中心距离、代表论文、模型}
+\stepalg{0}{清洗冻结书目。用词项TF-IDF、词项加短语TF-IDF或SPECTER生成归一化向量。}
+\stepalg{0}{\textbf{若}自动选组，按论文ID与种子的哈希顺序取有界样本。}
+\stepalg{4}{\textbf{对每个}可行组数试训余弦KMeans，舍弃含空组或不足3篇的结果。}
+\stepalg{4}{计算样本余弦轮廓系数，取距最高分0.01以内的最少组数。}
+\stepalg{0}{按选定组数在全部有效向量上拟合一次，将论文分给最近中心。}
+\stepalg{0}{按组内距离和论文ID稳定排序，取每组前5篇作为代表。}
+\stepalg{0}{将特征、模型与成员写入HDFS，导入可核对的发布候选。}
+\end{algorithmblock}
+\noindent\textbf{距离与轮廓系数}\quad 已归一化论文向量与单位中心的余弦距离等于1减内积。轮廓系数为“最近其他组的平均距离减本组平均距离”，再除以两者较大值，最终对样本求平均。分数较高表示按当前距离衡量的组间区分更明显。独立相关性评阅仍需核对论文是否研究同一任务。
+\evidence{\pathcode{topic_model.py}、\pathcode{topic_encoder.py}、\pathcode{topic_selection.py}，第065至067轮。}
+
+\chapterstart{聚类选型与规模实验}
+\subsection{用同一主题预算比较三种算法}
+第065轮及Lab第013轮按正式系统可使用的24组预算，固定随机种子39。12,000篇拟合，12,000篇测试，测试由自然与均衡样本各6,000篇组成，训练与测试题名家族隔离。三种方法采用相同的余弦KMeans，SPECTER实验复用已缓存向量。模型辅助评阅抽24个新锚点，各方法取同组成员做相关性判断，其中21个锚点对三种方法均可评。
+\begin{reporttable}{Yrrr}
+表示方法 & 测试归组率 & 同方向相关 & 来源主题NMI \\\midrule
+TF-IDF基础词项 & 98.43\% & 9/21 & 0.388 \\
+TF-IDF词项与短语 & 98.38\% & 9/21 & 0.373 \\
+SPECTER语义向量 & \textbf{99.04\%} & \textbf{10/21} & 0.448 \\
+\end{reporttable}
+归组率表示得到有效分组的测试论文比例。NMI衡量分组与来源主题标签的一致性，来源标签仅作弱参照。三个方案的直接同任务命中均为0/21。SPECTER因多命中1条同方向成员及覆盖率最高接入，证据支持候选方向浏览，差异大小仍需更多样本确认。
+
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}{0.84\linewidth}\small
+\metricbar{词项TF-IDF}{44.3}{0.388}{black!55}
+\metricbar{词项与短语TF-IDF}{42.6}{0.373}{black!55}
+\metricbar{SPECTER}{51.2}{0.448}{black}
+\end{minipage}
+\caption{同一24组预算下与来源主题的一致性（NMI，范围0至1）}
+\end{figure}
+
+更细的Lab对照使用另一个新五万篇快照。191组预算下，来源约束方案的方向相关为132/140（94.3\%），同粒度对照为99/141（70.2\%）。直接同任务分别为35/140与22/141，候选仍低于40\%的实验目标。该轮还实际用HDFS与Spark推断50,000条，分组、保留标记及距离容差内差异均为0。这个结果回答细分试验和工程一致性问题，与24组结果采用不同预算及样本，无法直接排名。进一步的纯语义子层直接命中7/47，父主题为6/47，近邻图候选也未达到交付要求。
+\subsection{真实发布链路和自动选组试验}
+\begin{reporttable}{p{33mm}YY}
+验证 & 输入与过程 & 结果 \\\midrule
+隔离接入 & 300条真实书目，独立HDFS、SPECTER、Spark与应用发布 & 排除2条项目工单，298篇归入6组，普通用户可读取 \\
+实际全量发布 & 604,046篇冻结输入，可用摘要464,364篇，手动设12组 & 603,870篇归组，排除176条工单，轮廓系数0.0892，已发布 \\
+自动选组规模 & 604,046条低维合成向量，比较抽样规则 & 新规则实际抽6,041条，旧规则1,200条。均完成9个候选试训 \\
+命名预算 & 两个实际集合含74,288和69,476篇，只读生成材料 & 各取96个题名，其中12份摘要，请求文本均符合预算 \\
+\end{reporttable}
+全量任务第二次尝试从Spark日志创建到结果报告写出约2小时2分，包含编码、聚类和写出。统计不含后续管理员确认，也不当作重复试验的平均值。合成向量验证自动选组的规模处理，未重跑真实60万篇的自动选组全链路。命名预算核查未发API请求，命名质量和费用仍需实测。
+\evidence{第062、065至067轮及Lab第010至013轮。已发布全量结果取自冻结清单、Spark日志和结果报告。}
+
+\chapterstart{热点分析与选题探索}
+\subsection{时间窗口与分母}
+分析任务固定论文身份、分组、年份和文本快照。年度统计沿用该模型的成员计数。月度统计可为一个已发布模型单独生成，冻结有效发表日期与资料类型，经Spark去除明示模板和重复资料后输出成员、月份与主题汇总。有可靠月份的记录才参与分月。年度与月度统计各自显示覆盖口径。卡片代表论文来自当前窗口，点击或收藏沿用同一统计版本和月份范围。
+
+活跃方向按本期论文数排序。某方向的占比为该方向论文数除以窗口分母。
+\begin{quote}
+\code{占比变化（百分点） = (本期占比 - 历史期占比) × 100}
+\end{quote}
+历史期优先使用相邻等长窗口，其次使用最近可用的完整历史窗口。用户也可直接指定比较期。无历史分母时留空。前期有数据但该方向为零时标记为新观察。部分覆盖、主题质量警示和时间缺口在界面说明，禁止把不同模型的同编号主题直接相减。
+
+\begin{algorithmblock}{月度热点与同模型历史比较}{冻结成员、可靠月份、当前窗口、可选历史结束月}{本期计数、占比差、历史窗口与覆盖提醒}
+\stepalg{0}{Spark按规范题名家族去重。只有有效月份且通过资料规则的记录参与分月。}
+\stepalg{0}{按月统计有效记录总数，按月和主题统计归组论文数与代表论文。}
+\stepalg{0}{用同一分析版的汇总选择历史窗口。优先相邻等长，其次最近完整等长。}
+\stepalg{4}{若缺完整历史窗口，尝试最近有记录的窗口，并返回缺月及间隔。}
+\stepalg{0}{\textbf{对每个}两期出现过的方向，分别计算篇数、占比和两期百分点差。}
+\stepalg{4}{若任一期无有效分母，保留缺测。若前期分母有效、该组前期为零而本期出现，标记新观察。}
+\stepalg{0}{按本期篇数或占比变化呈现方向，同时返回时间、分母与质量提示。}
+\end{algorithmblock}
+
+\clearpage
+\subsection{正确性验证与时间回测}
+第071轮补测选择同一库内三个已发布月度快照。遍历有完整本期分母的1、2、3个月窗口，旧版调用提交\code{8669162}的相邻窗口和质量门槛，新版调用当前月度统计。每个可输出的变化用原计数和分母重算到10亿分之一百分点，并核对当前分母一致。一个窗口在多个快照出现时按独立快照分别计数。
+
+\begin{reporttable}{Yrrrr}
+发布快照 & 合格本期窗口 & 旧版可比较 & 新版可比较 & 新版可比且有提示 \\\midrule
+A & 3 & 0 & 1 & 1 \\
+B & 27 & 0 & 24 & 24 \\
+C & 30 & 22 & 28 & 3 \\
+合计 & 60 & 22 & 53 & 28 \\
+\end{reporttable}
+
+覆盖从22/60（36.7\%）升至53/60（88.3\%），增加31个可比较窗口。新版仍有7个窗口缺少历史分母，28个可比较窗口保留覆盖或质量提示，其中4个可比较窗口回退到非相邻历史。
+\evidence{第071轮\pathcode{replay.py}与\pathcode{evidence/replay.json}。此处测的是可解释的比较覆盖，下一月预测仍由下面的独立时间回测回答。}
+
+第051轮用300篇真实记录与1条显式重复夹具验证Spark统计。排除2条，46条月份未知，输出10个月、206个月份与主题组合。独立Python参考计算与Spark的计数、代表论文及顺序一致。约12.4秒为本次小样本处理时间，不含HDFS等待。
+
+第057轮在现有月度快照中核对10月对9月。语言与大模型方向的份额从33.648\%升至44.009\%，上升10.361个百分点，而成员数从16,397变为16,386，减少11篇。界面同时呈现占比与绝对量。
+\begin{reporttable}{YYrr}
+表示 & 当前排序方法 & 下一月活跃前5重叠 & 下一月变化前5重叠 \\\midrule
+SPECTER & 当前规模 & 66.7\% & 11.1\% \\
+SPECTER & 占比变化 & 33.3\% & 15.6\% \\
+E5＋关键词 & 当前规模 & 66.7\% & 17.8\% \\
+E5＋关键词 & 占比变化 & 40.0\% & 17.8\% \\
+\end{reporttable}
+表中为Lab第008轮在五万篇事后快照上按发表月份切断的模拟回测，覆盖三个切点与三个领域。活跃数量有一定延续性，占比变化对下期变化的重叠很低。当前产品采用可核对的库内描述性统计。采集延迟、缺月、重复和主题宽度都会影响观察结果。
+\evidence{第040、051、057轮及Lab第008轮。\pathcode{monthly_model.py}、\pathcode{trend_comparison.py}。}
+
+\chapterstart{真实引用图与研究历史}
+\subsection{引用身份、方向和局部遍历}
+将论文或库外书目看作节点。边从引用者指向被引者。通过稳定论文ID、来源映射或规范DOI定位端点，重复边合并并保留来源与观测记录。冲突身份和待关联的库外参考文献以独立节点展示。界面的“本库引用者”只统计已登记的入边，OpenAlex被引总次数作为另一种来源观测显示。
+
+单篇默认查询双向一层，集合图展示成员之间的已知边。用户可按方向和年份补充，或继续展开邻居。图遍历按队列逐层、节点与边预算停止，保存已访问集合防止环重复扩展。在线通过SQLite邻接索引查询，补全后只刷新目标方向的一层。真实关系持久保存，已展开视图属于当前浏览。Cytoscape.js负责局部图布局，将引用与被引邻居按方向区分，支持聚焦和按需展开。Spark在批量归档时解析端点、去重并按源和目标聚合出度及入度，结果保存至HDFS。
+
+\begin{algorithmblock}{引用候选规范化、展示和补全}{论文或论文集、方向、年份、深度与图规模预算}{有向边、来源证据、覆盖与截断状态}
+\stepalg{0}{单篇从本库按方向取一层邻居，双向时给入边预留节点额度。}
+\stepalg{0}{集合在完整成员范围内寻找内部边候选，检查边两端是否都属于集合。}
+\stepalg{0}{按稳定身份、来源映射或DOI解析端点。用有序对去重，保留多个来源。}
+\stepalg{0}{集合先按连边分页。孤立成员另列，超过候选上限时注明覆盖。}
+\stepalg{0}{\textbf{若}用户启动多层补全，以起点入队，按选定方向逐层取下一批候选。}
+\stepalg{4}{核对日期、已访问身份与预算，将通过核验的边写入共享引用库。}
+\stepalg{4}{按允许层数入队，达到深度、节点或边上限后保存进度并停止扩展。}
+\end{algorithmblock}
+
+\subsection{引用验证与口径}
+真实HDFS与Spark隔离实验中，4条构造的来源登记去重为3条规范边、4个度数节点，其中含1个库外节点。Lab五万篇样本有527,065条去重引用，其中27,796条显式关联主库，499,269条仍是外部标识。对固定哈希抽出的8条边可追到同向来源登记，未逐条比对原文。第060轮只读回查出向任务的37条新增仍可读取，反向任务新增为0时，修正后的页面只更新指定方向。上述实验分别验证去重、可追溯与界面刷新边界。
+
+\begin{reporttable}{p{35mm}YY}
+验证目的 & 基线或输入 & 优化后与核验 \\\midrule
+批量关系去重 & 4条构造来源登记 & 3条规范边。原始登记仍可追溯 \\
+密集图首屏 & 旧逻辑先填出边，高出度时入边可被挤掉 & 124篇合成图的50节点首屏中，24条出边、25条入边 \\
+任务后自动刷新 & 旧逻辑跨方向递归，可能显示已有旧边 & 只刷新任务方向一层。真实库旧出向新增37条仍可重读 \\
+\end{reporttable}
+\clearpage
+\subsection{个人论文集的版本与三方合并}
+个人集合分支维护可编辑条目，快照固定提交时的论文身份、书目、备注和选定文件版本。提交具有父边，合并可记录两个父提交。恢复从旧快照生成新提交，原有历史仍可追踪。合并以唯一最近共同祖先为基底，按论文身份及字段比较两侧。若一侧等于基底，采用另一侧。双方同值直接采用，双方作不同修改则生成可核对冲突。删除与编辑发生冲突时由用户选择，版本身份及依据成对处理。
+\begin{algorithmblock}{基于共同祖先的三方合并}{两个分支的提交及其父边、基底快照、双方编辑}{可合并快照及待处理冲突}
+\stepalg{0}{在提交有向无环图上查找唯一最近共同祖先，加载基底、当前和来源快照。}
+\stepalg{0}{遍历三份快照的论文ID并集，检查条目存在性和各字段。}
+\stepalg{4}{双方值相同，采用共同值。仅一侧改动，采用改动值。}
+\stepalg{4}{双方改动且不同，或一侧删除而另一侧编辑，记录冲突和三份值。}
+\stepalg{0}{校验冲突决议和分支修订号。在一个事务中保存双父提交和合并结果。}
+\end{algorithmblock}
+
+\begin{reporttable}{p{37mm}YYY}
+字段或条目 & 基底 & 当前与来源分支 & 合并结果 \\\midrule
+备注单侧编辑 & 待读 & 当前改为已读，来源保留待读 & 采用已读 \\
+备注双方冲突 & 待读 & 当前改为已读，来源改为组会讨论 & 提交前选择所需值 \\
+条目删除与编辑 & 论文存在 & 当前删除，来源修改备注 & 保留冲突和两侧版本 \\
+\end{reporttable}
+历史快照、权限、分支修订和合并写入由事务保护。导出使用当前工作区或指定历史版本，支持CSV和BibTeX。第037轮336项后端和70项前端通过。第042轮以真实HTTP及HDFS往返核对图与归档，覆盖身份冲突、权限、分页和来源证据。
+\evidence{第036、037、042、059、060轮及Lab第005至006轮。\pathcode{collection_merge.py}、\pathcode{citation_repository.py}。}
+
+\chapterstart{运行、复现与交付边界}
+\subsection{典型运行与检查}
+项目使用统一的Bash入口加载Java、Hadoop和Python环境。启动服务的示例在项目根执行，实际数据库由运行者按部署选择。
+\begin{quote}\small\noindent
+\pathcode{bash scripts/dev.sh serve --database data/app/papertrail.db --port 8769}
+\end{quote}
+管理员从管理工作台创建或恢复数据任务，核对批次回执。主题分析从冻结输入生成结果并由管理员发布。选题探索读取已发布统计，论文检索读取SQLite及后台维护的FTS索引。应用数据不随代码分发，迁移时应一起保管SQLite一致性备份、受控本地文件及凭据主密钥，按配置恢复HDFS路径。
+\subsection{名称生成的输入预算}
+每组按成员的2\%取样，至少36篇、最多96篇，不足时全取。样本覆盖聚类中心、边界和中间排名，约四分之一附经核验摘要，最多12篇。DeepSeek请求在冻结输入与用量预算内执行，输出受限JSON，引用的论文ID须来自样本。管理员可编辑并确认建议。名称修订使用独立发布记录，论文成员及热点分母仍由已发布分析版决定。
+\evidence{第058、067轮。\pathcode{naming_repository.py}、\pathcode{naming_prompts.py}。}
+
+\subsection{实验复现入口}
+\begin{reporttable}{p{32mm}YY}
+目标 & 主项目或实验目录 & 固定条件 \\\midrule
+收录重放及冲突隔离 & 第010、015、028轮及对应证据 & 冻结来源批次、回执及新旧论文身份 \\
+检索质量 & 第068轮\pathcode{evaluate-search.py}和\pathcode{score-search.py} & 静止数据库快照、固定查询及评阅池哈希 \\
+在线性能 & 第069轮\pathcode{compare-opensearch.py} & 604,047篇同库投影、OpenSearch 3.9.0、每个方法12次应用查询 \\
+主题选型与接入 & Lab第013轮\pathcode{compare.py}，第065轮\pathcode{smoke.py} & 冻结训练/测试身份、固定模型版本、Spark3.5.8 \\
+时间统计及引用归档 & 第051轮\pathcode{experiment.py}、第042轮\pathcode{evidence/verify-spark.py} & 隔离HDFS目录与参考计算。以小样本确认精确计数 \\
+\end{reporttable}
+主项目的迭代记录与脚本保留小体积证据。Lab保留独立语料、向量缓存、运行参数与判断记录。复现需要相同输入快照和依赖，历史排序评阅不能直接套用到变更后的候选集合。第069轮检索和热点合计45项相关后端、16项相关前端通过。第071轮新结果的原始计时、窗口判定和复跑脚本集中在本报告目录。
+
+\clearpage
+\subsection{迭代结论与证据范围}
+\begin{reporttable}{p{23mm}YYY}
+链路 & 可复现基线 & 改动与获益 & 仍需验证 \\\midrule
+检索相关性 & 原BM25，中文前5直接相关1/55 & 中文等价词扩展达到51/55 & 开放查询集与独立人工评分 \\
+检索延迟 & 原CCF回查与标签查询 & 同库拆分验证场所预过滤和按页查标签 & 冷启动、并发及线上分位数 \\
+主题聚类 & TF-IDF词项，同方向9/21 & SPECTER同方向10/21，来源标签NMI从0.388至0.448 & 直接同任务0/21，主题粒度仍粗 \\
+热点展示 & 相邻窗口及严格质量门槛 & 同模型历史回退，可比较窗口增多并保留提醒 & 展示覆盖与趋势预测准确率分别评估 \\
+引用图 & 原始来源边与固定首屏预算 & 规范边合并证据，分配双向展示预算 & 参考文献缺失与身份冲突仍影响覆盖 \\
+\end{reporttable}
+
+\subsection{技术结论与当前限制}
+HDFS与Spark承担可核对的批量工作，SQLite与FTS5服务当前用户交互，组合筛选优化直接解决了高频词叠加CCF的延迟。大规模SPECTER发布表明主题链路可在本机运行。模型辅助评阅显示中文词表及主题分组的适用范围，细粒度相关性、命名质量与开放域语义检索仍需独立评测。HBase尚未部署，OpenSearch为检索对照，GNN及引用相似推荐属于研究候选。多机扩展、WSL以及入库与检索并发性能尚无完整验收。
+
+\subsection{技术资料与项目证据}
+\begin{itemize}
+\item \href{https://www.sqlite.org/fts5.html}{SQLite FTS5官方说明}。查询语法、字段权重、高亮和摘要片段。
+\item \href{https://spark.apache.org/docs/3.5.8/ml-clustering.html}{Apache Spark 3.5.8聚类文档}。MLlib KMeans。
+\item \href{https://aclanthology.org/2020.acl-main.207/}{Cohan等，SPECTER，ACL 2020}。引用感知的科学文献表示。
+\item \href{https://docs.opensearch.org/latest/search-plugins/searching-data/paginate/}{OpenSearch分页文档}。结果窗口与游标分页。
+\item 项目内部资料包括当前代码、\pathcode{docs/iterations/}和PaperTrail-Lab中的冻结协议。往年报告与答辩材料仅提供写作和展示参考。
+\end{itemize}
+\end{document}

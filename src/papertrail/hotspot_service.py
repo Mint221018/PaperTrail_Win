@@ -16,6 +16,14 @@ class HotspotService:
 
     def statistics(self, query):
         """返回至多30组的统计，合法排序为论文量或可比占比变化，未知版本返回404。"""
+        if not query.get("series"):
+            from .hotspot_policy import default_publication
+
+            source = default_publication(self.topics.db)
+            if not source:
+                return dict(status="needs_regeneration", reason="暂无默认热点统计", items=[])
+            # Scope-free requests use exactly the publication used by paper labels.
+            query = {**query, **source}
         if query.get("period") == "month":
             from .monthly_hotspots import MonthlyHotspots
 
@@ -71,14 +79,9 @@ class HotspotService:
                     books[p] for p in examples[n] if p in books
                 ]
         if sort == "growth":
-            # 不可比较项在可比较项之后，不把None伪装成0或制造无限增长。
-            result["items"].sort(
-                key=lambda t: (
-                    t["delta_pp"] is None,
-                    -(t["delta_pp"] or 0),
-                    -t["count"],
-                    t["topic_no"],
-                )
+            result["items"] = sorted(
+                (item for item in result["items"] if item.get("is_rising")),
+                key=lambda item: (-item["delta_pp"], -item["count"], item["topic_no"]),
             )
         else:
             result["items"].sort(key=lambda t: (-t["count"], t["topic_no"]))

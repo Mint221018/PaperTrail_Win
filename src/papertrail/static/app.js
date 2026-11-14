@@ -12,7 +12,7 @@ import {highlighted} from './search-highlight.js';
 import {pageNavigation} from './pagination.js';
 import {searchFilters,searchControls,sortLabel} from './search-controls.js';
 import {h, pill, button, externalLink, openDialog, notify} from './ui.js';
-import {workspacePanel, collectionNavigation} from './collection-workspace.js';
+import {workspacePanel, collectionNavigation, deleteCollectionDialog} from './collection-workspace.js';
 import {historyPanel} from './collection-history.js';
 import {branchToolbar} from './collection-branches.js';
 
@@ -73,7 +73,7 @@ function paperRow(paper, selectable = false) {
       if (counter) counter.textContent = '已选择' + state.selected.size + '篇';
     }}) : null;
   return h('article', {class: 'paper-row'}, checkbox, h('div', {class: 'paper-content'},
-    h('h3', {}, highlighted(paper.search_match?.title,paper.title)), h('div', {class: 'paper-badges'}, ...paperBadges(paper).map(b => h(b.href?'a':'span', {class: 'pill ' + b.kind, title: b.reason,...(b.href?{href:b.href}: {})}, b.text))),
+    h('h3', {}, highlighted(paper.search_match?.title,paper.title)), h('div', {class: 'paper-badges'}, ...paperBadges(paper).filter(b=>!b.detailOnly).map(b => h(b.href?'a':'span', {class: 'pill ' + b.kind, title: b.reason,...(b.href?{href:b.href}: {})}, b.text))),
     h('div', {class: 'meta'}, (paper.year || '年份暂缺') + ' · ' + (paper.venue || '发表场所待补充')),
     paper.search_match?.fields?.length?h('p',{class:'small muted'},paper.search_match.reason):null,
     h('p', {class: 'excerpt'}, highlighted(paper.search_match?.excerpt,paper.abstract || '摘要暂缺，可以查看来源信息。')),
@@ -143,17 +143,32 @@ async function searchPage(params, token) {
         button('新建论文集', () => createCollection(), 'quiet'),
         button('查看选定论文集', () => state.targetId ? routeTo('collection/' + state.targetId) : notify('请先选择论文集', true), 'quiet'))));
 }
-function collectionsPage() {
-  const cards = state.collections.map(c => {
-    return h('article', {class: 'card'}, h('div', {class: 'card-kicker'}, c.paper_count + '篇'),
-      h('h3', {}, c.name), c.question ? h('p', {}, c.question) : null,
-      c.scope ? h('p', {class: 'small'}, c.scope) : null,
-      h('div', {class: 'card-actions'}, button('进入论文集 →', () => routeTo('collection/' + c.id))));
+function deleteCollection(collection) {
+  return deleteCollectionDialog(collection, async identity => {
+    state.collections = state.collections.filter(c => c.id !== identity);
+    if (String(state.targetId) === String(identity)) state.targetId = '';
+    const [path] = location.hash.slice(1).split('?');
+    if (path === 'collection/' + identity) routeTo('collections');
+    else if (path === 'collections') await render();
+    notify('论文集已删除。');
   });
-  return h('div', {}, pageHeading('我的论文集', '围绕研究问题组织资料，让每次阅读和发现都能积累下来。',
-      button('新建论文集', () => createCollection())),
-    cards.length ? h('div', {class: 'grid3'}, cards) :
-      h('section', {class: 'panel'}, empty('还没有论文集', '先建立一个研究方向，再把相关论文加入其中。', button('创建第一个论文集', () => createCollection()))));
+}
+
+function collectionsPage() {
+  const cards = state.collections.map(c => h('article', {class: 'card collection-card'},
+    h('div', {class: 'collection-card-meta'}, pill(c.paper_count + '篇'),
+      h('span', {class:'small muted'}, c.active_branch_name || '主线')),
+    h('h2', {}, h('a', {href:'#collection/' + c.id}, c.name)),
+    c.question ? h('p', {}, c.question) : null,
+    c.scope ? h('p', {class:'small'}, c.scope) : null,
+    h('div', {class:'card-actions'}, h('a', {class:'action-link', href:'#collection/' + c.id}, '进入论文集'),
+      button('删除', guarded(() => deleteCollection(c)), 'quiet destructive'))));
+  return h('div', {class:'collections-page'}, pageHeading('我的论文集',
+    cards.length ? '共'+cards.length+'个论文集' : '',
+    button('新建论文集', () => createCollection())),
+    cards.length ? h('div', {class:'grid3 collection-grid'}, cards) :
+      h('section', {class:'panel empty'}, h('h2', {}, '还没有论文集'),
+        h('p', {}, '创建论文集后，可从检索结果或引用图加入论文。')));
 }
 
 /** 导出先固定所选条目，后续工作区变化不会改变已打开的导出内容。 */
@@ -191,7 +206,7 @@ async function collectionPage(id, tab, token, offset = 0, historyScope = 'all') 
   if (!collection) return empty('没有找到这个论文集', '可以回到列表选择已有论文集。', button('返回我的论文集', () => routeTo('collections')));
   const tabs = h('nav', {class: 'tabs', 'aria-label': '论文集内容'},
     [['papers', '论文列表'], ['graph', '研究脉络'], ['history', '历史记录']].map(([key, text]) =>
-      h('a', {href: '#collection/' + id + '?tab=' + key, class: key === tab ? 'active' : ''}, text)));
+      h('a', {href: '#collection/' + id + '?tab=' + key, class: key === tab ? 'active' : '', 'aria-current': key === tab ? 'page' : null}, text)));
   let content;
   if (tab === 'graph') {
     content = await citationPanel({collection_id: id});
@@ -223,7 +238,8 @@ async function collectionPage(id, tab, token, offset = 0, historyScope = 'all') 
       onReferences: () => citationTaskDialog({collection_id: collection.id, collection})
     })),
     collection.scope ? h('div', {class: 'collection-meta'}, '范围：' + collection.scope) : null,
-    branchToolbar(collection, render), tabs, content);
+    branchToolbar(collection, render), tabs, content,
+    h('div',{class:'collection-settings'},button('删除论文集',guarded(() => deleteCollection(collection)),'quiet destructive')));
 }
 
 async function render() {
@@ -231,7 +247,6 @@ async function render() {
   disposeAdmissions();
   disposeCitationTasks();
   const token = ++renderSequence;
-  document.getElementById('toast').hidden = true;
   const [path, query = ''] = (location.hash.slice(1) || 'explore').split('?');
   // Retired bookmarks land on the corresponding public page.
   if (path === 'collection/demo' || path === 'guide') {
@@ -248,7 +263,8 @@ async function render() {
   });
   document.getElementById('breadcrumb').textContent = '科研助手 / ' +
     ({explore: '选题探索', 'system-collection': '系统论文集', search: '论文检索', collections: '我的论文集', graph:'论文引用关系', 'citation-jobs':'引用补全任务', account:'账户与反馈', admin:'管理概览', 'admin/updates':'更新中心', 'admin/history':'执行记录', 'admin/topics':'系统论文集', 'admin/data':'数据管理', 'admin/sources':'数据源设置', 'admin/reviews':'数据审核',admissions:'我的收录申请','admin/admissions':'收录审核'}[path] || '论文集工作区');
-  app.replaceChildren(h('div', {class: 'empty'}, '正在打开研究空间…'));
+  app.setAttribute('aria-busy', 'true');
+  app.replaceChildren(h('div', {class: 'empty', role:'status'}, '正在加载…'));
   try {
     const me=await request('/api/me');
     const user=me.user;
@@ -266,7 +282,9 @@ async function render() {
     else if (path === 'explore') page = explore(params);
     else if (path === 'system-collection') page = await systemCollectionPage(params);
     else if (path === 'search') page = await searchPage(params, token);
-    else if (path === 'collections') page = collectionsPage();
+    else if (path === 'collections') page = user || !me.authentication_required ? collectionsPage() :
+      empty('登录后查看我的论文集', '在账户里保存论文集、分支和历史记录。',
+        h('a',{class:'action-link',href:'#account'},'登录或注册'));
     else if (path === 'citation-jobs') page = await citationJobsPage(params);
     else if (path === 'graph') page = await citationPage(params);
     else if (isCollection) {
@@ -280,6 +298,8 @@ async function render() {
   } catch (error) {
     if (token !== renderSequence) return;
     app.replaceChildren(empty('暂时无法打开研究空间', error.message, button('重试', render, 'quiet')));
+  } finally {
+    if (token === renderSequence) app.removeAttribute('aria-busy');
   }
 }
 document.getElementById('dialog').addEventListener('click', event => {
