@@ -145,6 +145,7 @@
 | [082](iterations/082/README.md) | CCF场所与已有DOI联合核验 | 604,047条现有记录只读对照，双引擎在相同样本上验证筛选 |
 | [083](iterations/083/README.md) | 研究趋势与聚类可视化 | 月度及年度交互图、聚类面积图、桌面及手机实库快照验收 |
 | [084](iterations/084/README.md) | Windows＋WSL开发交接 | 项目上下文、启动和数据迁移手册，WSL实机验收待接手组员执行 |
+| [085](iterations/085/README.md) | Windows 11＋WSL 2实机迁移验收 | 523项后端、148项前端、真实HDFS/Spark和OpenSearch小样本通过；全量与外部Key功能未验收 |
 
 每轮默认维护一份主记录，讲清目标、结果、问题与下一步；必要时再拆分材料，详细日志集中放在evidence。下一轮新建目录，保留已有结论。
 

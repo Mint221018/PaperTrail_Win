@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Managed local search node, also usable from the command line. Keep its index in a dedicated Docker volume.
 set -euo pipefail
+papertrail_opensearch_image="${PAPERTRAIL_OPENSEARCH_IMAGE:-opensearchproject/opensearch:3.9.0}"
 
 if command -v docker >/dev/null 2>&1; then
     papertrail_docker="$(command -v docker)"
@@ -34,7 +35,7 @@ case "${1:-}" in
         -p 127.0.0.1:19200:9200 -v papertrail-search:/usr/share/opensearch/data \
         -e discovery.type=single-node -e DISABLE_SECURITY_PLUGIN=true \
         -e 'OPENSEARCH_JAVA_OPTS=-Xms1536m -Xmx1536m' \
-        opensearchproject/opensearch:3.9.0
+        "$papertrail_opensearch_image"
     fi
     echo '等待节点可用：http://127.0.0.1:19200'
     for ((attempt=0;attempt<60;attempt++)); do

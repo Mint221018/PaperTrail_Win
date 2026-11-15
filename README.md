@@ -14,7 +14,7 @@
 
 ## 快速启动
 
-Windows队友从[开发交接手册（PDF）](docs/development/papertrail-wsl-handoff.pdf)和[WSL 2启动与迁移步骤](docs/运行与迁移.md#wsl-2)开始。Web和SQLite检索可以直接在WSL的Ubuntu内开发，OpenSearch与HDFS按任务启用。
+Windows队友从[开发交接手册（PDF）](docs/development/papertrail-wsl-handoff.pdf)和[WSL 2启动与迁移步骤](docs/运行与迁移.md#wsl-2)开始；[第085轮](docs/iterations/085/README.md)记录了Windows 11＋WSL 2实机验收。Web和SQLite检索可以直接在WSL的Ubuntu内开发，OpenSearch与HDFS按任务启用。
 
 新Mac或新检出目录先按[运行与迁移](docs/运行与迁移.md)初始化：`bash scripts/bootstrap.sh`，再用`bash scripts/doctor.sh --full`检查环境。
 
