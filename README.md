@@ -8,11 +8,13 @@
 
 检索已接入持久FTS5/BM25、全部/任一关键词、字段与短语检索、命中高亮；首次启动或存在待办时明确回退旧检索，后台分批同步。可从论文条目或论文详情进入真实引用图，也可在个人论文集的“研究脉络”查看当前分支本页成员间的引用；支持展开、年份过滤、可读列表和加入个人集合。详见[第041轮](docs/iterations/041/README.md)与[第042轮](docs/iterations/042/README.md)。
 
-主题归纳不等于热点或前沿判断，年度热点统计已接通：可选择年份区间查看论文量、占比和逐年分布；只有同模型窗口、完整选取及覆盖核对等条件满足时计算占比变化。**全量采集和全量分析由用户在网页手动启动**；当前验证采用小样本，不表示全量性能或长期稳定性已经验证。
+选题探索支持已发布的年度和月度热点。论文量、方向占比和聚类分布可以交互查看，点击主题可打开对应时段的论文。趋势沿用同一分析版本的统计口径，缺测、样本范围和历史对照条件会在页面提示。**全量采集和全量分析由用户在网页手动启动**。
 
 论文检索支持题名和发表场所输入联想，以及中文关键术语的同义写法与英文检索。后端启动时默认准备本机OpenSearch，构建期间网页使用SQLite。搜索引擎可在检索页选择。见[启动与配置](docs/iterations/077/README.md)和[60万篇性能对照](docs/iterations/075/README.md)。
 
 ## 快速启动
+
+Windows队友从[开发交接手册（PDF）](docs/development/papertrail-wsl-handoff.pdf)和[WSL 2启动与迁移步骤](docs/运行与迁移.md#wsl-2)开始。Web和SQLite检索可以直接在WSL的Ubuntu内开发，OpenSearch与HDFS按任务启用。
 
 新Mac或新检出目录先按[运行与迁移](docs/运行与迁移.md)初始化：`bash scripts/bootstrap.sh`，再用`bash scripts/doctor.sh --full`检查环境。
 
@@ -43,6 +45,7 @@ bash scripts/dev.sh enrich --database data/app/papertrail.db --job 1
 ## 文档入口
 
 - [文档索引](docs/README.md)
+- [开发交接手册（PDF）](docs/development/papertrail-wsl-handoff.pdf) · [LaTeX源文件](docs/development/wsl-handoff.tex)
 - [当前需求分析V0.10](docs/requirements/需求分析说明书.md)与[最新决策](docs/requirements/最新决策与待同步项.md)
 - [第002轮：DBLP目录与跨源处理](docs/iterations/002/数据流程验证记录.md)
 - [第003轮：300篇完整链路](docs/iterations/003/README.md)

@@ -41,13 +41,14 @@ class HotspotService:
         sort = query.get("sort", "activity")
         if sort not in ("activity", "growth"):
             raise ValueError("请选择按论文量或占比变化排序")
+        current_year = date.today().year
         result = summarize(
             report,
             manifest,
             params,
             first,
             last,
-            current_year=date.today().year,
+            current_year=current_year,
             quality=review_flags(report),
             compare_to=(
                 integer(query["compare_to"], "比较年份", 1900)
@@ -87,12 +88,22 @@ class HotspotService:
             result["items"].sort(key=lambda t: (-t["count"], t["topic_no"]))
         if annual:
             known = {r["year"]: r for r in annual["years"]}
-            result["timeline"] = [
-                dict(
-                    label=str(y), count=known[y]["usable_count"] if y in known else None
-                )
-                for y in range(max(min(known), last - 11), last + 1)
-            ]
+            start = max(min(known), last - 11)
+            timeline_counts = {}
+            for group in annual["groups"]:
+                year = group["year"]
+                if start <= year <= last:
+                    timeline_counts.setdefault(year, {})[group["topic_no"]] = group["count"]
+            result["timeline"] = []
+            for year in range(start, last + 1):
+                row = known.get(year)
+                observed = row and row["input_count"] > 0
+                result["timeline"].append(dict(
+                    label=str(year), count=row["usable_count"] if observed else None,
+                    population=row["usable_count"] if observed else None,
+                    topic_counts=timeline_counts.get(year, {}) if observed else None,
+                    partial=year >= current_year,
+                ))
         result.update(
             series_id=series["id"],
             release=job["id"],

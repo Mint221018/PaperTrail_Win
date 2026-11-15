@@ -1,0 +1,288 @@
+% !TeX program = xelatex
+\documentclass[UTF8,fontset=none,11pt,a4paper]{ctexart}
+\usepackage{fontspec}
+\IfFileExists{.build-fonts/Songti.ttc}{%
+  \setmainfont[Path=.build-fonts/,FontIndex=6,BoldFont=Songti.ttc,BoldFeatures={FontIndex=1}]{Songti.ttc}
+  \setCJKmainfont[Path=.build-fonts/,FontIndex=6,BoldFont=Songti.ttc,BoldFeatures={FontIndex=1}]{Songti.ttc}
+}{\IfFontExistsTF{Songti SC}{\setmainfont{Songti SC}\setCJKmainfont{Songti SC}}{\setmainfont[AutoFakeBold=2]{SimSun}\setCJKmainfont[AutoFakeBold=2]{SimSun}}}
+\renewcommand{\sfdefault}{\rmdefault}
+\renewcommand{\ttdefault}{\rmdefault}
+\usepackage[margin=22mm,headheight=16pt,headsep=7mm,footskip=10mm]{geometry}
+\usepackage{array,booktabs,tabularx,xcolor,enumitem,fancyhdr,graphicx,hyperref}
+\newcommand{\overviewlink}[2]{\hyperref[#1]{\makebox[2em][l]{\pageref*{#1}}#2}\par}
+\newcommand{\showfigure}[1]{%
+  \begin{center}
+    \includegraphics[width=\linewidth]{figures/#1.drawio.pdf}
+  \end{center}}
+\definecolor{accent}{HTML}{243F58}
+\definecolor{soft}{HTML}{EEEEEE}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=accent,urlcolor=accent,pdftitle={文海问津PaperTrail项目介绍},pdfauthor={PaperTrail项目组},bookmarksopen=true}
+\urlstyle{same}
+\xeCJKsetup{CJKecglue={\hskip0pt}}
+\ctexset{section/format=\LARGE\bfseries,section/beforeskip=0pt,section/afterskip=9pt,
+ subsection/format=\large\bfseries,subsection/beforeskip=11pt,subsection/afterskip=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\fboxsep}{8pt}
+\linespread{1.18}
+\renewcommand{\arraystretch}{1.28}
+\setlist{nosep,leftmargin=2.1em,topsep=4pt,itemsep=4pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newenvironment{matrixrows}[1]{\par\noindent\small\tabularx{\linewidth}{@{}#1@{}}\toprule}{\bottomrule\endtabularx\normalsize\par}
+\newcommand{\src}[1]{\par{\small\color{black!75}#1}\par}
+\newcommand{\boxnote}[2]{\par\noindent\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small\textbf{#1}\par#2}}\par}
+\newcommand{\step}[2]{\par\hangindent=4em\noindent\makebox[4em][l]{\textbf{#1}}#2\par}
+\newcommand{\latencybar}[4]{\par\noindent\makebox[41mm][l]{#1}{\color{#2}\rule{#3mm}{2.5mm}}\hspace{2mm}#4}
+\newcommand{\metric}[3]{\begin{minipage}[t]{0.31\linewidth}\textcolor{accent}{\LARGE\bfseries #1}\par\textbf{#2}\par{\small #3}\end{minipage}}
+\newcommand{\evid}[2]{\href{https://gitee.com/hMintT/PaperTrail/blob/b7b866c5ab49a627dab3276b43aa84b1fbacfb09/docs/iterations/#1/README.md}{第#1轮\ #2}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 文海问津PaperTrail}
+\fancyhead[R]{\small 项目介绍}
+\fancyfoot[C]{\small \thepage}
+\begin{document}
+\special{pdf:minorversion 7}
+
+\thispagestyle{empty}
+\pdfbookmark[0]{项目概览}{overview}
+\vspace*{15mm}
+{\large 软件产品综合研发实践\par}
+\vspace{7mm}\rule{\linewidth}{0.75pt}\par\vspace{6mm}
+{\Huge\bfseries 文海问津PaperTrail\par}
+\vspace{2mm}
+{\Large 计算机论文检索、选题与研究追踪助手\par}
+\vspace{6mm}
+{\large 项目介绍\qquad 2026年11月15日\par}
+{\small 展示版本\quad \texttt{b7b866c}\par}
+\vspace{6mm}
+
+\textbf{研究者可以从关键词或热点方向出发，找到支撑论文，沿引用关系追溯文献，并用分支和历史维护自己的论文集。}管理员负责书目收录、来源补全、质量审核以及主题和热点的发布。
+
+\vspace{6mm}
+\metric{604,047}{篇论文}{检索对照的冻结快照}\hfill
+\metric{603,870}{篇完成主题归组}{已发布的一次12组分析}\hfill
+\metric{0.259秒}{高频词查询P95}{OpenSearch，5并发}
+\vspace{7mm}
+
+\boxnote{一条完整的使用路径}{在选题探索查看近期升温方向，打开对应期的论文。用年份或CCF场所等级缩小范围，在引用图找基础文献。将所选论文保存到个人集合，用分支整理不同思路，最后导出CSV或BibTeX。}
+
+\vspace{4mm}
+\textbf{目录}\par
+\noindent\begin{minipage}[t]{0.48\linewidth}
+\overviewlink{users}{产品功能与用户角色}
+\overviewlink{architecture}{架构与技术栈}
+\overviewlink{architecture-figure}{系统架构图}
+\overviewlink{data}{采集、质量核验与入库}
+\overviewlink{flow-figure}{系统流程图}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\overviewlink{search}{双引擎检索}
+\overviewlink{topics}{主题聚类与系统论文集}
+\overviewlink{trends}{热点统计与引用图}
+\overviewlink{demo}{个人研究工作区与现场演示}
+\end{minipage}\par
+\vfill
+{\small 指标来自已记录的单机实验与发布结果，采集、聚类和检索采用各自的输入快照。\par}
+{\small PaperTrail项目组\par}
+
+\clearpage
+\section{产品功能与用户角色}\label{users}
+
+PaperTrail将文献检索和选题前的调研放在同一套本地网页中。用户可以按主题找方向，也可以从一篇已知论文逐步追溯。收录范围、聚类结果和热点的时间窗口可在页面查到，便于说明论文从哪里来、为什么被推荐阅读。
+
+\subsection{研究者使用的功能}
+\begin{matrixrows}{p{29mm}YY}
+入口 & 主要操作 & 页面提供的依据 \\\midrule
+选题探索 & 看活跃与升温方向、年度或月度趋势，打开支撑论文或加入个人集合 & 统计版本、时间窗口、论文量、占比变化及覆盖提示 \\
+论文检索 & 搜题名、摘要、作者或完整DOI，组合年份、场所、主题和CCF；支持联想、同义词、高亮、跳页 & 实际引擎、排序、扩展术语及命中字段 \\
+论文详情 & 查看摘要、参考文献、来源页面及已有本地PDF & 公开发表页与预印本版本分别登记；缺失项显示状态 \\
+研究脉络 & 查看论文引用和被引关系，按方向与年份展开或补全；从库外节点申请收录 & 边方向、来源、库内外身份及覆盖范围 \\
+我的论文集 & 收藏、移除、备注、固定文件版本；编辑简介或用DeepSeek起草；分支、比较、合并、恢复、导出 & 工作区修订、历史快照与冲突详情 \\
+\end{matrixrows}
+
+\subsection{管理员使用的功能}
+\begin{matrixrows}{p{29mm}Y}
+更新中心 & 从给定年份建库、按日更新、补齐摘要或参考文献及可取得的全文。可查看任务进度、来源、重试与暂停。 \\
+数据管理 & 查看历史批次与结果，处理身份冲突、用户反馈及收录申请，按范围预览回收并查看关联影响。 \\
+主题与热点 & 从冻结论文生成主题，选择算法及组数，核对后发布系统论文集。可单独发布月度统计，并设定首页与论文标签共用的默认版本。 \\
+\end{matrixrows}
+
+\boxnote{论文和个人整理的身份分离}{同一篇论文可被多位用户收藏。公共书目有稳定ID，个人集合持有成员关系、备注和版本选择。管理员核对修改作用于公共书目，个人研究历史继续保留当时保存的内容。}
+
+\clearpage
+\section{架构与技术栈}\label{architecture}
+
+系统按批量数据处理与在线交互分工。抓取和分析由后台任务执行，网页查询已发布结果。索引、文件和任务状态可沿论文ID或批次追溯。
+
+\begin{matrixrows}{p{29mm}YY}
+层次 & 栈与职责 & 输出与交接 \\\midrule
+浏览器界面 & HTML、CSS、原生JavaScript。Cytoscape.js 3.34.4绘制引用图，历史页展示提交和分支 & 筛选、分页、图探索、后台任务状态、个人集合 \\
+应用与调度 & Python 3.12验证环境，标准库HTTP服务与分模块业务服务；Bash统一启动 & JSON API、采集检查点、权限校验、发布与审核 \\
+在线权威存储 & SQLite、WAL并发模式、FTS5倒排索引。pypdf提取公开PDF的文本 & 论文、来源及参考文献映射，账号、集合、历史与发布指针 \\
+在线搜索投影 & 本机Docker运行OpenSearch 3.9.0，负责全文排序、联想、当前结果分类计数 & 按稳定ID返回结果和高亮，详情从SQLite获取 \\
+批量存储和计算 & Hadoop HDFS 3.3.5、Java 11、PySpark 3.5.8与MLlib。以Parquet保存结构化产物 & 批次清洗、关联去重、聚类成员、热点统计与引用归档 \\
+模型能力 & SPECTER用Sentence Transformers及PyTorch本地编码。DeepSeek API按需生成简介或名称 & 768维论文向量与人工可核对的生成草稿 \\
+\end{matrixrows}
+
+\subsection{两条数据路径}
+\step{离线}{来源适配器记录原始数据和检查点。HDFS保存批次及分析快照。Spark生成可校验的书目、分组与统计产物，经核对后发布到SQLite。}
+\step{在线}{浏览器提交条件。应用选用OpenSearch或SQLite查询。结果卡片结合SQLite书目、引用、热点和审核依据。在线请求无需启动Spark。}
+\step{同步}{书目变更和索引待办在SQLite同一事务中登记。后台批量同步，确认刷新后清除相同修订的待办。新索引经数量核对后切换代次。}
+
+\boxnote{部署范围}{已验证环境为Apple Silicon Mac单机，HDFS为本机伪分布式，Spark采用本机执行线程。三类存储各有用途，当前无需部署HBase。正式库和个人数据随本机备份与迁移流程管理。}
+
+\clearpage
+\phantomsection\label{architecture-figure}
+\pdfbookmark[1]{系统架构图}{overview-architecture-diagram}
+{\LARGE\bfseries 系统架构图\par}
+系统以SQLite为公共书目和个人数据的权威存储。在线检索与批量分析按数据投影衔接，浏览器统一通过应用服务访问。
+
+\vspace{4mm}
+\showfigure{architecture}
+\src{图1　PaperTrail系统架构。箭头表示主要调用或数据流，虚线为应用服务发起的任务或全文查询。}
+
+\boxnote{汇报时的读图顺序}{先从浏览器读到Python服务，说明用户访问、权限和任务的统一入口。再看左侧批量链路，解释HDFS和Spark怎样生产可核对的批次及分析结果。最后沿SQLite到OpenSearch的同步箭头，说明在线检索和权威数据的分工。}
+
+\clearpage
+\section{采集、质量核验与入库}\label{data}
+
+\begin{matrixrows}{p{37mm}YY}
+来源 & 采集或核对内容 & 缺失的处理 \\\midrule
+OpenAlex & 书目发现、主题、摘要索引、被引观测、参考文献标识、开放位置 & 保留来源及观测时间，缺失项可按需补全 \\
+DBLP & 计算机会议与期刊书目、作者、年份及DOI，支持独立发现 & 使用相应目录或查询范围记录覆盖 \\
+Crossref和DataCite & Crossref按DOI补出版登记、参考文献及可用摘要；DataCite辅助核对部分记录 & 参考文献原始条目及身份关联分别保存 \\
+arXiv与公开发表网站 & 预印本、公开正式版候选、PDF与版本信息 & 分别展示发表链接和可取得的文件 \\
+CCF推荐目录 & 按规范发表场所匹配A、B、C等级 & 缺失或歧义显示为待匹配或未匹配 \\
+\end{matrixrows}
+
+\subsection{身份核验与可恢复发布}
+\boxnote{输入与输出}{输入为来源响应、采集范围和进度。输出为去重后的规范论文、来源观测、批次回执和下次更新位置。}
+\step{01}{按来源及日期窗口分页读取。限流时保存当前位置和恢复时间。若翻页期间总数改变，重新核对此区间。}
+\step{02}{按批次归档原始记录，Spark清洗和标准化。摘要占位语与书目模板标记为缺失。只有年份的记录保持年粒度。}
+\step{03}{依来源ID、规范DOI及已核对别名关联论文。同一标识出现明显题名冲突时隔离该条，保留来源证据。}
+\step{04}{将书目、索引待办和批次回执写入短事务。重跑复用已发布批次，完成后推进日期检查点。}
+
+\src{验证例子：隔离DBLP入库第一次新增10篇，再重放新增0篇、复用10篇。Crossref样本保留57条来源书目，42条按DOI补到题名，余下保留原始条目。证据见\evid{010}{数据源验证}与\evid{071}{技术报告}。}
+
+\clearpage
+\phantomsection\label{flow-figure}
+\pdfbookmark[1]{系统流程图}{overview-system-flow-diagram}
+{\LARGE\bfseries 系统流程图\par}
+上半部分为管理员与后台的数据流程。下半部分是研究者从热点或关键词开始的两条入口，最后汇合到阅读、引用追溯和个人整理。
+
+\vspace{4mm}
+\showfigure{system-flow}
+\src{图2　PaperTrail从数据收录到研究者使用的流程。虚线表示采集遇到限流时的等待与恢复。}
+
+\boxnote{两条用户入口}{书目一经入库即可检索，管理员确认发布后才会展示该版热点和系统论文集。用户既可以由热点进入支撑论文，也可以直接从关键词开始。两种入口均可进入详情和引用图，再将论文加入个人集合。}
+
+\clearpage
+\section{双引擎检索}\label{search}
+
+\subsection{从输入到结果}
+\step{01}{解析关键词、引号短语、检索字段和筛选条件。识别中文术语时保留原词，并匹配受控同义写法和英文名称，如“大型语言模型”扩展为“大语言模型”、large language model和LLM。}
+\step{02}{自动模式优先让OpenSearch处理关键词检索及适用的组合筛选。精确DOI、按年份或主题的简单浏览以及故障回退由SQLite处理。用户也可以手动选择引擎。}
+\step{03}{以BM25根据词频、词项稀有程度和文档长度判定相关性。题名、作者和摘要的权重为8、3、1，完整题名精确匹配额外提升。年份和论文ID为稳定排序提供依据。}
+\step{04}{取回本页书目、热点标签及命中证据。题名和发表场所可联想，OpenSearch提供当前结果的年份、主题和CCF分布。命中作者时在卡片显示作者片段。}
+
+\subsection{冻结论文库的性能对照}
+\begin{matrixrows}{Yrr}
+同库HTTP查询，5并发 & SQLite P95 & 双引擎版P95 \\\midrule
+高频词 model & 5,229毫秒 & \textbf{259毫秒} \\
+model加CCF B类 & 589毫秒 & \textbf{256毫秒} \\
+物联网入侵检测 & 342毫秒 & 250毫秒 \\
+引号短语加关键词 & 244毫秒 & 259毫秒 \\
+model偏移12,000，双引擎版走SQLite & 5,317毫秒 & 7,705毫秒 \\
+\end{matrixrows}
+
+{\small
+\latencybar{SQLite，model}{black!48}{84}{5,229毫秒}
+\latencybar{OpenSearch，model}{accent}{4.16}{259毫秒}
+}
+
+两版使用同一604,047篇快照和12类查询。在单请求和5并发下，每类各测20次，每版480次，12类命中数一致。P95表示该查询约95\%的响应在此时间以内。宽词检索快约20倍，短语略慢，超深页的SQLite回退也更慢。两套BM25的相关性名次可能不同，独立盲评尚未完成。
+
+OpenSearch默认结果窗口是10,000条，每页10篇可直接跳至第1,000页。更深的指定页由SQLite打开并提示排序口径。相关性连续翻页遇到引擎故障时，从SQLite排序的第一页接续。
+
+\src{复跑协议与原始计时见\evid{074}{基线}和\evid{075}{同库对照}，启动与分页行为见\evid{077}{自动启动}、\evid{078}{双引擎切换}与\evid{079}{命中核验}。}
+
+\clearpage
+\section{主题聚类与系统论文集}\label{topics}
+
+管理员选择论文范围后，系统固定有效题名与摘要。从三种论文表示任选一种，用相同的Spark余弦KMeans分组。余弦距离关注向量方向，便于把内容或用词相近的论文归在一起。
+
+\begin{matrixrows}{p{40mm}Y}
+表示方法 & 如何生成向量 \\\midrule
+TF-IDF基础词项 & 分词、去停用词后计算词项权重。压低常见词影响，适合做清晰、低成本的基线 \\
+TF-IDF词项与短语 & 纳入相邻词组成的短语，保留专门术语的组合信息 \\
+SPECTER语义向量 & 固定模型权重，本地将题名与有效摘要编码为768维向量。按分片输出给Spark \\
+\end{matrixrows}
+
+\subsection{自动选组与发布}
+\step{01}{按稳定论文ID哈希取有效向量的1\%，最少1,200篇、最多8,000篇，小样本全取。用户可手动指定2至30组。}
+\step{02}{在同一样本试训2、3、4、6、8、12、16、24、30组中的可行候选。排除空组和不足3篇的组。用余弦轮廓系数衡量组内聚合与组间区分，接近最高分0.01以内时优先较少组。}
+\step{03}{用选定组数在全部有效向量拟合一次。按中心距离与论文ID选代表论文和成员顺序。特征、成员、质检结果与统计写入HDFS。}
+\step{04}{管理员核对候选并发布。DeepSeek可基于中心、中间、边界的分层样本建议名称和简介，每组最多96个题名、12份摘要，生成与发布分别确认。}
+
+\begin{matrixrows}{Yrrr}
+固定24组，12,000篇训练及12,000篇测试 & 归组率 & 同方向 & NMI \\\midrule
+TF-IDF基础词项 & 98.43\% & 9/21 & 0.388 \\
+TF-IDF词项与短语 & 98.38\% & 9/21 & 0.373 \\
+SPECTER & \textbf{99.04\%} & \textbf{10/21} & \textbf{0.448} \\
+\end{matrixrows}
+
+NMI衡量与来源主题标签的吻合度。三个方法的直接同任务命中均为0/21，同方向指标来自小规模模型辅助评阅。实际发布的12组任务在604,046篇冻结输入中归组603,870篇，排除176条工单。约2小时2分是一次已记录尝试从日志创建到写出报告的耗时。
+
+\src{选型及真实发布证据见\evid{065}{SPECTER接入}、\evid{066}{自动选组}、\evid{067}{取样规则}及\evid{071}{实验细节}。}
+
+\clearpage
+\section{热点统计与引用图}\label{trends}
+
+\subsection{热点统计怎样回答“什么在升温”}
+Spark固定分析版的成员、发表日期精度及资料类型，去重后按时间和主题聚合。可靠的月级或日级记录可参加月度统计，只有年份的记录用于年度统计。用户可按月或按年查看方向，管理员可固定公开统计版本。
+
+\begin{matrixrows}{p{30mm}Y}
+输出 & 判定依据 \\\midrule
+活跃方向 & 按本期论文数排序。前3名且至少5篇的方向显示活跃徽标 \\
+升温方向 & 比较同一模型下本期和历史期的占比。两期方向各至少10篇，且占比增加至少0.5个百分点，进入升温榜 \\
+历史比较 & 优先相邻等长窗口，其次可用的更早等长窗口。无有效历史分母时留空，缺测和覆盖问题随图显示 \\
+论文标签 & 根据已发布的统一统计版本关联论文。标签依据可核对窗口、分母、篇数及该论文是否计入本期 \\
+\end{matrixrows}
+
+\boxnote{占比与篇数需一起读}{占比等于方向篇数除以当期有效论文总数。占比变化等于本期与前期占比之差乘100，以百分点表示。在一个历史快照中，语言与大模型方向论文少了11篇，占比仍上升10.36个百分点。图表同时提供两种数值。}
+
+第071轮在3个已发布月度快照的60个窗口上重放。可比较窗口由22个增至53个，其中28个仍显示质量或覆盖提示。这项指标反映报告可比较的覆盖面。按时间切分的预测回测表现另有记录，当前系统展示历史观测趋势。
+
+\subsection{真实引用如何变成可探索的图}
+\step{01}{一条有向边从引用论文指向被引用论文。按稳定论文ID、来源映射及可靠DOI识别端点，以有序对去重并保留来源。库外书目保留身份与证据。}
+\step{02}{单篇默认查看双向一层。集合优先展示成员之间的已知引用。选节点后可按方向展开或补全，任务按层数、年份和规模边界处理。}
+\step{03}{用有界分层遍历与已访问集合避免循环重复，Cytoscape.js负责布局、聚焦和交互。全库被引观测与图中已登记入边分别显示。}
+
+\src{热点口径见\evid{072}{统一热点}与\evid{071}{回放对照}。引用归档与界面核验见\evid{042}{引用图}及\evid{060}{指定方向刷新}。}
+
+\clearpage
+\section{个人研究工作区与现场演示}\label{demo}
+
+\subsection{Git式研究历史}
+论文集的提交保存当时的书目、备注、选定文件版本和分支简介。用户可以创建分支独立整理，比较差异，删除非主分支，或把旧版本恢复成一条新历史。三方合并先找共同祖先，按论文ID及字段对比。
+
+\begin{matrixrows}{p{60mm}Y}
+比较情形 & 合并结果 \\\midrule
+两侧相同，或只有一侧偏离共同版本 & 保留共同值或采用单侧改动 \\
+两侧不同，或移出与编辑同时发生 & 展示共同版本与两侧值，由用户选择 \\
+确认合并且修订号相符 & 在同一事务写入合并结果和双父提交 \\
+\end{matrixrows}
+
+\textbf{个人简介。}详情页可手动编辑。DeepSeek最多读取当前分支12篇论文的题名和可用摘要生成草稿。用户预览、采用、修改后保存。个人研究问题、备注和当前简介留在本机。该流程已用模拟响应和小屏浏览器验证。系统论文集的管理员命名和个人简介使用不同的采样策略。
+
+\subsection{建议的演示顺序}
+\step{开场}{进入选题探索，选一个有对比数据的统计窗。沿升温方向打开支撑论文，指出窗口、篇数和占比。}
+\step{检索}{输入“物联网入侵检测”，展示中英文扩展和命中依据。切到model加CCF B类，展示引擎选择和筛选结果。}
+\step{追踪}{打开一篇论文的引用图，选节点查看来源及连边。加入个人集合后编辑简介，保存一个历史阶段。}
+\step{后台}{打开更新中心和主题分析，展示历史执行记录、模型选择、候选组数、人工发布和失败回退。}
+
+\boxnote{演示运行}{在项目根目录执行 \texttt{bash scripts/dev.sh serve --port 8769}。访问 \href{http://127.0.0.1:8769}{http://127.0.0.1:8769}。后台会准备OpenSearch并复用已有索引，准备期间可用SQLite查询。演示用已有快照即可展示检索、热点、引用和历史。}
+\src{个人功能见\evid{037}{分支与合并}、\evid{080}{个人简介}。当前提交与材料详见\href{https://gitee.com/hMintT/PaperTrail}{PaperTrail项目仓库}。截至第080轮，512项后端测试及145项前端测试通过，另有6项Spark集成测试跳过。当前实验口径为单机，WSL与多机性能尚未验收。}
+
+\end{document}

@@ -2,6 +2,7 @@
 import {request} from './api.js';
 import {h, button, notify} from './ui.js';
 import {showPaperDialog} from './paper-detail.js';
+import {clusterMap, researchTrends} from './research-charts.js';
 
 const percent = value => Number.isFinite(value) ? (value * 100).toFixed(1) + '%' : '暂无';
 const count = value => Number.isFinite(value) ? value.toLocaleString('zh-CN') : '暂无';
@@ -22,18 +23,6 @@ function metric(label, value, note) {
   return h('div',{class:'hotspot-metric'},h('span',{},label),h('strong',{},value),h('small',{},note));
 }
 
-/** 条形图用文字给出精确数值；高度是计数，不把缺测绘成0。键盘聚焦也能读到数值。 */
-function volumeChart(rows = []) {
-  const maximum = Math.max(1,...rows.filter(r=>r.count!=null).map(r=>r.count));
-  return h('section',{class:'hotspot-chart'},h('div',{class:'chart-heading'},h('h3',{},'论文量走势'),h('span',{class:'small muted'},'归组论文数 · 最近至多12期')),
-    rows.length ? h('div',{class:'volume-chart',role:'img','aria-label':rows.map(r=>r.label+'：'+(r.count==null?'缺少数据':r.count+'篇')).join('；')},
-      rows.map(r=>h('div',{class:'volume-column',tabindex:0,title:r.label+' · '+(r.count==null?'缺少数据':r.count+'篇')},
-        h('span',{class:'volume-value'},r.count==null?'—':count(r.count)),
-        h('div',{class:'volume-track'},h('div',{class:'volume-bar'+(r.count==null?' missing':''),style:'height:'+(r.count==null?8:Math.max(r.count?3:0,r.count/maximum*100))+'%'})),
-        h('small',{},r.label)))) : h('p',{class:'small muted'},'此旧版暂无时间序列，可查看当前分布。'),
-    h('p',{class:'chart-caption'},'论文量反映库内收录和归组情况；横线表示缺测，不等于0篇。'));
-}
-
 /** 配对条形图呈现前后占比，缺失期不画零；与趋势卡片使用相同分母。 */
 function comparisonChart(items,prior,current){
  return h('section',{class:'hotspot-chart comparison-chart'},h('div',{class:'chart-heading'},h('h3',{},'方向占比变化'),h('span',{class:'small muted'},prior+' → '+current+' · 颜色区分历史与本期')),
@@ -42,20 +31,14 @@ function comparisonChart(items,prior,current){
  h('div',{class:'share-row'},h('small',{},'本期 '+percent(item.share)),h('div',{class:'direction-track'},h('div',{style:'width:'+Math.min(100,Math.max(0,(item.share||0)*100))+'%'})))))));
 }
 
-function distribution(items, data, result, topicLink) {
-  const ranked = [...items].sort((a,b)=>b.count-a.count).slice(0,6);
-  return h('section',{class:'hotspot-chart'},h('div',{class:'chart-heading'},h('h3',{},'活跃方向分布'),h('span',{class:'small muted'},'前6个方向 · 按论文量')),
-    ranked.length ? h('ol',{class:'direction-bars'},ranked.map((item,i)=>h('li',{},
-      h('div',{class:'direction-bar-head'},h('span',{class:'rank-number'},String(i+1).padStart(2,'0')),h('strong',{},item.topic.label),item.is_active?h('span',{class:'pill hot'},'活跃方向'):null,h('span',{},count(item.count)+'篇 · '+percent(item.share))),
-      h('div',{class:'direction-track'},h('div',{style:'width:'+Math.max(0,Math.min(100,(item.share||0)*100))+'%'})),
-      topicLink(data,item.topic,result)))) : h('p',{},'该窗口暂无已归组论文。'));
-}
-
 /** 首页结果使用一张统计版；分布图保留全部活跃项，升温筛选只影响下方方向卡片。 */
 export function dashboard(data, result, topicLink, order) {
   const monthly=result.period==='month';
   const active=result.items.filter(i=>i.count>0);
   const observed=result.items.filter(i=>i.count>0||i.previous_count>0);
+  const trendTopics = Array.from(new Map([
+    ...active.slice().sort((a,b)=>b.count-a.count).map(item=>item.topic), ...(data.topics || []),
+  ].map(topic=>[topic.topic_no,topic])).values());
   const rising=active.filter(i=>i.is_rising);
   const visible=order==='growth'?rising:active;
   const span=monthly?result.month_from+'至'+result.month_to:interval(result.year_from,result.year_to);
@@ -82,7 +65,8 @@ export function dashboard(data, result, topicLink, order) {
       metric('占比升温方向',result.comparison_allowed?String(rising.length)+'个':'暂不可比',result.comparison_allowed?(result.comparison_limited?'库内参考变化 · 存在质量提示':'同一模型与口径下的变化'):'尚无可用历史数据')),
     result.comparison_allowed&&reasons.length?h('p',{class:'notice trend-notice'},'参考趋势：'+reasons.join('；')+'。数值反映库内变化，请结合限制理解。'):null,
     result.comparison_mode==='historical'?h('p',{class:'comparison-gap'},'上一期无完整可用数据，改与'+prior+'比较；相隔'+(result.comparison_gap_months??result.comparison_gap_years??0)+(monthly?'个月的区间间隔':'年的区间间隔')+'，不是连续增长。'):null,
-    h('div',{class:'hotspot-visuals'},distribution(active,data,{...result,sort:order},topicLink),volumeChart(result.timeline)),
+    researchTrends(result.timeline,trendTopics,monthly),
+    clusterMap(active,{title:'活跃方向分布',openTopic:topic=>topicLink(data,topic,{...result,sort:order})}),
     result.comparison_allowed?comparisonChart(observed,prior,span):null,
     h('div',{class:'section-heading direction-section'},h('h3',{},order==='growth'?'占比升温方向':'从方向进入论文'),h('span',{class:'small muted'},result.comparison_allowed?'箭头表示占比变化':'当前展示活跃分布，暂无可用历史数据')),
     cards.length?h('div',{class:'direction-cards'},cards.slice(0,6)):h('p',{class:'notice'},order==='growth'?'该范围暂无可排名的升温方向。可切换至活跃方向。':'该窗口暂无可归组论文。'),

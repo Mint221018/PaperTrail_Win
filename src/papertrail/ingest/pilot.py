@@ -14,7 +14,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from urllib.request import urlopen
 
-from ..ccf import catalog_rows, venue_key
+from ..ccf import CcfMatcher, venue_key
 from ..io import write_json
 from ..runtime import hdfs_executable, hdfs_path, hdfs_relative_parts, hdfs_root
 from ..server import make_handler
@@ -109,11 +109,12 @@ def upload_fulltexts(assets, run, destination):
 
 
 def annotate_catalog(rows, catalog_path):
-    """复用既有保守全名匹配；未匹配保留空等级，不归为D类。"""
+    """复用目录全名与 DOI 联合证据；未匹配场所保留空等级。"""
     catalog = json.loads(Path(catalog_path).read_text())
-    index = {row[0]: row for row in catalog_rows(catalog)}
+    matcher = CcfMatcher(catalog)
     for row in rows:
-        match = index.get(venue_key(row.get("venue")))
+        key = venue_key(row.get("venue"))
+        match = matcher.index.get(key) or matcher.match_doi(key, row.get("doi"))
         if match and not match[5]:
             row.update(catalog_entry_id=match[1][0], ccf_rank=match[3], ccf_edition=catalog["edition"])
 

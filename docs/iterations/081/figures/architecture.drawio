@@ -1,0 +1,64 @@
+<mxfile host="app.diagrams.net" compressed="false">
+  <diagram id="papertrail-architecture" name="PaperTrail 系统架构">
+    <mxGraphModel grid="1" gridSize="10" page="0" background="#ffffff" adaptiveColors="none">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="browser" value="&lt;b&gt;浏览器工作台&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:20px'&gt;检索、选题、个人论文集与管理台&lt;/span&gt;" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Songti SC;fontSize=25;fontColor=#182128;strokeColor=#424b52;strokeWidth=1.65;fillColor=#ffffff;spacingLeft=4;spacingRight=4;fillColor=#edf2f6;strokeColor=#324f69;" vertex="1" parent="1">
+          <mxGeometry x="375" y="12" width="310" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="sources" value="&lt;b&gt;外部书目与文件来源&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:20px'&gt;OpenAlex、DBLP、Crossref&lt;br&gt;arXiv、公开发表网站等&lt;/span&gt;" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Songti SC;fontSize=25;fontColor=#182128;strokeColor=#424b52;strokeWidth=1.65;fillColor=#ffffff;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
+          <mxGeometry x="10" y="176" width="255" height="103" as="geometry" />
+        </mxCell>
+        <mxCell id="api" value="&lt;b&gt;Python 应用服务&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:20px'&gt;会话与权限、业务 API、任务调度&lt;/span&gt;" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Songti SC;fontSize=25;fontColor=#182128;strokeColor=#424b52;strokeWidth=1.65;fillColor=#ffffff;spacingLeft=4;spacingRight=4;fillColor=#edf2f6;strokeColor=#324f69;" vertex="1" parent="1">
+          <mxGeometry x="375" y="176" width="310" height="103" as="geometry" />
+        </mxCell>
+        <mxCell id="deepseek" value="&lt;b&gt;DeepSeek API&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:20px'&gt;按需生成名称或简介草稿&lt;/span&gt;" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Songti SC;fontSize=25;fontColor=#182128;strokeColor=#424b52;strokeWidth=1.65;fillColor=#ffffff;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
+          <mxGeometry x="795" y="176" width="255" height="103" as="geometry" />
+        </mxCell>
+        <mxCell id="batch" value="&lt;b&gt;后台任务与 PySpark&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:20px'&gt;采集、清洗、聚类与统计&lt;br&gt;断点续跑与发布核验&lt;/span&gt;" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Songti SC;fontSize=25;fontColor=#182128;strokeColor=#424b52;strokeWidth=1.65;fillColor=#ffffff;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
+          <mxGeometry x="10" y="402" width="255" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="db" value="&lt;b&gt;SQLite · 权威数据&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:20px'&gt;书目、引用、集合及历史&lt;br&gt;FTS5 提供本地检索&lt;/span&gt;" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Songti SC;fontSize=25;fontColor=#182128;strokeColor=#424b52;strokeWidth=1.65;fillColor=#ffffff;spacingLeft=4;spacingRight=4;fillColor=#edf2f6;strokeColor=#324f69;" vertex="1" parent="1">
+          <mxGeometry x="375" y="402" width="310" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="search" value="&lt;b&gt;OpenSearch&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:20px'&gt;公共书目索引、全文排序&lt;br&gt;输入联想与结果分布&lt;/span&gt;" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Songti SC;fontSize=25;fontColor=#182128;strokeColor=#424b52;strokeWidth=1.65;fillColor=#ffffff;spacingLeft=4;spacingRight=4;fillColor=#edf2f6;strokeColor=#324f69;" vertex="1" parent="1">
+          <mxGeometry x="795" y="402" width="255" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="hdfs" value="&lt;b&gt;HDFS / Parquet&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:20px'&gt;原始批次、分析快照和产物&lt;/span&gt;" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Songti SC;fontSize=25;fontColor=#182128;strokeColor=#424b52;strokeWidth=1.65;fillColor=#ffffff;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
+          <mxGeometry x="10" y="638" width="255" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="read" value="&lt;b&gt;双引擎查询&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:20px'&gt;匹配结果用论文 ID 回读 SQLite 书目。OpenSearch 不可用时由 SQLite 接续。&lt;/span&gt;" style="rounded=0;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Songti SC;fontSize=25;fontColor=#182128;strokeColor=#424b52;strokeWidth=1.65;fillColor=#ffffff;spacingLeft=4;spacingRight=4;fillColor=#f5f5f5;strokeColor=none;fontSize=22;align=left;spacingLeft=14;" vertex="1" parent="1">
+          <mxGeometry x="375" y="638" width="675" height="99" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-1" value="请求 / 响应" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontFamily=Songti SC;fontSize=19;strokeColor=#424b52;strokeWidth=1.65;endArrow=blockThin;endFill=1;fontColor=#182128;labelBackgroundColor=#ffffff;startArrow=blockThin;startFill=1;" parent="1" edge="1" source="browser" target="api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-2" value="按需调用" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontFamily=Songti SC;fontSize=19;strokeColor=#424b52;strokeWidth=1.65;endArrow=blockThin;endFill=1;fontColor=#182128;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="api" target="deepseek">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-3" value="来源数据" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontFamily=Songti SC;fontSize=19;strokeColor=#424b52;strokeWidth=1.65;endArrow=blockThin;endFill=1;fontColor=#182128;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="sources" target="batch">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-4" value="派发任务" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontFamily=Songti SC;fontSize=19;strokeColor=#424b52;strokeWidth=1.65;endArrow=blockThin;endFill=1;fontColor=#182128;labelBackgroundColor=#ffffff;exitX=0.20;exitY=1;entryX=0.84;entryY=0;dashed=1;dashPattern=5 4;strokeColor=#324f69;" parent="1" edge="1" source="api" target="batch">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-5" value="业务读写" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontFamily=Songti SC;fontSize=19;strokeColor=#424b52;strokeWidth=1.65;endArrow=blockThin;endFill=1;fontColor=#182128;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="api" target="db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-6" value="全文查询" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontFamily=Songti SC;fontSize=19;strokeColor=#424b52;strokeWidth=1.65;endArrow=blockThin;endFill=1;fontColor=#182128;labelBackgroundColor=#ffffff;exitX=0.80;exitY=1;entryX=0.50;entryY=0;dashed=1;dashPattern=5 4;strokeColor=#324f69;" parent="1" edge="1" source="api" target="search">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-7" value="核验发布" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontFamily=Songti SC;fontSize=19;strokeColor=#424b52;strokeWidth=1.65;endArrow=blockThin;endFill=1;fontColor=#182128;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="batch" target="db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-8" value="增量同步" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontFamily=Songti SC;fontSize=19;strokeColor=#424b52;strokeWidth=1.65;endArrow=blockThin;endFill=1;fontColor=#182128;labelBackgroundColor=#ffffff;" parent="1" edge="1" source="db" target="search">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-9" value="读写批次" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontFamily=Songti SC;fontSize=19;strokeColor=#424b52;strokeWidth=1.65;endArrow=blockThin;endFill=1;fontColor=#182128;labelBackgroundColor=#ffffff;startArrow=blockThin;startFill=1;" parent="1" edge="1" source="batch" target="hdfs">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

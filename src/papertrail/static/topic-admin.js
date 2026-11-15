@@ -3,6 +3,7 @@ import {namingSettingsPanel,namingDialog} from './naming-admin.js';
 import {request} from './api.js';
 import {h,button,openDialog,notify} from './ui.js';
 import {topicPaper,dialogState,restoreDialog} from './topic-ui.js';
+import {clusterMap} from './research-charts.js';
 const call=(path,data)=>request('/api/admin/topics/'+path,data);
 export const analysisState=state=>({queued:'排队中',preparing:'固定分析输入',processing:'HDFS/Spark分析中',ready:'待管理员核对',published:'曾发布',failed:'失败，可重试',cancelled:'已取消',invalidated:'输入已回收，需重生成'}[state]||state);
 export const analysisRange=job=>{const p=job.params||{};return p.year_from+'年至'+p.year_to+'年 · '+(p.sample_size?'最多'+p.sample_size+'篇稳定抽样':'所选范围全部论文');};
@@ -46,6 +47,7 @@ export async function topicReview(id,refresh) {
     catch(e){error.textContent=e.message;}
   };
   const action=(label,kind)=>{const b=button(label,async()=>{b.disabled=true;try{await send(kind);}finally{b.disabled=false;}});return b;};
+  const openMembers=t=>button('查看本组全部论文',safe(()=>topicMembers(data,t,refresh)), 'quiet');
   const sections=data.topics.map(t=>{
     const name=h('input',{value:t.label,maxlength:100,required:true,'aria-label':'主题'+(t.topic_no+1)+'名称'});labels.set(String(t.topic_no),name);
     return h('section',{class:'panel stack'},h('h3',{},'主题'+(t.topic_no+1)+' · '+t.member_count+'篇'),job.state==='ready'?h('label',{},'核对主题名称（可修改）',name):h('p',{},t.label),
@@ -54,7 +56,7 @@ export async function topicReview(id,refresh) {
       h('p',{},'归组关键词：'+t.keywords.join('、')),
       h('p',{class:'small muted'},'代表论文按与分组中心的接近程度选择，书目显示当前有效信息。'),
       ...(t.representative_papers||[]).map(p=>button(p.title,safe(()=>topicPaper(p,'返回分析预览')),'quiet')),
-      button('查看本组全部论文',safe(()=>topicMembers(data,t,refresh)), 'quiet'));
+      openMembers(t));
   });
   openDialog('核对系统论文集 · '+series.name,h('div',{class:'stack'},
     h('p',{},analysisRange(job)+'；'+(job.current_publication?'当前公开版本':analysisState(job.state))),
@@ -65,6 +67,9 @@ export async function topicReview(id,refresh) {
     job.quality?.requires_review?h('p',{class:'notice'},job.quality.reasons.join('；')+'。发布需填写人工核对说明。'):null,
     report.small_groups?h('p',{class:'notice'},report.small_groups+'组少于3篇，请重点核对；必要时调整分组数重新生成。'):null,
     job.error?h('p',{class:'error-text'},job.error):null,
+    clusterMap(data.topics.map(topic=>({topic,count:topic.member_count})),{
+      title:'候选主题聚类',openTopic:openMembers,
+    }),
     h('details',{},h('summary',{},'算法、缺项与保存位置'),h('p',{},(semantic?'SPECTER语义向量':'TF-IDF文本特征')+'＋余弦距离KMeans · 版本 '+(report.algorithm||job.params.algorithm)+'；种子：'+job.params.seed),
       selection?h('p',{},'组数根据'+selection.sample_size+'篇的样本区分度选定'+sampleShare+'。候选得分：'+selection.candidates.map(c=>c.k+'组 '+(c.silhouette==null?'存在过小或空组':Number(c.silhouette).toFixed(3))).join('、')+'。得分接近时取较少组。'):null,
       semantic?h('p',{},'未参与归组的项目工单 '+(report.excluded_work_orders??'未计算')+' 篇。编码版本 '+(report.encoder?.revision||'待生成')):h('p',{},'有效词不足 '+(report.insufficient_tokens??'未计算')+' 篇，零向量 '+(report.zero_vectors??'未计算')+' 篇。'),

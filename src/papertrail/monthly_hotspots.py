@@ -104,20 +104,30 @@ def summarize(report, through, width, *, today=None, compare_to=None):
         reasons.append("主题质量尚有提醒，变化仅作库内描述")
     counts = {}
     examples = {}
+    start = max(min(months), shift(through, -11))
+    timeline_counts = {}
     for r in report["groups"]:
         t = r["topic_no"]
         pair = counts.setdefault(t, [0, 0])
+        if start <= r["month"] <= through:
+            timeline_counts.setdefault(r["month"], {})[t] = r["count"]
         if prior_first <= r["month"] <= prior_last:
             pair[0] += r["count"]
         if first <= r["month"] <= last:
             pair[1] += r["count"]
             examples.setdefault(t, []).extend(r["representatives"])
     # 连续月份轴保留缺口：无记录不是0篇，图表用缺失标记。
-    start = max(min(months), shift(through, -11))
     axis = []
+    current_month = today.strftime("%Y-%m")
     while start <= through:
         row = months.get(start)
-        axis.append(dict(label=start, count=row["grouped"] if row else None))
+        observed = row and row["eligible"] > 0
+        axis.append(dict(
+            label=start, count=row["grouped"] if observed else None,
+            population=row["eligible"] if observed else None,
+            topic_counts=timeline_counts.get(start, {}) if observed else None,
+            partial=start >= current_month,
+        ))
         start = shift(start, 1)
     items = []
     for t, (before, now) in counts.items():

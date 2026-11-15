@@ -23,6 +23,11 @@ test('正向热点和高引用需有批次，CCF明确为场所级，0引用是�
   assert.ok(paperBadges({signals:{citation:{count:0}}}).some(b => b.text === '被引0次'));
 });
 
+test('别名与 DOI 核验也显示目录等级和依据', () => {
+  const badges = paperBadges({signals: {ccf: {state: 'matched_venue_doi', rank: 'B', reason: '场所别名与 DOI 一致'}}});
+  assert.ok(badges.some(b => b.text === 'CCF B类' && b.reason.includes('DOI')));
+});
+
 
 test('方向标签带统计依据和内部入口，不把未知或外链渲染成已确认',()=>{
  const paper={signals:{hot:{state:'confirmed',kind:'rising',batch_id:'stats',href:'#system-collection?series=example',reason:'2025-07 · 占比提升'}}};

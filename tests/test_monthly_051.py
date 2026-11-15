@@ -92,6 +92,19 @@ class RuleTests(unittest.TestCase):
         self.assertEqual([i["delta_pp"] for i in r["items"]], [0, 0])
         self.assertEqual(r["eligible_count"], 80)
 
+    def test_timeline_separates_observed_zero_from_missing_period(self):
+        report = self.fixture()
+        report["months"].append(dict(month="2025-09", eligible=12, grouped=0))
+        timeline = summarize(report, "2025-09", 1, today=date(2025, 9, 24))["timeline"]
+        self.assertEqual(timeline[1]["topic_counts"], {0: 40, 1: 40})
+        self.assertEqual(timeline[1]["population"], 80)
+        self.assertIsNone(timeline[2]["count"])
+        self.assertIsNone(timeline[2]["topic_counts"])
+        self.assertEqual(timeline[3]["count"], 0)
+        self.assertEqual(timeline[3]["population"], 12)
+        self.assertEqual(timeline[3]["topic_counts"], {})
+        self.assertTrue(timeline[3]["partial"])
+
     def test_guards_and_no_infinite_growth(self):
         for key, value in [
             ("selection_complete", False),

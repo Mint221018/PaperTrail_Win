@@ -1,10 +1,30 @@
-"""CCF场所映射：只做规范化全名匹配，不用相似名称或缩写替代场所确认。"""
+"""通过目录全名或已核验的场所别名与 DOI 联合证据确认 CCF 场所。"""
 import json
 import re
 from collections import defaultdict
 from pathlib import Path
 
 from .io import spark_path, write_json
+from .paper_model import doi_key
+
+
+# 别名须同时符合已核对的论文集或期刊 DOI。短文、Findings、Workshop、
+# 同名期刊等不因场所名称相近而继承别名的等级。
+DOI_RULES = (
+    ("Annual Meeting of the Association for Computational Linguistics", "conference", (
+        "Annual Meeting of the Association for Computational Linguistics (ACL)",
+        "Proceedings of the conference - Association for Computational Linguistics. Meeting",
+    ), r"10\.18653/(?:v1/)?20[0-9]{2}\.acl-long\.[0-9]+"),
+    ("Conference on Neural Information Processing Systems", "conference", (
+        "neural information processing systems",
+    ), r"10\.52202/075280-[0-9]+"),
+    ("Conference on Empirical Methods in Natural Language Processing", "conference", (
+        "Conference on Empirical Methods in Natural Language Processing (EMNLP)",
+    ), r"10\.18653/(?:v1/)?20[0-9]{2}\.emnlp-main\.[0-9]+"),
+    ("Integration, the VLSI Journal", "journal", (
+        "Integration",
+    ), r"10\.1016/j\.vlsi(?:\.[a-z0-9]+)+"),
+)
 
 
 def venue_key(name):
@@ -34,6 +54,30 @@ def catalog_rows(catalog):
     return rows
 
 
+class CcfMatcher:
+    """解析目录与核验规则，供在线查询、搜索索引和批处理复用。"""
+
+    def __init__(self, catalog):
+        self.index = {row[0]: row for row in catalog_rows(catalog)}
+        self.doi_rules = {}
+        self.edition = catalog["edition"]
+        for name, kind, aliases, pattern in DOI_RULES:
+            row = self.index.get(venue_key(name))
+            if row is None or row[5] or row[4] != kind:
+                continue
+            for alias in aliases:
+                key = venue_key(alias)
+                if key not in self.index:
+                    self.doi_rules[key] = (row, re.compile(pattern))
+
+    def match_doi(self, key, doi):
+        """仅在当前场所别名和完整 DOI 一致时返回目录条目。"""
+        rule = self.doi_rules.get(key)
+        if rule and rule[1].fullmatch(doi_key(doi) or ""):
+            return rule[0]
+        return None
+
+
 def enrich(input_path, catalog_path, output_path, report_path):
     """把目录索引广播关联到论文Parquet，输出新结果与本地报告，已有结果不可覆盖。
 
@@ -43,7 +87,7 @@ def enrich(input_path, catalog_path, output_path, report_path):
     from pyspark.sql import SparkSession, functions as F, types as T
 
     catalog = json.loads(Path(catalog_path).read_text())
-    rows = catalog_rows(catalog)
+    matcher = CcfMatcher(catalog)
     spark = (SparkSession.builder.appName("PaperTrail-CCF")
              .config("spark.sql.shuffle.partitions", "8").getOrCreate())
     spark.sparkContext.setLogLevel("WARN")
@@ -57,20 +101,32 @@ def enrich(input_path, catalog_path, output_path, report_path):
             T.StructField("_ambiguous", T.BooleanType()),
             T.StructField("ccf_source_pages", T.ArrayType(T.LongType())),
         ])
-        reference = spark.createDataFrame(rows, schema)
+        reference = spark.createDataFrame(list(matcher.index.values()), schema)
         papers = spark.read.parquet(spark_path(input_path))
         key = F.regexp_replace(F.regexp_replace(F.lower(F.coalesce(F.col("venue"), F.lit(""))),
                                               "&", "and"), "[^a-z0-9]", "")
-        joined = papers.withColumn("venue_key", key).join(F.broadcast(reference), "venue_key", "left")
+        doi_catalog_key = F.lit(None).cast("string")
+        if matcher.doi_rules and "doi" in papers.columns:
+            def match_doi_key(venue, doi):
+                match = matcher.match_doi(venue, doi)
+                return match[0] if match else None
+
+            doi_catalog_key = F.udf(match_doi_key, "string")(key, F.col("doi"))
+        candidates = papers.withColumn("_ccf_doi_key", doi_catalog_key)
+        joined = candidates.withColumn("venue_key", F.coalesce(F.col("_ccf_doi_key"), key)).join(
+            F.broadcast(reference), "venue_key", "left"
+        )
         matched = (joined.withColumn("ccf_match_status",
             F.when(F.col("venue").isNull() | (F.length(F.trim("venue")) == 0), "missing_venue")
              .when(F.col("venue_key") == "", "unsupported_name")
              .when(F.col("_ambiguous") == True, "ambiguous")
+             .when(F.col("_ccf_doi_key").isNotNull(), "matched_venue_doi")
              .when(F.col("ccf_entry_ids").isNotNull(), "matched_full_name")
              .otherwise("not_matched"))
             .withColumn("ccf_edition", F.lit(catalog["edition"]))
             .withColumn("ccf_paper_eligibility", F.lit("not_checked"))
-            .drop("_ambiguous").cache())
+            .withColumn("venue_key", key)
+            .drop("_ambiguous", "_ccf_doi_key").cache())
         matched.write.mode("errorifexists").parquet(spark_path(output_path))
         statuses = {row["ccf_match_status"]: row["count"] for row in matched.groupBy("ccf_match_status").count().collect()}
         ranks = {row["ccf_venue_rank"]: row["count"] for row in matched

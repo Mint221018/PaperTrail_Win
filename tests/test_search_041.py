@@ -129,8 +129,6 @@ class IndexTests(unittest.TestCase):
         self.assertEqual(self.search(q="IoT")["query_expansion"], [])
 
     def test_indexed_ccf_matches_baseline_across_filters_and_reviewed_venues(self):
-        from unittest.mock import patch
-
         with connect(self.path) as db:
             db.executemany(
                 "UPDATE papers SET venue=? WHERE paper_id=?",
@@ -141,23 +139,28 @@ class IndexTests(unittest.TestCase):
                 (json.dumps("Venue B"),),
             )
         self.drain()
-        ranks = {"Venue A": "A", "Venue B": "B", "Venue C": "C"}
-        with patch.object(self.service, "ccf", side_effect=lambda venue: {"rank": ranks.get(venue)}):
-            for sort in ("relevance", "newest", "cited"):
-                full = self.ids(q="graph", sort=sort)
-                expected = [pid for pid in full if pid in {"a", "b", "c"}]
-                for offset in range(len(expected) + 1):
-                    result = self.search(q="graph", ccf="B", sort=sort, limit=1, offset=offset)
-                    self.assertEqual(result["total"], len(expected))
-                    self.assertEqual([p["paper_id"] for p in result["items"]], expected[offset:offset+1])
-            self.assertEqual(
-                set(self.ids(q="graph", ccf="B", venue="Venue B", year_from=2025)),
-                {"a", "b", "c"},
-            )
-            self.assertEqual(self.ids(q="graph", ccf="C"), ["f"])
-            self.assertEqual(self.ids(q="graph", ccf="A"), [])
-            self.assertEqual(self.ids(q="graph", ccf="unconfirmed"), [])
-            self.assertEqual(self.ids(q="retrieval", ccf="unconfirmed"), ["d"])
+        catalog = Path(self.temp.name) / "catalog.json"
+        entries = [
+            dict(entry_id=rank, name="Venue " + rank, rank=rank, kind="journal", source_page=1)
+            for rank in ("A", "B", "C")
+        ]
+        catalog.write_text(json.dumps(dict(edition="test", entries=entries, entries_count=3)))
+        self.service = PaperSearchService(catalog)
+        for sort in ("relevance", "newest", "cited"):
+            full = self.ids(q="graph", sort=sort)
+            expected = [pid for pid in full if pid in {"a", "b", "c"}]
+            for offset in range(len(expected) + 1):
+                result = self.search(q="graph", ccf="B", sort=sort, limit=1, offset=offset)
+                self.assertEqual(result["total"], len(expected))
+                self.assertEqual([p["paper_id"] for p in result["items"]], expected[offset:offset+1])
+        self.assertEqual(
+            set(self.ids(q="graph", ccf="B", venue="Venue B", year_from=2025)),
+            {"a", "b", "c"},
+        )
+        self.assertEqual(self.ids(q="graph", ccf="C"), ["f"])
+        self.assertEqual(self.ids(q="graph", ccf="A"), [])
+        self.assertEqual(self.ids(q="graph", ccf="unconfirmed"), [])
+        self.assertEqual(self.ids(q="retrieval", ccf="unconfirmed"), ["d"])
 
     def test_correction_delete_restore_and_transaction_rollback(self):
         self.drain()

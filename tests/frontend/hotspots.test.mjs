@@ -73,9 +73,41 @@ test('仪表盘展示指标、分布与连续缺测轴，升温模式仍保留�
    {...result.items[0],delta_pp:5,growth_status:'comparable',is_rising:true,is_active:true},
    {...result.items[0],topic:{topic_no:1,label:'下降方向'},delta_pp:-5,growth_status:'comparable'}]},()=>document.createElement('a'),'growth');
  assert.match(text(output),/本期归组论文/);assert.match(text(output),/活跃方向分布/);assert.match(text(output),/论文量走势/);assert.match(text(output),/下降方向/);
- const chart=all(output).find(n=>n.className==='volume-chart');assert.match(chart.attributes['aria-label'],/2025：缺少数据/);
+ const chart=all(output).find(n=>n.className==='research-grid');assert.match(chart.attributes['aria-label'],/2025：缺少数据/);
  const cards=all(output).filter(n=>n.tag==='article');assert.equal(cards.length,1);assert.match(text(cards[0]),/↑/);
  assert.doesNotMatch(text(output),/\bnull\b|NaN|Infinity/);
+}));
+
+test('周期图悬停、聚焦与点击显示精确数据，占比区分零与缺测',async()=>setup(async()=>{
+ const {researchTrends,periodSeries}=await import('../../src/papertrail/static/research-charts.js');
+ const rows=[
+   {label:'2025-01',count:80,population:100,topic_counts:{0:40}},
+   {label:'2025-02',count:null,population:null,topic_counts:null},
+   {label:'2025-03',count:20,population:70,topic_counts:{}},
+   {label:'2025-04',count:40,population:100,topic_counts:{0:30},partial:true},
+ ];
+ const node=researchTrends(rows,[{topic_no:0,label:'检索研究'}],true);
+ const readout=()=>all(node).find(n=>n.className==='research-readout');
+ input(node,'2025-01：80篇').listeners.pointerenter();
+ assert.match(text(readout()),/2025-01.*80篇/);
+ input(node,'2025-02：缺少数据').listeners.focus();
+ assert.match(text(readout()),/2025-02.*缺少数据/);
+ button(node,'方向占比').listeners.click();
+ input(node,'2025-04：30.0%').listeners.click();
+ assert.match(text(readout()),/2025-04.*本期未结束.*30.0%.*占比分母 100.*参考/);
+ assert.deepEqual(periodSeries(rows,0).map(r=>r.value),[.4,null,0,.3]);
+}));
+
+test('聚类图按成员量分配面积，选小主题后保留论文入口',async()=>setup(async()=>{
+ const {clusterMap,clusterTiles}=await import('../../src/papertrail/static/research-charts.js');
+ const groups=[{topic:{topic_no:1,label:'大组'},count:75},{topic:{topic_no:2,label:'小组'},count:25}];
+ const tiles=clusterTiles(groups);
+ assert.deepEqual(tiles.map(t=>t.width*t.height/10000),[.75,.25]);
+ const chart=clusterMap(groups,{openTopic:topic=>Object.assign(document.createElement('a'),{topic:topic.topic_no})});
+ const select=input(chart,'选择聚类主题');
+ select.value='1';select.listeners.change();
+ assert.match(text(chart),/小组 25篇 25.0%/);
+ assert.equal(all(chart).find(n=>n.tag==='a').topic,2);
 }));
 
 test('质量提示保留参考箭头与配对图，不再隐藏可计算变化',async()=>setup(async()=>{

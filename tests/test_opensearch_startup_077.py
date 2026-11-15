@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from papertrail import admin_store, auth
-from papertrail.opensearch_index import DEFAULT_URL, OpenSearchError, configured, initialize, rebuild
+from papertrail.opensearch_index import DEFAULT_URL, SCHEMA, OpenSearchError, configured, initialize, rebuild
 from papertrail.opensearch_worker import SearchWorker
 from papertrail.store import connect
 
@@ -47,7 +47,7 @@ class StartupTests(unittest.TestCase):
 
     def test_verified_current_generation_skips_rebuild(self):
         with connect(self.database) as db:
-            db.execute("UPDATE os_index_state SET active='existing',schema_version=1")
+            db.execute("UPDATE os_index_state SET active='existing',schema_version=?", (SCHEMA,))
         self.node.exists.return_value = True
         self.assertIsNone(rebuild(self.database, self.node, only_if_missing=True))
         self.node.exists.assert_called_once_with("/existing")
@@ -55,7 +55,7 @@ class StartupTests(unittest.TestCase):
 
     def test_missing_generation_is_rebuilt_and_activated(self):
         with connect(self.database) as db:
-            db.execute("UPDATE os_index_state SET active='missing',schema_version=1")
+            db.execute("UPDATE os_index_state SET active='missing',schema_version=?", (SCHEMA,))
         self.node.exists.return_value = False
 
         def reply(path, *args, **kwargs):

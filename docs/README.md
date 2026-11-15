@@ -6,7 +6,8 @@
 
 - [组员大数据与算法验证任务书（单人版）](iterations/023/README.md)：检索、主题/热点任务、300篇协作样本与可运行代码验收。
 
-- [运行与迁移](运行与迁移.md)：新Mac初始化、环境检查、路径配置、数据搬迁与WSL准备边界。
+- [开发交接手册（PDF）](development/papertrail-wsl-handoff.pdf) · [LaTeX源文件](development/wsl-handoff.tex)：项目上下文、模块入口、Windows＋WSL 2启动与数据迁移验收。
+- [运行与迁移](运行与迁移.md)：新Mac与WSL 2、环境检查、OpenSearch和HDFS按需启用、数据搬迁。
 
 - [数据源与采集运行说明](research/计算机论文数据源评估与接入方案.md)：当前来源、真实规模、额度、脚本和稳定采集待办的统一入口。
 - [当前需求分析V0.15](requirements/需求分析说明书.md)：新增用户/管理员、公共数据审核和可恢复更新，历史V0.2保留。
@@ -140,6 +141,10 @@
 | [078](iterations/078/README.md) | 题名显示修复与双引擎衔接 | 真实检索核对、结构化浏览与相关性分页回退 |
 | [079](iterations/079/README.md) | 修复作者词首命中提示 | 核对真实排名依据和第2000页行为 |
 | [080](iterations/080/README.md) | 个人论文集简介与 DeepSeek 草稿 | 手工编辑、分支与历史、授权和数据边界 |
+| [081](iterations/081/README.md) | PaperTrail项目介绍展示版 | 10页宋体PDF，含架构图、系统流程图与实验入口 |
+| [082](iterations/082/README.md) | CCF场所与已有DOI联合核验 | 604,047条现有记录只读对照，双引擎在相同样本上验证筛选 |
+| [083](iterations/083/README.md) | 研究趋势与聚类可视化 | 月度及年度交互图、聚类面积图、桌面及手机实库快照验收 |
+| [084](iterations/084/README.md) | Windows＋WSL开发交接 | 项目上下文、启动和数据迁移手册，WSL实机验收待接手组员执行 |
 
 每轮默认维护一份主记录，讲清目标、结果、问题与下一步；必要时再拆分材料，详细日志集中放在evidence。下一轮新建目录，保留已有结论。
 

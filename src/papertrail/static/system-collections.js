@@ -3,6 +3,7 @@ import {hotspotPanel} from './hotspots.js';
 import {request, api} from './api.js';
 import {h, button, openDialog, notify} from './ui.js';
 import {showPaperDialog} from './paper-detail.js';
+import {clusterMap} from './research-charts.js';
 
 const safe = task => async () => {
   try { await task(); } catch (error) { notify(error.message, true); }
@@ -198,8 +199,11 @@ export async function publishedThemes(preferences = new URLSearchParams()) {
       topic.summary?h('p',{class:'topic-summary'},topic.summary):null,
       h('p', {}, topic.member_count + '篇 · ' + topic.keywords.join('、')),
       h('a', {href: topicLink(data, topic), class: 'text-link'}, '打开系统论文集')));
-    return h('section', {class: 'stack'}, h('h3', {}, data.series.name),
-      h('p', {}, systemRange(data.job)), h('div', {class: 'grid3'}, cards));
+    return h('section', {class: 'stack system-cluster-group'}, h('h3', {}, data.series.name),
+      h('p', {class:'small muted'}, systemRange(data.job)),
+      clusterMap(data.topics.map(topic=>({topic,count:topic.member_count})),{
+        openTopic:topic=>h('a',{href:topicLink(data,topic),class:'text-link'},'打开系统论文集'),
+      }), h('div', {class: 'grid3'}, cards));
   });
   return h('section', {class: 'stack'}, hotspots,
     h('details', {class: 'panel'}, h('summary', {}, '浏览全部系统论文集'), groups));

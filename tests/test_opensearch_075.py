@@ -1,11 +1,12 @@
 """Isolated checks for query compatibility, durable sync and whole-page fallback."""
 
+import json
 from pathlib import Path
 import tempfile
 import unittest
 
 from papertrail import admin_store, auth, search_index
-from papertrail.opensearch_index import OpenSearchError, index_state, initialize, sync_batch
+from papertrail.opensearch_index import SCHEMA, OpenSearchError, index_state, initialize, sync_batch
 from papertrail.opensearch_query import query_body
 from papertrail.search import PaperSearchService
 from papertrail.search_query import SearchQuery
@@ -51,7 +52,7 @@ class OpenSearchTests(unittest.TestCase):
             while not search_index.status(db)["ready"]:
                 search_index.advance(db)
             initialize(db)
-            db.execute("UPDATE os_index_state SET active='trial',schema_version=1")
+            db.execute("UPDATE os_index_state SET active='trial',schema_version=?", (SCHEMA,))
 
     def search(self, **params):
         with connect(self.path) as db:
@@ -175,6 +176,17 @@ class OpenSearchTests(unittest.TestCase):
         self.assertEqual(sync_batch(self.path,self.node), 1)
         with connect(self.path) as db:
             self.assertEqual(index_state(db), ("trial",2))
+
+    def test_doi_only_update_reindexes_ccf(self):
+        with connect(self.path) as db:
+            db.execute("UPDATE papers SET venue='Integration' WHERE paper_id='one'")
+        self.assertEqual(sync_batch(self.path, self.node), 1)
+        with connect(self.path) as db:
+            db.execute("UPDATE papers SET doi='10.1016/j.vlsi.2026.1' WHERE paper_id='one'")
+            self.assertIsNone(index_state(db))
+        self.assertEqual(sync_batch(self.path, self.node), 1)
+        bulk = next(body for path, body in reversed(self.node.calls) if "/_bulk" in path)
+        self.assertEqual(json.loads(bulk.splitlines()[1])["ccf"], "C")
 
     def test_suggestions_fallback_and_uses_public_fields(self):
         self.node.fail = True

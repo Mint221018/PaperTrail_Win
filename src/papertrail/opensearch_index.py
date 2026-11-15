@@ -18,7 +18,9 @@ from .store import connect, write_retry
 from .text import clean_abstract
 
 DEFAULT_URL = "http://127.0.0.1:19200"
-SCHEMA = 1
+# The indexed CCF field now includes paper-level DOI evidence. Reject old labels
+# until the background worker has verified a replacement index.
+SCHEMA = 2
 BATCH = 1500
 _ASCII_CASE = str.maketrans(string.ascii_uppercase, string.ascii_lowercase)
 
@@ -106,6 +108,13 @@ def initialize(db):
                 INSERT INTO os_index_dirty VALUES({ref}.paper_id,hex(randomblob(16)))
                 ON CONFLICT(paper_id) DO UPDATE SET revision=excluded.revision;
                 END""")
+    # A separate trigger also upgrades installations that have the original
+    # papers update trigger. DOI-only changes must invalidate the CCF index.
+    db.execute("""CREATE TRIGGER IF NOT EXISTS os_dirty_papers_ccf_doi_update
+        AFTER UPDATE OF doi ON papers WHEN OLD.doi IS NOT NEW.doi BEGIN
+        INSERT INTO os_index_dirty VALUES(NEW.paper_id,hex(randomblob(16)))
+        ON CONFLICT(paper_id) DO UPDATE SET revision=excluded.revision;
+        END""")
 
 
 def index_state(db):
@@ -170,7 +179,8 @@ def document(row, service):
         abstract=_text(clean_abstract(row["abstract"], row["title"])), authors=_text(authors),
         venue=venue, venue_key=venue_key(venue), venue_text=venue, venue_suggest=venue,
         year=row["year"] if type(row["year"]) is int else None,
-        topic=row["topic"] or "__missing__", ccf=service.ccf(row["venue"])["rank"] or "unconfirmed",
+        topic=row["topic"] or "__missing__",
+        ccf=service.ccf(row["venue"], row.get("doi"))["rank"] or "unconfirmed",
         cited=cited if type(cited) is int and cited >= 0 and row.get("citation_observed_at") else None,
     )
 

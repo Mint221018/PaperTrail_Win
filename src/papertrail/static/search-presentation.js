@@ -32,7 +32,8 @@ export function paperBadges(paper) {
   } else badges.push({text: '引用数据待补充', kind: 'gray', reason: citation.reason || '未提供引用统计，不代表0引用'});
   const labels = {not_matched: 'CCF未匹配', missing_venue: 'CCF缺少场所', ambiguous: 'CCF匹配待确认',
     unsupported_name: 'CCF匹配待确认', not_checked: 'CCF待匹配'};
-  badges.push({text: ccf.state === 'matched_full_name' && ['A', 'B', 'C'].includes(ccf.rank) ? 'CCF ' + ccf.rank + '类' : (labels[ccf.state] || 'CCF待匹配'),
-    kind: ccf.rank && ccf.state === 'matched_full_name' ? 'ccf' : 'gray', reason: ccf.reason || '缺少匹配依据'});
+  const ccfConfirmed = ['matched_full_name', 'matched_venue_doi'].includes(ccf.state) && ['A', 'B', 'C'].includes(ccf.rank);
+  badges.push({text: ccfConfirmed ? 'CCF ' + ccf.rank + '类' : (labels[ccf.state] || 'CCF待匹配'),
+    kind: ccfConfirmed ? 'ccf' : 'gray', reason: ccf.reason || '缺少匹配依据'});
   return badges;
 }

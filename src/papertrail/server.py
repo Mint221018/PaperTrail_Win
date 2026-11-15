@@ -94,6 +94,7 @@ def make_handler(
                         "naming-admin.js",
                         "system-collections.js",
                         "hotspots.js",
+                        "research-charts.js",
                     )
                 },
                 "/static/theme.css": ("theme.css", "text/css; charset=utf-8"),

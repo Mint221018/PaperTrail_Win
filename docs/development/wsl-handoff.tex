@@ -1,0 +1,140 @@
+% !TeX program = xelatex
+\documentclass[UTF8,fontset=none,11pt,a4paper]{ctexart}
+\usepackage{fontspec}
+\IfFileExists{.build-fonts/Songti.ttc}{%
+  \setmainfont[Path=.build-fonts/,FontIndex=6,BoldFont=Songti.ttc,BoldFeatures={FontIndex=1}]{Songti.ttc}
+  \setCJKmainfont[Path=.build-fonts/,FontIndex=6,BoldFont=Songti.ttc,BoldFeatures={FontIndex=1}]{Songti.ttc}
+}{\IfFontExistsTF{Songti SC}{\setmainfont{Songti SC}\setCJKmainfont{Songti SC}}{\setmainfont[AutoFakeBold=2]{SimSun}\setCJKmainfont[AutoFakeBold=2]{SimSun}}}
+\renewcommand{\ttdefault}{\rmdefault}
+\usepackage[a4paper,margin=22mm,headheight=15pt]{geometry}
+\usepackage{array,booktabs,tabularx,xcolor,enumitem,fancyhdr,hyperref}
+\definecolor{accent}{HTML}{243F58}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=accent,urlcolor=accent,
+  pdftitle={PaperTrail开发交接手册},pdfauthor={PaperTrail项目组}}
+\urlstyle{same}
+\xeCJKsetup{CJKecglue={\hskip0pt}}
+\ctexset{section/format=\LARGE\bfseries,section/beforeskip=0pt,section/afterskip=8pt,
+  subsection/format=\large\bfseries,subsection/beforeskip=11pt,subsection/afterskip=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{3em}
+\linespread{1.12}
+\renewcommand{\arraystretch}{1.25}
+\setlist{leftmargin=2em,itemsep=3pt,topsep=4pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\lead}[1]{\par\smallskip{\large\bfseries\color{accent}#1}\par}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 文海问津PaperTrail}
+\fancyhead[R]{\small Windows＋WSL 2开发交接}
+\fancyfoot[C]{\small\thepage}
+\begin{document}
+
+{\LARGE\bfseries PaperTrail开发交接手册\par}
+{\large Windows＋WSL 2\hfill 2026年11月15日\par}
+\medskip
+\rule{\linewidth}{.6pt}
+
+\lead{项目上下文}
+PaperTrail是计算机论文检索、选题和研究追踪工作台。研究者从搜索或热点出发，阅读论文、查看真实引用关系，再用个人集合的分支、历史和合并整理材料。管理员负责建库、增量更新、数据质量审核，以及系统论文集和热点快照发布。
+
+系统从OpenAlex、DBLP等来源发现书目，按已有标识去重和补全。HDFS保存批次与批量分析产物，PySpark负责清洗、关联与汇总。SQLite是应用的书目及业务存储，FTS5/BM25提供本地关键词检索。OpenSearch是可重建的检索投影，用于搜索、联想和筛选。网页使用原生HTML、CSS和JavaScript，直接由Python HTTP服务提供。
+
+\subsection*{从哪里改}
+\begin{tabularx}{\linewidth}{@{}p{26mm}YY@{}}
+\toprule
+模块 & 关键入口 & 开发时要知道的事 \\
+\midrule
+启动与配置 & \path{scripts/bootstrap.sh}、\path{scripts/dev.sh}、\path{scripts/doctor.sh}、\path{runtime.py} &
+  统一在项目根目录启动，机器专属配置放在本地\path{.env}。 \\
+页面与路由 & \path{server.py}、\path{static/app.js}、\path{static/theme.css} &
+  Python提供页面和JSON接口。Node.js用于前端测试。 \\
+检索与CCF & \path{search.py}、\path{search_index.py}、\path{opensearch_index.py}、\path{ccf.py} &
+  两个引擎共用有效书目与CCF规则。已核验别名结合现有DOI，等级表达发表场所。 \\
+主题与热点 & \path{topic_worker.py}、\path{topic_model.py}、\path{hotspot_service.py}、\path{monthly_hotspots.py}、\path{static/research-charts.js} &
+  TF-IDF或可选SPECTER向量用于余弦KMeans。页面读取已发布汇总，趋势保留时间窗和缺测。 \\
+引用与个人集合 & \path{citation_service.py}、\path{collection_branch_service.py}、\path{collection_history_service.py} &
+  引用图基于来源记录与已知身份。收藏、版本选择和整理历史属于用户集合。 \\
+采集与发布 & \path{admin_tasks.py}、\path{ingest/}、\path{paper_model.py} &
+  任务按批可恢复。主书目与原始来源观测分开保留。 \\
+\bottomrule
+\end{tabularx}
+
+表内Python和前端文件均在\path{src/papertrail/}下。项目根目录\path{README.md}链接到当前架构、展示材料与逐轮验证。第082轮记录CCF规则，第083轮记录趋势和聚类交互。
+
+\clearpage
+\section{在WSL 2中启动}
+
+\subsection{Windows与Ubuntu}
+在PowerShell运行\verb|wsl -l -v|，确认Ubuntu为版本2。没有发行版时先用\verb|wsl --list --online|查看名称，再用\verb|wsl --install -d Ubuntu-24.04|安装列表中的Ubuntu 24.04。进入Ubuntu后准备Git、Python 3.12和venv模块。在WSL用户目录内克隆组内授权仓库，例如\path{~/projects/PaperTrail}。代码、SQLite及高频数据保存在Linux文件系统中。
+
+\begin{small}\begin{verbatim}
+sudo apt update
+sudo apt install -y git python3.12 python3.12-venv
+\end{verbatim}\end{small}
+
+\subsection{首次启动独立开发库}
+在克隆得到的项目根目录运行下列命令。依赖安装需要可访问的软件包源。
+
+\begin{small}\begin{verbatim}
+bash scripts/bootstrap.sh --python python3.12
+bash scripts/doctor.sh
+PAPERTRAIL_OPENSEARCH_ENABLED=0 bash scripts/dev.sh serve \
+  --database data/app/dev.db --port 8769
+\end{verbatim}\end{small}
+
+在Windows浏览器打开\href{http://localhost:8769}{\texttt{http://localhost:8769}}。第一次启动会建立空库，管理员信息在\path{data/app/dev-admin.txt}。代码检出不含预置开发库。首次检查页面、登录与空状态；要测试检索命中、引用或图表，使用经组内确认可共享的小样本或单独的开发快照。已有\path{.env}时检查其设置，因为启动脚本会加载该文件。
+
+\subsection{按任务安装附加组件}
+\begin{tabularx}{\linewidth}{@{}p{27mm}YY@{}}
+\toprule
+开发任务 & 依赖与启动 & 验收 \\
+\midrule
+页面与SQLite业务 & Python和独立开发库。需要跑前端测试时安装Node.js。 & \path{scripts/doctor.sh}通过，Windows浏览器可登录。 \\
+OpenSearch检索 & Windows的Docker Desktop启用该Ubuntu的WSL集成。在WSL运行\texttt{bash scripts/opensearch-local.sh start}，重启应用时开启OpenSearch。 & \texttt{docker info}和本机端口19200可用，同一查询可以切换检索引擎。 \\
+采集、聚类与月度统计 & JDK 11、可访问的开发HDFS和项目已安装的PySpark。\path{.env.example}列出配置变量。 & \texttt{bash scripts/doctor.sh --full --spark}通过，再提交一次小样本任务。 \\
+\bottomrule
+\end{tabularx}
+
+\small
+参考：\href{https://learn.microsoft.com/windows/wsl/install}{Microsoft安装WSL}、\href{https://learn.microsoft.com/windows/wsl/networking}{WSL网络}、
+\href{https://docs.docker.com/desktop/features/wsl/}{Docker的WSL集成}。
+\normalsize
+
+\clearpage
+\section{数据迁移与接手验收}
+
+\subsection{迁移什么}
+\begin{tabularx}{\linewidth}{@{}p{31mm}Y@{}}
+\toprule
+内容 & 做法 \\
+\midrule
+代码与依赖 & 从Git取指定提交。分别在目标系统重建\path{.venv}，按目标机器设置\path{.env}。 \\
+日常开发数据 & 新建\path{data/app/dev.db}。需要业务数据时，使用经过确认可共享的小样本；测试夹具由测试自动创建。 \\
+经授权的正式数据 & 停止旧服务和写入脚本，按原相对结构一致备份SQLite、已登记文件和续跑任务依赖的本地批次。运行中的SQLite用SQLite备份机制保留一致快照。 \\
+账号与密钥 & SQLite保存账号和私人集合。若授权迁移原有加密设置，配套保存同名的\texttt{-secrets.key}，限制为当前用户可读写。开发样本使用独立账户与密钥。 \\
+HDFS和搜索索引 & HDFS归档单独导出并导入目标集群，需要时核查旧路径引用。OpenSearch由SQLite自动重建，Docker索引卷可以重新创建。 \\
+\bottomrule
+\end{tabularx}
+
+使用正式快照前，先核对是否有会自动恢复的任务和每日计划。数据库、凭据、全文及全量归档通过授权渠道在Git之外转移。\path{docs/运行与迁移.md}记录完整的操作和配置项。
+
+\subsection{验收顺序}
+\begin{enumerate}
+  \item 记录Git提交、WSL发行版、Python版本。运行环境诊断，打开浏览器并验证新库登录。
+  \item 使用小数据确认题名和DOI检索、年份筛选、收藏和引用。测试图表时，挑有已发布月度或年度快照的开发数据。
+  \item 仅在任务涉及OpenSearch时验证双引擎，涉及Spark时执行一次HDFS小样本写入、计算、读回和清理。
+  \item 提交改动时附上复现命令、输入来源和结果。如有差异，记录实际出错的命令与环境。
+\end{enumerate}
+
+\begin{small}\begin{verbatim}
+RUN_SPARK_TESTS=0 bash scripts/test.sh
+bash scripts/test-frontend.sh
+\end{verbatim}\end{small}
+
+\subsection{Docker的边界}
+现有脚本管理本机OpenSearch容器。若团队经常反复跑整条链路，可以增加Compose管理HDFS与OpenSearch的版本、网络和命名卷。应用目前通过回环地址向浏览器和OpenSearch提供连接，整套拆入多个容器时须调整地址和启动方式，另做双平台验收。
+
+完整数据链路已有Apple Silicon Mac、Python 3.12、JDK 11、Hadoop 3.3.5和PySpark 3.5.8的记录。本手册中的WSL步骤已逐项对照项目命令，首次Windows实机结果由接手组员补充。
+
+\end{document}

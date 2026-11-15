@@ -4,14 +4,14 @@ import json
 from dataclasses import replace
 from pathlib import Path
 
-from .ccf import catalog_rows, venue_key
+from .ccf import CcfMatcher, venue_key
 
 
 class PaperSearchService:
     """提供主题筛选、CCF场所匹配及分页。
 
     catalog_path可替换参考目录；缺失或无效时保留“待匹配”状态，不阻断基础检索。
-    在线匹配仅复用既有全名规则；正式大规模系统应发布Spark关联结果及标签索引。
+    展示、SQLite筛选与OpenSearch索引采用同一套场所核验规则。
     """
 
     def __init__(self, catalog_path=None, *, opensearch=None, database_path=None):
@@ -21,17 +21,17 @@ class PaperSearchService:
             if catalog_path is not None
             else Path(__file__).resolve().parents[2] / "config/reference/ccf2026.json"
         )
-        self.index, self.edition, self.source_url = {}, None, None
+        self.matcher, self.edition, self.source_url = None, None, None
         try:
             catalog = json.loads(path.read_text())
-            self.index = {row[0]: row for row in catalog_rows(catalog)}
-            self.edition = catalog["edition"]
+            self.matcher = CcfMatcher(catalog)
+            self.edition = self.matcher.edition
             self.source_url = catalog.get("official_page")
         except (OSError, ValueError, KeyError, TypeError):
             # 不因参考目录不可用而给所有论文填“未收录”或D类。
-            self.index = {}
+            self.matcher = None
 
-    def ccf(self, venue):
+    def ccf(self, venue, doi=None):
         """返回场所级推荐状态与依据；单篇论文资格始终另行核验。"""
         value = {
             "rank": None,
@@ -46,7 +46,7 @@ class PaperSearchService:
                 "state": "missing_venue",
                 "reason": "来源没有提供发表场所，尚不能匹配。",
             }
-        if not self.index:
+        if not self.matcher or not self.matcher.index:
             return {
                 **value,
                 "state": "not_checked",
@@ -59,12 +59,18 @@ class PaperSearchService:
                 "state": "unsupported_name",
                 "reason": "当前全名匹配规则不支持此场所名称，需进一步核对。",
             }
-        row = self.index.get(key)
+        row = self.matcher.index.get(key)
+        state = "matched_full_name"
+        reason = "按所示目录版本规范化全名匹配。"
+        if row is None:
+            row = self.matcher.match_doi(key, doi)
+            state = "matched_venue_doi"
+            reason = "场所别名与已有正式出版 DOI 一致。"
         if row is None:
             return {
                 **value,
                 "state": "not_matched",
-                "reason": "场所全名未匹配到当前目录，不能据此断言未收录。",
+                "reason": "现有场所名称与 DOI 未能确认目录条目。",
             }
         if row[5]:
             return {
@@ -74,10 +80,32 @@ class PaperSearchService:
             }
         return {
             **value,
-            "state": "matched_full_name",
+            "state": state,
             "rank": row[3],
             "name": row[2],
-            "reason": "按所示目录版本规范化全名匹配；仅代表场所推荐级别，单篇资格未核验。",
+            "reason": reason + "等级针对发表场所，单篇资格另行核验。",
+        }
+
+    def ccf_selection(self, repository, grade):
+        """全名按场所筛选，需 DOI 的少数别名按论文筛选。"""
+        if not self.matcher:
+            return {"venues": [], "papers": []}
+        ranks = ("A", "B", "C") if grade == "unconfirmed" else (grade,)
+        venues, aliases = [], []
+        for venue in repository.venues():
+            key = venue_key(venue)
+            row = self.matcher.index.get(key)
+            rule = self.matcher.doi_rules.get(key)
+            if row and row[3] in ranks:
+                venues.append(venue)
+            elif rule and rule[0][3] in ranks:
+                aliases.append(venue)
+        return {
+            "venues": venues,
+            "papers": [
+                paper_id for paper_id, venue, doi in repository.venue_dois(aliases)
+                if self.matcher.match_doi(venue_key(venue), doi)
+            ],
         }
 
     def enrich_paper(self, paper, database=None, *, hot=None):
@@ -109,7 +137,7 @@ class PaperSearchService:
         return {
             **paper,
             "signals": {
-                "ccf": self.ccf(paper.get("venue")),
+                "ccf": self.ccf(paper.get("venue"), paper.get("doi")),
                 "hot": hot,
                 "citation": citation,
             },
@@ -206,28 +234,17 @@ class PaperSearchService:
             # SQLite ranking rather than skipping its first candidates.
             query = replace(query, offset=0)
         matched_facets = {}
-        grade_venues = None
-        if grade and not using_opensearch:
-            # For the unconfirmed group, exclude the much smaller set of known venues.
-            ranks = ("A", "B", "C") if grade == "unconfirmed" else (grade,)
-            grade_venues = [
-                venue for venue in repository.venues() if self.ccf(venue)["rank"] in ranks
-            ]
+        grade_selection = self.ccf_selection(repository, grade) if grade and not using_opensearch else None
         if using_opensearch:
             total, rows, matched_facets = candidate
         elif fts_expression:
             total, rows = repository.indexed_page(
-                query, where, args, fts_expression, grade_venues=grade_venues,
-                exclude_venues=grade == "unconfirmed",
+                query, where, args, fts_expression, grade_selection=grade_selection,
+                exclude_confirmed=grade == "unconfirmed",
             )
         else:
-            if grade_venues is not None:
-                where.append(
-                    "COALESCE(venue,'') NOT IN (SELECT value FROM json_each(?))"
-                    if grade == "unconfirmed" else
-                    "venue IN (SELECT value FROM json_each(?))"
-                )
-                args.append(json.dumps(grade_venues, ensure_ascii=False))
+            if grade_selection is not None:
+                repository.add_ccf_filter(where, args, grade_selection, exclude=grade == "unconfirmed")
             total, rows = repository.page(query, where, args)
         items = []
         for row in rows:

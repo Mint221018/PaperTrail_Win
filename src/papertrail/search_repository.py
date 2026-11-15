@@ -33,6 +33,36 @@ class PaperSearchRepository:
             )
         )
 
+    def venue_dois(self, venues):
+        """仅读取待复核场所的 DOI 和论文标识，沿用人工审核后的有效值。"""
+        if not venues:
+            return ()
+        return self.db.execute(
+            "SELECT paper_id,venue,doi FROM " + self.table
+            + " WHERE venue IN (SELECT value FROM json_each(?))",
+            (json.dumps(venues, ensure_ascii=False),),
+        )
+
+    def add_ccf_filter(self, where, args, selection, *, exclude):
+        """在普通浏览中包含或排除已确认的场所和 DOI 例外记录。"""
+        venues, papers = selection["venues"], selection["papers"]
+        if exclude or not papers:
+            where.append(
+                "COALESCE(venue,'') NOT IN (SELECT value FROM json_each(?))"
+                if exclude else "venue IN (SELECT value FROM json_each(?))"
+            )
+            args.append(json.dumps(venues, ensure_ascii=False))
+            if exclude and papers:
+                where.append("paper_id NOT IN (SELECT value FROM json_each(?))")
+                args.append(json.dumps(papers))
+            return
+        where.append(
+            "paper_id IN (SELECT paper_id FROM " + self.table
+            + " WHERE venue IN (SELECT value FROM json_each(?))"
+            " UNION ALL SELECT value FROM json_each(?))"
+        )
+        args.extend((json.dumps(venues, ensure_ascii=False), json.dumps(papers)))
+
     def years(self):
         """仅有效整年参与导航，未标年份的论文仍可在不限年份时检索。"""
         return [
@@ -83,7 +113,7 @@ class PaperSearchRepository:
         return total, [rows[identity] for identity in ids]
 
     def indexed_page(
-        self, query, where, args, expression, *, grade_venues=None, exclude_venues=False
+        self, query, where, args, expression, *, grade_selection=None, exclude_confirmed=False
     ):
         """先索引匹配，再在完整候选上筛选、计数和分页；不截断后再过滤。"""
         # SQLite可能低估宽表随机读取的代价。FTS相关性排序明确走已验证的
@@ -112,9 +142,9 @@ class PaperSearchRepository:
         else:
             columns = {r[1] for r in self.db.execute("PRAGMA table_info(papers)")}
             ordering, sort_args = query.ranking(columns)
-        if grade_venues is not None and not exclude_venues:
+        if grade_selection is not None and not exclude_confirmed:
             total, selected = self._indexed_ccf_page(
-                query, condition, args, expression, grade_venues, table, hint,
+                query, condition, args, expression, grade_selection, table, hint,
                 ordering, sort_args,
             )
         else:
@@ -122,9 +152,9 @@ class PaperSearchRepository:
             # 仍避免针对每条全文命中回宽表读取venue。
             index_condition = "search_fts MATCH ?"
             index_args = [expression]
-            if exclude_venues and grade_venues:
-                index_condition += " AND +search_fts.rowid NOT IN (" + self._venue_doc_ids() + ")"
-                index_args.append(json.dumps(grade_venues, ensure_ascii=False))
+            if exclude_confirmed and grade_selection and any(grade_selection.values()):
+                index_condition += " AND +search_fts.rowid NOT IN (" + self._ccf_doc_ids() + ")"
+                index_args.append(json.dumps(grade_selection, ensure_ascii=False))
             source = (
                 table + " p" + hint
                 + " JOIN search_documents sd ON sd.paper_key=p.paper_id JOIN "
@@ -171,37 +201,43 @@ class PaperSearchRepository:
         ]
 
 
-    def _venue_doc_ids(self):
+    def _ccf_doc_ids(self):
         # Raw venues can use the existing index. Apply reviewed values separately
         # so a single correction cannot turn every venue lookup into a full scan.
         source = (
-            "SELECT sd.doc_id FROM json_each(?) v CROSS JOIN papers p ON p.venue=v.value "
+            "SELECT sd.doc_id FROM venues v CROSS JOIN papers p ON p.venue=v.value "
             "JOIN search_documents sd ON sd.paper_key=p.paper_id"
+        )
+        cte = (
+            "WITH selection(value) AS (VALUES (?)), "
+            "venues AS MATERIALIZED (SELECT v.value FROM selection s, json_each(s.value,'$.venues') v)"
+        )
+        doi_ids = (
+            " UNION ALL SELECT sd.doc_id FROM selection s, json_each(s.value,'$.papers') d"
+            " JOIN search_documents sd ON sd.paper_key=d.value"
         )
         if not self.db.execute(
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='corrections'"
         ).fetchone() or not self.db.execute(
             "SELECT 1 FROM corrections WHERE field='venue' LIMIT 1"
         ).fetchone():
-            return source
+            return cte + " " + source + doi_ids
         return (
-            "WITH venues AS MATERIALIZED (SELECT value FROM json_each(?)), "
-            "reviewed AS MATERIALIZED ("
+            cte + ", reviewed AS MATERIALIZED ("
             "SELECT paper_id,json_extract(value,'$') AS venue FROM corrections "
             "WHERE field='venue' AND json_extract(value,'$') IS NOT NULL"
-            ") SELECT sd.doc_id FROM venues v CROSS JOIN papers p ON p.venue=v.value "
-            "JOIN search_documents sd ON sd.paper_key=p.paper_id "
+            ") " + source + " "
             "WHERE p.paper_id NOT IN (SELECT paper_id FROM reviewed) "
             "UNION ALL SELECT sd.doc_id FROM reviewed r "
             "JOIN search_documents sd ON sd.paper_key=r.paper_id "
-            "WHERE r.venue IN (SELECT value FROM venues)"
+            "WHERE r.venue IN (SELECT value FROM venues)" + doi_ids
         )
 
     def _indexed_ccf_page(
-        self, query, condition, args, expression, venues, table, hint, ordering, sort_args
+        self, query, condition, args, expression, selection, table, hint, ordering, sort_args
     ):
         """Reuse filtered identities for exact count and ranking, including empty pages."""
-        if not venues:
+        if not any(selection.values()):
             return 0, []
         score = "bm25(search_fts,8.0,3.0,1.0)" if query.sort == "relevance" else "NULL"
         # Unary plus keeps SQLite on the FTS posting-list scan while the IN set
@@ -209,7 +245,7 @@ class PaperSearchRepository:
         result = self.db.execute(
             "WITH matched AS MATERIALIZED ("
             "SELECT rowid AS doc_id," + score + " AS _bm25 FROM search_fts "
-            "WHERE search_fts MATCH ? AND +search_fts.rowid IN (" + self._venue_doc_ids() + ")"
+            "WHERE search_fts MATCH ? AND +search_fts.rowid IN (" + self._ccf_doc_ids() + ")"
             "), filtered AS MATERIALIZED ("
             "SELECT p.paper_id,m.doc_id,m._bm25,p.year,"
             + ("p.title" if query.sort == "relevance" else "NULL AS title")
@@ -219,7 +255,7 @@ class PaperSearchRepository:
             + ") SELECT (SELECT count(*) FROM filtered),"
             "(SELECT json_group_array(json_object('paper_id',paper_id,'doc_id',doc_id)) FROM ("
             "SELECT paper_id,doc_id FROM filtered ORDER BY " + ordering + " LIMIT ? OFFSET ?))",
-            [expression, json.dumps(venues, ensure_ascii=False), *args,
+            [expression, json.dumps(selection, ensure_ascii=False), *args,
              *sort_args, query.limit, query.offset],
         ).fetchone()
         return result[0], json.loads(result[1])

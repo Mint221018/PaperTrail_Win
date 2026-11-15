@@ -101,6 +101,8 @@ class PublicationTests(unittest.TestCase):
             value=HotspotService(db).statistics(dict(series=made['series_id']))
             self.assertEqual(value['year_from'],2025);self.assertEqual(value['usable_count'],30)
             self.assertEqual(value['items'][0]['count'],15);self.assertFalse(value['comparison_allowed'])
+            self.assertEqual(value["timeline"][0]["population"], 30)
+            self.assertEqual(value["timeline"][0]["topic_counts"], {0: 15, 1: 15})
         self.publish(made,action='withdraw')
         with connect(self.path) as db:
             with self.assertRaises(Exception):HotspotService(db).statistics(dict(series=made['series_id']))
