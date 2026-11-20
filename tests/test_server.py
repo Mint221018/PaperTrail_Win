@@ -54,6 +54,29 @@ class WorkspaceTests(unittest.TestCase):
             urlopen(self.url + "/static/../store.py")
         self.assertEqual(error.exception.code, 404)
 
+    def test_paper_classification_uses_stored_text_and_handles_missing_inputs(self):
+        from unittest.mock import patch
+
+        from papertrail.paper_classifier import ClassifierUnavailable, PaperClassifier
+
+        result = {"code": "01", "label": "通用机器学习", "model_version": "scibert-096"}
+        with patch.object(PaperClassifier, "predict", return_value=result) as predict:
+            self.assertEqual(self.request("/api/paper-classification?id=p1"), result)
+            predict.assert_called_once_with("100% Learning", "Example abstract")
+            with self.assertRaises(HTTPError) as error:
+                self.request("/api/paper-classification?id=missing")
+            self.assertEqual(error.exception.code, 404)
+            self.assertEqual(predict.call_count, 1)
+        with patch.object(PaperClassifier, "predict", side_effect=ClassifierUnavailable("模型尚未配置")):
+            with self.assertRaises(HTTPError) as error:
+                self.request("/api/paper-classification?id=p1")
+            self.assertEqual(error.exception.code, 503)
+        with connect(self.path) as database:
+            database.execute("UPDATE papers SET abstract='' WHERE paper_id=?", ("p1",))
+        with self.assertRaises(HTTPError) as error:
+            self.request("/api/paper-classification?id=p1")
+        self.assertEqual(error.exception.code, 422)
+
     def test_search_is_parameterized_and_percent_is_literal(self):
         self.assertEqual(self.request("/api/papers?q=%25")["total"], 1)
         self.assertEqual(self.request("/api/papers?q=%27%20OR%201%3D1--")["total"], 0)

@@ -83,6 +83,27 @@ function singlePaperEnrichment(paper) {
     }, '只补缺项，不重复下载已有文件。没有找到公开原文或书目时，会记录原因供你查看。'), submit));
 }
 
+function classificationPanel(paper) {
+  const status = h('p', {class: 'small muted', 'aria-live': 'polite'});
+  const classify = button('运行 SciBERT 分类', async () => {
+    classify.disabled = true;
+    status.textContent = '正在预测主类…';
+    try {
+      const result = await api.paperClassification(paper.paper_id);
+      status.textContent = `预测主类 ${result.code} ${result.label} · ${result.model_version}`;
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      classify.disabled = false;
+    }
+  }, 'quiet');
+  if (!paper.abstract?.trim()) {
+    classify.disabled = true;
+    status.textContent = '补全摘要后可运行分类。';
+  }
+  return h('section', {}, h('h3', {}, '论文分类'), classify, status);
+}
+
 export async function showPaperDialog(paper) {
   let detail, me;
   try {
@@ -166,6 +187,7 @@ export async function showPaperDialog(paper) {
     }, [paper.year, paper.venue, authors].filter(Boolean).join(' · ')),
     h('p',{class:'small muted'},dateQualityCaption(detail.date_quality)),
     h('h3', {}, '摘要'), h('p', {}, paper.abstract || '摘要暂缺，来源尚未提供或仍待补全。'),
+    classificationPanel(paper),
     h('h3', {}, '论文原文'), h('p', {
       class: 'reading-note'
     }, status),

@@ -12,6 +12,7 @@ from .store import connect
 from . import auth, admin_store, admin_service, key_service
 from .search import PaperSearchService
 from .details import paper_details, paper_references
+from .paper_classifier import ClassifierUnavailable, PaperClassifier
 from .local_documents import registered_pdf, byte_range
 from .collection_service import CollectionService, CollectionConflict
 from .collection_repository import migrate as migrate_collections
@@ -31,6 +32,8 @@ def make_handler(
             initialize(db)
     migration_backup = migrate_collections(database_path)
     search_service = PaperSearchService(catalog_path, opensearch=opensearch, database_path=database_path)
+
+    classifier = PaperClassifier()
 
     class Handler(BaseHTTPRequestHandler):
         collection_migration_backup = migration_backup
@@ -161,6 +164,7 @@ def make_handler(
                         "/api/search-suggestions",
                         "/api/citation-graph",
                         "/api/paper-details",
+                        "/api/paper-classification",
                         "/api/paper-file",
                         "/api/paper-references",
                         "/api/paper-crossref-references",
@@ -342,6 +346,20 @@ def make_handler(
                         database.execute("BEGIN")
                         filters = {key: values[0] for key, values in query.items()}
                         return self.reply(200, search_service.search(database, filters))
+                    if route.path == "/api/paper-classification":
+                        row = database.execute(
+                            "SELECT * FROM papers WHERE paper_id=?", (query.get("id", [""])[0],)
+                        ).fetchone()
+                        if row is None:
+                            return self.reply(404, {"error": "论文不存在"})
+                        paper = admin_store.effective_paper(database, dict(row))
+                        try:
+                            prediction = classifier.predict(paper.get("title"), paper.get("abstract"))
+                        except ClassifierUnavailable as error:
+                            return self.reply(503, {"error": str(error)})
+                        except ValueError as error:
+                            return self.reply(422, {"error": str(error)})
+                        return self.reply(200, prediction)
                     if route.path == "/api/paper-details":
                         result = paper_details(
                             database, query.get("id", [""])[0], document_root

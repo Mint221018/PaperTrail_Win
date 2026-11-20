@@ -148,6 +148,7 @@
 | [085](iterations/085/README.md) | Windows 11＋WSL 2实机迁移验收 | 523项后端、148项前端、真实HDFS/Spark和OpenSearch小样本通过；全量与外部Key功能未验收 |
 | [086](iterations/086/README.md) | 交接开发库与WSL链路验收 | 621篇样本功能、真实HDFS/Spark离线批次和HTTP发布通过；在线OpenAlex匿名搜索遇到429，待Key或来源恢复 |
 | [087](iterations/087/README.md) | OpenAlex真实采集至Windows查询发布 | 配置Key后2篇真实论文完成采集、HDFS、PySpark、Parquet、SQLite和Windows HTTP检索 |
+| [097](iterations/097/README.md) | 论文详情页 SciBERT 分类 | 接入第096轮模型并提供本地CPU推理与复现说明 |
 
 每轮默认维护一份主记录，讲清目标、结果、问题与下一步；必要时再拆分材料，详细日志集中放在evidence。下一轮新建目录，保留已有结论。
 
