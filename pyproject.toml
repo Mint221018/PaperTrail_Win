@@ -12,6 +12,7 @@ dependencies = ["pyspark==3.5.8", "numpy==1.26.4", "setuptools==80.9.0", "lxml==
 [project.optional-dependencies]
 classifier = ["onnxruntime==1.23.2", "tokenizers==0.22.1"]
 semantic = ["sentence-transformers==5.7.0", "torch==2.15.0", "transformers==5.22.2"]
+topic-classifier = ["torch==2.15.0", "transformers==5.22.2", "scikit-learn==1.8.0", "joblib==1.5.3"]
 
 [project.scripts]
 papertrail = "papertrail.cli:main"

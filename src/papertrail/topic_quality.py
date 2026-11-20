@@ -6,6 +6,7 @@ from .topic_selection import (
     AUTO_K, LEGACY_SELECTION_METHOD, best_candidate, candidate_counts,
     selection_sample_size,
 )
+from .topic_classification import CLASSIFICATION_ALGORITHM
 
 REVIEW_POLICY = "topic-review-v1"
 
@@ -16,7 +17,9 @@ def review_flags(report):
         return dict(policy=REVIEW_POLICY, requires_review=False, reasons=[])
     reasons = []
     score = report.get("silhouette")
-    if score is None:
+    if report.get("algorithm") == CLASSIFICATION_ALGORITHM:
+        reasons.append("请抽查各主类的代表论文并记录核对依据")
+    elif score is None:
         reasons.append("分组区分度尚无有效指标")
     elif score < 0.05:
         reasons.append("当前分组区分度偏低，建议缩小来源主题范围或调整样本后重试")

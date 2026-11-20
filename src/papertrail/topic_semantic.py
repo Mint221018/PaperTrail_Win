@@ -74,13 +74,10 @@ def _unpack_vectors(item):
             yield str(identity), Vectors.dense(vector)
 
 
-def semantic_features(spark, rows, destination, partitions):
-    """Stream frozen rows to the encoder, then upload its shards for Spark to read."""
-    from pyspark.ml.linalg import VectorUDT
-    from pyspark.sql import types as T
-
-    executable, snapshot, device = semantic_runtime()
-    with TemporaryDirectory(prefix="papertrail-specter-") as tmp:
+def encoded_shards(spark, rows, destination, partitions, runtime, encoder, name):
+    """Stream frozen rows to an offline encoder, archiving its shards via Hadoop."""
+    executable, snapshot, device = runtime
+    with TemporaryDirectory(prefix="papertrail-encoder-") as tmp:
         folder = Path(tmp)
         source, shards = folder / "input.jsonl", folder / "encoded"
         with source.open("w", encoding="utf-8") as stream:
@@ -88,7 +85,7 @@ def semantic_features(spark, rows, destination, partitions):
                 stream.write(json.dumps(dict(
                     paper_id=row.paper_id, title=row.title or "", abstract=row.abstract or "",
                 ), ensure_ascii=False) + "\n")
-        command = [str(executable), str(Path(__file__).with_name("topic_encoder.py")),
+        command = [str(executable), str(Path(__file__).with_name(encoder)),
                    str(source), str(shards), str(snapshot), device]
         result = subprocess.run(command, env={
             **os.environ, "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
@@ -97,7 +94,7 @@ def semantic_features(spark, rows, destination, partitions):
             "PYTORCH_MPS_LOW_WATERMARK_RATIO": ".08",
         })
         if result.returncode:
-            raise ValueError("SPECTER编码失败，请检查语义依赖、模型缓存和任务日志")
+            raise ValueError(f"{name}编码失败，请检查模型、语义依赖和任务日志")
         # The attempt path is unique. Hadoop copies the local shards without
         # requiring the Python driver and Spark executors to share a local disk.
         jpath = spark._jvm.org.apache.hadoop.fs.Path
@@ -107,14 +104,23 @@ def semantic_features(spark, rows, destination, partitions):
             raise ValueError("语义向量输出目录已存在，请重试生成新尝试")
         fs.mkdirs(target.getParent())
         fs.copyFromLocalFile(False, False, jpath(shards.as_uri()), target)
+    return spark.sparkContext.binaryFiles(
+        spark_path(destination) + "/part-*.npz", minPartitions=partitions,
+    )
+
+
+def semantic_features(spark, rows, destination, partitions):
+    """Load SPECTER vector shards as a Spark data frame."""
+    from pyspark.ml.linalg import VectorUDT
+    from pyspark.sql import types as T
+
+    shards = encoded_shards(spark, rows, destination, partitions, semantic_runtime(),
+                            "topic_encoder.py", "SPECTER")
     schema = T.StructType([
         T.StructField("paper_id", T.StringType(), False),
         T.StructField("features", VectorUDT(), False),
     ])
-    shards_rdd = spark.sparkContext.binaryFiles(
-        spark_path(destination) + "/part-*.npz", minPartitions=partitions,
-    )
-    return spark.createDataFrame(shards_rdd.flatMap(_unpack_vectors), schema)
+    return spark.createDataFrame(shards.flatMap(_unpack_vectors), schema)
 
 
 def semantic_keywords(raw, predicted, representatives):

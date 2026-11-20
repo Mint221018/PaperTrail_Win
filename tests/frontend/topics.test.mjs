@@ -189,6 +189,32 @@ test('已配置SPECTER时生成表单默认提交语义算法',async()=>setup(as
  assert.equal(calls[2].k,'auto');
 }));
 
+test('固定主类使用现有生成表单并锁定分组数',async()=>setup(async()=>{
+ const calls=[];
+ globalThis.fetch=async(path,options={})=>{
+  if(options.body){calls.push(JSON.parse(options.body));throw Error('响应中断');}
+  if(path.endsWith('hotspot-default'))return response({options:[]});
+  return response(path.endsWith('settings')?{
+   default_year:2026,years:[{year:2026,count:300}],topics:[],series:[],
+   fixed_topics_available:true
+  }:{items:[],total:0,has_running:false});
+ };
+ const panel=await topicAdminPanel(()=>{});
+ const form=all(panel.node).find(n=>n.tag==='form'&&input(n,'分析规模'));
+ const algorithm=input(form,'主题算法'), mode=input(form,'分组方式'), count=input(form,'手动分组数');
+ const fixed='scibert-107-main-classes-v1';
+ assert.ok(algorithm.children.some(option=>option.value===fixed));
+ mode.value='manual';mode.listeners.change();
+ algorithm.value=fixed;algorithm.listeners.change();
+ assert.equal(mode.disabled,true);
+ assert.equal(count.disabled,true);
+ await form.listeners.submit({preventDefault(){}});
+ assert.deepEqual([calls[0].algorithm,calls[0].k],[fixed,11]);
+ algorithm.value='tfidf-kmeans-cosine-v1';algorithm.listeners.change();
+ assert.equal(mode.disabled,false);
+ assert.equal(count.disabled,false);
+}));
+
 test('分析预览显示自动选定的组数、样本依据和实际组数',async()=>setup(async({dialog})=>{
  globalThis.fetch=async()=>response({...detail,job:{...job,params:{...job.params,k:'auto'},
   report:{...job.report,k_actual:2,k_selection:{sample_size:30,selected_k:3,candidates:[

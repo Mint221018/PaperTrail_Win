@@ -17,6 +17,7 @@ from .topic_selection import (
 )
 
 from .topic_model import ALGORITHM, PHRASE_ALGORITHM, TOPIC_ALGORITHMS
+from .topic_classification import CLASSIFICATION_ALGORITHM, CLASS_LABELS, classifier_available, classifier_runtime
 from .topic_semantic import SEMANTIC_ALGORITHM, semantic_available, semantic_runtime
 
 
@@ -104,6 +105,7 @@ class TopicService:
         return {
             **self.repository.settings(),
             "semantic_topics_available": available,
+            "fixed_topics_available": classifier_available(),
             "group_sample": dict(
                 minimum=SAMPLE_MINIMUM, maximum=SAMPLE_MAXIMUM,
                 rate_percent=SAMPLE_RATE_PERCENT,
@@ -148,16 +150,20 @@ class TopicService:
         if first > last or last > date.today().year:
             raise ValueError("请选择有效且不晚于今年的起止年份")
         size = integer(data.get("sample_size", 300), "分析篇数", 0)
+        algorithm = data.get("algorithm", ALGORITHM)
+        if algorithm not in TOPIC_ALGORITHMS:
+            raise ValueError("请选择支持的主题算法")
         raw_k = data.get("k", 6)
-        k = AUTO_K if raw_k == AUTO_K else integer(raw_k, "分组数", MIN_K)
+        if algorithm == CLASSIFICATION_ALGORITHM:
+            classifier_runtime()
+            k = len(CLASS_LABELS)
+        else:
+            k = AUTO_K if raw_k == AUTO_K else integer(raw_k, "分组数", MIN_K)
         if size not in (0, 300, 1000):
             raise ValueError("请选择300篇、1000篇或全量")
         if k != AUTO_K and k > MAX_K:
             raise ValueError(f"手动分组数为{MIN_K}至{MAX_K}")
         topic = text(data.get("source_topic", ""), "来源主题", 300)
-        algorithm = data.get("algorithm", ALGORITHM)
-        if algorithm not in TOPIC_ALGORITHMS:
-            raise ValueError("请选择支持的主题算法")
         if algorithm == SEMANTIC_ALGORITHM:
             semantic_runtime()
         return dict(

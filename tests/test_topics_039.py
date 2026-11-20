@@ -10,6 +10,7 @@ from unittest.mock import patch
 from papertrail import auth, admin_store, collection_repository, data_retention
 from papertrail.store import connect
 from papertrail.topic_service import TopicService, ALGORITHM
+from papertrail.topic_classification import CLASSIFICATION_ALGORITHM
 from papertrail.topic_worker import TopicWorker
 from papertrail.collection_service import CollectionConflict, CollectionService
 
@@ -123,6 +124,15 @@ class TopicTests(unittest.TestCase):
 
     def detail(self, j):
         return self.service("detail", j)
+
+    def test_fixed_classification_uses_taxonomy_count(self):
+        with patch("papertrail.topic_service.classifier_runtime") as ready:
+            created = self.generate(algorithm=CLASSIFICATION_ALGORITHM, k="auto")
+        ready.assert_called_once()
+        params = self.detail(created["id"])["job"]["params"]
+        self.assertEqual(params["k"], 11)
+        self.assertEqual(params["algorithm"], CLASSIFICATION_ALGORITHM)
+        self.assertNotIn("k_selection_method", params)
 
     def fake_runner(self, job):
         result = self.root / "fake-results" / job["id"] / str(job["attempt"])

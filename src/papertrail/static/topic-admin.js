@@ -11,12 +11,15 @@ const stamp=v=>v?new Date(v*1000).toLocaleString('zh-CN',{hour12:false,timeZone:
 const safe=task=>async()=>{try{await task();}catch(e){notify(e.message,true);}};
 const close=()=>document.getElementById('dialog').close();
 const option=(value,title,selected=false)=>h('option',{value,selected},title);
+const fixedAlgorithm='scibert-107-main-classes-v1';
 const algorithms={
   'specter-kmeans-cosine-v1':'SPECTER语义聚类',
   'tfidf-kmeans-cosine-v1':'TF-IDF基础词项',
-  'tfidf-phrases-kmeans-cosine-v2':'TF-IDF词项与短语'
+  'tfidf-phrases-kmeans-cosine-v2':'TF-IDF词项与短语',
+  [fixedAlgorithm]:'SciBERT论文主类分类（固定11类）'
 };
 const clusteringChoice=job=>{
+  if(job.params?.algorithm===fixedAlgorithm)return '固定11个主类';
   const requested=job.params?.k;
   if(requested==='auto'){
     const selected=job.report?.k_selection?.selected_k;
@@ -33,6 +36,7 @@ export async function topicReview(id,refresh) {
   const report=job.report||{},manifest=job.manifest||{};
   const algorithm=report.algorithm||job.params.algorithm;
   const semantic=algorithm==='specter-kmeans-cosine-v1';
+  const fixed=algorithm===fixedAlgorithm;
   const selection=report.k_selection;
   const sampleShare=selection&&report.usable_count
     ?'（占有效论文的'+new Intl.NumberFormat('zh-CN',{style:'percent',maximumFractionDigits:2}).format(selection.sample_size/report.usable_count)+'）':'';
@@ -52,9 +56,9 @@ export async function topicReview(id,refresh) {
     const name=h('input',{value:t.label,maxlength:100,required:true,'aria-label':'主题'+(t.topic_no+1)+'名称'});labels.set(String(t.topic_no),name);
     return h('section',{class:'panel stack'},h('h3',{},'主题'+(t.topic_no+1)+' · '+t.member_count+'篇'),job.state==='ready'?h('label',{},'核对主题名称（可修改）',name):h('p',{},t.label),
       t.summary?h('p',{},t.summary):null,
-      ['ready','published'].includes(job.state)?button('AI生成名称与简介',safe(()=>namingDialog(job,t,refresh)),'quiet'):null,
+      !fixed&&['ready','published'].includes(job.state)?button('AI生成名称与简介',safe(()=>namingDialog(job,t,refresh)),'quiet'):null,
       h('p',{},'归组关键词：'+t.keywords.join('、')),
-      h('p',{class:'small muted'},'代表论文按与分组中心的接近程度选择，书目显示当前有效信息。'),
+      h('p',{class:'small muted'},fixed?'代表论文按预测主类的得分选择。':'代表论文按与分组中心的接近程度选择，书目显示当前有效信息。'),
       ...(t.representative_papers||[]).map(p=>button(p.title,safe(()=>topicPaper(p,'返回分析预览')),'quiet')),
       openMembers(t));
   });
@@ -65,15 +69,17 @@ export async function topicReview(id,refresh) {
     report.usable_count!==undefined?h('p',{},'参与归组'+report.usable_count+'篇，未参与'+report.skipped_count+'篇；只用题名的输入'+report.title_only_count+'篇。'):null,
     h('p',{class:'notice'},'这是算法归纳的候选主题，不是热点排名或已验证选题结论。发布前请核对名称、关键词和代表论文；抽样结果不能代表全部论文分布。'),
     job.quality?.requires_review?h('p',{class:'notice'},job.quality.reasons.join('；')+'。发布需填写人工核对说明。'):null,
-    report.small_groups?h('p',{class:'notice'},report.small_groups+'组少于3篇，请重点核对；必要时调整分组数重新生成。'):null,
+    report.small_groups?h('p',{class:'notice'},report.small_groups+'组少于3篇，请重点核对'+(fixed?'。':'；必要时调整分组数重新生成。')):null,
     job.error?h('p',{class:'error-text'},job.error):null,
     clusterMap(data.topics.map(topic=>({topic,count:topic.member_count})),{
-      title:'候选主题聚类',openTopic:openMembers,
+      title:fixed?'候选论文主类':'候选主题聚类',openTopic:openMembers,
     }),
-    h('details',{},h('summary',{},'算法、缺项与保存位置'),h('p',{},(semantic?'SPECTER语义向量':'TF-IDF文本特征')+'＋余弦距离KMeans · 版本 '+(report.algorithm||job.params.algorithm)+'；种子：'+job.params.seed),
+    h('details',{},h('summary',{},'算法、缺项与保存位置'),h('p',{},fixed
+      ?'根据题名与摘要预测论文主类，使用第107轮模型。'
+      :(semantic?'SPECTER语义向量':'TF-IDF文本特征')+'＋余弦距离KMeans · 版本 '+(report.algorithm||job.params.algorithm)+'；种子：'+job.params.seed),
       selection?h('p',{},'组数根据'+selection.sample_size+'篇的样本区分度选定'+sampleShare+'。候选得分：'+selection.candidates.map(c=>c.k+'组 '+(c.silhouette==null?'存在过小或空组':Number(c.silhouette).toFixed(3))).join('、')+'。得分接近时取较少组。'):null,
-      semantic?h('p',{},'未参与归组的项目工单 '+(report.excluded_work_orders??'未计算')+' 篇。编码版本 '+(report.encoder?.revision||'待生成')):h('p',{},'有效词不足 '+(report.insufficient_tokens??'未计算')+' 篇，零向量 '+(report.zero_vectors??'未计算')+' 篇。'),
-      h('p',{},'轮廓系数：'+(report.silhouette==null?'未计算':Number(report.silhouette).toFixed(3))+'，仅为辅助指标，不能替代人工核对。'),
+      semantic||fixed?h('p',{},'未参与归组的项目工单 '+(report.excluded_work_orders??'未计算')+' 篇。编码版本 '+(report.encoder?.revision||'待生成')):h('p',{},'有效词不足 '+(report.insufficient_tokens??'未计算')+' 篇，零向量 '+(report.zero_vectors??'未计算')+' 篇。'),
+      fixed?null:h('p',{},'轮廓系数：'+(report.silhouette==null?'未计算':Number(report.silhouette).toFixed(3))+'，仅为辅助指标，不能替代人工核对。'),
       h('p',{},'本地：'+(data.storage?.local||'输入尚未冻结')+'；HDFS：'+(data.storage?.hdfs||'尚未上传'))),
     report.annual?h('section',{class:'panel'},h('h3',{},'年度热点与覆盖核对'),h('ul',{},...report.annual.years.map(y=>h('li',{},y.year+'年：范围内'+(manifest.year_counts?.[String(y.year)]??'未知')+'篇；输入'+y.input_count+'篇，归组'+y.usable_count+'篇，有效摘要'+y.abstract_count+'篇。'))),h('p',{},'已生成同一模型的年度汇总。可查看库内论文量和占比变化；未结束年份、采集范围和缺测情况随结果说明。'),job.state==='ready'?h('div',{},h('label',{class:'system-paper-choice'},coverage,'我已核对各年度收录范围与口径可比（可暂不确认）'),h('label',{},'核对依据（确认时至少10字）',coverageNote)):h('p',{},'覆盖核对依据：'+(report.coverage_review?.note||'未确认，前后变化供参考'))):h('p',{class:'notice'},'此旧版无年度汇总；生成并发布新版后可查看热点统计。'),
     monthly,...sections,job.state==='ready'?h('label',{},'人工核对说明（有质量提醒时至少10字）',reviewNote):report.review_note?h('p',{},'已记录核对说明：'+report.review_note):null,error,
@@ -128,22 +134,29 @@ export async function topicAdminPanel(refresh,filters={offset:0}) {
   const size=h('select',{'aria-label':'分析规模'},option(300,'小样本：最多300篇',true),option(1000,'最多1000篇'),option(0,'所选范围全量（由你手动启动）'));
   const algorithm=h('select',{'aria-label':'主题算法'},...Object.entries(algorithms)
     .filter(([id])=>id!=='specter-kmeans-cosine-v1'||settings.semantic_topics_available)
+    .filter(([id])=>id!==fixedAlgorithm||settings.fixed_topics_available)
     .map(([id,label])=>option(id,label)));
   const groupMode=h('select',{'aria-label':'分组方式'},option('auto','自动选择组数'),option('manual','手动指定组数'));
   const k=h('input',{type:'number',min:2,max:30,step:1,value:6,disabled:true,'aria-label':'手动分组数'});
   const countField=h('label',{hidden:true},'分组数（2至30）',k);
-  groupMode.addEventListener('change',()=>{
-    const manual=groupMode.value==='manual';
+  const fixedNote=h('p',{class:'small muted',hidden:true},'按固定的11个主类分组，只展示有论文的主类。');
+  const syncGrouping=()=>{
+    const fixed=algorithm.value===fixedAlgorithm;
+    const manual=!fixed&&groupMode.value==='manual';
+    groupMode.disabled=fixed;
+    fixedNote.hidden=!fixed;
     countField.hidden=!manual;
     k.disabled=!manual;
     k.required=manual;
-  });
+  };
+  groupMode.addEventListener('change',syncGrouping);
+  algorithm.addEventListener('change',syncGrouping);
   const error=h('p',{role:'alert',class:'error-text'});let token='',intent='';
   series.addEventListener('change',()=>{const s=settings.series.find(s=>s.id===series.value);name.disabled=Boolean(s);name.value=s?.name||'本库研究主题';});
   const submit=h('button',{type:'submit',disabled:!current},'生成分析任务');
   const form=h('form',{class:'panel form-stack',onSubmit:async e=>{
     e.preventDefault();submit.disabled=true;error.textContent='';
-    const payload={series_id:series.value||null,name:name.value,year_from:Number(from.value),year_to:Number(to.value),source_topic:scope.value,sample_size:Number(size.value),k:groupMode.value==='manual'?Number(k.value):'auto',algorithm:algorithm.value};
+    const payload={series_id:series.value||null,name:name.value,year_from:Number(from.value),year_to:Number(to.value),source_topic:scope.value,sample_size:Number(size.value),k:algorithm.value===fixedAlgorithm?11:groupMode.value==='manual'?Number(k.value):'auto',algorithm:algorithm.value};
     const key=JSON.stringify(payload);if(key!==intent){intent=key;token=crypto.randomUUID();}
     try{await call('generate',{...payload,request_token:token});await refresh();notify('分析已排队；输入将冻结，完成后请预览并发布。');}
     catch(problem){error.textContent=problem.message;}finally{submit.disabled=!current;}
@@ -152,6 +165,7 @@ export async function topicAdminPanel(refresh,filters={offset:0}) {
     h('label',{},'操作对象',series),h('label',{},'系列名称',name),
     h('div',{class:'search-filter-grid'},h('label',{},'开始年份',from),h('label',{},'结束年份',to),h('label',{},'分析规模',size)),
     h('div',{class:'search-filter-grid'},h('label',{},'主题算法',algorithm),h('label',{},'分组方式',groupMode),countField),
+    fixedNote,
     h('p',{class:'small muted'},sampleNote+' SPECTER会离线编码题名与摘要，TF-IDF可更快生成结果。'),
     h('details',{class:'advanced-options'},h('summary',{},'调整来源范围'),h('label',{},'来源主题',scope)),
     h('p',{class:'small muted'},'首版以英文题名和有效摘要归组；缺摘要可仅用题名。小样本按稳定论文身份取前N篇，不是随机抽样，不用于全库比例或热点结论。'),error,submit);

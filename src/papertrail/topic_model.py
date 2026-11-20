@@ -13,6 +13,7 @@ from .io import write_json, spark_path
 ALGORITHM = "tfidf-kmeans-cosine-v1"
 PHRASE_ALGORITHM = "tfidf-phrases-kmeans-cosine-v2"
 
+from .topic_classification import CLASSIFICATION_ALGORITHM, CLASS_LABELS, classifier_features
 from .topic_features import CUSTOM_STOPWORDS, add_phrases, lexical_words
 from .topic_selection import (
     AUTO_K, MIN_K, MAX_K, MIN_PAPERS, SELECTION_METHOD, SELECTION_METHODS, select_k,
@@ -22,7 +23,7 @@ from .topic_semantic import (
     semantic_keywords, semantic_rows,
 )
 
-TOPIC_ALGORITHMS = (ALGORITHM, PHRASE_ALGORITHM, SEMANTIC_ALGORITHM)
+TOPIC_ALGORITHMS = (ALGORITHM, PHRASE_ALGORITHM, SEMANTIC_ALGORITHM, CLASSIFICATION_ALGORITHM)
 
 
 def run(
@@ -37,7 +38,7 @@ def run(
 ):
     """训练固定输入；每次尝试使用新输出目录，失败不得覆盖已发布模型。
 
-    k可手动指定或设为auto。自动选组只在有界样本试训，全量只训练最终模型。
+    聚类支持手动或抽样选组，分类按固定类别归入现有发布结构。
     """
     from pyspark.sql import SparkSession, functions as F, Window, types as T
     from pyspark.ml.feature import (
@@ -49,9 +50,12 @@ def run(
     from pyspark.ml.evaluation import ClusteringEvaluator
     from pyspark import StorageLevel
 
+    fixed = algorithm == CLASSIFICATION_ALGORITHM
+    if fixed:
+        k = len(CLASS_LABELS)
     if k != AUTO_K and (type(k) is not int or not MIN_K <= k <= MAX_K):
         raise ValueError(f"手动分组数为{MIN_K}至{MAX_K}")
-    minimum = MIN_PAPERS if k == AUTO_K else max(MIN_PAPERS, 2 * k)
+    minimum = MIN_PAPERS if fixed or k == AUTO_K else max(MIN_PAPERS, 2 * k)
 
     # 关闭AQE的小分区合并，防止写出大批稀疏向量时压到同一任务。
     spark = (
@@ -82,12 +86,13 @@ def run(
         vocabulary = []
         excluded_orders = 0
         semantic = algorithm == SEMANTIC_ALGORITHM
-        if semantic:
+        if semantic or fixed:
             usable, excluded_orders = semantic_rows(raw)
             token_count = usable.count()
             if token_count < minimum:
-                raise ValueError("清洗后有效论文过少，请扩大范围或减少分组数")
-            feature_rows = semantic_features(
+                raise ValueError("清洗后有效论文过少，请扩大分析范围")
+            compute = classifier_features if fixed else semantic_features
+            feature_rows = compute(
                 spark, usable, output_path + "/encoded", output_partitions,
             )
         else:
@@ -122,48 +127,52 @@ def run(
             )
         features = feature_rows.persist(StorageLevel.DISK_ONLY)
         usable_count = features.count()
-        if semantic and usable_count != token_count:
-            raise ValueError("语义向量未覆盖完整输入")
+        if (semantic or fixed) and usable_count != token_count:
+            raise ValueError("离线编码未覆盖完整输入")
         if usable_count < minimum:
             raise ValueError("可区分文本过少，部分论文向量为空；请调整范围或分组数")
-        estimator = KMeans(
-            seed=seed,
-            maxIter=40,
-            tol=0.0001,
-            distanceMeasure="cosine",
-            featuresCol="features",
-            predictionCol="topic_no",
-            # Short phrases widen the sparse vectors. The row solver avoids
-            # the additional block cache for this candidate feature set.
-            solver="row" if algorithm == PHRASE_ALGORITHM else "auto",
-        )
-        selection = (
-            select_k(features, estimator, seed, usable_count, k_selection_method)
-            if k == AUTO_K else None
-        )
-        if selection is not None:
-            k = selection["selected_k"]
-        model = estimator.setK(k).fit(features)
-        centers = [c.tolist() for c in model.clusterCenters()]
-        norms = [math.sqrt(sum(x * x for x in c)) for c in centers]
-        shared = spark.sparkContext.broadcast((centers, norms))
-
-        def distance(vector, topic):
-            center, norm = shared.value[0][topic], shared.value[1][topic]
-            if not norm:
-                return 1.0
-            pairs = (
-                zip(vector.indices, vector.values)
-                if hasattr(vector, "indices")
-                else enumerate(vector)
+        selection = cluster_model = None
+        if fixed:
+            assigned = features
+        else:
+            estimator = KMeans(
+                seed=seed,
+                maxIter=40,
+                tol=0.0001,
+                distanceMeasure="cosine",
+                featuresCol="features",
+                predictionCol="topic_no",
+                # Short phrases widen the sparse vectors. The row solver avoids
+                # the additional block cache for this candidate feature set.
+                solver="row" if algorithm == PHRASE_ALGORITHM else "auto",
             )
-            dot = sum(float(value) * center[int(index)] for index, value in pairs)
-            return max(0.0, min(2.0, 1.0 - dot / norm))
+            selection = (
+                select_k(features, estimator, seed, usable_count, k_selection_method)
+                if k == AUTO_K else None
+            )
+            if selection is not None:
+                k = selection["selected_k"]
+            cluster_model = estimator.setK(k).fit(features)
+            centers = [c.tolist() for c in cluster_model.clusterCenters()]
+            norms = [math.sqrt(sum(x * x for x in c)) for c in centers]
+            shared = spark.sparkContext.broadcast((centers, norms))
 
-        measure = F.udf(distance, T.DoubleType())
-        assigned = model.transform(features).withColumn(
-            "distance", measure("features", "topic_no")
-        )
+            def distance(vector, topic):
+                center, norm = shared.value[0][topic], shared.value[1][topic]
+                if not norm:
+                    return 1.0
+                pairs = (
+                    zip(vector.indices, vector.values)
+                    if hasattr(vector, "indices")
+                    else enumerate(vector)
+                )
+                dot = sum(float(value) * center[int(index)] for index, value in pairs)
+                return max(0.0, min(2.0, 1.0 - dot / norm))
+
+            measure = F.udf(distance, T.DoubleType())
+            assigned = cluster_model.transform(features).withColumn(
+                "distance", measure("features", "topic_no")
+            )
         order = Window.partitionBy("topic_no").orderBy("distance", "paper_id")
         # 排名缓存只留身份与标量，不再复制全部特征向量；特征本身可落盘。
         predicted = (
@@ -184,21 +193,22 @@ def run(
             .toLocalIterator()
         ):
             representative[int(row[0])].append(row[1])
-        semantic_terms = semantic_keywords(raw, predicted, representative) if semantic else {}
+        semantic_terms = semantic_keywords(raw, predicted, representative) if semantic or fixed else {}
         topics = []
         for group in sorted(groups, key=lambda x: x["topic_no"]):
             n = int(group["topic_no"])
-            indices = sorted(
-                range(len(vocabulary)),
-                key=lambda i: (-centers[n][i], vocabulary[i]),
-            )[:8]
-            keywords = semantic_terms[n] if semantic else [
-                vocabulary[i] for i in indices if centers[n][i] > 0
-            ]
+            if semantic or fixed:
+                keywords = semantic_terms[n]
+            else:
+                indices = sorted(
+                    range(len(vocabulary)),
+                    key=lambda i: (-centers[n][i], vocabulary[i]),
+                )[:8]
+                keywords = [vocabulary[i] for i in indices if centers[n][i] > 0]
             topics.append(
                 dict(
                     topic_no=n,
-                    label=" / ".join(keywords[:3]),
+                    label=CLASS_LABELS[n] if fixed else " / ".join(keywords[:3]),
                     keywords=keywords,
                     member_count=int(group["count"]),
                     representatives=representative[n],
@@ -208,7 +218,7 @@ def run(
         predicted.select("paper_id", "topic_no", "distance", "position").write.mode(
             "errorifexists"
         ).parquet(output_path + "/members")
-        features.repartition(output_partitions, "paper_id").write.option(
+        features.select("paper_id", "features").repartition(output_partitions, "paper_id").write.option(
             "parquet.block.size", 16 * 1024 * 1024
         ).option("parquet.page.size", 1024 * 1024).mode("errorifexists").parquet(
             output_path + "/features"
@@ -216,7 +226,8 @@ def run(
         if cv is not None:
             cv.write().save(output_path + "/count-vectorizer")
             idf.write().save(output_path + "/idf")
-        model.write().save(output_path + "/kmeans")
+        if cluster_model is not None:
+            cluster_model.write().save(output_path + "/kmeans")
         excluded = raw.select("paper_id").join(
             features.select("paper_id"), "paper_id", "left_anti"
         )
@@ -230,7 +241,7 @@ def run(
                 stream.write(json.dumps(row.asDict(), ensure_ascii=False) + "\n")
         skipped = [r[0] for r in excluded.orderBy("paper_id").limit(20).collect()]
         silhouette = None
-        if usable_count > len(groups):
+        if not fixed and usable_count > len(groups):
             silhouette = ClusteringEvaluator(
                 featuresCol="features",
                 predictionCol="topic_no",
@@ -316,8 +327,11 @@ def run(
         )
         if selection is not None:
             report["k_selection"] = selection
-        if semantic:
-            report["encoder"] = dict(model=MODEL_ID, revision=MODEL_REVISION, max_tokens=512)
+        if semantic or fixed:
+            report["encoder"] = (
+                dict(model="SciBERT + TF-IDF", revision="107", max_tokens=512)
+                if fixed else dict(model=MODEL_ID, revision=MODEL_REVISION, max_tokens=512)
+            )
             report["excluded_work_orders"] = excluded_orders
         write_json(root / "result.json", report)
         return report
