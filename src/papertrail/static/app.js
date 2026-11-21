@@ -1,10 +1,12 @@
 import {attachSuggestions} from './search-suggestions.js';
-import {admissionPage,disposeAdmissions} from './admission.js';
-import {citationJobsPage,citationTaskDialog,disposeCitationTasks} from './citation-tasks.js';
-import {citationPanel,citationPage,disposeGraphs} from './citation-graph.js';
-import {publishedThemes, systemCollectionPage} from './system-collections.js';
-import {adminPage} from './admin.js';
-import {accountPage, updateAccountNavigation} from './account.js';
+import {admissionPage,admissionState,disposeAdmissions} from './admission.js';
+import {citationJobsPage,citationTaskDialog,citationState,citationItemState,citationJobControls,disposeCitationTasks} from './citation-tasks.js';
+import {citationPanel,citationPage,citationTarget,disposeGraphs} from './citation-graph.js';
+import {publishedThemes, systemCollectionPage, systemCollectionReader, systemCollectionWindow,
+  systemCollectionAdopter, systemRange} from './system-collections.js';
+import {adminGroups,adminPage} from './admin.js';
+import {accountPage, signIn, signOut, updateAccountNavigation} from './account.js';
+import {keySettings} from './key-settings.js';
 import {api, request} from './api.js';
 import {showPaperDialog, dateQualityCaption, fulltextCaption, publicationCaption, publicationLabel,
   referenceCaption, referenceProgress} from './paper-detail.js';
@@ -15,16 +17,21 @@ import {highlighted} from './search-highlight.js';
 import {pageNavigation} from './pagination.js';
 import {searchFilters,searchOptions,searchControls,searchPageOptions,searchBackendNotice,sortLabel} from './search-controls.js';
 import {h, pill, button, externalLink, openDialog, notify} from './ui.js';
-import {workspacePanel, collectionNavigation, deleteCollectionDialog, editCollectionDialog} from './collection-workspace.js';
-import {historyPanel} from './collection-history.js';
-import {branchToolbar} from './collection-branches.js';
+import {workspacePanel, collectionNavigation, deleteCollectionDialog, editCollectionDialog,
+  editEntryDialog, removeEntryDialog, selectedVersionLabel} from './collection-workspace.js';
+import {historyPanel, saveHistoryDialog, workspaceChangesDialog} from './collection-history.js';
+import {branchToolbar, branchesDialog, mergeDialog} from './collection-branches.js';
 
 const app = document.getElementById('app');
 const state = {collections: [], papers: [], selected: new Set(), targetId: '', selectionScope: ''};
 let renderSequence = 0;
-let disposeSearch;
-let workbenchAssets;
-const workbenchBase = '/static/search-workbench/workbench';
+let disposeWorkbench;
+const workbenchAssets = new Map();
+const workbenchPaths = {
+  search: '/static/search-workbench/workbench',
+  explore: '/static/explore-workbench/explore',
+  collections: '/static/collection-workbench/collections',
+};
 
 
 const routeTo = route => { location.hash = route; };
@@ -99,7 +106,7 @@ function paperRow(paper, selectable = false) {
       externalLink('来源', paper.source_record_id))));
 }
 /** 首页读取已发布主题，不再用手工热点卡片替代算法结果。 */
-function explore(params) {
+function legacyExplore(params) {
   const input=h('input',{type:'search',placeholder:'试试：retrieval、privacy、distributed','aria-label':'研究兴趣'});
   const hero=h('section',{class:'hero explore-hero'},h('div',{},h('h1',{},'发现方向，读懂研究脉络'),
     h('p',{},'从热点方向找到论文，收藏到自己的研究空间。')),
@@ -136,24 +143,137 @@ function setCompactSearch(enabled) {
   document.body.classList.toggle('compact-search', enabled);
 }
 
-/** 仅检索路由加载Vue资源。未构建前端的部署可以继续使用兼容页面。 */
-function loadWorkbench() {
-  if (!workbenchAssets) {
-    const stylesheet = h('link', {rel:'stylesheet', href:workbenchBase+'.css'});
+/** Vue和图表按路由加载。缺少构建文件时使用已可用的兼容页面。 */
+function loadWorkbench(route) {
+  const base = workbenchPaths[route];
+  if (!workbenchAssets.has(route)) {
+    const stylesheet = h('link', {rel:'stylesheet', href:base+'.css'});
     const css = new Promise((resolve, reject) => {
       stylesheet.addEventListener('load', resolve, {once:true});
       stylesheet.addEventListener('error', reject, {once:true});
       document.head.append(stylesheet);
     });
-    // 先检查样式文件是否存在，避免没有构建产物时再发一次无效请求。
-    workbenchAssets = css.then(() => import(workbenchBase+'.js')).catch(error => {
-      if (error instanceof Error) console.warn('无法加载检索工作台资源，使用兼容页面', error);
+    const module = css.then(() => import(base+'.js')).catch(error => {
+      if (error instanceof Error) console.warn('无法加载工作台资源，使用兼容页面', error);
       stylesheet.remove();
-      workbenchAssets = undefined;
+      workbenchAssets.delete(route);
       return null;
     });
+    workbenchAssets.set(route, module);
   }
-  return workbenchAssets;
+  return workbenchAssets.get(route);
+}
+
+const queryApi = (path, query) => request(path + '?' + new URLSearchParams(query));
+function readingContext(user) {
+  return {
+    details:api.paperDetails, references:api.paperReferences,
+    crossref:(id,offset)=>queryApi('/api/paper-crossref-references',{id,offset,limit:100}),
+    dateCaption:dateQualityCaption, fulltextCaption, publicationCaption, publicationLabel,
+    referenceCaption, referenceProgress, sources:enrichmentSources, stageLabel, stateLabel:enrichmentStateLabel,
+    role:user?.role || null, createCollection:createResearchCollection,
+    feedback:payload=>request('/api/feedback',payload),
+    enrich:(id,sources)=>request('/api/admin/enrichment',{paper_ids:[id],sources,limit:1,only_missing:true}),
+    cite:payload=>request('/api/citation-jobs',payload),
+  };
+}
+
+/** 系统论文集与个人论文集共用工作台外观和原有的业务入口。 */
+async function libraryPage(path, params, token, user, allowed) {
+  const workbench = await loadWorkbench('collections');
+  if (token !== renderSequence) return null;
+  if (workbench) {
+    const host = h('div', {class:'workbench-host'});
+    try {
+      if (path === 'system-collection') {
+        disposeWorkbench = workbench.mountSystemCollection(host, {
+          ...systemCollectionReader(params), range:systemRange, window:systemCollectionWindow,
+          choices:api.collections, reading:readingContext(user), signedIn:Boolean(user),
+          adopter:() => {
+            const adopt = systemCollectionAdopter();
+            return async (page, selected, collection, name) => {
+              const result = await adopt(page, selected, collection, name);
+              notify('新增' + result.added + '篇，已有' + result.already_present + '篇保留原备注。');
+              routeTo('collection/' + result.collection.id);
+            };
+          },
+        });
+      } else {
+        disposeWorkbench = workbench.mountPersonalCollections(host, {
+          allowed, items:state.collections, create:createResearchCollection,
+          previewDeletion:api.collectionDeletePreview,
+          remove:async preview => {
+            await api.deleteCollection({collection_id:preview.id, preview_token:preview.preview_token});
+            forgetCollection(preview.id);
+            notify('论文集已删除。');
+          },
+        });
+      }
+      setCompactSearch(true);
+      return host;
+    } catch (error) {
+      console.error('无法挂载论文集工作台，使用兼容页面', error);
+    }
+  }
+  setCompactSearch(false);
+  if (path === 'system-collection') return systemCollectionPage(params);
+  return allowed ? collectionsPage() : empty('登录后查看我的论文集', '在账户里保存论文集、分支和历史记录。',
+    h('a',{class:'action-link',href:'#account'},'登录或注册'));
+}
+
+/** 申请和任务只读取各自的接口，入口仍接受原有的任务详情链接。 */
+async function activityPage(path, params, token, user) {
+  const workbench = await loadWorkbench('collections');
+  if (token !== renderSequence) return null;
+  const admissions = path === 'admissions';
+  const mount = admissions ? workbench?.mountAdmissions : workbench?.mountCitationJobs;
+  if (mount) {
+    const host = h('div', {class:'workbench-host'});
+    try {
+      const common = {signedIn:Boolean(user)};
+      disposeWorkbench = admissions ? mount(host, {
+        ...common, isAdmin:user?.role === 'admin',
+        load:() => request('/api/admission-requests'), stateLabel:admissionState,
+      }) : mount(host, {
+        ...common, selected:params.get('id'), stateLabel:citationState,
+        itemState:citationItemState, controls:citationJobControls,
+        load:() => request('/api/citation-jobs'),
+        detail:() => queryApi('/api/citation-job', {id:params.get('id'), offset:params.get('offset') || 0}),
+        change:(id, action, limits) => request('/api/citation-jobs/control', {id, action, ...limits}),
+      });
+      setCompactSearch(true);
+      return host;
+    } catch (error) {
+      console.error('无法挂载申请与任务工作台，使用兼容页面', error);
+    }
+  }
+  setCompactSearch(false);
+  return admissions ? admissionPage() : citationJobsPage(params);
+}
+
+async function explore(params, token, user) {
+  const workbench = await loadWorkbench('explore');
+  if (token !== renderSequence) return null;
+  if (workbench) {
+    const host = h('div', {class:'workbench-host'});
+    try {
+      disposeWorkbench = workbench.mountExplore(host, {
+        preferences:params, reading:readingContext(user),
+        catalog:query=>queryApi('/api/system-collections',query),
+        statistics:query=>queryApi('/api/system-hotspots',query),
+        samples:query=>queryApi('/api/system-collection',query),
+        landscape:query=>queryApi('/api/system-paper-landscape',query),
+        search:text=>routeTo('search?q='+encodeURIComponent(text)),
+        suggest:input=>attachSuggestions(input,'title','explore-workbench-title-suggestions'),
+      });
+      setCompactSearch(true);
+      return host;
+    } catch (error) {
+      console.error('无法挂载选题探索工作台，使用兼容页面', error);
+    }
+  }
+  setCompactSearch(false);
+  return legacyExplore(params);
 }
 
 async function searchPage(params, token, user) {
@@ -162,7 +282,7 @@ async function searchPage(params, token, user) {
   const [result, workbench] = await Promise.all([
     api.papers({...filters, page_backend:params.get('page_backend')||'',
       page_jump:params.get('page_jump')||'', limit:10, offset}),
-    loadWorkbench(),
+    loadWorkbench('search'),
   ]);
   if (token !== renderSequence) return null;
   if (result.ranking_restarted) {
@@ -190,20 +310,11 @@ async function searchPage(params, token, user) {
   if (workbench) {
     const host = h('div', {class:'workbench-host'});
     try {
-      disposeSearch = workbench.mountSearch(host, {
+      disposeWorkbench = workbench.mountSearch(host, {
         filters, options:searchOptions(filters,result), result, navigate, paginate,
         backendNotice:searchBackendNotice(result), sortLabel:sortLabel(result.sort,result.engine),
         topicLabel, paperBadges, attachSuggestions, setTarget, openTarget,
-        reading:{
-          details:api.paperDetails, references:api.paperReferences,
-          crossref:(id,offset)=>request('/api/paper-crossref-references?'+new URLSearchParams({id,offset,limit:100})),
-          dateCaption:dateQualityCaption, fulltextCaption, publicationCaption, publicationLabel,
-          referenceCaption, referenceProgress, sources:enrichmentSources, stageLabel, stateLabel:enrichmentStateLabel,
-          role:user?.role || null, createCollection:createResearchCollection,
-          feedback:payload=>request('/api/feedback',payload),
-          enrich:(id,sources)=>request('/api/admin/enrichment',{paper_ids:[id],sources,limit:1,only_missing:true}),
-          cite:payload=>request('/api/citation-jobs',payload),
-        },
+        reading:readingContext(user),
         collections:state.collections, targetId:state.targetId, selection:[...state.selected],
         setSelection:ids => { state.selected = new Set(ids); },
         save:saveSearchSelection,
@@ -260,10 +371,14 @@ async function searchPage(params, token, user) {
         button('新建论文集', () => createCollection(), 'quiet'),
         button('查看选定论文集',openTarget,'quiet'))));
 }
+function forgetCollection(id) {
+  state.collections = state.collections.filter(c => c.id !== id);
+  if (String(state.targetId) === String(id)) state.targetId = '';
+}
+
 function deleteCollection(collection) {
   return deleteCollectionDialog(collection, async identity => {
-    state.collections = state.collections.filter(c => c.id !== identity);
-    if (String(state.targetId) === String(identity)) state.targetId = '';
+    forgetCollection(identity);
     const [path] = location.hash.slice(1).split('?');
     if (path === 'collection/' + identity) routeTo('collections');
     else if (path === 'collections') await render();
@@ -319,36 +434,98 @@ async function exportDialog(collection, historical = null) {
     })))));
 }
 
-async function collectionPage(id, tab, token, offset = 0, historyScope = 'all') {
+async function graphPage(params, token, user) {
+  const isCurrent = () => token === renderSequence;
+  const workbench = await loadWorkbench('collections');
+  if (!isCurrent()) return null;
+  if (workbench?.mountCitationGraph) {
+    const host = h('div', {class:'workbench-host'});
+    try {
+      disposeWorkbench = workbench.mountCitationGraph(host, {
+        reading:readingContext(user),
+        load:readPaper => citationPanel(citationTarget(params), isCurrent, {compact:true, readPaper}),
+      });
+      setCompactSearch(true);
+      return host;
+    } catch (error) {
+      console.error('无法挂载引用图工作台，使用兼容页面', error);
+    }
+  }
+  setCompactSearch(false);
+  return citationPage(params, isCurrent);
+}
+
+async function collectionPage(id, tab, token, user, offset = 0, historyScope = 'all') {
   let collection = state.collections.find(c => String(c.id) === id);
-  if (!collection) return empty('没有找到这个论文集', '可以回到列表选择已有论文集。', button('返回我的论文集', () => routeTo('collections')));
-  const tabs = h('nav', {class: 'tabs', 'aria-label': '论文集内容'},
-    [['papers', '论文列表'], ['graph', '研究脉络'], ['history', '历史记录']].map(([key, text]) =>
-      h('a', {href: '#collection/' + id + '?tab=' + key, class: key === tab ? 'active' : '', 'aria-current': key === tab ? 'page' : null}, text)));
+  if (!collection) {
+    setCompactSearch(false);
+    return empty('没有找到这个论文集', '可以回到列表选择已有论文集。', button('返回我的论文集', () => routeTo('collections')));
+  }
+  const href = (key, position = 0) => {
+    const query = new URLSearchParams({tab:key});
+    if (key === 'history' && historyScope !== 'all') query.set('scope',historyScope);
+    if (position) query.set('offset',position);
+    return '#collection/' + id + '?' + query;
+  };
+  const go = (key, position) => { location.hash = href(key, position); };
+  const assets = loadWorkbench('collections');
   let content;
+  let papers;
   if (tab === 'graph') {
-    content = await citationPanel({collection_id: id});
+    // Wait for the shell styles before the graph schedules its first canvas draw.
+    const workbench = await assets;
+    if (token !== renderSequence) return null;
+    content = await citationPanel({collection_id:id}, () => token === renderSequence, {compact:Boolean(workbench?.mountCollectionWorkspace)});
     if (token !== renderSequence) return null;
   } else if (tab === 'history') {
-    const result = await api.history(id, offset,20,historyScope);
+    const result = await api.history(id, offset, 20, historyScope);
     if (token !== renderSequence) return null;
     collection = result.collection;
     content = historyPanel(result, {
-      onSaved: render,
-      onPage: next => routeTo('collection/' + id + '?tab=history&scope='+historyScope+'&offset=' + next),
-      onScope: scope => routeTo('collection/'+id+'?tab=history&scope='+scope),
-      onWorkspace: () => routeTo('collection/' + id + '?tab=papers'),
-      onExport: commit => exportDialog(collection, commit)
+      onSaved:render, onPage:next => go('history', next),
+      onScope:scope => routeTo('collection/' + id + '?tab=history&scope=' + encodeURIComponent(scope)),
+      onWorkspace:() => go('papers'),
+      onExport:commit => exportDialog(collection, commit),
     });
   } else {
-    const result = await api.collectionWorkspace(id, offset);
+    papers = await api.collectionWorkspace(id, offset);
     if (token !== renderSequence) return null;
-    collection = result.collection;
-    content = workspacePanel(result, {
-      renderPaper: paperRow, onSaved: render,
-      onPage: next => routeTo('collection/' + id + '?tab=papers&offset=' + next)
-    });
+    collection = papers.collection;
   }
+  const workbench = await assets;
+  if (token !== renderSequence) return null;
+  if (workbench?.mountCollectionWorkspace) {
+    const host = h('div', {class:'workbench-host'});
+    const actions = {
+      editProfile:() => editCollectionDialog(collection, render),
+      branches:guarded(() => branchesDialog(collection, render)),
+      merge:guarded(() => mergeDialog(collection, render)),
+      export:guarded(() => exportDialog(collection)),
+      references:() => citationTaskDialog({collection_id:collection.id, collection}),
+      delete:guarded(() => deleteCollection(collection)),
+      saveHistory:() => saveHistoryDialog(collection, render),
+      pending:guarded(() => workspaceChangesDialog(collection, render)),
+      signals:signalDialog,
+      editEntry:paper => editEntryDialog(collection, paper, render),
+      removeEntry:paper => removeEntryDialog(collection, paper, render),
+    };
+    try {
+      disposeWorkbench = workbench.mountCollectionWorkspace(host, {
+        collection, tab, href, papers, panel:content, reading:readingContext(user), actions,
+        decorate:paper => ({badges:paperBadges(paper).filter(badge => !badge.detailOnly), version:selectedVersionLabel(paper)}),
+      });
+      setCompactSearch(true);
+      return host;
+    } catch (error) {
+      console.error('无法挂载论文集工作区，使用兼容页面', error);
+    }
+  }
+
+  setCompactSearch(false);
+  const tabs = h('nav', {class:'tabs', 'aria-label':'论文集内容'},
+    [['papers', '论文列表'], ['graph', '研究脉络'], ['history', '历史记录']].map(([key, label]) =>
+      h('a', {href:href(key), class:key === tab ? 'active' : '', 'aria-current':key === tab ? 'page' : null}, label)));
+  if (papers) content = workspacePanel(papers, {renderPaper:paperRow, onSaved:render, onPage:next => go('papers', next)});
   return h('div', {class: 'collection-page'}, pageHeading(collection.name, collection.question || '',
     collectionNavigation({
       onBack: () => routeTo('collections'), onSearch: () => routeTo('search'),
@@ -366,23 +543,84 @@ async function collectionPage(id, tab, token, offset = 0, historyScope = 'all') 
     h('div',{class:'collection-settings'},button('删除论文集',guarded(() => deleteCollection(collection)),'quiet destructive')));
 }
 
+async function accountRoute(token, user) {
+  const workbench = await loadWorkbench('collections');
+  if (token !== renderSequence) return null;
+  const onChange = () => {
+    if (token !== renderSequence) return;
+    if (user) routeTo('explore'); else void render();
+  };
+  if (workbench?.mountAccountWorkbench) {
+    const host = h('div', {class:'workbench-host'});
+    try {
+      disposeWorkbench = workbench.mountAccountWorkbench(host, {
+        user,
+        signIn: async (username, password, registration) => {
+          await signIn(username, password, registration);
+          onChange();
+        },
+        signOut: async () => {
+          await signOut();
+          onChange();
+        },
+        feedback: () => request('/api/feedback'),
+        sourceSettings: () => keySettings(user, {embedded:true}),
+      });
+      setCompactSearch(true);
+      return host;
+    } catch (error) {
+      console.error('无法挂载账户工作台，使用兼容页面', error);
+    }
+  }
+  setCompactSearch(false);
+  return accountPage(user, onChange);
+}
+
+async function managementPage(path, token, user) {
+  const isCurrent = () => token === renderSequence;
+  const workbench = await loadWorkbench('collections');
+  if (!isCurrent()) return null;
+  if (workbench?.mountAdminWorkbench) {
+    const host = h('div',{class:'workbench-host'});
+    const access = user?.role === 'admin' ? 'admin' : user ? 'member' : 'guest';
+    const options = {embedded:true,isCurrent};
+    try {
+      disposeWorkbench = workbench.mountAdminWorkbench(host, {
+        access, path, groups:adminGroups,
+        load:() => path === 'admin/admissions' ? admissionPage(true,{...options,user}) : adminPage(path,user,options),
+      });
+      setCompactSearch(true);
+      document.body.classList.add('admin-workbench-route');
+      return host;
+    } catch (error) {
+      console.error('无法挂载管理工作台，使用兼容页面', error);
+    }
+  }
+  setCompactSearch(false);
+  return path === 'admin/admissions' ? admissionPage(true,{user,isCurrent}) : adminPage(path,user,{isCurrent});
+}
+
 async function render() {
-  disposeSearch?.();
-  disposeSearch = undefined;
+  disposeWorkbench?.();
+  disposeWorkbench = undefined;
   disposeGraphs();
   disposeAdmissions();
   disposeCitationTasks();
   const token = ++renderSequence;
   const [path, query = ''] = (location.hash.slice(1) || 'explore').split('?');
-  if (path !== 'search') setCompactSearch(false);
+  const isCollection = path.startsWith('collection/');
+  const isAdminPage = path === 'admin' || path.startsWith('admin/');
+  const dialog = document.getElementById('dialog');
+  if (dialog.open) dialog.close();
+  document.body.classList.remove('admin-workbench-route');
+  if (!isCollection && !isAdminPage && !['search', 'explore', 'collections', 'system-collection', 'admissions', 'citation-jobs', 'graph', 'account'].includes(path)) setCompactSearch(false);
   // Retired bookmarks land on the corresponding public page.
   if (path === 'collection/demo' || path === 'guide') {
     location.replace(path === 'guide' ? '#explore' : '#collections');
     return;
   }
   const params = new URLSearchParams(query);
-  const isCollection = path.startsWith('collection/');
-  const selectedNav = isCollection ? 'collections' : path === 'system-collection' ? 'explore' : path;
+  const selectedNav = isAdminPage ? 'admin' : isCollection ? 'collections' : path === 'system-collection' ? 'explore' : path;
   document.querySelectorAll('[data-nav]').forEach(link => {
     const selected = link.dataset.nav === selectedNav;
     link.classList.toggle('active', selected);
@@ -398,27 +636,24 @@ async function render() {
     if (token !== renderSequence) return;
     updateAccountNavigation(user);
     // 管理页面不使用个人论文集，不让其列表请求阻塞控制台首屏。
-    if (!path.startsWith('admin') && !['explore', 'system-collection'].includes(path)) {
+    if (!isAdminPage && !['explore', 'system-collection', 'admissions', 'citation-jobs', 'graph', 'account'].includes(path)) {
       if (user || !me.authentication_required) await refreshCollections();
       else { state.collections = []; state.targetId = ''; }
     }
     if (token !== renderSequence) return;
     let page;
-    if (path === 'account') page = await accountPage(user,()=>{ location.hash=user?'explore':'account'; render(); });
-    else if (path==='admissions'||path==='admin/admissions')page=await admissionPage(path.startsWith('admin'));
-    else if (path.startsWith('admin')) page = await adminPage(path,user);
-    else if (path === 'explore') page = explore(params);
-    else if (path === 'system-collection') page = await systemCollectionPage(params);
+    if (path === 'account') page = await accountRoute(token,user);
+    else if (isAdminPage) page = await managementPage(path, token, user);
+    else if (path === 'explore') page = await explore(params,token,user);
+    else if (path === 'system-collection' || path === 'collections')
+      page = await libraryPage(path, params, token, user, Boolean(user || !me.authentication_required));
     else if (path === 'search') page = await searchPage(params, token, user);
-    else if (path === 'collections') page = user || !me.authentication_required ? collectionsPage() :
-      empty('登录后查看我的论文集', '在账户里保存论文集、分支和历史记录。',
-        h('a',{class:'action-link',href:'#account'},'登录或注册'));
-    else if (path === 'citation-jobs') page = await citationJobsPage(params);
-    else if (path === 'graph') page = await citationPage(params);
+    else if (path === 'admissions' || path === 'citation-jobs') page = await activityPage(path, params, token, user);
+    else if (path === 'graph') page = await graphPage(params, token, user);
     else if (isCollection) {
       const requestedTab = params.get('tab');
       const tab = ['graph', 'history'].includes(requestedTab) ? requestedTab : 'papers';
-      page = await collectionPage(path.slice('collection/'.length), tab, token, params.get('offset') || 0,params.get('scope')||'all');
+      page = await collectionPage(path.slice('collection/'.length), tab, token, user, params.get('offset') || 0, params.get('scope') || 'all');
     }
     else page = empty('页面不存在', '可以回到选题探索继续。', button('返回探索', () => routeTo('explore')));
     // 快速切换路由时，较早请求的结果不能覆盖较新页面。
@@ -431,7 +666,12 @@ async function render() {
   }
 }
 document.getElementById('dialog').addEventListener('click', event => {
-  if (event.target === event.currentTarget) event.currentTarget.close();
+  if (event.target !== event.currentTarget) return;
+  const bounds = event.currentTarget.getBoundingClientRect();
+  // Dialog 空白区也属于内容，只有点击遮罩才关闭。
+  if (event.clientX >= bounds.left && event.clientX < bounds.right &&
+      event.clientY >= bounds.top && event.clientY < bounds.bottom) return;
+  event.currentTarget.close();
 });
 document.querySelector('.skip-link').addEventListener('click', event => {
   event.preventDefault(); document.getElementById('main').focus();

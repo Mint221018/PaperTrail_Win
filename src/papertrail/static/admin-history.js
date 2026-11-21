@@ -5,7 +5,8 @@ import {
   button,
   pill,
   notify,
-  openDialog
+  openDialog,
+  adminTable
 } from './ui.js';
 import {
   request
@@ -137,21 +138,21 @@ export async function taskDialog(key, refresh) {
     notify(e.message, true);
   }
 }
-export function taskCard(task, refresh) {
-  return h('article', {
-      class: 'task-item stack'
-    }, h('div', {
-      class: 'section-heading'
-    }, h('strong', {}, task.name + ' · ' + taskCode(task.key)), pill(taskState(task.state))),
-    h('p', {}, task.scope), task.progress ? h('p',{class:'small'},task.progress) : null, h('p',{class:'small muted'},'创建：'+taskTime(task.created)+'；最近更新：'+taskTime(task.updated)), h('p', {
-      class: 'small'
-    }, resultText(task)),
-    task.next_run ? h('p', {
-      class: 'small'
-    }, '最早继续：' + taskTime(task.next_run)) : null,
-    h('div', {
-      class: 'paper-reading-actions'
-    }, button('查看结果', () => taskDialog(task.key, refresh), 'quiet'), ...taskControls(task, refresh),button('删除任务',()=>deleteTaskDialog(task.key,refresh),'danger')));
+export function taskTable(tasks, refresh, empty) {
+  return adminTable('执行任务', [['任务'],['状态','status'],['最近更新','time'],['操作','action']],
+    tasks.map(task => [
+      [h('strong',{},task.name+' · '+taskCode(task.key)),
+        task.scope?h('p',{class:'admin-secondary'},task.scope):null,
+        task.progress?h('p',{class:'admin-secondary admin-row-summary'},task.progress):null,
+        h('p',{class:'admin-secondary'},resultText(task)),
+        h('p',{class:'admin-secondary admin-narrow'},taskTime(task.updated))],
+      [pill(taskState(task.state)),
+        task.next_run?h('p',{class:'admin-secondary'},'最早继续 '+taskTime(task.next_run)):null],
+      taskTime(task.updated),
+      h('div',{class:'admin-inline-actions'},
+        button('查看结果',()=>taskDialog(task.key,refresh),'quiet'),
+        taskControls(task,refresh),button('删除任务',()=>deleteTaskDialog(task.key,refresh),'quiet destructive')),
+    ]), empty);
 }
 /** 筛选值由外层保存，轮询不会把选定日期、状态或页码重置。 */
 export async function historyPage(filters, refresh) {
@@ -223,8 +224,8 @@ export async function historyPage(filters, refresh) {
     await refresh();
   }, 'quiet');
   next.disabled = data.offset + data.limit >= data.total;
-  return [h('form', {
-        class: 'history-filters',
+  return [h('section',{class:'admin-card'},h('form', {
+        class: 'admin-fields admin-history-fields',
         onSubmit: async e => {
           e.preventDefault();
           Object.assign(filters, {
@@ -238,18 +239,15 @@ export async function historyPage(filters, refresh) {
           await refresh();
         }
       },
-      h('label', {}, '任务类型', kind), h('label', {}, '任务状态', state), h('label', {}, '来源或步骤', source), h('label', {}, '开始日期', start), h('label', {}, '结束日期', end), h('button', {
+      h('label', {}, '任务类型', kind), h('label', {}, '任务状态', state),
+      h('label', {class: 'admin-history-source'}, '来源或步骤', source),
+      h('label', {}, '开始日期', start), h('label', {}, '结束日期', end), h('button', {
         type: 'submit'
-      }, '筛选')),
-    h('p', {
-      class: 'muted'
-    }, '共' + data.total + '次操作。同一次更新的补全步骤归在任务内；结果中的缺项、失败与复用分别统计。'),
-    ...data.items.map(task => taskCard(task, refresh)), !data.total ? h('section', {
-      class: 'panel'
-    }, h('p', {}, '当前筛选下没有执行记录。')) : null,
-    h('div', {
-      class: 'paper-reading-actions'
-    }, previous, h('span', {}, '第' + (Math.floor(data.offset / data.limit) + 1) + '页'), next)
+      }, '筛选'))),
+    h('section',{class:'admin-card'},
+      h('header',{class:'admin-card-header'},h('h2',{},'任务记录'),h('span',{class:'admin-secondary'},'共'+data.total+'次操作')),
+      taskTable(data.items,refresh,'当前筛选下没有执行记录。'),
+      h('div',{class:'admin-pager'},previous,h('span',{},'第'+(Math.floor(data.offset / data.limit) + 1)+'页'),next))
   ];
 }
 

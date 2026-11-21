@@ -2,7 +2,7 @@
 import {
   h,
   button,
-  notify, openDialog, externalLink
+  notify, openDialog, externalLink, adminTable
 } from './ui.js';
 import {
   request
@@ -15,7 +15,7 @@ import {
   discoveryPanel
 } from './discovery-panel.js';
 import {
-  taskCard
+  taskTable
 } from './admin-history.js';
 
 export async function startAction(kind, refresh) {
@@ -41,66 +41,25 @@ export function updateCenter(data, refresh) {
     return node;
   };
   const plans = data.plans || [];
-  const active = data.active_tasks || {
-    items: [],
-    total: 0
-  };
-  return [h('div', {
-      class: 'notice'
-    }, data.paper_count ? '截至北京时间昨日（' + data.yesterday + '）更新。已有论文和有效文件直接复用，来源缺失、额度等待分别记录。' : '首次使用请先选择范围和年份建立论文库；资料补全和每日更新可分别设置。'),
-    h('p',{},h('a',{href:'#admin/data'},'管理已抓取数据、原文与回收站 →')),
-    establishPanel(data, refresh),
-    h('div', {
-        class: 'update-actions'
-      },
-      h('section', {
-          class: 'panel update-action stack'
-        }, h('span', {
-          class: 'eyebrow'
-        }, '日常更新'), h('h2', {}, '更新最新论文'),
-        h('p', {}, '按保存的研究范围更新论文，接着补充允许获取的资料。无需逐个来源启动。'),
-        plans.length ? h('div', {
-          class: 'scope-summary'
-        }, ...plans.map(plan => h('p', {
-          class: 'small'
-        }, plan.group_name + ' · 已连续发布至' + (plan.completed_day || '尚未完成') + '；后续' + sourceSummary(plan.sources)))) : null,
-        !plans.length ? h('p', {}, '请先在上方建立论文库，历史入库完成后再每日更新。') : null,
-        start('更新最新论文', 'update', !plans.length), h('a', {
-          href: '#admin/sources'
-        }, '管理研究范围与自动更新')),
-      h('section', {
-          class: 'panel update-action stack'
-        }, h('span', {
-          class: 'eyebrow'
-        }, '完善资料'), h('h2', {}, '补齐缺失资料'),
-        h('p', {}, '检查当前论文库，自动分批补摘要、引用书目和公开原文。只执行尚需处理的步骤。'),
-        h('p', {
-          class: 'small muted'
-        }, '已入库' + data.paper_count + '篇；结果有效则复用，来源暂无内容则按缓存期限重查。'),
-        h('p', {
-          class: 'small'
-        }, '使用：' + sourceSummary(data.preferences)), start('补齐缺失资料', 'enrich', !data.paper_count),
-        h('a', {
-          href: '#admin/sources'
-        }, '调整默认补全来源'))),
-    h('section', {
-        class: 'panel stack'
-      }, h('div', {
-        class: 'section-heading'
-      }, h('h2', {}, '进行中的操作'), h('a', {
-        href: '#admin/history'
-      }, '全部执行记录 →')),
-      ...active.items.map(task => taskCard(task, refresh)),
-      (data.jobs || []).some(job=>job.fetched>job.published) ? button('检查已抓取数据（最多80条）',()=>inspectCachedQuality(data.jobs.find(job=>job.fetched>job.published).id),'quiet') : null, !active.items.length ? h('p', {
-        class: 'muted'
-      }, '当前没有未完成操作。可在上方一键启动。') : null,
-      active.total > active.items.length ? h('p', {}, '另有' + (active.total - active.items.length) + '次未完成操作，请到执行记录查看。') : null),
-    h('details', {
-      class: 'panel'
-    }, h('summary', {}, '扩充工具：历史补录与DBLP专题收录'), h('div', {
-        class: 'stack tool-stack'
-      },
-      backfillPanel(data, refresh), discoveryPanel(data, refresh)[0]))
+  const active = data.active_tasks || {items:[],total:0};
+  const cached = (data.jobs || []).find(job => job.fetched > job.published);
+  const operation = (title, note, trigger, link) => h('div',{class:'admin-line-item'},
+    h('div',{},h('h3',{},title),h('p',{class:'admin-secondary'},note)),
+    h('div',{class:'admin-inline-actions'},trigger,h('a',{href:'#admin/sources'},link)));
+  return [
+    establishPanel(data,refresh),
+    h('section',{class:'admin-card'},h('header',{class:'admin-card-header'},h('h2',{},'日常更新与补全'),
+      h('a',{href:'#admin/data'},'论文与文件管理')),
+      operation('更新最新论文',plans.length?'按 '+plans.length+' 个收录范围更新至 '+data.yesterday+'（北京时间）。':'建立收录范围后即可更新。',
+        start('更新最新论文','update',!plans.length),'自动更新设置'),
+      operation('补齐缺失资料','按默认来源补齐 '+data.paper_count+' 篇论文的缺项 · '+sourceSummary(data.preferences),
+        start('补齐缺失资料','enrich',!data.paper_count),'默认来源设置')),
+    h('section',{class:'admin-card'},h('header',{class:'admin-card-header'},h('h2',{},'未完成任务'),
+      h('div',{class:'admin-inline-actions'},cached?button('检查已抓取数据（最多80条）',()=>inspectCachedQuality(cached.id),'quiet'):null,
+        h('a',{href:'#admin/history'},'全部执行记录'+(active.total?' · '+active.total+' 项':'')))),
+      taskTable(active.items,refresh,'当前没有未完成的更新或补全任务。')),
+    h('details',{class:'admin-card'},h('summary',{},'扩充工具：历史补录与DBLP专题收录'),
+      h('div',{class:'admin-split admin-extra-tools'},backfillPanel(data,refresh),discoveryPanel(data,refresh)[0])),
   ];
 }
 
@@ -150,8 +109,8 @@ function backfillPanel(data, refresh) {
     }, h('h3', {}, '补录历史论文'),
     h('p', {
       class: 'small muted'
-    }, '补充指定范围，不修改原计划首次起点。日期可追溯至2020年，不能据此宣称已覆盖其他年份。'),
-    h('label', {}, '研究范围', plan), h('label', {}, '开始日期', start), h('label', {}, '结束日期', end), submit);
+    }, '补录从2020年起的指定区间，原计划起点保留。'),
+    h('div',{class:'admin-fields'},h('label', {},'研究范围',plan),h('label', {},'开始日期',start),h('label', {},'结束日期',end)),submit);
 }
 export function planSettings(data, refresh) {
   const sources = sourceChoices(data.preferences);
@@ -164,28 +123,23 @@ export function planSettings(data, refresh) {
       notify(e.message, true);
     }
   };
-  return [h('section', {
-        class: 'panel stack'
-      }, h('h2', {}, '默认补全来源'), h('p', {}, '用于一键补齐资料。已经创建的任务保持原来源选择。'), sources.node,
-      button('保存默认补全来源', safe(() => request('/api/admin/preferences', {
-        sources: sources.value()
-      })))),
-    h('h2', {}, '研究范围与按日更新'), ...data.plans.map(plan => {
-      const choices = sourceChoices(plan.sources);
-      return h('section', {
-          class: 'panel stack'
-        }, h('h3', {}, plan.group_name),
-        h('p', {}, '历史起点：' + plan.start_day + '；已连续发布至：' + (plan.completed_day || '尚未完成') + '。回查最近' + plan.lookback + '天。'),
-        h('p', {}, '每日自动更新：' + (plan.schedule_enabled ? '已开启，服务运行时执行' : '未开启')),
-        button(plan.schedule_enabled ? '关闭每日更新' : '开启每日更新', safe(() => request('/api/admin/schedule', {
-          plan_id: plan.id,
-          enabled: !plan.schedule_enabled
-        })), 'quiet'),
-        h('details', {}, h('summary', {}, '调整此范围的后续补全'), choices.node, button('保存此范围来源', safe(() => request('/api/admin/plan-sources', {
-          plan_id: plan.id,
-          sources: choices.value()
-        })), 'quiet')));
-    }), h('p', {}, h('a', {href:'#admin/updates'}, '到更新中心建立新的论文范围 →'))
+  return [
+    h('section',{class:'admin-card'},
+      h('header',{class:'admin-card-header'},h('h2',{},'研究范围与按日更新'),h('a',{href:'#admin/updates'},'建立新的论文范围')),
+      adminTable('研究范围设置',[['研究范围'],['每日更新','status'],['操作','action']],
+        data.plans.map(plan=>{
+          const choices=sourceChoices(plan.sources);
+          return [
+            [h('strong',{},plan.group_name),h('p',{class:'admin-secondary'},'历史起点 '+plan.start_day+' · 连续发布至 '+(plan.completed_day||'尚未完成')+' · 回查 '+plan.lookback+' 天'),
+              h('details',{class:'admin-disclosure'},h('summary',{},'调整此范围的后续补全'),choices.node,
+                button('保存此范围来源',safe(()=>request('/api/admin/plan-sources',{plan_id:plan.id,sources:choices.value()})),'quiet'))],
+            plan.schedule_enabled?'已开启':'未开启',
+            button(plan.schedule_enabled?'关闭每日更新':'开启每日更新',safe(()=>request('/api/admin/schedule',{plan_id:plan.id,enabled:!plan.schedule_enabled})),'quiet'),
+          ];
+        }), '尚未配置研究范围。')),
+    h('section',{class:'admin-card'},h('h2',{},'默认补全来源'),
+      h('p',{class:'admin-secondary'},'用于之后发起的一键补齐任务。'),sources.node,
+      h('div',{class:'admin-inline-actions'},button('保存默认补全来源',safe(()=>request('/api/admin/preferences',{sources:sources.value()}))))),
   ];
 }
 
@@ -205,22 +159,26 @@ export function establishPanel(data, refresh) {
       notify(result.reused?'已有相同建库计划，已打开执行记录。':'建库计划已保存，后台将分区采集并自动继续。');
       location.hash='#admin/history';
     } catch(error) { notify(error.message,true); submit.disabled=false; }
-  }}, h('p',{},'从所选年份1月1日开始，收录至北京时间昨日（'+data.yesterday+'）。无需预先入库，也无需每批手动点击。'),
-  h('div',{class:'setup-fields'},h('label',{},'研究范围',group),h('label',{},'起始年份',year)),
-  h('p',{class:'small muted'},'元数据来源：OpenAlex。默认“计算机相关”包含次要主题；也可选全部计算机主要分类或任一子领域。收录范围以来源分类为准。'),
-  h('p',{class:'small'},'优先收录期刊、会议论文、综述与预印本。整书等非目标类型过滤；无法确认的章节或身份信息留待核实。来源日期独立标记可信程度。'),
-  h('details',{},h('summary',{},'选择后续补全资料（可选）'),materials.node,h('p',{class:'small muted'},'可取消全部补全，先建立论文目录。全文下载耗时和磁盘占用较大；无公开文件会记录原因，后续可一键补齐。DBLP专题收录为另外的扩充入口。')),
-  h('label',{class:'checkbox-line'},automatic,'历史入库完成后每日更新（本地服务运行时执行）'),
-  h('p',{class:'small muted'},'按月分区，数据多时自动缩小区间；暂停、重启或额度恢复后从检查点继续。重复提交相同范围会复用原计划。'), submit);
+  }},h('p',{class:'admin-secondary'},'从所选年份1月1日收录至 '+data.yesterday+'（北京时间，OpenAlex）。'),
+    h('div',{class:'admin-fields'},h('label',{},'研究范围',group),h('label',{},'起始年份',year)),
+    h('div',{class:'admin-line-item'},h('label',{class:'checkbox-line'},automatic,'历史入库完成后每日更新（本地服务运行时执行）'),submit),
+    h('details',{class:'admin-disclosure'},h('summary',{},'选择后续补全资料（可选）'),materials.node,
+      h('p',{class:'admin-secondary'},'保留空选项可先建立论文目录。全文下载占用磁盘。公开文件缺项可稍后补齐。')),
+    h('details',{class:'admin-disclosure'},h('summary',{},'收录范围、分类与断点说明'),
+      h('p',{},'默认“计算机相关”包含次要主题。优先收录期刊、会议论文、综述与预印本。过滤整书等类型，隔离身份冲突，记录日期精度。'),
+      h('p',{},'按月分区，数据较多时自动缩小区间。暂停、重启或恢复额度后从检查点继续。相同范围复用原计划。每日回查近期7天，旧论文每周轮查一个历史月份。')));
   const plans = data.plans || [];
-  const coverage = plans.map(plan=>h('article',{class:'task-item stack'},h('h3',{},plan.group_name),
-    h('p',{class:'small muted'},plan.screening_policy==='papers-v1'?'每批最多10页、1000条，完成一批即可检索；整段日期完成后才推进连续进度。来源只给年份的论文可能集中在01-01，不代表当天发表。入库前检查论文类型、身份与日期质量。':'旧计划，质量规则尚未升级。'),
-    h('p',{},plan.start_day+'至'+(plan.baseline_end || data.yesterday)+' · '+(plan.baseline_ready?'历史元数据已入库':'历史元数据尚未完成')),
-    h('p',{class:'small'},'连续入库至：'+(plan.completed_day || '尚未发布')+'；每日更新：'+(plan.schedule_enabled?'已开启':'未开启')),
-    plan.history_checked_at?h('p',{class:'small muted'},'历史轮查最近完成：'+new Date(plan.history_checked_at*1000).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})+'；下次从'+plan.history_day+'继续'):null));
-  return h('section',{class:'panel stack library-setup'},h('span',{class:'eyebrow'},'第一步 · 建立数据基础'),h('h2',{},'从指定年份建立论文库'),
-    !plans.length?form:h('div',{class:'stack'},...coverage,h('details',{},h('summary',{},'添加新的收录范围'),form)),
-    h('p',{class:'small muted'},'每日更新会回查近期7天；旧论文的迟到收录及修订每周轮查一个历史月份。免费接口不能保证所有历史修订次日可见，全文完整度单独统计。'));
+  const coverage = adminTable('收录计划',[['方向与范围'],['每日更新','status'],['连续发布至','time']],plans.map(plan=>[
+    [h('strong',{},plan.group_name),
+      h('p',{class:'admin-secondary'},plan.start_day+' 至 '+(plan.baseline_end || data.yesterday)+' · '+(plan.baseline_ready?'历史元数据已入库':'历史元数据尚未完成')),
+      h('p',{class:'admin-secondary admin-narrow'},'连续发布至 '+(plan.completed_day||'尚未发布')),
+      h('details',{class:'admin-disclosure'},h('summary',{},'质量规则与轮查'),
+        h('p',{},plan.screening_policy==='papers-v1'?'每批最多10页、1000条，单批发布即进入检索。整个区间通过核对后才推进连续进度。来源仅有年份的论文不能按元旦日期统计。':'旧计划，质量规则尚未升级。'),
+        plan.history_checked_at?h('p',{},'历史轮查最近完成 '+new Date(plan.history_checked_at*1000).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})+' · 下次从 '+plan.history_day+' 继续'):null)],
+    plan.schedule_enabled?'已开启':'未开启',plan.completed_day||'尚未发布',
+  ]));
+  return h('section',{class:'admin-card library-setup'},h('h2',{},'从指定年份建立论文库'),
+    plans.length?[coverage,h('details',{class:'admin-disclosure'},h('summary',{},'添加新的收录范围'),form)]:form);
 }
 
 /** 本地缓存的小样本检查不恢复任务、不访问第三方、不写入论文库。 */

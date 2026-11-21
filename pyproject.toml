@@ -19,4 +19,4 @@ papertrail = "papertrail.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-papertrail = ["prompts/*.txt", "static/*.html", "static/*.js", "static/*.css", "static/vendor/*.mjs", "static/vendor/*.LICENSE", "static/vendor/README.md", "static/search-workbench/*.js", "static/search-workbench/*.css"]
+papertrail = ["prompts/*.txt", "static/*.html", "static/*.js", "static/*.css", "static/vendor/*.mjs", "static/vendor/*.LICENSE", "static/vendor/README.md", "static/search-workbench/*.js", "static/search-workbench/*.css", "static/explore-workbench/*.js", "static/explore-workbench/*.css", "static/explore-workbench/*.md", "static/collection-workbench/*.js", "static/collection-workbench/*.css"]

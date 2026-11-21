@@ -25,6 +25,14 @@ export function updateAccountNavigation(user, root = document) {
   root.getElementById('admin-nav').hidden = user?.role !== 'admin';
 }
 
+/** Both account layouts use the same session endpoints. */
+export async function signIn(username, password, registration) {
+  const credentials = {username, password};
+  if (registration) await request('/api/register', credentials);
+  await request('/api/login', credentials);
+}
+export const signOut = () => request('/api/logout', {});
+
 export async function accountPage(user, onChange) {
   if (user) {
     const result = await request('/api/feedback');
@@ -38,7 +46,7 @@ export async function accountPage(user, onChange) {
           href: '#admin'
         }, '打开管理概览') : null,
         button('退出登录', async () => {
-          await request('/api/logout', {});
+          await signOut();
           onChange();
         }, 'quiet')),
       await keySettings(user),
@@ -95,14 +103,7 @@ export async function accountPage(user, onChange) {
         event.preventDefault();
         submit.disabled = true;
         try {
-          if (registration) await request('/api/register', {
-            username: username.value,
-            password: password.value
-          });
-          await request('/api/login', {
-            username: username.value,
-            password: password.value
-          });
+          await signIn(username.value, password.value, registration);
           password.value = '';
           onChange();
         } catch (e) {

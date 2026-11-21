@@ -1,0 +1,43 @@
+.activity-workbench { min-width: 0; }
+.activity-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.activity-actions .el-button { margin: 0; }
+.activity-table th:nth-child(2) { width: 148px; }
+.activity-table th:nth-child(3) { width: 174px; }
+.activity-table th:last-child { width: 165px; }
+.activity-table td { overflow-wrap: anywhere; }
+.activity-table .el-button.is-text { margin-inline-start: 3px; }
+.activity-excerpt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.activity-table .activity-mobile-meta { display: none; }
+.activity-state {
+  display: inline-block; padding: 3px 7px; border-radius: 4px; font-size: 12px; font-weight: 650; line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.activity-state-quiet { background: #edf0f4; color: #46556b; }
+.activity-state-success { background: #e4f3eb; color: #235b43; }
+.activity-state-active { background: #eaf1fc; color: #244e8a; }
+.activity-state-waiting { background: #fbf1dc; color: #6e4a13; }
+.activity-state-problem { background: #fbe9e9; color: #8a2c2c; }
+.activity-error { color: #942d2d; }
+.activity-muted { color: var(--workbench-muted); }
+.activity-admission-summary { display: grid; gap: 9px; overflow-wrap: anywhere; }
+.activity-audit { display: grid; gap: 8px; margin: 0; padding-inline-start: 20px; }
+.activity-audit li { padding-block: 6px; }
+.activity-audit li + li { border-top: 1px solid var(--workbench-line); }
+.activity-audit span { margin-inline-start: 8px; font-size: 12px; color: var(--workbench-muted); }
+.activity-audit p { white-space: pre-wrap; }
+.activity-job-detail { overflow-wrap: anywhere; }
+.activity-metrics {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0;
+}
+.activity-metrics > div { padding: 8px 10px; border: 1px solid var(--workbench-line); border-radius: 5px; background: #f6f8fc; }
+.activity-metrics dt, .activity-metrics small { font-size: 12px; color: var(--workbench-muted); }
+.activity-metrics dd { margin: 0; font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.activity-result-table th:nth-child(3) { width: 28%; }
+@media (max-width: 700px) {
+  .activity-table :is(th, td):nth-child(3) { display: none; }
+  .activity-table th:nth-child(2) { width: 88px; }
+  .activity-table th:last-child { width: 82px; }
+  .activity-table .activity-mobile-meta { display: block; }
+  .activity-table .el-button.is-text { margin-inline-start: 0; }
+  .activity-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -196,7 +196,7 @@ test('分析预览显示自动选定的组数、样本依据和实际组数',asy
   ]}}}});
  await topicReview(job.id,()=>{});
  assert.match(text(dialog),/自动选定3组/);
- assert.match(text(dialog),/实际形成2组/);
+ assert.match(text(dialog),/实际组数\s+2\s*组/);
  assert.match(text(dialog),/30篇的样本区分度/);
  assert.match(text(dialog),/4组 存在过小或空组/);
 }));

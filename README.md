@@ -18,7 +18,14 @@ Windows队友从[开发交接手册（PDF）](docs/development/papertrail-wsl-ha
 
 新Mac或新检出目录先按[运行与迁移](docs/运行与迁移.md)初始化：`bash scripts/bootstrap.sh`，再用`bash scripts/doctor.sh --full`检查环境。
 
-在项目根目录执行，启动工作台：
+首次检出或更新前端后，在项目根目录构建完整工作台。项目支持Node.js 20.19及以上的20.x，或22.12及以上版本。
+
+```bash
+npm --prefix frontend ci
+npm --prefix frontend run build
+```
+
+构建后由Python服务提供静态文件。启动工作台：
 
 ```bash
 bash scripts/dev.sh serve --database data/app/papertrail.db --port 8769
@@ -60,7 +67,7 @@ bash scripts/dev.sh enrich --database data/app/papertrail.db --job 1
 ## 技术与目录
 
 HDFS保存原始及处理数据；PySpark完成批量清洗、关联和统计。
-Python标准库HTTP服务与SQLite提供账户隔离的本机查询与管理原型，后续再按实际需要演进前后端和业务数据库。
+Python标准库HTTP服务与SQLite提供账户隔离的本机查询与管理。前端工作台使用Vue 3、Element Plus和Vite，研究图表使用ECharts，三维论文地图使用Plotly。
 
 - docs/：需求、调研、参考材料和逐轮迭代文档。
 - src/papertrail/：采集、计算、查询投影、HTTP服务及页面。
