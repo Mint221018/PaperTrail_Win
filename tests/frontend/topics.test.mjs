@@ -215,6 +215,24 @@ test('固定主类使用现有生成表单并锁定分组数',async()=>setup(asy
  assert.equal(count.disabled,false);
 }));
 
+test('固定主类预览显示实际组数并保留人工核对入口',async()=>setup(async({dialog})=>{
+ const algorithm='scibert-107-main-classes-v1';
+ const topics=[topic,{...topic,topic_no:1,label:'算法与理论',member_count:9}];
+ globalThis.fetch=async path=>response(path.includes('/members?')
+  ?{total:1,items:[member('p1','Example')]}
+  :{...detail,topics,job:{...job,params:{...job.params,k:11,algorithm},report:{...job.report,algorithm,k_actual:2}}});
+ await topicReview(job.id,()=>{});
+ assert.match(text(dialog),/固定11个主类/);
+ assert.match(text(dialog),/实际组数\s+2\s*组/);
+ assert.match(text(dialog),/按预测主类的得分选择/);
+ const cards=all(dialog).filter(n=>n.tag==='section'&&n.className==='admin-card topic-review-card');
+ assert.equal(cards.length,2);
+ assert.equal(button(dialog,'AI生成名称与简介'),undefined);
+ assert.ok(input(dialog,'人工核对说明'));
+ await button(cards[0],'查看本组全部论文').listeners.click();
+ assert.match(text(dialog),/按预测主类的得分排序/);
+}));
+
 test('分析预览显示自动选定的组数、样本依据和实际组数',async()=>setup(async({dialog})=>{
  globalThis.fetch=async()=>response({...detail,job:{...job,params:{...job.params,k:'auto'},
   report:{...job.report,k_actual:2,k_selection:{sample_size:30,selected_k:3,candidates:[
@@ -222,7 +240,7 @@ test('分析预览显示自动选定的组数、样本依据和实际组数',asy
   ]}}}});
  await topicReview(job.id,()=>{});
  assert.match(text(dialog),/自动选定3组/);
- assert.match(text(dialog),/实际形成2组/);
+ assert.match(text(dialog),/实际组数\s+2\s*组/);
  assert.match(text(dialog),/30篇的样本区分度/);
  assert.match(text(dialog),/4组 存在过小或空组/);
 }));

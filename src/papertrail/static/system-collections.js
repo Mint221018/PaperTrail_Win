@@ -35,26 +35,16 @@ async function adoptDialog(page, selected) {
   target.addEventListener('change', () => { name.disabled = target.value !== 'new'; });
   const error = h('p', {role: 'alert', class: 'error-text'});
   const submit = h('button', {type: 'submit'}, '确认加入');
-  const scope = page.stats_run ? page.month_from+'至'+page.month_to : years(page.year_from, page.year_to);
-  let intent = '', token = '';
+  const scope = systemCollectionWindow(page);
+  const adopt = systemCollectionAdopter();
   const form = h('form', {class: 'form-stack', onSubmit: async event => {
     event.preventDefault();
     if (submit.disabled) return;
     submit.disabled = true;
     error.textContent = '';
     const c = collections.find(c => String(c.id) === target.value);
-    const payload = {
-      series_id: page.series.id, release: page.job.id, topic_no: page.topic_no,
-      year_from: page.stats_run?page.job.params.year_from:page.year_from, year_to: page.stats_run?page.job.params.year_to:page.year_to, paper_ids: selected,
-      ...(page.stats_run?{stats_run:page.stats_run,month_to:page.month_to,months:page.months}:{}),
-      ...(c ? {collection_id: c.id, expected_revision: c.revision,
-        expected_branch_id: c.active_branch_id, expected_branch_generation: c.branch_generation}
-        : {new_collection: {name: name.value, scope, question: ''}})
-    };
-    const key = JSON.stringify(payload);
-    if (key !== intent) { intent = key; token = crypto.randomUUID(); }
     try {
-      const result = await request('/api/system-collections/adopt', {...payload, request_token: token});
+      const result = await adopt(page, selected, c, name.value);
       document.getElementById('dialog').close();
       notify('新增' + result.added + '篇，已有' + result.already_present + '篇保留原备注。');
       location.hash = 'collection/' + result.collection.id;
@@ -65,13 +55,47 @@ async function adoptDialog(page, selected) {
   openDialog('加入我的论文集', form);
 }
 
-/** A dedicated route keeps the reading list available while details are open. */
-export async function systemCollectionPage(params) {
+/** Both presentation layers use the same fixed snapshot, back link and request token. */
+export function systemCollectionWindow(page) {
+  return page.stats_run ? page.month_from + '至' + page.month_to : years(page.year_from, page.year_to);
+}
+
+export function systemCollectionAdopter() {
+  let intent = '', token = '';
+  return (page, selected, collection, name) => {
+    const payload = {
+      series_id: page.series.id, release: page.job.id, topic_no: page.topic_no,
+      year_from: page.stats_run?page.job.params.year_from:page.year_from,
+      year_to: page.stats_run?page.job.params.year_to:page.year_to, paper_ids: selected,
+      ...(page.stats_run?{stats_run:page.stats_run,month_to:page.month_to,months:page.months}:{}),
+      ...(collection ? {collection_id: collection.id, expected_revision: collection.revision,
+        expected_branch_id: collection.active_branch_id, expected_branch_generation: collection.branch_generation}
+        : {new_collection: {name, scope:systemCollectionWindow(page), question:''}}),
+    };
+    const key = JSON.stringify(payload);
+    if (key !== intent) { intent = key; token = crypto.randomUUID(); }
+    return request('/api/system-collections/adopt', {...payload, request_token: token});
+  };
+}
+
+export function systemCollectionReader(params) {
   const identity = Object.fromEntries(['series', 'release', 'topic'].map(key => [key, params.get(key) ?? '']));
   const initialWindow = Object.fromEntries(['year_from', 'year_to','stats_run','month_to','months'].filter(key => params.has(key))
     .map(key => [key, params.get(key)]));
-  const read = (filters, offset) => request('/api/system-collection?' +
-    new URLSearchParams({...identity, ...filters, offset, limit: 20}));
+  const query = new URLSearchParams({series: identity.series});
+  for (const key of ['from','to','sort','period','month_to','months','compare_to','stats_run','release','view','direction','point','map_scope','map_limit','projection']) {
+    if (params.has('hot_' + key)) query.set(key,params.get('hot_' + key));
+  }
+  return {
+    initialWindow,
+    back: '#explore?' + query,
+    read:(filters,offset)=>request('/api/system-collection?' + new URLSearchParams({...identity,...filters,offset,limit:20})),
+  };
+}
+
+/** A dedicated route keeps the reading list available while details are open. */
+export async function systemCollectionPage(params) {
+  const {initialWindow, read, back} = systemCollectionReader(params);
   const first = await read(initialWindow, 0);
   let filters = {...initialWindow, q: '', sort: 'relevance'};
   let revision = 0;
@@ -161,14 +185,10 @@ export async function systemCollectionPage(params) {
     }
   }
   paint(first, 0, filters);
-  const back = new URLSearchParams({series: identity.series});
-  for (const key of ['from', 'to', 'sort','period','month_to','months','compare_to','stats_run','release']) {
-    if (params.has('hot_' + key)) back.set(key, params.get('hot_' + key));
-  }
   return h('section', {class: 'stack'},
     h('div', {class: 'page-heading'}, h('div', {}, h('h1', {}, first.topic.label),
       h('p', {}, first.series.name + ' · ' + systemRange(first.job))),
-      h('a', {class: 'text-link', href: '#explore?' + back}, '返回选题探索')),
+      h('a', {class: 'text-link', href: back}, '返回选题探索')),
     first.topic.summary?h('p',{class:'topic-summary'},first.topic.summary):null,
     h('p', {class: 'small muted'}, '归组关键词：' + first.topic.keywords.join('、')),
     form, slot);

@@ -238,6 +238,40 @@ class WorkflowTests(unittest.TestCase):
         with self.assertRaises(AccessError):
             self.monthly("statistics", query, user=self.user)
 
+    def test_paper_map_uses_published_frozen_window_and_bounded_samples(self):
+        from papertrail.paper_landscape import paper_landscape
+
+        job = self.setup_job()
+        run = self.queued(job)
+        self.assertTrue(MonthlyWorker(self.path, runner=reference).step())
+        query = dict(
+            series=job["series_id"], release=job["id"], stats_run=run,
+            month_to="2025-07", months=1,
+        )
+        with connect(self.path) as db:
+            with self.assertRaises(AccessError):
+                paper_landscape(db, None, query)
+        self.monthly("control", dict(id=job["id"], action="publish", run_id=run, expected_run=None))
+        with connect(self.path) as db:
+            snapshot = paper_landscape(db, None, query)
+            self.assertEqual(snapshot["window"], ("2025-07", "2025-07"))
+            self.assertEqual(len(snapshot["items"]), 10)
+            self.assertTrue(all(10 <= int(row["paper_id"][1:]) < 20 for row in snapshot["items"]))
+            self.assertEqual(snapshot, paper_landscape(db, None, query))
+            annual = paper_landscape(db, None, dict(series=job["series_id"], release=job["id"]))
+            self.assertEqual(annual["sample_size"], 30)
+            self.assertEqual(annual["population_size"], 30)
+            bounded = paper_landscape(db, None, {**query, "limit": 6})
+            self.assertEqual(bounded["sample_size"], 6)
+            self.assertEqual(bounded["population_size"], 10)
+            self.assertEqual({row["topic_no"] for row in bounded["items"]}, {0, 1})
+            with self.assertRaises(ValueError):
+                paper_landscape(db, None, {**query, "limit": 5001})
+        self.publish(job, action="withdraw")
+        with connect(self.path) as db:
+            with self.assertRaises(AccessError):
+                paper_landscape(db, None, query)
+
     def test_request_replay_and_failed_import_preserves_publication(self):
         job = self.setup_job()
         data = dict(id=job["id"], request_token=self.token())

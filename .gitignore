@@ -60,3 +60,9 @@ docs/design/**/*.aux
 docs/design/**/*.toc
 docs/design/**/*.out
 docs/design/**/*.xdv
+
+# Vite构建的前端静态资源
+/src/papertrail/static/search-workbench/
+
+/src/papertrail/static/explore-workbench/
+/src/papertrail/static/collection-workbench/

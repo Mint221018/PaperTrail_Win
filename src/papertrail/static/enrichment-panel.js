@@ -7,7 +7,8 @@ import {
   button,
   pill,
   notify,
-  openDialog
+  openDialog,
+  adminTable
 } from './ui.js';
 
 export const enrichmentSources = [{
@@ -342,18 +343,19 @@ export function enrichmentPanel(data = {}, refresh) {
 }
 
 export function enrichmentSourceStatus(items = []) {
-  return items.length ? h('details', {
-      class: 'panel stack'
-    }, h('summary', {}, '查看下载站点运行记录'),
-    ...items.map(source => h('article', {
-        class: 'source-status-row'
-      }, h('h3', {}, source.name || (source.source?.startsWith('publisher:') ? '公开正式版 · ' + source.source.slice(10) : stageLabel(source.source || source.stage))),
-      h('p', {}, source.message || source.status_note || (source.http_status ? '最近请求HTTP' + source.http_status + '；累计请求' + (source.requests || 0) + '次' : enrichmentStateLabel(source.state))),
-      source.rate_limit && source.rate_interval ? h('p',{class:'small muted'},'最近响应声明：每'+source.rate_interval+'秒最多'+source.rate_limit+'个请求；本工具每来源至多1个并发响应。') : null,
-      source.next_run || source.blocked_until ? h('p', {
-        class: 'small muted'
-      }, '最早可重试：' + stamp(source.next_run || source.blocked_until)) : null,
-      source.updated || source.observed ? h('p', {
-        class: 'small muted'
-      }, '最近观测：' + stamp(source.updated || source.observed)) : null))) : null;
+  if (!items.length) return null;
+  return h('details',{class:'admin-disclosure'},h('summary',{},'查看下载站点运行记录'),
+    adminTable('下载站点运行记录',[['站点与状态'],['最近观测','time']],items.map(source=>{
+      const name=source.name||(source.source?.startsWith('publisher:')?'公开正式版 · '+source.source.slice(10):stageLabel(source.source||source.stage));
+      const status=source.message||source.status_note||(source.http_status?'HTTP '+source.http_status+' · 累计请求 '+(source.requests||0)+' 次':enrichmentStateLabel(source.state));
+      const observed=source.updated||source.observed;
+      const retry=source.next_run||source.blocked_until;
+      return [
+        [h('strong',{},name),h('p',{class:'admin-secondary'},status),
+          source.rate_limit&&source.rate_interval?h('p',{class:'admin-secondary'},'最近声明每 '+source.rate_interval+' 秒最多 '+source.rate_limit+' 个请求 · 每来源最多 1 个并发响应'):null,
+          retry?h('p',{class:'admin-secondary'},'最早可重试 '+stamp(retry)):null,
+          h('p',{class:'admin-secondary admin-narrow'},stamp(observed))],
+        stamp(observed),
+      ];
+    })));
 }

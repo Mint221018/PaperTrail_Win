@@ -38,6 +38,20 @@ export async function citationTaskDialog(target){
 let cleanups=new Set();
 export function disposeCitationTasks(){for(const cleanup of cleanups)cleanup();cleanups.clear();}
 const terminal=state=>['complete','completed_with_gaps','cancelled'].includes(state);
+export function citationJobControls(state) {
+  const controls = [];
+  if (!terminal(state) && !['paused','failed','limited','needs_auth'].includes(state)) controls.push('pause');
+  if (['paused','failed','needs_auth'].includes(state)) controls.push('resume');
+  if (state === 'limited') controls.push('limits');
+  if (['failed','completed_with_gaps'].includes(state)) controls.push('retry');
+  if (!terminal(state)) controls.push('cancel');
+  return controls;
+}
+export const citationItemState = state => ({
+  pending:'待处理',working:'处理中',complete:'已处理',reused:'已复用',missing:'来源缺项',
+  missing_year:'年份待核对',needs_review:'身份待核对',failed:'未完成'
+}[state] || state);
+
 function countText(job){return '起点'+job.roots+'篇 · 已处理'+job.visited+'/'+job.params.max_nodes+'个论文节点 · 关系处理'+job.seen_edges+'/'+job.params.max_edges+'条 · 新增'+job.new_edges+'条来源关系登记';}
 /** 只轮询用户已打开的任务页；离开页面即释放定时器，不自动创建抓取任务。 */
 export async function citationJobsPage(params){
@@ -53,15 +67,16 @@ export async function citationJobsPage(params){
     openDialog('提高上限并继续',h('form',{class:'form-stack',onSubmit:async event=>{event.preventDefault();if(await change(job,'resume',{max_nodes:Number(nodes.value),max_edges:Number(edges.value)}))document.getElementById('dialog').close();}},h('label',{},'最多处理论文数',nodes),h('label',{},'最多处理引用关系',edges),h('p',{},'只继续未完成项；系统上限为10000个处理节点、100000条处理关系。更大范围可分集合或从单篇分步补全。'),h('button',{type:'submit'},'保存上限并继续')));
   }
   function card(job){
+    const controls = citationJobControls(job.state);
     return h('section',{class:'panel stack'},h('h3',{},job.label),h('p',{},citationState(job.state)+' · 发起者：'+job.owner),h('p',{class:'small muted'},countText(job)),
       h('p',{},job.message||'按既有缓存和来源可用情况补齐'),job.result?.verified?h('p',{class:'small muted'},'HDFS归档与Spark读回核验完成；本次归档包含'+(job.result.canonical_edges??0)+'条去重引用关系。'):null,job.next_run>Date.now()/1000?h('p',{class:'small'},'预计下次尝试：'+new Date(job.next_run*1000).toLocaleString('zh-CN')):null,
       h('p',{class:'small muted'},(job.params.direction==='incoming'?'引用它的论文 · '+job.params.year_from+'—'+job.params.year_to+'年 · ':'它引用的论文 · ')+'最多'+job.params.depth+'层；'+(job.params.direction==='incoming'?'按所选年份查询':job.params.lookback?'以起点年份向前'+job.params.lookback+'年':'不限制年份')+'。已发现关系保留，边界限制继续展开。'),
       h('div',{class:'demo-toolbar'},h('a',{href:'#citation-jobs?id='+job.id,class:'text-link'},'查看逐项结果'),
-        !terminal(job.state)&&!['paused','failed','limited','needs_auth'].includes(job.state)?button('暂停',()=>change(job,'pause'),'quiet'):null,
-        ['paused','failed','needs_auth'].includes(job.state)?button('继续未完成项',()=>change(job,'resume')):null,
-        job.state==='limited'?button('提高上限并继续',()=>raiseLimits(job)):null,
-        ['failed','completed_with_gaps'].includes(job.state)?button('重试失败与缺项',()=>change(job,'retry'),'quiet'):null,
-        !terminal(job.state)?button('取消任务',()=>change(job,'cancel'),'quiet'):null,
+        controls.includes('pause')?button('暂停',()=>change(job,'pause'),'quiet'):null,
+        controls.includes('resume')?button('继续未完成项',()=>change(job,'resume')):null,
+        controls.includes('limits')?button('提高上限并继续',()=>raiseLimits(job)):null,
+        controls.includes('retry')?button('重试失败与缺项',()=>change(job,'retry'),'quiet'):null,
+        controls.includes('cancel')?button('取消任务',()=>change(job,'cancel'),'quiet'):null,
         job.collection_id?h('a',{href:'#collection/'+job.collection_id+'?tab=graph',class:'text-link'},'查看集合引用图'):null));
   }
   async function load(){
@@ -72,7 +87,7 @@ export async function citationJobsPage(params){
       root.replaceChildren(...[h('div',{class:'page-heading'},h('div',{},h('h1',{},'引用补全任务'),h('p',{},'查看范围、已保存结果和等待原因；图上的资料由所有论文集共享。')),button('刷新',load,'quiet')),
         selected?h('a',{href:'#citation-jobs',class:'text-link'},'返回任务列表'):null,...jobs.map(card),jobs.length?null:h('p',{},'尚无任务。可从论文详情或论文集发起引用补全。')].filter(node=>node!=null));
       if(selected){
-        root.append(h('section',{class:'panel'},h('h2',{},'逐项结果'),...result.items.map(item=>h('article',{class:'citation-task-item'},h('strong',{},item.title),h('p',{class:'small muted'},(item.depth?'第'+item.depth+'层'+(result.job.params.direction==='incoming'?'引用者':'参考文献'):'起点论文')+' · '+(item.phase==='incoming'?'寻找引用它的论文':item.phase==='relations'?'引用关系':'必要书目')+' · '+({pending:'待处理',working:'处理中',complete:'已处理',reused:'已复用',missing:'来源缺项',missing_year:'年份待核对',needs_review:'身份待核对',failed:'未完成'}[item.state]||item.state)),h('p',{},item.reason||''),h('a',{href:'#graph?'+new URLSearchParams(item.paper_id?{paper:item.paper_id}:{source:item.source_id}),class:'text-link'},'查看这篇论文的引用图'))),
+        root.append(h('section',{class:'panel'},h('h2',{},'逐项结果'),...result.items.map(item=>h('article',{class:'citation-task-item'},h('strong',{},item.title),h('p',{class:'small muted'},(item.depth?'第'+item.depth+'层'+(result.job.params.direction==='incoming'?'引用者':'参考文献'):'起点论文')+' · '+(item.phase==='incoming'?'寻找引用它的论文':item.phase==='relations'?'引用关系':'必要书目')+' · '+citationItemState(item.state)),h('p',{},item.reason||''),h('a',{href:'#graph?'+new URLSearchParams(item.paper_id?{paper:item.paper_id}:{source:item.source_id}),class:'text-link'},'查看这篇论文的引用图'))),
           h('div',{class:'demo-toolbar'},offset? h('a',{href:'#citation-jobs?id='+selected+'&offset='+Math.max(0,offset-50)},'上一页'):null,offset+result.items.length<result.job.total?h('a',{href:'#citation-jobs?id='+selected+'&offset='+(offset+50)},'下一页'):null)));
       }
       if(jobs.some(job=>!terminal(job.state)))timer=setTimeout(()=>{if(root.isConnected&&!dead)load();},2500);

@@ -1,0 +1,26 @@
+{
+  "name": "papertrail-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "build": "vue-tsc --noEmit && vite build && vite build --mode explore && vite build --mode map-3d && vite build --mode collections",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "2.3.2",
+    "echarts": "6.0.0",
+    "element-plus": "2.14.8",
+    "plotly.js-gl3d-dist-min": "4.1.2",
+    "vue": "3.5.46"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "6.0.11",
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "vue-tsc": "3.3.14"
+  }
+}

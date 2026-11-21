@@ -19,7 +19,7 @@ export function historyGraph(result,onSelect){
  function choose(c){for(const [id,b] of buttons)b.setAttribute('aria-pressed',String(id===c.id));for(const [id,n] of circles){n.setAttribute('fill',id===c.id?'#285b54':'white');n.setAttribute('r',id===c.id?7:5);}onSelect(c);}
  const drawing=svg('svg',{class:'history-rails',width:model.width,height:model.height,'aria-hidden':'true'});
  for(const e of model.edges){const d=e.visible?(e.x1===e.x2?`M${e.x1},${e.y1} V${e.y2}`:`M${e.x1},${e.y1} C${e.x1},${e.y1+30} ${e.x2},${e.y2-30} ${e.x2},${e.y2}`):`M${e.x1},${e.y1} v28`;
- drawing.append(svg('path',{d,fill:'none',stroke:e.kind==='merge'?'#658b9c':'#6c8a7e','stroke-width':2,...(!e.visible?{'stroke-dasharray':'3 3'}:{})}));}
+ drawing.append(svg('path',{d,class:'history-edge-'+e.kind,fill:'none',stroke:e.kind==='merge'?'#658b9c':'#6c8a7e','stroke-width':2,...(!e.visible?{'stroke-dasharray':'3 3'}:{})}));}
  const rows=model.nodes.map(c=>{
  const circle=svg('circle',{cx:c.x,cy:c.y,r:5,stroke:'#285b54','stroke-width':2,fill:'white'});circle.setAttribute('style','pointer-events:all;cursor:pointer');circle.addEventListener('click',()=>choose(c));circles.set(c.id,circle);drawing.append(circle);
  const n=button('',()=>choose(c),'history-node');n.setAttribute('aria-label','选择K'+c.number+'：'+c.message);n.setAttribute('style','margin-left:'+model.width+'px;width:calc(100% - '+model.width+'px);height:86px');

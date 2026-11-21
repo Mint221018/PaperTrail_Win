@@ -1,5 +1,5 @@
 /** 数据生命周期界面：盘点、确认、执行与永久清理分别呈现，始终使用服务端清单。 */
-import {h,button,notify,openDialog} from './ui.js';
+import {h,button,notify,openDialog,adminTable,pill} from './ui.js';
 import {request} from './api.js';
 
 export const lifecycleState=value=>({scanning:'盘点中，尚未删除',preview:'等待确认',queued:'等待执行',moving:'回收文件中',metadata:'清理数据库关联',compacting:'整理数据库空间',trashed:'已移至回收站',restore_queue:'等待恢复',restoring:'恢复中',restore_cleaning:'恢复已完成，清理快照中',restored:'已恢复',purge_queue:'等待永久清理',purging:'永久清理中',purged:'已永久清理',failed:'操作中断，可检查重试'}[value]||value);
@@ -45,7 +45,10 @@ export async function lifecycleDialog(id,refresh,offset=0,retainedOffset=0) {
         data.state==='failed'?action('重试失败步骤','retry'):null,data.state==='failed'&&data.action!=='purge'?action('回滚并恢复','restore'):null,
         button('刷新此操作',()=>lifecycleDialog(id,refresh,offset),'quiet')),
       h('h3',{},'文件清单（第'+(data.file_total?offset+1:0)+'至'+Math.min(offset+data.files.length,data.file_total)+'项，共'+data.file_total+'项）'),
-      ...data.files.map(file=>h('article',{class:'task-item stack'},h('strong',{},file.backend==='hdfs'?'HDFS · '+kindText(file.kind):'本地 · '+kindText(file.kind)),h('p',{class:'storage-path'},file.path),h('p',{},sizeText(file.bytes)+' · '+({pending:'待处理',moving:'正在回收，可恢复',restoring:'正在恢复',unchanged:'尚未移动，原文件保留',moved:'已回收',missing:'原位置不存在',restored:'已恢复',purged:'已永久清理'}[file.state]||file.state)))),
+      adminTable('文件清单',[['位置与资源'],['大小与状态','status']],data.files.map(file=>[
+        [h('strong',{},(file.backend==='hdfs'?'HDFS · ':'本地 · ')+kindText(file.kind)),h('p',{class:'storage-path'},file.path)],
+        [sizeText(file.bytes),h('p',{class:'admin-secondary'},({pending:'待处理',moving:'正在回收，可恢复',restoring:'正在恢复',unchanged:'原文件保留',moved:'已回收',missing:'原位置不存在',restored:'已恢复',purged:'已永久清理'}[file.state]||file.state))],
+      ]),'无待处理文件。'),
       h('div',{class:'paper-reading-actions'},offset>0?button('上一页文件',()=>lifecycleDialog(id,refresh,Math.max(0,offset-50)),'quiet'):null,offset+data.files.length<data.file_total?button('下一页文件',()=>lifecycleDialog(id,refresh,offset+50),'quiet'):null),
       h('details',{},h('summary',{},'保留的共享/未确认资源（共'+(data.retained_total??s.retained_total??0)+'项）'),...(data.retained||s.retained||[]).map(item=>h('p',{class:'storage-path'},item.path+'：'+item.reason)),h('div',{class:'paper-reading-actions'},retainedOffset>0?button('上一页保留项',()=>lifecycleDialog(id,refresh,offset,Math.max(0,retainedOffset-50)),'quiet'):null,retainedOffset+(data.retained||[]).length<(data.retained_total||0)?button('下一页保留项',()=>lifecycleDialog(id,refresh,offset,retainedOffset+50),'quiet'):null)),
       h('details',{},h('summary',{},'执行记录'),...(data.events||[]).map(event=>h('p',{},event.message)))));
@@ -58,36 +61,89 @@ export async function dataManagement(refresh,filters={}) {
     request('/api/admin/data?offset='+(filters.offset||0)+'&limit=20'),
     request('/api/admin/data-papers?q='+encodeURIComponent(filters.q||'')+'&offset='+(filters.paperOffset||0)+'&limit=20')
   ]);
-  const scope=h('select',{'aria-label':'删除数据范围'},h('option',{value:'all'},'整个论文库及关联文件'),h('option',{value:'plan'},'指定收录范围'),h('option',{value:'papers'},'勾选论文'));
-  const plan=h('select',{'aria-label':'要清理的收录范围'},...data.plans.map(p=>h('option',{value:p.id},'范围#'+p.id+' · '+p.start_day+'起 · 已关联'+p.papers+'篇')));
-  const history=h('input',{type:'checkbox',checked:true,'aria-label':'包含历史试验数据和旧备份'});
-  const reference=h('input',{type:'checkbox','aria-label':'包含DBLP基础目录'});
-  const collections=h('input',{type:'checkbox','aria-label':'允许移除个人集合条目'});
   const chosen=filters.selected||(filters.selected=new Set());
-  scope.value=filters.scope||(chosen.size?'papers':'all');
-  scope.addEventListener('change',()=>{filters.scope=scope.value;});
   const selectionTitle=h('h2',{},'选择论文（已选'+chosen.size+'篇）');
-  const query=h('input',{'aria-label':'搜索待删除论文',value:filters.q||'',placeholder:'题名或摘要关键词'});
+  const scope=h('select',{'aria-label':'删除数据范围'},h('option',{value:'all'},'整个论文库及关联文件'),
+    h('option',{value:'plan',disabled:!data.plans.length},'指定收录范围'),h('option',{value:'papers'},'勾选论文'));
+  const plan=h('select',{'aria-label':'要清理的收录范围',onChange:event=>{filters.planId=event.target.value;}},
+    data.plans.map(p=>h('option',{value:p.id,selected:String(p.id)===filters.planId},'范围#'+p.id+' · '+p.start_day+'起 · '+p.papers+'篇')));
+  const planField=h('label',{},'收录范围',plan);
+  const toggleOption=(key,label,defaultValue=false)=>h('input',{type:'checkbox',checked:filters[key]??defaultValue,'aria-label':label,
+    onChange:event=>{filters[key]=event.target.checked;}});
+  const history=toggleOption('includeHistory','包含历史试验数据和旧备份',true);
+  const reference=toggleOption('includeReference','包含DBLP基础目录');
+  const collections=toggleOption('allowCollections','允许移除个人集合条目');
+  const allOptions=h('div',{class:'admin-choice-list'},
+    h('label',{class:'checkbox-line'},history,'包含历史试验数据和旧备份'),
+    h('label',{class:'checkbox-line'},reference,'包含DBLP基础目录'));
+  scope.value=filters.scope||(chosen.size?'papers':'all');
+  function showScope(){
+    filters.scope=scope.value;
+    planField.hidden=scope.value!=='plan';
+    allOptions.hidden=scope.value!=='all';
+  }
+  showScope();
+  scope.addEventListener('change',showScope);
 
-  const preview=()=>ask(async()=>{
+  const query=h('input',{'aria-label':'搜索待删除论文',value:filters.q||'',placeholder:'题名或摘要关键词'});
+  const search=h('form',{class:'admin-inline-actions admin-data-search',onSubmit:async event=>{
+    event.preventDefault();filters.q=query.value;filters.paperOffset=0;await refresh();
+  }}, query,h('button',{type:'submit'},'搜索论文'));
+  const rows=paperData.items.map(paper=>[
+    h('input',{type:'checkbox',checked:chosen.has(paper.paper_id),'aria-label':'选择删除 '+paper.title,onChange:event=>{
+      if(event.target.checked)chosen.add(paper.paper_id);else chosen.delete(paper.paper_id);
+      scope.value='papers';showScope();selectionTitle.textContent='选择论文（已选'+chosen.size+'篇）';
+    }}),
+    [h('strong',{},paper.title),h('p',{class:'admin-secondary admin-narrow'},paper.year||'年份暂缺')],
+    paper.year||'年份暂缺',
+  ]);
+  const preview=button('先盘点并生成删除预览',()=>ask(async()=>{
     const selected=scope.value||'all';
     if(selected==='papers'&&!chosen.size)throw new Error('请先勾选要删除的论文');
-    const result=await request('/api/admin/data-preview',{scope:selected,plan_id:Number(plan.value),paper_ids:[...chosen],include_history:history.checked,include_reference:reference.checked,allow_collections:collections.checked});
-    await refresh();notify('正在后台盘点；尚未删除。完成后打开预览确认。');
-  });
-  return [h('section',{class:'panel stack'},h('h2',{},'论文与文件管理'),h('p',{},'当前论文'+data.paper_count+'篇。删除任务不会删除论文；数据删除按清单联动处理SQLite、原始响应、HDFS/Spark产物、arXiv/正式版及提取文本。'),
-    data.blocked?h('p',{class:'notice'},'数据管理正在执行或等待恢复；采集和论文读写暂时停止。'):null,
-    h('label',{},'操作范围',scope),h('label',{},'收录范围',plan),
-    h('p',{class:'small muted'},'按范围清理会保留其他范围仍使用的论文。旧数据若未登记范围，不猜测归属；可勾选论文，或选择完整清空。混合批次与共享缓存会在预览中说明保留原因。'),
-    h('label',{class:'checkbox-line'},history,'完整清空时包含历史试验目录和旧备份'),h('label',{class:'checkbox-line'},reference,'完整清空时也删除DBLP基础目录（默认保留，可复用于新建库）'),
-    h('label',{class:'checkbox-line'},collections,'允许移除涉及的个人集合条目（集合名称保留）'),
-    button('先盘点并生成删除预览',preview,data.blocked?'quiet':'')),
-    h('section',{class:'panel stack'},selectionTitle,h('form',{onSubmit:async event=>{event.preventDefault();filters.q=query.value;filters.paperOffset=0;await refresh();}},query,h('button',{type:'submit'},'搜索论文')),
-      ...paperData.items.map(paper=>h('label',{class:'checkbox-line'},h('input',{type:'checkbox',checked:chosen.has(paper.paper_id),'aria-label':'选择删除 '+paper.title,onChange:event=>{if(event.target.checked)chosen.add(paper.paper_id);else chosen.delete(paper.paper_id);scope.value='papers';filters.scope='papers';selectionTitle.textContent='选择论文（已选'+chosen.size+'篇）';}}),paper.title+' · '+paper.year)),
-      h('p',{},'共'+paperData.total+'篇；已选项跨页保留。'),h('div',{class:'paper-reading-actions'},filters.paperOffset>0?button('上一页论文',async()=>{filters.paperOffset=Math.max(0,filters.paperOffset-20);await refresh();},'quiet'):null,
-      (filters.paperOffset||0)+paperData.items.length<paperData.total?button('下一页论文',async()=>{filters.paperOffset=(filters.paperOffset||0)+20;await refresh();},'quiet'):null)),
-    h('section',{class:'panel stack'},h('h2',{},'数据操作与回收站'),h('p',{},'移入回收站仍占空间；永久清理后才释放对应文件。已有回收记录需分别清理，完整清空不会再次删除回收站。删除中断可重试或恢复，不能把部分成功当作全部完成。'),
-      ...data.items.map(job=>h('article',{class:'task-item stack'},h('strong',{},(job.kind==='task'?'任务记录':'论文数据')+' · '+lifecycleState(job.state)),h('p',{},new Date(job.created*1000).toLocaleString('zh-CN')+' · '+(job.kind==='task'?'关联任务'+(job.summary.tasks??'待盘点')+'个':({all:'整个论文库',plan:'指定收录范围',papers:'勾选论文'}[job.summary.scope]||'盘点中')+' · 论文'+(job.summary.papers??'待盘点')+'篇')+' · 编号'+job.id.slice(0,8)),h('p',{},job.summary.note||''),job.error?h('p',{class:'notice'},job.error):null,button('查看清单与操作',()=>lifecycleDialog(job.id,refresh),'quiet'))),
-      !data.items.length?h('p',{},'尚无数据管理操作。'):null,
-      h('div',{class:'paper-reading-actions'},data.offset>0?button('上一页操作',async()=>{filters.offset=Math.max(0,data.offset-20);await refresh();},'quiet'):null,data.offset+data.items.length<data.total?button('下一页操作',async()=>{filters.offset=data.offset+20;await refresh();},'quiet'):null))];
+    preview.disabled=true;
+    try{
+      await request('/api/admin/data-preview',{scope:selected,plan_id:Number(plan.value),paper_ids:[...chosen],
+        include_history:history.checked,include_reference:reference.checked,allow_collections:collections.checked});
+      await refresh();notify('正在后台盘点；尚未删除。完成后打开预览确认。');
+    }finally{preview.disabled=false;}
+  }),data.blocked?'quiet':'');
+  const list=h('section',{class:'admin-card'},
+    h('header',{class:'admin-card-header'},selectionTitle,search),
+    adminTable('待盘点论文',[['选择','check'],['论文'],['年份','time']],rows,'没有匹配的论文。'),
+    h('div',{class:'admin-pager admin-footer-note'},h('span',{},'共'+paperData.total+'篇 · 跨页保留勾选'),
+      h('div',{class:'admin-inline-actions'},
+        filters.paperOffset>0?button('上一页论文',async()=>{filters.paperOffset=Math.max(0,filters.paperOffset-20);await refresh();},'quiet'):null,
+        (filters.paperOffset||0)+rows.length<paperData.total?button('下一页论文',async()=>{filters.paperOffset=(filters.paperOffset||0)+20;await refresh();},'quiet'):null)));
+  const action=h('section',{class:'admin-card admin-data-preview'},h('h2',{},'删除预览'),
+    h('p',{class:'admin-secondary'},'先盘点关联资源，确认清单后才移至回收站。'),
+    h('div',{class:'admin-fields'},h('label',{},'操作范围',scope),planField),
+    h('details',{class:'admin-disclosure'},h('summary',{},'共享资源与个人集合选项'),allOptions,
+      h('label',{class:'checkbox-line'},collections,'允许移除个人集合条目（集合名称保留）'),
+      h('p',{},'按范围清理会保留其他范围仍使用的论文及共享资源。未登记归属的历史数据可按论文选择。')),
+    h('div',{class:'admin-inline-actions'},preview));
+  const records=data.items.map(job=>[
+    [h('strong',{},(job.kind==='task'?'任务记录':'论文数据')+' · '+job.id.slice(0,8)),
+      h('p',{class:'admin-secondary'},job.kind==='task'?'关联任务 '+(job.summary.tasks??'待盘点')+' 个':
+        ({all:'整个论文库',plan:'指定收录范围',papers:'勾选论文'}[job.summary.scope]||'盘点中')+' · 论文 '+(job.summary.papers??'待盘点')+' 篇'),
+      job.summary.note?h('p',{class:'admin-secondary admin-row-summary'},job.summary.note):null,
+      job.error?h('p',{class:'error-text'},job.error):null,
+      h('p',{class:'admin-secondary admin-narrow'},new Date(job.created*1000).toLocaleString('zh-CN'))],
+    pill(lifecycleState(job.state)),
+    new Date(job.created*1000).toLocaleString('zh-CN'),
+    button('查看清单与操作',()=>lifecycleDialog(job.id,refresh),'quiet'),
+  ]);
+  return [
+    h('section',{class:'admin-card'},
+      h('header',{class:'admin-card-header'},h('h2',{},'论文与文件管理'),h('span',{class:'admin-secondary'},'当前 '+data.paper_count+' 篇')),
+      data.blocked?h('p',{class:'notice'},'数据管理正在执行或等待恢复；采集和论文读写暂时停止。'):null,
+      h('details',{class:'admin-disclosure'},h('summary',{},'清理范围与回收说明'),
+        h('p',{},'删除任务记录保留论文。数据删除按清单处理 SQLite、原始响应、HDFS/Spark 归档、arXiv/正式版和提取文本。'),
+        h('p',{},'回收站保留文件和恢复快照。永久清理后释放对应空间。完整清空时，已有回收记录仍需分别操作。'))),
+    h('div',{class:'admin-data-layout'},list,action),
+    h('section',{class:'admin-card'},h('h2',{},'数据操作与回收站'),
+      adminTable('数据操作与回收站',[['操作范围'],['状态','status'],['创建时间','time'],['操作','action']],records,'尚无数据管理操作。'),
+      data.offset>0||data.offset+data.items.length<data.total?h('div',{class:'admin-pager'},
+        data.offset>0?button('上一页操作',async()=>{filters.offset=Math.max(0,data.offset-20);await refresh();},'quiet'):null,
+        data.offset+data.items.length<data.total?button('下一页操作',async()=>{filters.offset=data.offset+20;await refresh();},'quiet'):null):null),
+  ];
 }

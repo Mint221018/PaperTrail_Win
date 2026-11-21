@@ -6,7 +6,7 @@ if [[ -f .env ]]; then
   source .env
   set +a
 fi
-# Node仅用于前端领域模型测试；应用页面直接由Python服务，无需安装npm依赖。
+# 测试直接使用Node，无需安装npm依赖。正式的前端构建由frontend/package.json定义。
 if [[ -n "${PAPERTRAIL_NODE:-}" ]]; then
   prototype_node="$PAPERTRAIL_NODE"
 elif command -v node >/dev/null 2>&1; then

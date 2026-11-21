@@ -13,22 +13,37 @@ export function searchFilters(params) {
 }
 const select=(label,values,current)=>h('select',{'aria-label':label},...values.map(([value,title,disabled])=>
   h('option',{value,disabled,selected:String(value)===String(current)},title)));
-/** 用规范条件和服务器统计构建表单；提交只调用navigate，查询与校验仍由服务端完成。 */
+/** 桌面表单与兼容页面共用数据源选项和搜索语义。 */
+export function searchOptions(filters,result) {
+  const years=[...new Set([...(result.available_years||[]).map(y=>String(y.year)),filters.year_from,filters.year_to].filter(Boolean))]
+    .sort((a,b)=>Number(b)-Number(a));
+  return {
+    match:[['all','包含全部关键词'],['any','包含任一关键词']],
+    field:[['all','题名、摘要与作者'],['title','仅题名'],['abstract','仅摘要'],['author','仅作者'],['doi','完整DOI']],
+    year_from:[['','不限起年'],...years.map(y=>[y,y])],
+    year_to:[['','不限止年'],...years.map(y=>[y,y])],
+    topic:[['','全部主题'],...(result.facets||[]).map(f=>[f.value,topicLabel(f.label)+'（'+f.count+'）'])],
+    ccf:[['','全部等级'],['A','CCF A类'],['B','CCF B类'],['C','CCF C类'],['unconfirmed','无已确认等级（含未匹配/缺信息）']],
+    sort:[['','自动（有关键词按相关性）'],['relevance','相关性优先'],['newest','发表年份从新到旧'],['cited','被引次数从高到低']],
+    backend:[
+      ['','自动'],['sqlite','SQLite（本地索引）'],
+      ['opensearch',result.search_backend_configured?'OpenSearch（试用）':'OpenSearch（尚未配置）',!result.search_backend_configured],
+    ],
+  };
+}
+/** 用规范条件和服务器统计构建兼容表单，查询与校验仍由服务端完成。 */
 export function searchControls(filters,result,navigate) {
+  const opts=searchOptions(filters,result);
   const q=h('input',{type:'search',value:filters.q,maxlength:200,placeholder:'多个词用空格，连续短语加双引号；也可粘贴DOI','aria-label':'检索关键词'});
-  const match=select('关键词匹配方式',[['all','包含全部关键词'],['any','包含任一关键词']],filters.match||'all');
-  const field=select('检索范围',[['all','题名、摘要与作者'],['title','仅题名'],['abstract','仅摘要'],['author','仅作者'],['doi','完整DOI']],filters.field||'all');
-  const years=[...new Set([...(result.available_years||[]).map(y=>String(y.year)),filters.year_from,filters.year_to].filter(Boolean))].sort((a,b)=>Number(b)-Number(a));
-  const from=select('开始年份',[['','不限起年'],...years.map(y=>[y,y])],filters.year_from);
-  const to=select('结束年份',[['','不限止年'],...years.map(y=>[y,y])],filters.year_to);
+  const match=select('关键词匹配方式',opts.match,filters.match||'all');
+  const field=select('检索范围',opts.field,filters.field||'all');
+  const from=select('开始年份',opts.year_from,filters.year_from);
+  const to=select('结束年份',opts.year_to,filters.year_to);
   const venue=h('input',{value:filters.venue,maxlength:200,placeholder:'期刊或会议名称','aria-label':'发表场所'});
-  const topic=select('研究主题分类',[['','全部主题'],...(result.facets||[]).map(f=>[f.value,topicLabel(f.label)+'（'+f.count+'）'])],filters.topic);
-  const ccf=select('CCF等级',[['','全部等级'],['A','CCF A类'],['B','CCF B类'],['C','CCF C类'],['unconfirmed','无已确认等级（含未匹配/缺信息）']],filters.ccf);
-  const order=select('结果排序',[['','自动（有关键词按相关性）'],['relevance','相关性优先'],['newest','发表年份从新到旧'],['cited','被引次数从高到低']],filters.sort||'');
-  const backend=select('搜索引擎',[
-    ['','自动'],['sqlite','SQLite（本地索引）'],
-    ['opensearch',result.search_backend_configured?'OpenSearch（试用）':'OpenSearch（尚未配置）',!result.search_backend_configured],
-  ],filters.backend);
+  const topic=select('研究主题分类',opts.topic,filters.topic);
+  const ccf=select('CCF等级',opts.ccf,filters.ccf);
+  const order=select('结果排序',opts.sort,filters.sort);
+  const backend=select('搜索引擎',opts.backend,filters.backend);
   return h('form',{class:'panel search-filters search-workbench',onSubmit:event=>{event.preventDefault();navigate({q:q.value,field:field.value,match:match.value,year_from:from.value,year_to:to.value,venue:venue.value,topic:topic.value,ccf:ccf.value,sort:order.value,backend:backend.value,offset:0});}},
     h('div',{class:'search-query'},h('label',{},'关键词或DOI',q,attachSuggestions(q,'title','search-title-suggestions',()=>backend.value)),h('button',{type:'submit'},'检索论文')),
     h('div',{class:'search-primary-filters'},h('label',{},'开始年份',from),h('label',{},'结束年份',to),h('label',{},'结果排序',order),button('清空筛选',()=>navigate(Object.fromEntries(Object.keys(filters).map(k=>[k,'']))),'quiet')),

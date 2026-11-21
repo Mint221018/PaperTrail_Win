@@ -12,7 +12,7 @@ export const namingState=state=>({queued:'排队中',processing:'正在生成',w
 
 /** 设置折叠区仅在展开时读取；保存不进行付费调用，测试连接由管理员手动触发。 */
 export function namingSettingsPanel(){
-  const slot=h('div',{class:'stack'}),root=h('details',{class:'panel'},h('summary',{},'DeepSeek命名设置'),slot);
+  const slot=h('div',{class:'admin-flow'}),root=h('details',{class:'admin-card'},h('summary',{},'DeepSeek命名设置'),slot);
   let loaded=false;
   const load=async()=>{
     const settings=await call('settings');
@@ -28,12 +28,13 @@ export function namingSettingsPanel(){
         else{await load();notify(result.message);}
       }finally{busy=false;}
     });
-    slot.replaceChildren(h('p',{},'用于系统论文集名称和简介。未配置不影响现有功能。Key加密保存在本机，不向普通用户提供。'),
-      h('p',{},'当前来源：'+settings.source+(settings.hint?' · '+settings.hint:'')),
-      h('label',{},'API Key',key),h('label',{},'模型名称',model),
-      h('p',{class:'small muted'},'后台配置优先于.env中的DEEPSEEK_API_KEY和PAPERTRAIL_DEEPSEEK_MODEL。移除后台Key后会回退环境变量。'),
-      h('p',{class:'small muted'},sampleNote(settings.sampling)+' 测试连接会消耗少量Token。'),
-      h('div',{class:'history-actions'},button('保存配置',act('save')),button('测试已保存配置的连接',act('verify'),'quiet'),button('移除后台Key',act('remove'),'quiet')),message);
+    slot.replaceChildren(h('p',{class:'admin-secondary'},'当前来源 '+settings.source+(settings.hint?' · '+settings.hint:'')),
+      h('div',{class:'admin-fields'},h('label',{},'API Key',key),h('label',{},'模型名称',model)),
+      h('div',{class:'admin-inline-actions'},button('保存配置',act('save')),button('测试已保存配置的连接',act('verify'),'quiet'),button('移除后台Key',act('remove'),'quiet')),message,
+      h('p',{class:'admin-secondary'},'测试连接会消耗少量Token。'),
+      h('details',{class:'admin-disclosure'},h('summary',{},'使用范围与配置优先级'),
+        h('p',{},'用于系统论文集的名称和简介。Key加密保存在本机。后台配置优先于 .env，移除后台Key后回退到环境变量。'),
+        h('p',{},sampleNote(settings.sampling))));
   };
   root.addEventListener('toggle',safe(async()=>{if(root.open&&!loaded){await load();loaded=true;}}));
   return root;

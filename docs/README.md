@@ -2,6 +2,8 @@
 
 ## 当前文档
 
+- [功能清单与验收标准（Markdown）](development/功能清单与验收标准.md)：按代码基线`3cf6806`整理188项功能和贯通操作；逐项填写本机实测，包含开发库、WSL、附加依赖与异常恢复。
+
 - [当前概要设计V1.6（PDF）](design/overview/papertrail-overview.pdf)：导言、系统部署设计、架构设计、模块设计、数据设计、界面设计六章；[TeX源文件](design/overview/main.tex)、[九页可编辑UML与界面图](design/overview/papertrail-overview.drawio)、[构建方法](design/overview/README.md)。正式文档统一采用宋体TeX/PDF。
 
 - [组员大数据与算法验证任务书（单人版）](iterations/023/README.md)：检索、主题/热点任务、300篇协作样本与可运行代码验收。
@@ -146,10 +148,28 @@
 | [083](iterations/083/README.md) | 研究趋势与聚类可视化 | 月度及年度交互图、聚类面积图、桌面及手机实库快照验收 |
 | [084](iterations/084/README.md) | Windows＋WSL开发交接 | 项目上下文、启动和数据迁移手册，WSL实机验收待接手组员执行 |
 | [085](iterations/085/README.md) | Windows 11＋WSL 2实机迁移验收 | 523项后端、148项前端、真实HDFS/Spark和OpenSearch小样本通过；全量与外部Key功能未验收 |
+| [085](iterations/085/frontend.md) | 全功能验收清单 | 188项功能、操作和通过标准；验收结果留待队友逐项填写 |
 | [086](iterations/086/README.md) | 交接开发库与WSL链路验收 | 621篇样本功能、真实HDFS/Spark离线批次和HTTP发布通过；在线OpenAlex匿名搜索遇到429，待Key或来源恢复 |
+| [086](iterations/086/frontend.md) | 前端框架与三套风格预览 | 同栈交互预览、离线单文件构建和浏览器验证 |
 | [087](iterations/087/README.md) | OpenAlex真实采集至Windows查询发布 | 配置Key后2篇真实论文完成采集、HDFS、PySpark、Parquet、SQLite和Windows HTTP检索 |
+| [087](iterations/087/frontend.md) | 紧凑工作台检索 | Vue检索页、真实收藏、构建与兼容发布 |
+| [088](iterations/088/README.md) | 紧凑检索页导航合并 | 账号合入主导航，去掉重复面包屑 |
+| [089](iterations/089/README.md) | 论文详情抽屉与滚动检索 | 统一搜索区交互，保留来源和补全操作 |
+| [090](iterations/090/README.md) | 选题探索与图表联动 | 组合趋势、热力图、专题视图和样本论文地图 |
+| [091](iterations/091/README.md) | 论文地图扩容与三维投影 | 分层抽样、5,000点和二维／三维切换 |
+| [092](iterations/092/README.md) | 方向侧栏与论文集阅读工作台 | 统一滚动、右侧抽屉和紧凑表格 |
+| [093](iterations/093/README.md) | 个人论文集工作区 | 论文表格、分支和历史操作右侧抽屉 |
+| [094](iterations/094/README.md) | 收录申请与引用补全任务工作台 | 紧凑列表、申请详情与任务分项进度 |
+| [095](iterations/095/README.md) | 题名交互与引用图工作台 | 高对比度悬停、统一画布和节点详情 |
+| [096](iterations/096/README.md) | 管理工作台导航和概览 | 分组导航、待处理任务和后台诊断 |
 | [097](iterations/097/README.md) | 论文详情页 SciBERT 分类 | 接入第096轮模型并提供本地CPU推理与复现说明 |
+| [097](iterations/097/frontend.md) | 管理工作台内容重构 | 紧凑表格、并排删除预览、管理抽屉和浏览器对比验证 |
+| [098](iterations/098/README.md) | 管理表单样式与对齐 | 统一控件尺寸、生成表单列对齐和筛选栏响应式验证 |
+| [099](iterations/099/README.md) | 前端收尾 | 账户工作台、共用右侧抽屉、系统论文集发布预览 |
+| [100](iterations/100/README.md) | 热力图图例留白 | 调整图例与月份标签间距，验证三个窗口宽度 |
+| [101](iterations/101/README.md) | 前端整体验收 | 干净构建、关键流程回归及部署说明 |
 | [110](iterations/110/README.md) | 系统论文集主类分类 | 固定11类，保留人工核对，记录独立盲标和历史验收成绩 |
+| [111](iterations/111/README.md) | Windows版融合新版前端 | 新版工作台与系统论文集固定主类分类回归 |
 
 每轮默认维护一份主记录，讲清目标、结果、问题与下一步；必要时再拆分材料，详细日志集中放在evidence。下一轮新建目录，保留已有结论。
 

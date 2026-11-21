@@ -101,10 +101,35 @@ def make_handler(
                     )
                 },
                 "/static/theme.css": ("theme.css", "text/css; charset=utf-8"),
+                "/static/explore-workbench/explore.js": (
+                    "explore-workbench/explore.js", "text/javascript; charset=utf-8"
+                ),
+                "/static/explore-workbench/map-3d.js": (
+                    "explore-workbench/map-3d.js", "text/javascript; charset=utf-8"
+                ),
+                "/static/explore-workbench/explore.css": (
+                    "explore-workbench/explore.css", "text/css; charset=utf-8"
+                ),
+                "/static/collection-workbench/collections.js": (
+                    "collection-workbench/collections.js", "text/javascript; charset=utf-8"
+                ),
+                "/static/collection-workbench/collections.css": (
+                    "collection-workbench/collections.css", "text/css; charset=utf-8"
+                ),
+                "/static/search-workbench/workbench.js": (
+                    "search-workbench/workbench.js", "text/javascript; charset=utf-8"
+                ),
+                "/static/search-workbench/workbench.css": (
+                    "search-workbench/workbench.css", "text/css; charset=utf-8"
+                ),
             }
             if route.path in assets:
                 filename, mime = assets[route.path]
-                payload = (Path(__file__).parent / "static" / filename).read_bytes()
+                try:
+                    payload = (Path(__file__).parent / "static" / filename).read_bytes()
+                except FileNotFoundError:
+                    self.send_error(404)
+                    return
                 self.send_response(200)
                 self.send_header("Content-Type", mime)
                 self.send_header("Content-Length", str(len(payload)))
@@ -172,6 +197,7 @@ def make_handler(
                         "/api/system-collections",
                         "/api/system-collection",
                         "/api/system-hotspots",
+                        "/api/system-paper-landscape",
                         "/api/collection-items",
                         "/api/collection-workspace",
                     ) and blocked(database):
@@ -309,6 +335,13 @@ def make_handler(
                                 {key: values[0] for key, values in query.items()}
                             ),
                         )
+                    if route.path == "/api/system-paper-landscape":
+                        from .paper_landscape import paper_landscape
+
+                        database.execute("BEGIN")
+                        return self.reply(200, paper_landscape(
+                            database, user, {key: values[0] for key, values in query.items()},
+                        ))
                     if route.path in (
                         "/api/system-collections",
                         "/api/system-collection",

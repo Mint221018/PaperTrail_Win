@@ -27,6 +27,7 @@ export function openDialog(title, content) {
     button('关闭', () => dialog.close(), 'quiet')), content);
   dialog.setAttribute('aria-labelledby', 'dialog-title');
   if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
 }
 let toastTimer;
 export function notify(text, error = false) {
@@ -37,4 +38,17 @@ export function notify(text, error = false) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { toast.hidden = true; }, error ? 6500 : 3600);
   toastTimer?.unref?.();
+}
+
+/** 管理列表共用真实表头。kind 控制窄屏列，内容由现有文本节点和操作组成。 */
+export function adminTable(label, columns, rows, empty = '暂无记录。') {
+  if (!rows.length) return h('p', {class:'admin-empty'}, empty);
+  return h('div', {class:'admin-table-frame'},
+    h('table', {class:'admin-table','aria-label':label},
+      h('thead', {}, h('tr', {}, columns.map(([title, kind]) =>
+        h('th', {scope:'col',class:kind ? 'admin-col-'+kind : null}, title)))),
+      h('tbody', {}, rows.map(cells => h('tr', {}, cells.map((content, index) => {
+        const kind = columns[index][1];
+        return h('td', {class:kind ? 'admin-col-'+kind : null}, content);
+      }))))));
 }
