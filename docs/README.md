@@ -2,6 +2,8 @@
 
 ## 当前文档
 
+- [功能清单与验收标准（Markdown）](development/功能清单与验收标准.md)：按代码基线`3cf6806`整理188项功能和贯通操作；逐项填写本机实测，包含开发库、WSL、附加依赖与异常恢复。
+
 - [当前概要设计V1.6（PDF）](design/overview/papertrail-overview.pdf)：导言、系统部署设计、架构设计、模块设计、数据设计、界面设计六章；[TeX源文件](design/overview/main.tex)、[九页可编辑UML与界面图](design/overview/papertrail-overview.drawio)、[构建方法](design/overview/README.md)。正式文档统一采用宋体TeX/PDF。
 
 - [组员大数据与算法验证任务书（单人版）](iterations/023/README.md)：检索、主题/热点任务、300篇协作样本与可运行代码验收。
@@ -145,6 +147,11 @@
 | [082](iterations/082/README.md) | CCF场所与已有DOI联合核验 | 604,047条现有记录只读对照，双引擎在相同样本上验证筛选 |
 | [083](iterations/083/README.md) | 研究趋势与聚类可视化 | 月度及年度交互图、聚类面积图、桌面及手机实库快照验收 |
 | [084](iterations/084/README.md) | Windows＋WSL开发交接 | 项目上下文、启动和数据迁移手册，WSL实机验收待接手组员执行 |
+| [085](iterations/085/README.md) | 全功能验收清单 | 188项功能、操作和通过标准；验收结果留待队友逐项填写 |
+| [086](iterations/086/README.md) | 前端框架与三套风格预览 | 同栈交互预览、离线单文件构建和浏览器验证 |
+| [087](iterations/087/README.md) | 紧凑工作台检索 | Vue检索页、真实收藏、构建与兼容发布 |
+| [088](iterations/088/README.md) | 紧凑检索页导航合并 | 账号合入主导航，去掉重复面包屑 |
+| [089](iterations/089/README.md) | 论文详情抽屉与滚动检索 | 统一搜索区交互，保留来源和补全操作 |
 
 每轮默认维护一份主记录，讲清目标、结果、问题与下一步；必要时再拆分材料，详细日志集中放在evidence。下一轮新建目录，保留已有结论。
 

@@ -45,6 +45,7 @@ bash scripts/dev.sh enrich --database data/app/papertrail.db --job 1
 ## 文档入口
 
 - [文档索引](docs/README.md)
+- [功能清单与验收标准（Markdown）](docs/development/功能清单与验收标准.md)：188项操作、前置条件、通过标准和结果记录，供组员逐项验收。
 - [开发交接手册（PDF）](docs/development/papertrail-wsl-handoff.pdf) · [LaTeX源文件](docs/development/wsl-handoff.tex)
 - [当前需求分析V0.10](docs/requirements/需求分析说明书.md)与[最新决策](docs/requirements/最新决策与待同步项.md)
 - [第002轮：DBLP目录与跨源处理](docs/iterations/002/数据流程验证记录.md)

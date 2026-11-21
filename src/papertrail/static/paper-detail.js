@@ -83,6 +83,15 @@ function singlePaperEnrichment(paper) {
     }, '只补缺项，不重复下载已有文件。没有找到公开原文或书目时，会记录原因供你查看。'), submit));
 }
 
+export function publicationCaption(publication, publicationStatus) {
+  return publication.download_status === 'complete' ? '公开正式发表版已下载并初步匹配题名，版本类型按来源标注。' :
+    publication.download_status === 'needs_review' ? '已取得PDF候选，题名仍待核对，暂不标为可用终稿。' :
+    publicationStatus ? '公开正式版：' + enrichmentStateLabel(publicationStatus.state) + (publicationStatus.reason ? '。' + publicationStatus.reason : '。') :
+    publication.download_status === 'unavailable' ? '已发现公开PDF候选，既有下载未成功；可访问正式发表页面。' :
+    publication.publication_state === 'published' ? '已发现正式发表记录，尚未安排公开正式版补全。' :
+    '暂未发现可确认的正式发表版，可由管理员检查公开来源。';
+}
+
 export async function showPaperDialog(paper) {
   let detail, me;
   try {
@@ -149,12 +158,6 @@ export async function showPaperDialog(paper) {
   }, 'quiet');
   more.hidden = total == null || shown >= total;
   const publicationStatus = enrichment.find(item => item.stage === 'published');
-  const publicationMessage = publication.download_status === 'complete' ? '公开正式发表版已下载并初步匹配题名，版本类型按来源标注。' :
-    publication.download_status === 'needs_review' ? '已取得PDF候选，题名仍待核对，暂不标为可用终稿。' :
-    publicationStatus ? '公开正式版：' + enrichmentStateLabel(publicationStatus.state) + (publicationStatus.reason ? '。' + publicationStatus.reason : '。') :
-    publication.download_status === 'unavailable' ? '已发现公开PDF候选，既有下载未成功；可访问正式发表页面。' :
-    publication.publication_state === 'published' ? '已发现正式发表记录，尚未安排公开正式版补全。' :
-    '暂未发现可确认的正式发表版，可由管理员检查公开来源。';
   openDialog('论文详情', h('div', {
       class: 'paper-detail'
     },
@@ -178,7 +181,7 @@ export async function showPaperDialog(paper) {
       original.pdf_url ? externalLink('arXiv来源', original.pdf_url) : null),
     h('p', {
       class: 'small muted'
-    }, publicationMessage),
+    }, publicationCaption(publication, publicationStatus)),
     h('a',{href:'#graph?paper='+encodeURIComponent(paper.paper_id),class:'text-link',onClick:()=>document.getElementById('dialog').close()},'查看引用图 →'),
     ...['outgoing','incoming'].map(direction=>button(direction==='incoming'?'补齐引用它的论文':'补齐它引用的论文',()=>citationTaskDialog({paper_id:paper.paper_id,title:paper.title,year:paper.year,direction}),'quiet')),
     h('h3', {}, '参考文献'), progress, references, more,

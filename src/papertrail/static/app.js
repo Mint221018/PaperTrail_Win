@@ -6,12 +6,14 @@ import {publishedThemes, systemCollectionPage} from './system-collections.js';
 import {adminPage} from './admin.js';
 import {accountPage, updateAccountNavigation} from './account.js';
 import {api, request} from './api.js';
-import {showPaperDialog} from './paper-detail.js';
+import {showPaperDialog, dateQualityCaption, fulltextCaption, publicationCaption, publicationLabel,
+  referenceCaption, referenceProgress} from './paper-detail.js';
+import {enrichmentSources, enrichmentStateLabel, stageLabel} from './enrichment-panel.js';
 import {buildBibliography} from './bibliography-export.js';
 import {paperBadges, topicLabel} from './search-presentation.js';
 import {highlighted} from './search-highlight.js';
 import {pageNavigation} from './pagination.js';
-import {searchFilters,searchControls,searchPageOptions,searchBackendNotice,sortLabel} from './search-controls.js';
+import {searchFilters,searchOptions,searchControls,searchPageOptions,searchBackendNotice,sortLabel} from './search-controls.js';
 import {h, pill, button, externalLink, openDialog, notify} from './ui.js';
 import {workspacePanel, collectionNavigation, deleteCollectionDialog, editCollectionDialog} from './collection-workspace.js';
 import {historyPanel} from './collection-history.js';
@@ -20,6 +22,10 @@ import {branchToolbar} from './collection-branches.js';
 const app = document.getElementById('app');
 const state = {collections: [], papers: [], selected: new Set(), targetId: '', selectionScope: ''};
 let renderSequence = 0;
+let disposeSearch;
+let workbenchAssets;
+const workbenchBase = '/static/search-workbench/workbench';
+
 
 const routeTo = route => { location.hash = route; };
 const sectionTitle = (title, subtitle) => h('div', {class: 'section-heading'}, h('h2', {}, title), h('p', {class: 'muted'}, subtitle));
@@ -35,6 +41,15 @@ async function refreshCollections() {
     state.targetId = String(state.collections[0]?.id || '');
   }
 }
+/** 两种界面共用论文集创建和后续导航。 */
+async function createResearchCollection({name, question, scope, description}) {
+  const result = await api.createCollection(name.trim(), {question:question.trim(), scope:scope.trim(),
+    description:description.trim(), origin:'用户填写'});
+  await refreshCollections();
+  state.targetId = String(result.id);
+  routeTo('collection/' + result.id);
+  notify('论文集与研究信息已保存。可以继续检索并加入论文。');
+}
 function createCollection() {
   const name = h('input', {name: 'name', maxlength: 100, required: true, placeholder: '例如：可解释机器学习文献整理'});
   const question = h('textarea', {name: 'question', rows: 3, placeholder: '你想研究或解决什么问题？'});
@@ -44,13 +59,8 @@ function createCollection() {
   const form = h('form', {class: 'form-stack', onSubmit: async event => {
     event.preventDefault(); submit.disabled = true;
     try {
-      const result = await api.createCollection(name.value.trim(), {question:question.value.trim(), scope:scope.value.trim(),
-        description:description.value.trim(), origin:'用户填写'});
-      await refreshCollections();
-      state.targetId = String(result.id);
+      await createResearchCollection({name:name.value, question:question.value, scope:scope.value, description:description.value});
       document.getElementById('dialog').close();
-      routeTo('collection/' + result.id);
-      notify('论文集与研究信息已保存。可以继续检索并加入论文。');
     } catch (error) { notify(error.message, true); }
     finally { submit.disabled = false; }
   }},
@@ -100,11 +110,60 @@ function explore(params) {
   });
   return h('div',{class:'explore-page'},hero,themes);
 }
-async function searchPage(params, token) {
+/** 新旧检索共用真实收藏接口，固定本次操作的目标分支和论文选择。 */
+async function saveSearchSelection(ids, targetId) {
+  if (!targetId) throw Error('请先选择或创建论文集');
+  if (!ids.length) throw Error('请先勾选论文');
+  const target = state.collections.find(collection => String(collection.id) === targetId);
+  let added = 0;
+  try {
+    for (const paperId of ids) {
+      await api.addPaper(targetId, paperId, target);
+      added++;
+    }
+    await refreshCollections();
+    notify('已将选中的' + added + '篇论文加入论文集。');
+  } catch (error) {
+    throw Error('已处理' + added + '篇；' + error.message + '。可以重试。');
+  }
+}
+
+/** 在两种布局间复用同一个账号入口，登录状态由账户模块维护。 */
+function setCompactSearch(enabled) {
+  const entry = document.getElementById('account-entry');
+  const slot = document.getElementById(enabled ? 'nav-account' : 'topbar-account');
+  if (entry.parentElement !== slot) slot.append(entry);
+  document.body.classList.toggle('compact-search', enabled);
+}
+
+/** 仅检索路由加载Vue资源。未构建前端的部署可以继续使用兼容页面。 */
+function loadWorkbench() {
+  if (!workbenchAssets) {
+    const stylesheet = h('link', {rel:'stylesheet', href:workbenchBase+'.css'});
+    const css = new Promise((resolve, reject) => {
+      stylesheet.addEventListener('load', resolve, {once:true});
+      stylesheet.addEventListener('error', reject, {once:true});
+      document.head.append(stylesheet);
+    });
+    // 先检查样式文件是否存在，避免没有构建产物时再发一次无效请求。
+    workbenchAssets = css.then(() => import(workbenchBase+'.js')).catch(error => {
+      if (error instanceof Error) console.warn('无法加载检索工作台资源，使用兼容页面', error);
+      stylesheet.remove();
+      workbenchAssets = undefined;
+      return null;
+    });
+  }
+  return workbenchAssets;
+}
+
+async function searchPage(params, token, user) {
   const filters = searchFilters(params);
   const offset = Math.max(0, Number(params.get('offset')) || 0);
-  const result = await api.papers({...filters, page_backend:params.get('page_backend')||'',
-    page_jump:params.get('page_jump')||'', limit:10, offset});
+  const [result, workbench] = await Promise.all([
+    api.papers({...filters, page_backend:params.get('page_backend')||'',
+      page_jump:params.get('page_jump')||'', limit:10, offset}),
+    loadWorkbench(),
+  ]);
   if (token !== renderSequence) return null;
   if (result.ranking_restarted) {
     const resumed = new URLSearchParams(params);
@@ -122,6 +181,40 @@ async function searchPage(params, token) {
     const hash = 'search?' + new URLSearchParams({...filters, ...changes});
     if (location.hash.slice(1) === hash) render(); else routeTo(hash);
   };
+  const paginate = (offset, jump) => navigate({
+    ...searchPageOptions(result,offset), ...(jump ? {page_jump:'1'} : {}),
+  });
+  const setTarget = value => { state.targetId = value; };
+  const openTarget = () => state.targetId
+    ? routeTo('collection/' + state.targetId) : notify('请先选择论文集', true);
+  if (workbench) {
+    const host = h('div', {class:'workbench-host'});
+    try {
+      disposeSearch = workbench.mountSearch(host, {
+        filters, options:searchOptions(filters,result), result, navigate, paginate,
+        backendNotice:searchBackendNotice(result), sortLabel:sortLabel(result.sort,result.engine),
+        topicLabel, paperBadges, attachSuggestions, setTarget, openTarget,
+        reading:{
+          details:api.paperDetails, references:api.paperReferences,
+          crossref:(id,offset)=>request('/api/paper-crossref-references?'+new URLSearchParams({id,offset,limit:100})),
+          dateCaption:dateQualityCaption, fulltextCaption, publicationCaption, publicationLabel,
+          referenceCaption, referenceProgress, sources:enrichmentSources, stageLabel, stateLabel:enrichmentStateLabel,
+          role:user?.role || null, createCollection:createResearchCollection,
+          feedback:payload=>request('/api/feedback',payload),
+          enrich:(id,sources)=>request('/api/admin/enrichment',{paper_ids:[id],sources,limit:1,only_missing:true}),
+          cite:payload=>request('/api/citation-jobs',payload),
+        },
+        collections:state.collections, targetId:state.targetId, selection:[...state.selected],
+        setSelection:ids => { state.selected = new Set(ids); },
+        save:saveSearchSelection,
+      });
+      setCompactSearch(true);
+      return host;
+    } catch (error) {
+      console.error('无法挂载检索工作台，使用兼容页面', error);
+    }
+  }
+  setCompactSearch(false);
   const form = searchControls(filters,result,navigate);
   const categoryNav = h('section', {class: 'category-browser'}, h('div', {class: 'section-heading'}, h('h2', {}, '按研究主题寻找论文'),
     h('p', {class: 'muted'}, '来源主题分类 · 可与关键词、年份和场所等级组合')),
@@ -131,9 +224,7 @@ async function searchPage(params, token) {
   list.replaceChildren(...state.papers.map(p => paperRow(p, true)));
   if (!state.papers.length) list.append(empty('本库没有匹配结果', '可以放宽主题、CCF等级、年份或关键词条件。'));
   const pagination = pageNavigation(result.total,result.offset,10,
-    (targetOffset,{jump}={})=>navigate({
-      ...searchPageOptions(result,targetOffset), ...(jump?{page_jump:'1'}:{}),
-    }));
+    (targetOffset,{jump}={})=>paginate(targetOffset,jump));
   const backendNotice = searchBackendNotice(result);
   const names = {year:'发表年份',topic:'研究主题',ccf:'CCF等级'};
   const ccfName = value => value==='unconfirmed'?'CCF未匹配':'CCF '+value+'类';
@@ -147,20 +238,12 @@ async function searchPage(params, token) {
           ()=>navigate({...change,offset:0}), 'quiet');
       }))))
   ) : null;
-  const target = h('select', {'aria-label': '目标论文集', onChange: event => { state.targetId = event.target.value; }},
+  const target = h('select', {'aria-label': '目标论文集', onChange: event => setTarget(event.target.value)},
     h('option', {value: ''}, '请选择论文集'), ...state.collections.map(c =>
       h('option', {value: c.id, selected: String(c.id) === state.targetId}, c.name+' · '+(c.active_branch_name||'主线'))));
   const save = button('加入论文集', guarded(async () => {
-    if (!state.targetId) throw Error('请先选择或创建论文集');
-    if (!state.selected.size) throw Error('请先勾选论文');
     save.disabled = true;
-    let added = 0;
-    try {
-      // 每次引用服务器已经入库的身份；失败时准确报告已完成部分，重试具有幂等性。
-      for (const paperId of state.selected) { await api.addPaper(state.targetId, paperId,state.collections.find(c=>String(c.id)===String(state.targetId))); added++; }
-      await refreshCollections();
-      notify('已将选中的' + added + '篇论文加入论文集。');
-    } catch (error) { throw Error('已处理' + added + '篇；' + error.message + '。可以重试。'); }
+    try { await saveSearchSelection([...state.selected],state.targetId); }
     finally { save.disabled = false; }
   }));
   return h('div', {}, pageHeading('论文检索', '按主题、关键词和发表年份查找论文。'),
@@ -175,7 +258,7 @@ async function searchPage(params, token) {
         h('p', {id: 'selection-count', class: 'muted'}, '已选择' + state.selected.size + '篇'), target, save,
         h('p', {class: 'small muted'}, '翻页保留选择；修改检索条件后重新选择。'),
         button('新建论文集', () => createCollection(), 'quiet'),
-        button('查看选定论文集', () => state.targetId ? routeTo('collection/' + state.targetId) : notify('请先选择论文集', true), 'quiet'))));
+        button('查看选定论文集',openTarget,'quiet'))));
 }
 function deleteCollection(collection) {
   return deleteCollectionDialog(collection, async identity => {
@@ -284,11 +367,14 @@ async function collectionPage(id, tab, token, offset = 0, historyScope = 'all') 
 }
 
 async function render() {
+  disposeSearch?.();
+  disposeSearch = undefined;
   disposeGraphs();
   disposeAdmissions();
   disposeCitationTasks();
   const token = ++renderSequence;
   const [path, query = ''] = (location.hash.slice(1) || 'explore').split('?');
+  if (path !== 'search') setCompactSearch(false);
   // Retired bookmarks land on the corresponding public page.
   if (path === 'collection/demo' || path === 'guide') {
     location.replace(path === 'guide' ? '#explore' : '#collections');
@@ -313,7 +399,8 @@ async function render() {
     updateAccountNavigation(user);
     // 管理页面不使用个人论文集，不让其列表请求阻塞控制台首屏。
     if (!path.startsWith('admin') && !['explore', 'system-collection'].includes(path)) {
-      if(user || !me.authentication_required) await refreshCollections(); else state.collections=[];
+      if (user || !me.authentication_required) await refreshCollections();
+      else { state.collections = []; state.targetId = ''; }
     }
     if (token !== renderSequence) return;
     let page;
@@ -322,7 +409,7 @@ async function render() {
     else if (path.startsWith('admin')) page = await adminPage(path,user);
     else if (path === 'explore') page = explore(params);
     else if (path === 'system-collection') page = await systemCollectionPage(params);
-    else if (path === 'search') page = await searchPage(params, token);
+    else if (path === 'search') page = await searchPage(params, token, user);
     else if (path === 'collections') page = user || !me.authentication_required ? collectionsPage() :
       empty('登录后查看我的论文集', '在账户里保存论文集、分支和历史记录。',
         h('a',{class:'action-link',href:'#account'},'登录或注册'));
