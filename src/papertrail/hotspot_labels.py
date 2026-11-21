@@ -7,6 +7,7 @@ from urllib.parse import urlencode
 from .hotspot_policy import default_publication
 from .hotspot_statistics import summarize as annual_summary
 from .monthly_hotspots import summarize as monthly_summary
+from .topic_classification import classification_display_label
 from .topic_quality import review_flags
 
 
@@ -81,7 +82,8 @@ def labels(db, paper_ids, *, today=None):
             )
             continue
         active, rising = item["is_active"], item["is_rising"]
-        reason = [f"{source['name']} · {span} · {row['label']}：{item['count']}篇，占比{item['share']:.2%}。"]
+        topic_label = classification_display_label(row["label"])
+        reason = [f"{source['name']} · {span} · {topic_label}：{item['count']}篇，占比{item['share']:.2%}。"]
         if item["activity_rank"] is not None:
             reason.append(f"按篇数第{item['activity_rank']}。")
         if item["delta_pp"] is not None:
@@ -98,7 +100,7 @@ def labels(db, paper_ids, *, today=None):
             state="confirmed" if active or rising else "analyzed",
             kind="rising" if rising else "active" if active else None,
             membership=membership, period=source["period"], batch_id=run or release,
-            release=release, series=source["series"], topic_label=row["label"], window=span,
+            release=release, series=source["series"], topic_label=topic_label, window=span,
             count=item["count"], share=item["share"], delta_pp=item["delta_pp"],
             activity_rank=item["activity_rank"], is_active=active, is_rising=rising,
             comparison_limited=stats["comparison_limited"], reason="".join(reason),

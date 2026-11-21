@@ -7,6 +7,7 @@ from pathlib import Path
 from threading import BoundedSemaphore
 
 from .runtime import project_root
+from .topic_classification import OTHER_DISCIPLINES_LABEL
 
 MODEL_VERSION = "scibert-096"
 CHECKPOINT_SHA256 = "21440dc08b785ce43adc5a475c6a08420c0eba85694566998c51f629a482d08d"
@@ -21,7 +22,7 @@ CLASSES = {
     "08": "硬件与底层实现",
     "09": "行业计算应用",
     "98": "其他计算机方向",
-    "99": "超出本轮范围",
+    "99": OTHER_DISCIPLINES_LABEL,
 }
 MAX_TOKENS = 512
 

@@ -3,6 +3,7 @@
 import json
 from datetime import date
 from .admin_store import effective_view
+from .topic_classification import classification_display_label
 
 
 def initialize(db):
@@ -193,7 +194,11 @@ class TopicRepository:
 
     def topics(self, job_id):
         return [
-            {**dict(r), "label": r["display_label"]}
+            {
+                **dict(r),
+                "label": classification_display_label(r["display_label"]),
+                "original_label": classification_display_label(r["original_label"]),
+            }
             for r in self.db.execute(
                 "SELECT t.*,t.label AS original_label,COALESCE(n.label,t.label) AS display_label,COALESCE(n.summary,'') AS summary FROM analysis_topics t LEFT JOIN naming_publications n ON n.job_id=t.job_id AND n.topic_no=t.topic_no WHERE t.job_id=? ORDER BY t.member_count DESC,t.topic_no",
                 (job_id,),
@@ -202,10 +207,13 @@ class TopicRepository:
 
     def topic(self, job_id, topic):
         """Return the label and keywords for one topic in a fixed release."""
-        return self.db.execute(
+        row = self.db.execute(
             "SELECT COALESCE(n.label,t.label) AS label,t.keywords,COALESCE(n.summary,'') AS summary FROM analysis_topics t LEFT JOIN naming_publications n ON n.job_id=t.job_id AND n.topic_no=t.topic_no WHERE t.job_id=? AND t.topic_no=?",
             (job_id, topic),
         ).fetchone()
+        if row is None:
+            return None
+        return {**dict(row), "label": classification_display_label(row["label"])}
 
     def member_scope(self, job_id, topic, window=None, query=""):
         """Build the shared membership predicate for reading and adoption."""

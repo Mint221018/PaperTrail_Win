@@ -308,6 +308,30 @@ class TopicTests(unittest.TestCase):
         with self.assertRaises(auth.AccessError):
             self.service("members", job["series_id"], job["id"], 0, user=self.user)
 
+    def test_legacy_outside_scope_label_has_current_public_name(self):
+        from papertrail.topic_classification import CLASS_LABELS
+
+        self.assertEqual(CLASS_LABELS[-1], "99 其他学科")
+        job = self.ready()
+        legacy = "99 超出本轮范围"
+        with connect(self.path) as db:
+            db.execute(
+                "UPDATE analysis_topics SET label=? WHERE job_id=? AND topic_no=0",
+                (legacy, job["id"]),
+            )
+        self.assertEqual(self.detail(job["id"])["topics"][0]["label"], CLASS_LABELS[-1])
+        self.publish(job)
+        released = self.service("catalog", user=self.user)["items"][0]
+        self.assertEqual(released["topics"][0]["label"], CLASS_LABELS[-1])
+        page = self.service("members", job["series_id"], job["id"], 0, user=self.user)
+        self.assertEqual(page["topic"]["label"], CLASS_LABELS[-1])
+        with connect(self.path) as db:
+            archived = db.execute(
+                "SELECT label FROM analysis_topics WHERE job_id=? AND topic_no=0",
+                (job["id"],),
+            ).fetchone()
+        self.assertEqual(archived["label"], legacy)
+
     def test_update_keeps_old_release_and_personal_members(self):
         first = self.ready()
         self.publish(first)

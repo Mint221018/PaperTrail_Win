@@ -10,12 +10,18 @@ from .runtime import project_root
 from .topic_semantic import encoded_shards
 
 CLASSIFICATION_ALGORITHM = "scibert-107-main-classes-v1"
+OTHER_DISCIPLINES_LABEL = "其他学科"
 CLASS_LABELS = (
     "01 通用机器学习", "02 自然语言处理与语音", "03 计算机视觉与多媒体",
     "04 软件工程", "05 网络与计算系统", "06 安全与隐私",
     "07 数据与信息系统", "08 硬件与底层实现", "09 行业计算应用",
-    "98 其他计算机方向", "99 超出本轮范围",
+    "98 其他计算机方向", f"99 {OTHER_DISCIPLINES_LABEL}",
 )
+
+
+def classification_display_label(label):
+    """Give archived default class 99 groups their current public label."""
+    return CLASS_LABELS[-1] if label == "99 超出本轮范围" else label
 
 
 def classifier_runtime():
