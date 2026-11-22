@@ -9,3 +9,7 @@
 在 Python 3.11 或 3.12 环境安装 `python -m pip install -e '.[topic-classifier]'`。把交接包 `model/` 中的 `scibert-tuned.pt`、`auxiliary.joblib`、`config.json` 和 `vocab.txt` 放入 `data/models/papertrail-classification-107`，或通过 `PAPERTRAIL_TOPIC_CLASSIFIER_MODEL` 指定目录。服务校验版本后离线编码，PySpark 汇总并归档结果。模型权重和标注数据通过本地交接。
 
 验证通过前端测试和 WSL 后端 18 项论文集测试。24 篇实际 HDFS/Spark 小样本全部生成成员，形成 9 个有论文的主类，产物通过发布前校验。正式版本的推理代码回放复现了原万篇预测。WSL 小样本使用了现有 scikit-learn 1.9.1，加载时提示版本差异，安装清单固定为权重导出时的 1.8.0。
+
+## 标注来源补记
+
+原实验保留上述计分结果。参考标签由DeepSeek按项目提示词生成，标注表记录确认、改标与待复核。万篇79.34%与独立随机样本74.20%表示预测与参考标签的一致率。人工核对标准需另用有留痕的人工样本验证。

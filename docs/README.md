@@ -9,7 +9,8 @@
 - [组员大数据与算法验证任务书（单人版）](iterations/023/README.md)：检索、主题/热点任务、300篇协作样本与可运行代码验收。
 
 - [开发交接手册（PDF）](development/papertrail-wsl-handoff.pdf) · [LaTeX源文件](development/wsl-handoff.tex)：项目上下文、模块入口、Windows＋WSL 2启动与数据迁移验收。
-- [运行与迁移](运行与迁移.md)：新Mac与WSL 2、环境检查、OpenSearch和HDFS按需启用、数据搬迁。
+- [运行与迁移](运行与迁移.md)：Windows＋WSL 2启动、新版前端构建、SciBERT模型交接、可选服务和迁移。
+- [Windows版建仓记录](iterations/115/README.md)：GitHub版本基线、验收和操作边界。
 
 - [数据源与采集运行说明](research/计算机论文数据源评估与接入方案.md)：当前来源、真实规模、额度、脚本和稳定采集待办的统一入口。
 - [当前需求分析V0.15](requirements/需求分析说明书.md)：新增用户/管理员、公共数据审核和可恢复更新，历史V0.2保留。
@@ -171,6 +172,7 @@
 | [110](iterations/110/README.md) | 系统论文集主类分类 | 固定11类，保留人工核对，记录独立盲标和历史验收成绩 |
 | [111](iterations/111/README.md) | Windows版融合新版前端 | 新版工作台与系统论文集固定主类分类回归 |
 | [112](iterations/112/README.md) | 论文主类正式命名 | 99 类使用「其他学科」，兼容历史发布 |
+| [115](iterations/115/README.md) | 建立 GitHub Windows 开发主分支 | 补齐从检出、构建到本机试用的文档 |
 
 每轮默认维护一份主记录，讲清目标、结果、问题与下一步；必要时再拆分材料，详细日志集中放在evidence。下一轮新建目录，保留已有结论。
 
