@@ -173,6 +173,7 @@
 | [111](iterations/111/README.md) | Windows版融合新版前端 | 新版工作台与系统论文集固定主类分类回归 |
 | [112](iterations/112/README.md) | 论文主类正式命名 | 99 类使用「其他学科」，兼容历史发布 |
 | [115](iterations/115/README.md) | 建立 GitHub Windows 开发主分支 | 补齐从检出、构建到本机试用的文档 |
+| [116](iterations/116/README.md) | Windows完整发行包 | 一次下载取得项目、前端构建产物及SciBERT模型 |
 
 每轮默认维护一份主记录，讲清目标、结果、问题与下一步；必要时再拆分材料，详细日志集中放在evidence。下一轮新建目录，保留已有结论。
 

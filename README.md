@@ -4,6 +4,10 @@
 
 本仓库从已在 Windows 11＋WSL 2 运行的 `65f6d5e` 继续开发。它包含新版 Vue 工作台和 SciBERT 固定 11 主类分类。原版项目、需求和上游迭代见 [Gitee PaperTrail](https://gitee.com/hMintT/PaperTrail)。
 
+## 下载完整 Windows 版
+
+[Windows v0.1.0 发行页](https://github.com/Mint221018/PaperTrail_Win/releases/tag/windows-v0.1.0)的 `PaperTrail_Win-v0.1.0-full.zip` 包含完整项目、已构建的网页和配套 SciBERT 模型。解压后从包内的 `开始运行.md` 开始。GitHub 自动生成的源码压缩包对应常规 Git 检出。
+
 ## 在 Windows 上启动
 
 在 PowerShell 中执行 `wsl -l -v`，确认使用 WSL 2。已验证的搭配是 Ubuntu 24.04、Python 3.12 和 Node.js 24。把项目与 SQLite 数据库放在 Ubuntu 的 Linux 文件系统，比如 `~/projects`。
